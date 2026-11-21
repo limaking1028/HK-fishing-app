@@ -664,6 +664,10 @@ button { touch-action: manipulation; }
   @keyframes popIn { from { transform: scale(0); } 60% { transform: scale(1.1); } to { transform: scale(1); } }
   .success-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
   .success-sub { font-size: 14px; color: var(--gray-4); }
+  #score-card-wrap { text-align:center; margin:8px 0 12px; }
+  #score-card-wrap .sc-sp { min-height:32px; }
+  #score-card-wrap .sc-w { min-height:38.4px; }
+  #score-card-wrap .sc-pl { min-height:20.8px; }
   .mt-2 { margin-top: 8px; }
 
   /* ===== GPS Location Button ===== */
@@ -1246,7 +1250,7 @@ button { touch-action: manipulation; }
   .tide-chart-frame { display:flex; align-items:flex-start; }
   .tide-y-axis { position:relative; flex:0 0 48px; height:196px; font-size:11px; color:var(--gray-5); }
   .tide-y-axis span { position:absolute; right:5px; transform:translateY(-50%); white-space:nowrap; }
-  .tide-chart { min-width:0; flex:1; overflow-x:auto; touch-action:pan-y; overscroll-behavior-x:contain; scrollbar-width:thin; }
+  .tide-chart { min-width:0; flex:1; overflow-x:auto; touch-action:pan-x pan-y; overscroll-behavior-x:contain; scrollbar-width:thin; }
   .tide-chart-rail { position:relative; }
   .tide-read-line { position:absolute; top:18px; bottom:48px; width:2px; background:#2563eb; pointer-events:none; }
   .tide-hours { position:relative; display:flex; overflow-x:auto; touch-action:pan-x; gap:6px; padding:8px 0; }
@@ -2194,9 +2198,18 @@ function renderRecordView() {
   view.querySelector('#record-species-sheet')?.close();
   renderActiveTripBanner();
   if (state.formSuccess) {
-    const oldWrap = document.getElementById('score-card-wrap'), keep = oldWrap && oldWrap.querySelector('.sc-box') ? oldWrap.innerHTML : '';   // v177：成績卡唔好消失再重建
-    view.innerHTML = '<div class="success-screen"><div class="success-circle">✓</div><div class="success-title">魚獲已記錄！</div><div class="success-sub">'+successEligLine()+'</div></div><div id="score-card-wrap" style="text-align:center;margin:8px 0 12px;"></div><button class="btn btn-primary mt-2" onclick="resetForm()">記錄下一條</button><button class="btn btn-outline mt-2" onclick="goToView(\'my\')">查看我的魚獲</button><button class="btn btn-outline mt-2" onclick="goToView(\'leaderboard\')">查看排行榜</button>'+(state.activeTrip ? '' : '<button class="btn btn-outline mt-2" onclick="goToView(\'trips\')">開始行程（下一條可以上數量／品種榜）</button>');   // v175
-    { const w = document.getElementById('score-card-wrap'); if (w && keep) w.innerHTML = keep; }   // v177
+    if (!view.querySelector('#score-card-wrap')) {
+      state.scoreCard = null;
+      state.cardLink = null;
+      // Mount the full card layout with the success page, before share data or photos are ready.
+      view.innerHTML = '<div class="success-screen"><div class="success-circle">✓</div><div class="success-title">魚獲已記錄！</div><div class="success-sub">' + successEligLine() + '</div></div>'
+        + '<button class="btn btn-primary mt-2" onclick="resetForm()">記錄下一條</button>'
+        + '<div id="score-card-wrap">' + scoreCardShell() + '</div>'
+        + '<button class="btn btn-outline mt-2" onclick="goToView(\'my\')">查看我的魚獲</button>'
+        + '<button class="btn btn-outline mt-2" onclick="goToView(\'leaderboard\')">查看排行榜</button>'
+        + '<button id="success-start-trip" class="btn btn-outline mt-2" onclick="goToView(\'trips\')">開始行程（下一條可以上數量／品種榜）</button>';
+    }
+    view.querySelector('#success-start-trip').hidden = !!state.activeTrip;
     renderScoreCard(state.lastCatchId);
     return;
   }
@@ -3180,6 +3193,7 @@ function submitCatch() {
         .catch(e => console.warn('[stats weather async failed]', e));
     }
   }
+  const submittedId = catchItem.id;
   state.catches.unshift(catchItem);
   state.catches.sort((a,b) => b.date.localeCompare(a.date));
   if (SB_ENABLED && state.user) {
@@ -3197,9 +3211,11 @@ function submitCatch() {
         }
         state.lbCache = {};
         setTimeout(() => { try { prefetchLeaderboards(true); } catch (e) {} }, 500);
-        // 更新 lastCatchId 配合 success 畫面（避免 race condition）
-        state.lastCatchId = saved.id;
-        renderRecordView();
+        // Update the visible success page only if it still belongs to this submission.
+        if (state.formSuccess && state.lastCatchId === submittedId) {
+          state.lastCatchId = saved.id;
+          renderRecordView();
+        }
       }
     }).catch(e => {
       // 雲端寫入失敗 — 但魚獲已保存到 state.catches (本地緩存)
@@ -3230,6 +3246,8 @@ function submitCatch() {
   // Route H: 若有進行中行程，更新 banner 統計
   if (state.activeTrip && state.view === 'trips') renderTripsView();
   renderRecordView();
+  document.getElementById('main').scrollTop = 0;
+  window.scrollTo(0, 0);
 }
 function resetRecordFields() {
   state.formSuccess = false;

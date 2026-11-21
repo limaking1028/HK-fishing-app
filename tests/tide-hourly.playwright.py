@@ -68,21 +68,24 @@ with sync_playwright() as p:
   card.locator('[data-now]').click()
   assert pg.evaluate("ms=>new Date(Number(ms)).getMinutes()",card.locator('.tide-hours [aria-pressed="true"]').get_attribute('data-ms'))==0
   assert card.locator('.tide-forecast-row').count()==5
-  assert chart.evaluate("e=>getComputedStyle(e).touchAction")=='pan-y'
+  assert chart.evaluate("e=>getComputedStyle(e).touchAction")=='pan-x pan-y'
   assert card.locator('.tide-hours').evaluate('e=>e.scrollWidth>e.clientWidth')
-  chart.scroll_into_view_if_needed();box=chart.bounding_box();initial=ex.get_attribute('data-selected')
-  pg.mouse.move(box['x']+box['width']*.3,box['y']+60);pg.mouse.down()
-  pg.mouse.move(box['x']+box['width']*.5,box['y']+62,steps=4);middle=ex.get_attribute('data-selected')
-  pg.mouse.move(box['x']+box['width']*.8,box['y']+63,steps=4);pg.mouse.up()
-  assert ex.get_attribute('data-selected')!=middle
-  # Hold at the right edge to pan the one-day viewport across the three-day rail.
-  scroll=chart.evaluate('e=>e.scrollLeft')
-  pg.mouse.move(box['x']+box['width']*.5,box['y']+60);pg.mouse.down()
-  pg.mouse.move(box['x']+box['width']-8,box['y']+61,steps=4);pg.wait_for_timeout(200);pg.mouse.up()
-  assert chart.evaluate('e=>e.scrollLeft')>scroll
-  assert ex.get_attribute('data-selected')!=initial
+  chart.scroll_into_view_if_needed()
+  box=chart.bounding_box()
+  initial=ex.get_attribute('data-selected')
+  line=chart.locator('.tide-read-line')
+  initial_line=line.evaluate('el=>el.style.left')
+  scroll=chart.evaluate('el=>el.scrollLeft')
+  cdp=c.new_cdp_session(pg)
+  y=round(box['y']+65)
+  for step in range(9):
+   x=round(box['x']+box['width']*(.85-.075*step))
+   cdp.send('Input.dispatchTouchEvent',{'type':'touchStart' if step==0 else 'touchMove','touchPoints':[{'x':x,'y':y}]})
+  cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+  pg.wait_for_function("(scroll) => document.querySelector('.tide-card[data-station=QUB] .tide-chart').scrollLeft > scroll",arg=scroll)
+  assert ex.get_attribute('data-selected')==initial
+  assert line.evaluate('el=>el.style.left')==initial_line
   assert card.locator('.tide-hours [aria-pressed="true"]').count()==1
-  card.locator('[data-now]').click();assert ex.get_attribute('data-selected')==initial
   before=ex.get_attribute('data-selected')
   for step,count in [(30,144),(120,36),(60,72)]:
    card.locator(f'[data-step="{step}"]').click()
@@ -90,18 +93,25 @@ with sync_playwright() as p:
    assert ex.get_attribute('data-selected')==before
   tile=card.locator('.tide-hours button').nth(40);tile.click()
   assert ex.get_attribute('data-selected')==tile.get_attribute('data-ms')
+  assert line.evaluate('el=>el.style.left')!=initial_line
   card.locator('.tide-hours').evaluate('e=>e.scrollLeft=0');pg.wait_for_timeout(250)
   card.locator('.tide-hours').evaluate('e=>e.scrollLeft=900');pg.wait_for_timeout(200)
   assert card.locator('.tide-hours [aria-pressed="true"]').count()==1
   for day in [1,2]:
+   previous_line=line.evaluate('el=>el.style.left')
    card.locator(f'[data-day="{day}"]').click()
    assert pg.evaluate("ms=>new Date(Number(ms)).getDate()",ex.get_attribute('data-selected'))==15+day
+   assert line.evaluate('el=>el.style.left')!=previous_line
    tick=chart.locator('.tide-date-tick').nth(day)
    assert tick.is_visible()
    assert tick.text_content()==f'11/{15+day}（{"日一二三四五六"[(day)%7]}）'
    r=tick.bounding_box();clip=chart.bounding_box()
    assert r['x']>=clip['x'] and r['x']+r['width']<=clip['x']+clip['width'],(r,clip)
    assert visible_event_labels_fit(chart), 'visible labels must fit the day viewport'
+
+  card.locator('[data-now]').click()
+  assert ex.get_attribute('data-selected')==initial
+  assert line.evaluate('el=>el.style.left')==initial_line
 
   assert card.locator('.tide-hours .rising').count()>0 and card.locator('.tide-hours .falling').count()>0
   assert '漲' in card.locator('.tide-hours .rising').first.inner_text()
@@ -181,7 +191,7 @@ with sync_playwright() as p:
    assert visible_event_labels_fit(instant_chart,instant_day)
 
   assert not errors,errors
-  print(f'PASS {width}x{height}: 12 guest cards, hourly height, drag, reset, strip, intervals, day chips, cross-year, gestures CSS, reduced-motion, attribution')
+  print(f'PASS {width}x{height}: 12 guest cards, hourly height, native chart swipe, reset, strip, intervals, day chips, cross-year, gestures CSS, reduced-motion, attribution')
   c.close()
  # A failed local hourly fetch must retain a usable, visibly labelled estimate.
  c=browser.new_context(service_workers='block');pg=c.new_page()

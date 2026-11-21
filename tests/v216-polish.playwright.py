@@ -162,6 +162,57 @@ def check_dialogs(page, env):
     cdp.send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': 0, 'bottom': 0}})
 
 
+def check_submit_success(page):
+    page.evaluate("""() => {
+      if (window.pushLib) pushLib.afterCatch = () => {};
+      state.activeTrip.spot = '西貢公眾碼頭';
+      window.dbAddCatchWithRetry = () => new Promise(resolve => { window.finishSaving = resolve; });
+      window.getCatchShare = () => new Promise(resolve => { window.finishSharing = resolve; });
+      window.loadCardPhoto = () => new Promise(resolve => { window.finishCardPhoto = resolve; });
+    }""")
+    page.locator('#species-selector .sp-card').first.click()
+    page.locator('#catch-weight').fill('0.8')
+    main = page.locator('#main')
+    main.evaluate('el => el.scrollTop = el.scrollHeight')
+    assert main.evaluate('el => el.scrollTop') > 0
+    page.get_by_role('button', name='送出魚獲記錄').click()
+    expect(page.get_by_text('魚獲已記錄！')).to_be_in_viewport(ratio=1)
+    expect(main).to_have_js_property('scrollTop', 0)
+    next_button = page.get_by_role('button', name='記錄下一條')
+    share = page.get_by_role('button', name='分享連結（WhatsApp）')
+    expect(next_button).to_be_in_viewport(ratio=1)
+    assert next_button.bounding_box()['y'] < share.bounding_box()['y']
+    card = page.locator('#score-card-wrap')
+    height = card.bounding_box()['height']
+    assert not page.evaluate('Boolean(state.cardLink)')
+    capture(page, 'success-first-screen')
+    page.evaluate("finishSaving({id:'r4-offline-catch', photo_url:'https://example.invalid/fixture.webp'})")
+    page.wait_for_function("Boolean(window.finishSharing)")
+    expect(main).to_have_js_property('scrollTop', 0)
+    page.evaluate("finishSharing({url:location.origin+'/fixture-share', info:null})")
+    page.wait_for_function("Boolean(state.cardLink)")
+    expect(main).to_have_js_property('scrollTop', 0)
+    assert card.bounding_box()['height'] == height
+
+    main.evaluate('el => el.scrollTop = 100')
+    expect(main).to_have_js_property('scrollTop', 100)
+    page.evaluate("""async () => {
+      const image = new Image();
+      image.src = 'photos/' + encodeURIComponent('黑鱲') + '.webp';
+      await image.decode();
+      finishCardPhoto(image);
+    }""")
+    page.wait_for_function("Boolean(state.scoreCard?.dataUrl)")
+    expect(main).to_have_js_property('scrollTop', 100)
+    page.evaluate('renderRecordView()')
+    expect(main).to_have_js_property('scrollTop', 100)
+    assert card.bounding_box()['height'] == height
+    main.evaluate('el => el.scrollTop = 200')
+    capture(page, 'success-card-ready')
+    next_button.click()
+    expect(main).to_have_js_property('scrollTop', 0)
+
+
 def check_trip_and_tide(page):
     main = page.locator('#main')
     page.evaluate("switchView('record')")
@@ -267,6 +318,7 @@ def check_trip_and_tide(page):
     for action in ['加魚', '快速計數', '編輯', '結束']:
         expect(card.get_by_role('button', name=action)).to_be_in_viewport(ratio=1)
     capture(page, 'active-long-spot')
+    check_submit_success(page)
 
     page.evaluate("""() => {
       const trip = state.activeTrip;
