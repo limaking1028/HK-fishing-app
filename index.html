@@ -1385,6 +1385,11 @@ button { touch-action: manipulation; }
 .share-landing-actions small { display: block; margin-top: 2px; }
 .share-login-link { display: block; margin: 4px auto 0; }
 .share-landing-actions .share-login-link { color: #fff; }
+.guest-download-actions .app-download-link {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
 .guest-download-actions .share-login-link { margin-top: 10px; }
 
 </style>
@@ -6684,7 +6689,8 @@ function renderGuestLoginPrompt(name) {
   const target = downloadTarget();
   if (target) {
     view.innerHTML = tabs + `<div class="map-empty guest-login-prompt guest-download-actions">
-      <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:16px;">呢個功能要用釣港 App</div>
+      <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">呢個功能要用釣港 App</div>
+      <div style="font-size:13px;color:var(--gray-4);margin-bottom:16px;">未下載都可以先睇潮汐同天氣。記錄魚獲、睇排行榜同查看自己嘅紀錄都要用 App。</div>
       ${downloadLink(target)}
       <button class="btn btn-outline" onclick="state.mapTab='tide';switchView('map')">睇潮汐</button>
       ${shareLoginLink('renderLoginScreen()')}

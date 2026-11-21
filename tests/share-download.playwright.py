@@ -120,7 +120,12 @@ def run(server):
                 page.locator('.nav-item[data-view="leaderboard"]').click()
                 prompt = page.locator('#view-leaderboard .guest-login-prompt')
                 expect(prompt).to_contain_text('呢個功能要用釣港 App')
-                expect(prompt.get_by_role('link', name='下載釣港 App')).to_have_attribute('href', APP_STORE)
+                expect(prompt).to_contain_text('未下載都可以先睇潮汐同天氣')
+                download = prompt.get_by_role('link', name='下載釣港 App')
+                tide = prompt.get_by_role('button', name='睇潮汐')
+                expect(download).to_have_attribute('href', APP_STORE)
+                expect(download).to_have_css('text-decoration-line', 'none')
+                assert abs(download.bounding_box()['width'] - tide.bounding_box()['width']) <= 2
                 screenshot(page, 'iphone-guest-prompt')
                 prompt.get_by_role('button', name='已有帳戶？登入').click()
                 expect(page.locator('.login-subtitle')).to_contain_text('iPhone 有 App，未下載都可以先睇潮汐同天氣')
