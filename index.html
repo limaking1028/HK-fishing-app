@@ -665,6 +665,14 @@ button { touch-action: manipulation; }
   .success-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
   .success-sub { font-size: 14px; color: var(--gray-4); }
   #score-card-wrap { text-align:center; margin:8px 0 12px; }
+  #score-card-wrap .sc-actions, #score-card-wrap .sc-box { max-width: none; }
+  #score-card-wrap .sc-image-action, #score-card-wrap ~ .btn-outline {
+    padding-block: 13px;
+    border-block-width: 1px;
+    font-size: 16px;
+  }
+  .sc-actions, .sc-box { max-width: 320px; }
+  .sc-image-action { flex: 1; padding: 10px 4px; font-size: 14px; white-space: nowrap; }
   #score-card-wrap .sc-sp { min-height:32px; }
   #score-card-wrap .sc-w { min-height:38.4px; }
   #score-card-wrap .sc-pl { min-height:20.8px; }
@@ -5453,12 +5461,12 @@ async function renderScoreCard(id, wrapId) {
   else if (expectPhoto) ph.innerHTML = '<span style="font-size:56px;">🐟</span>';
 }
 function scoreCardShell() {   // v177：掣喺上面，卡固定高度
-  return '<div style="width:100%;max-width:320px;margin:0 auto 10px;display:flex;flex-direction:column;gap:8px;">'
+  return '<div class="sc-actions" style="width:100%;margin:0 auto 10px;display:flex;flex-direction:column;gap:8px;">'
     + '<button class="btn btn-primary" style="background:#25D366;border-color:#25D366;" data-action="card-link">分享連結（WhatsApp）</button>'
-    + '<div style="display:flex;gap:6px;">'
-    + '<button class="btn btn-outline" style="flex:1;padding:10px 4px;font-size:14px;white-space:nowrap;" data-action="card-wa">分享圖片</button>'
-    + '<button class="btn btn-outline" style="flex:1;padding:10px 4px;font-size:14px;white-space:nowrap;" data-action="card-save">儲存</button></div></div>'
-    + '<div class="sc-box" style="width:100%;max-width:320px;margin:0 auto;border-radius:14px;background:#0b5563;box-shadow:0 4px 16px rgba(0,0,0,.18);padding:10px 12px 12px;box-sizing:border-box;">'
+    + '<div class="sc-image-actions" style="display:flex;gap:6px;">'
+    + '<button class="btn btn-outline sc-image-action" data-action="card-wa">分享圖片</button>'
+    + '<button class="btn btn-outline sc-image-action" data-action="card-save">儲存</button></div></div>'
+    + '<div class="sc-box" style="width:100%;margin:0 auto;border-radius:14px;background:#0b5563;box-shadow:0 4px 16px rgba(0,0,0,.18);padding:10px 12px 12px;box-sizing:border-box;">'
     + '<div style="color:#fff;font-weight:700;font-size:15px;margin-bottom:8px;">釣港 成績卡</div>'
     + '<div style="background:#fff;border-radius:10px;overflow:hidden;color:#0f172a;">'
     + '<div class="sc-ph" style="height:150px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>'

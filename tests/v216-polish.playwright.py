@@ -162,6 +162,29 @@ def check_dialogs(page, env):
     cdp.send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': 0, 'bottom': 0}})
 
 
+def check_success_alignment(page, next_button, share):
+    viewport = page.viewport_size
+    try:
+        for width, height in [(390, 844), (375, 667)]:
+            page.set_viewport_size({'width': width, 'height': height})
+            card = page.locator('#score-card-wrap')
+            image_actions = card.locator('.sc-image-actions')
+            lower_buttons = page.locator('#score-card-wrap ~ .btn:visible')
+            reference = next_button.bounding_box()
+            for element in [share, image_actions, card.locator('.sc-box'), *lower_buttons.all()]:
+                bounds = element.bounding_box()
+                assert abs(bounds['x'] - reference['x']) <= 1, (width, element, bounds, reference)
+                assert abs(bounds['x'] + bounds['width'] - reference['x'] - reference['width']) <= 1, (
+                    width, element, bounds, reference)
+            radius = next_button.evaluate('el => getComputedStyle(el).borderRadius')
+            for button in [share, *image_actions.get_by_role('button').all(), *lower_buttons.all()]:
+                assert abs(button.bounding_box()['height'] - reference['height']) <= 1, (width, button, button.bounding_box(), reference)
+                expect(button).to_have_css('border-radius', radius)
+            expect(card.locator('.sc-ph')).to_have_css('height', '150px')
+    finally:
+        page.set_viewport_size(viewport)
+
+
 def check_submit_success(page):
     page.evaluate("""() => {
       if (window.pushLib) pushLib.afterCatch = () => {};
@@ -207,7 +230,11 @@ def check_submit_success(page):
     page.evaluate('renderRecordView()')
     expect(main).to_have_js_property('scrollTop', 100)
     assert card.bounding_box()['height'] == height
-    main.evaluate('el => el.scrollTop = 200')
+    check_success_alignment(page, next_button, share)
+    main.evaluate('el => el.scrollTop = el.scrollHeight')
+    expect(card.locator('.sc-box')).to_be_in_viewport(ratio=1)
+    expect(page.get_by_role('button', name='查看排行榜')).to_be_in_viewport(ratio=1)
+    expect(page.locator('#toast.show')).to_have_count(0)
     capture(page, 'success-card-ready')
     next_button.click()
     expect(main).to_have_js_property('scrollTop', 0)
