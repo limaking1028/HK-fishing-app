@@ -155,6 +155,7 @@ def run(server):
                 expect(modal).to_be_hidden()
                 page.locator('.nav-item[data-view="record"]').click()
                 expect(page.locator('#view-record')).to_contain_text('記錄新魚獲')
+                page.locator('#record-trip-dialog').get_by_role('button', name='取消').click()
                 page.locator('.nav-item[data-view="leaderboard"]').click()
                 expect(page.locator('#view-leaderboard')).to_contain_text('暫無排行榜數據')
                 assert page.evaluate("fixtureCalls.includes('lb_biggest')")

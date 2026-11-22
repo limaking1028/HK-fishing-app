@@ -245,7 +245,9 @@ def check_trip_and_tide(page):
     page.evaluate("switchView('record')")
     page.wait_for_function("document.querySelector('.record-hero img')?.naturalWidth > 0")
     expect(page.locator('.record-hero h2')).to_have_text('記錄新魚獲')
-    expect(page.locator('#record-trip-prompt')).to_contain_text('開咗行程，統計會更準')
+    prompt = page.locator('#record-trip-dialog')
+    expect(prompt).to_be_visible()
+    prompt.get_by_role('button', name='取消').click()
     header = page.locator('#header')
     expect(header).to_have_css('background-color', 'rgb(197, 230, 252)')
     expect(header).to_have_css('color', 'rgb(11, 72, 85)')
@@ -257,6 +259,7 @@ def check_trip_and_tide(page):
     page.locator('#bottom-nav [data-view="my"]').click()
     assert page.locator('#view-my').evaluate("el => getComputedStyle(el,'::after').height") == '160px'
     page.locator('#bottom-nav [data-view="record"]').click()
+    prompt.get_by_role('button', name='取消').click()
 
     def next_catch(check_banner=None):
         page.evaluate("""() => {

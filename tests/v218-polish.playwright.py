@@ -110,19 +110,18 @@ def check_record_card(page):
 
     page.emulate_media(reduced_motion='no-preference')
     page.evaluate('state.catches = []; renderMyView()')
-    expect(card.locator('.biggest-species')).to_have_text('等你釣第一條魚')
-    expect(card.locator('.biggest-weight')).to_have_text('— 斤')
-    expect(card.locator('.biggest-meta')).to_have_text('記錄第一條魚獲，就會顯示喺度')
     expect(canvas).to_have_count(1)
     card.scroll_into_view_if_needed()
     page.wait_for_function('fishFrame.pending.size === 1')
     screenshot(page, 'v218-empty-card')
     card.get_by_role('button', name='記錄第一條魚').click()
-    expect(page.locator('#view-record')).to_have_class(re.compile(r'\bactive\b'))
+    expect(page.locator('#view-trips')).to_have_class(re.compile(r'\bactive\b'))
     assert page.evaluate('fishFrame.pending.size') == 0
 
 
 def check_photos(page):
+    page.locator('#bottom-nav [data-view=record]').click()
+    page.locator('#record-trip-dialog').get_by_role('button', name='取消').click()
     catch_pick = page.locator('#catch-upload')
     gallery = page.locator('#catch-gallery-button')
     proof_pick = page.locator('#proof-upload')
@@ -162,10 +161,10 @@ def check_photos(page):
     expect(proof_pick).to_be_hidden()
     expect(proof_preview.locator('img')).to_have_js_property('complete', True)
     assert proof_preview.locator('img').evaluate('img => img.naturalWidth > 0')
-    expect(page.locator('#elig-box')).to_contain_text('✓ 磅／尺相')
+    expect(page.locator('#elig-box')).to_contain_text('✓ 重量照片')
     proof_preview.get_by_role('button', name='換一張').click()
     expect(proof_pick).to_be_visible()
-    expect(page.locator('#elig-box')).to_contain_text('○ 磅／尺相')
+    expect(page.locator('#elig-box')).to_contain_text('○ 重量照片')
     catch_preview.evaluate("el => el.parentElement.scrollIntoView({block:'start', behavior:'instant'})")
     screenshot(page, 'v218-photo-preview')
     page.locator('#catch-proof').set_input_files(PROOF)

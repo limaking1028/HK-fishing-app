@@ -47,7 +47,6 @@ def check_species(page):
     expect(hero.locator('img')).to_have_js_property('complete', True)
     assert hero.locator('img').evaluate('img => img.naturalWidth') > 0
     assert hero.evaluate('el => el.offsetHeight') == 150
-    expect(page.locator('.record-form-card > #record-trip-prompt').first).to_be_visible()
     expect(cards).to_have_count(8)
     assert cards.evaluate_all('nodes => new Set(nodes.slice(0, 4).map(node => node.offsetTop)).size') == 1
     assert cards.nth(4).evaluate('node => node.offsetTop') > cards.first.evaluate('node => node.offsetTop')
@@ -184,15 +183,17 @@ def run(page, url):
       showApp(); switchView('record');
     }""")
     page.clock.run_for(400)
-    prompt = page.locator('#record-trip-prompt')
+    prompt = page.locator('#record-trip-dialog')
     details = page.locator('#record-details')
     expect(prompt).to_be_visible()
+    prompt.get_by_role('button', name='取消').click()
     expect(details).to_have_count(0)
     for selector in ['#gps-btn', '#catch-date', '#catch-time', '#astro-info', '#catch-method', '#catch-bait']:
         expect(page.locator(selector)).to_be_visible()
     check_species(page)
 
-    prompt.get_by_role('button', name='開始行程').click()
+    page.locator('#bottom-nav [data-view=trips]').click()
+    page.locator('#view-trips .start-trip-btn').click()
     date = page.locator('#trip-start-date')
     time = page.locator('#trip-start-time')
     card = page.locator('#trip-astro-info')
@@ -239,7 +240,7 @@ def run(page, url):
     assert page.evaluate('window.tripsLib.tripDurationSec(state.activeTrip)') >= 7200
     expect(page.locator('#record-details-summary')).to_have_text('西貢公眾碼頭 · 01:42 · 磯釣 · 生蝦')
     assert details.evaluate("""el => !el.open && el.previousElementSibling.id === 'test-mode-box' && el.nextElementSibling.matches('button[onclick="submitCatch()"]')""")
-    expect(prompt).to_have_count(0)
+    expect(prompt).to_be_hidden()
     expect(page.locator('#catch-time')).to_be_hidden()
     shot(page, 'r2-trip-details-collapsed', '#record-details')
 
@@ -290,7 +291,7 @@ def run(page, url):
     expect(page.locator('#gps-btn')).to_be_visible()
     expect(details.locator('#gps-btn')).to_have_count(0)
     expect(page.locator('#catch-date')).to_be_hidden()
-    expect(prompt).to_have_count(0)
+    expect(prompt).to_be_hidden()
     page.evaluate('editActiveTrip()')
     expect(page.locator('#trip-picker-confirm')).to_have_text('儲存變更')
     expect(date).to_have_count(0)
@@ -298,12 +299,12 @@ def run(page, url):
 
     page.evaluate("""state.tripPicking = state.editingActiveTrip = false;
       state.activeTrip = null; switchView('record'); resetForm();""")
-    prompt.get_by_role('button', name='今日收起行程提示').click()
-    expect(prompt).to_have_count(0)
-    assert page.evaluate("localStorage.getItem('hkf-record-trip-prompt-dismissed')") == '2026-11-21'
+    prompt.get_by_role('button', name='取消').click()
+    page.evaluate('renderRecordView()')
+    expect(prompt).to_be_hidden()
     page.reload()
     page.evaluate("state.user = {id:'record-test'}; showApp(); switchView('record');")
-    expect(prompt).to_have_count(0)
+    expect(prompt).to_be_visible()
     page.clock.run_for(400)
     assert not backend_requests, backend_requests
     assert not errors, errors

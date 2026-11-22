@@ -246,6 +246,17 @@ button { touch-action: manipulation; }
   .modal-input:focus { outline: none; border-color: var(--teal); }
   .modal-btns { display: flex; gap: 10px; }
   .modal-btns .btn { flex: 1; }
+  #record-trip-dialog {
+    position: fixed; inset: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+      max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    width: min(360px, 100%); max-width: calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)));
+    max-height: calc(100% - max(16px, env(safe-area-inset-top, 0px)) - max(16px, env(safe-area-inset-bottom, 0px)));
+    margin: auto; padding: 20px; border: 0; border-radius: var(--radius);
+    background: #fff; color: var(--dark); box-shadow: var(--shadow);
+  }
+  #record-trip-dialog::backdrop { background: rgba(12,25,36,.55); }
+  #record-trip-dialog-title { margin-bottom: 16px; font-size: 17px; font-weight: 700; text-align: center; }
+
   .modal-close { position: absolute; top: 12px; right: 12px; font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--gray-4); cursor: pointer; white-space: nowrap; padding: 4px 2px; }
   .modal-title { padding-left: 52px; padding-right: 52px; }
   #main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(84px + var(--safe-bottom)); }  /* v179: tab bar 高度 + safe-area，捲到底唔會遮掣 */
@@ -362,7 +373,6 @@ button { touch-action: manipulation; }
   .input-suffix .form-input { border: none; border-radius: 0; }
   .elig-box { background: var(--gray-1); border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; font-size: 12px; line-height: 1.7; }
   .elig-box .elig-title { font-weight: 700; margin-bottom: 4px; font-size: 13px; }
-  .elig-award { margin-top: 6px; color: var(--gray-6); }
   .elig-box.ok { background: #ecfdf5; color: #047857; }
   .elig-row.ok { color: #047857; } .elig-row.bad { color: #b45309; } .elig-row.pend { color: var(--gray-4); }
   .lb-rules { font-size: 12px; color: var(--gray-5); background: var(--gray-1); border-radius: 10px; padding: 12px 14px; margin: 12px 0; line-height: 1.8; }
@@ -472,7 +482,7 @@ button { touch-action: manipulation; }
   .biggest-card { background: linear-gradient(135deg, #f9d976 0%, #f39f86 100%); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; box-shadow: var(--shadow); }
   .biggest-card-header { margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
   .biggest-badge { background: rgba(255,255,255,0.35); padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #fff; }
-  .biggest-card-body { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.4); border-radius: 10px; padding: 10px; }
+  .biggest-card-body { display: flex; align-items: center; gap: 12px; border-radius: 12px; padding: 11px; }
   .biggest-info { flex: 1; min-width: 0; color: #fff; }
   .biggest-species { font-size: 16px; font-weight: 700; }
   .biggest-weight { font-size: 24px; font-weight: 800; margin: 2px 0; }
@@ -1144,9 +1154,11 @@ button { touch-action: manipulation; }
   .biggest-card { background: transparent; box-shadow: none; padding: 16px; position: relative; isolation: isolate; overflow: hidden; }
   .biggest-card-header, .biggest-note { position: relative; z-index: 2; }
   .biggest-badge { background: rgba(255,255,255,.72); color: #143f4b; border: 1px solid rgba(8,60,75,.16); font-weight: 800; }
-  .biggest-card-body { position: relative; z-index: 1; background: rgba(8,60,75,.72); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: -4px 8px 18px rgba(0,30,40,.28); }
+  .biggest-card-body { position: relative; }
+  .biggest-card-body::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: rgba(8,60,75,.72); border: 1px solid rgba(255,255,255,.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: -4px 8px 18px rgba(0,30,40,.28); pointer-events: none; }
   .biggest-fish { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .biggest-fish-over { z-index: 2; }
+  .biggest-card-body > * { position: relative; z-index: 3; }
   .biggest-info { text-align: left; overflow-wrap: anywhere; }
   .biggest-species { font-weight: 800; }
   .biggest-weight { color: #ffd166; font-size: 30px; letter-spacing: -.5px; line-height: 1.1; }
@@ -1154,7 +1166,8 @@ button { touch-action: manipulation; }
   .biggest-meta { opacity: 1; font-size: 12px; }
   .biggest-note { margin-top: 8px; font-size: 12px; line-height: 1.4; color: #07161e; }
   .biggest-card .catch-fish-icon { width: clamp(72px, 26vw, 100px); }
-  .biggest-card .first-catch-cta { width: auto; margin-top: 8px; padding: 8px 12px; font-size: 13px; }
+  .biggest-card-empty { justify-content: center; min-height: 160px; }
+  .biggest-card .first-catch-cta { width: auto; padding: 8px 12px; font-size: 13px; }
 
   /* --- 分頁／篩選 --- */
   .my-sub-tab, .filter-chip, .lb-tab, .lb-period { min-height: 40px; }
@@ -1331,10 +1344,6 @@ button { touch-action: manipulation; }
   .record-hero.with-trip h2 { top:auto; bottom:34px; }
   .record-form-card { position:relative; margin-top:-28px; }
   @media (max-height:700px) { .record-hero:not(.with-trip) { height:124px; } }
-  .record-trip-prompt { display:flex; align-items:center; gap:6px; padding:0 6px 0 12px; margin-bottom:8px; border-radius:var(--radius-sm); background:var(--teal-pale); color:var(--teal-dark); font-size:13px; }
-  .record-trip-prompt span { flex:1; }
-  .record-trip-prompt button { min-height:44px; padding:0 6px; border:0; background:transparent; color:inherit; font:inherit; font-weight:700; white-space:nowrap; cursor:pointer; }
-  .record-trip-prompt button:last-child { min-width:44px; font-size:19px; }
   #record-details { margin:12px 0; border-top:1px solid var(--gray-2); }
   #record-details summary { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--teal-dark); font-size:14px; font-weight:700; cursor:pointer; }
   #record-details summary::after { content:'＋'; }
@@ -1433,7 +1442,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v218</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v219</span></div>
     <div class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></div>
   </header>
   <main id="main">
@@ -1463,6 +1472,14 @@ button { touch-action: manipulation; }
       <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="nav-label">地圖</span>
     </button>
   </nav>
+
+  <dialog id="record-trip-dialog" aria-labelledby="record-trip-dialog-title">
+    <p id="record-trip-dialog-title">開啟行程記錄將有更多釣魚數據分析</p>
+    <form method="dialog" class="modal-btns">
+      <button type="submit" class="btn btn-outline" autofocus>取消</button>
+      <button type="button" class="btn btn-primary" onclick="startTripFromRecord()">開啟行程</button>
+    </form>
+  </dialog>
 
   <div class="modal-overlay" id="push-explain" role="dialog" aria-modal="true" aria-label="開啟通知">
     <div class="modal-sheet"><div class="modal-title">有人超越你嘅紀錄會話你知</div>
@@ -1780,10 +1797,10 @@ async function attachCatchProof(c, saved) {
     const { error } = await sb.from('catches').update({ proof_path: path }).eq('id', saved.id).eq('user_id', state.user.id);
     if (error) throw error;
     saved.proof_path = path;
-    toast('磅／尺相已上載，管理員審核後會上重量王者', 3500);
+    toast('重量照片已上載，管理員審核後會上重量王者', 3500);
   } catch (e) {
     console.warn('[proof upload]', e);
-    toast('磅／尺相上載失敗：' + (e.message || e) + '（魚獲已儲存）', 4000);
+    toast('重量照片上載失敗：' + (e.message || e) + '（魚獲已儲存）', 4000);
   }
   return saved;
 }
@@ -2257,21 +2274,6 @@ function successEligLine() {
   if (r.eligible) return '符合上榜條件，已加入排行榜';
   return '已加入個人歷史。未計入排行榜：' + r.reasons.map(c => escapeHtml(lbLib.reasonText(c))).join('、');
 }
-const RECORD_TRIP_PROMPT_DISMISSED = 'hkf-record-trip-prompt-dismissed';
-function recordTripPromptHtml() {
-  if (state.activeTrip || tutorialOn()) return '';
-  try {
-    if (localStorage.getItem(RECORD_TRIP_PROMPT_DISMISSED) === hongKongDateTime().date) return '';
-  } catch (e) {}
-  return '<div id="record-trip-prompt" class="record-trip-prompt">'
-    + '<span>開咗行程，統計會更準</span>'
-    + '<button type="button" onclick="recordFirstFish()">開始行程</button>'
-    + '<button type="button" aria-label="今日收起行程提示" onclick="dismissRecordTripPrompt()">×</button></div>';
-}
-function dismissRecordTripPrompt() {
-  try { localStorage.setItem(RECORD_TRIP_PROMPT_DISMISSED, hongKongDateTime().date); } catch (e) {}
-  document.getElementById('record-trip-prompt')?.remove();
-}
 function updateRecordDetailsSummary() {
   const summary = document.getElementById('record-details-summary');
   if (!summary) return;
@@ -2284,7 +2286,7 @@ function updateRecordDetailsSummary() {
     .filter(Boolean).join(' · ');
 }
 
-function renderRecordView() {
+function renderRecordView(entering = false) {
   const view = document.getElementById('view-record');
   releasePhotoPreviews();
   state.photoAgeSec = null;
@@ -2439,7 +2441,7 @@ function renderRecordView() {
   ;
   const notesField = '<div class="form-group"><label class="form-label">備註</label><textarea class="form-textarea" id="catch-notes" placeholder="例如：黃昏流水好、風向、水溫等..."></textarea></div>';
   const photoFields = '<div class="form-group"><label class="form-label">魚獲照片</label><div class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><div class="upload-icon">上載魚獲照片（上榜必備條件）</div></div><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="login-link" id="catch-gallery-button" onclick="document.getElementById(\'catch-photo-gallery\').click()">從相簿揀（拍攝超過 30 分鐘就唔計排行榜）</button><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
-    + '<div class="form-group"><label class="form-label">磅／尺相</label><div class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><div class="upload-icon">上載顯示重量照片（重量王者必備條件）</div></div><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>';
+    + '<div class="form-group"><label class="form-label">重量照片</label><div class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><div class="upload-icon">上載顯示重量照片（重量王者必備條件）</div></div><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>';
   const eligibility = '<div id="elig-box" class="elig-box"></div>';
   const adminMode = '<div id="test-mode-box"></div>';
   const submitButton = '<button class="btn btn-primary" onclick="submitCatch()">送出魚獲記錄</button>';
@@ -2448,7 +2450,7 @@ function renderRecordView() {
 
   const hero = '<div class="record-hero' + (trip ? ' with-trip' : '') + '"><img src="assets/record-hero.webp" alt="">' +
     '<h2>記錄新魚獲</h2></div>';
-  view.innerHTML = hero + '<div class="card record-form-card">' + recordTripPromptHtml() + fishFields
+  view.innerHTML = hero + '<div class="card record-form-card">' + fishFields
     + (trip
       ? (collapseSpot ? '' : spotFields) + photoFields + notesField + eligibility + adminMode + details + submitButton
       : spotFields + tripDetailsFields + notesField + photoFields + adminMode + eligibility + submitButton)
@@ -2459,6 +2461,9 @@ function renderRecordView() {
   setTimeout(() => { try { onDateChange(); } catch(e) { console.warn('astro init failed', e); } try { updateEligibilityHint(); } catch(e) {} try { renderTestModeToggle(); } catch(e) {} }, 0);
   // Route K: 渲染常用魚種同搜尋入口
   renderSpeciesSelector();
+  if (entering && !state.activeTrip && !tutorialOn()) {
+    document.getElementById('record-trip-dialog').showModal();
+  }
 }
 const SPECIES_CATEGORIES = {
   '鱲／鯛': ['黃腳鱲', '黑鱲', '白鱲', '赤鱲', '火點', '紅衫魚', '梳羅'],
@@ -3046,7 +3051,7 @@ function getPhotoFile() {
 }
 const PHOTO_PREVIEWS = {
   catch: { inputs: ['catch-photo', 'catch-photo-gallery'], pickers: ['catch-upload', 'catch-gallery-button'], container: 'photo-preview-container', alt: '魚獲照片' },
-  proof: { inputs: ['catch-proof'], pickers: ['proof-upload'], container: 'proof-preview-container', alt: '磅／尺相' }
+  proof: { inputs: ['catch-proof'], pickers: ['proof-upload'], container: 'proof-preview-container', alt: '重量照片' }
 };
 const pendingPhotoUrls = new Map();
 
@@ -3154,11 +3159,9 @@ function updateEligibilityHint() {
   });
   // v159：重量王者另外要磅／尺相 + 管理員審核（數量／品種王者唔使）
   const pf = document.getElementById('catch-proof'), hasProof = !!(pf && pf.files && pf.files[0]);
-  html += '<div class="elig-row ' + (hasProof ? 'ok' : 'pend') + '">' + (hasProof ? '✓ ' : '○ ') + '磅／尺相（重量王者，審核後上榜）' + (hasProof ? '' : ' — 冇就唔計重量王者') + '</div>';
-  html += '<div class="elig-row pend">○ 新魚種（品種王者，每個新魚種審核一次）</div>';   // v172
+  html += '<div class="elig-row ' + (hasProof ? 'ok' : 'pend') + '">' + (hasProof ? '✓ ' : '○ ') + '重量照片（重量王者，審核後上榜）' + (hasProof ? '' : ' — 冇就唔計重量王者') + '</div>';
   box.className = 'elig-box' + (r.eligible ? ' ok' : '');
-  box.innerHTML = '<div class="elig-title">' + (r.eligible ? '符合上榜條件' : '上榜條件（未符合都可以儲存記錄，只係唔計排行榜）') + '</div>' + html
-    + '<div class="elig-award">點樣拎稱號：頭 100 個記低合資格魚獲可得「創始釣友」；排行榜第一名會顯示「全港霸主」徽章。</div>';
+  box.innerHTML = '<div class="elig-title">' + (r.eligible ? '符合上榜條件' : '上榜條件（未符合都可以儲存記錄，只係唔計排行榜）') + '</div>' + html;
 }
 window.updateEligibilityHint = updateEligibilityHint;
 function previewProof(input) {
@@ -3787,6 +3790,7 @@ async function dbFindOpenTrip() {
 
 // 將資料庫入面嘅未結束行程設為「進行中」，並提示用戶先結束佢
 async function adoptOpenTrip(trip, msg) {
+  state.stayOnTripsAfterStart = false;
   state.activeTrip = trip;
   state.tripPicking = false; state.editingActiveTrip = false;
   window.tripsLib.saveActiveTrip(trip);
@@ -3798,7 +3802,15 @@ async function adoptOpenTrip(trip, msg) {
   toast(msg);
 }
 
-async function startTrip() {
+function startTripFromRecord() {
+  document.getElementById('record-trip-dialog').close();
+  resetRecordFields();
+  clearPhotoInputs();
+  goToView('trips');
+  startTrip({ stayOnTrips: true });
+}
+
+async function startTrip({ stayOnTrips = false } = {}) {
   if (tutorialOn()) { tutorialBeginPicker(); return; }
   if (!sb || !state.user) { toast('請先登入'); return; }
   if (state.activeTrip) { toast('已有進行中嘅行程，請先結束佢'); return; }
@@ -3808,6 +3820,7 @@ async function startTrip() {
     await adoptOpenTrip(open.trip, '你有一個未結束嘅行程，已帶你返去。請先結束佢，先可以開新行程');
     return;
   }
+  state.stayOnTripsAfterStart = stayOnTrips;
   // Route H+: 進入 picker 模式（GPS 自動檢測釣點）
   state.tripPicking = true;
   state.tripPickingSpot = '';
@@ -3843,8 +3856,7 @@ function editActiveTrip() {
 }
 
 function cancelTripPick() {
-  var back = state.openRecordAfterTrip;
-  state.openRecordAfterTrip = false;
+  state.stayOnTripsAfterStart = false;
   state.tripPicking = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = '';
@@ -3852,23 +3864,8 @@ function cancelTripPick() {
   state.tripPickingCustom = '';
   state.tripPickingMethod = '';
   state.tripPickingBait = '';
-  if (back) { switchView(back); return; }
   renderTripsView();
 }
-function recordFirstFish() {
-  if (tutorialOn()) return;
-  if (state.activeTrip) { goToView('record'); return; }
-  state.openRecordAfterTrip = state.view || 'my';
-  if (state.view !== 'trips') goToView('trips');
-  startTrip().then(function () {
-    if (!state.openRecordAfterTrip || state.tripPicking) return;
-    var back = state.openRecordAfterTrip;
-    state.openRecordAfterTrip = false;
-    if (state.activeTrip) { if (state.view !== 'record') goToView('record'); return; }
-    if (state.view !== back) goToView(back);
-  });
-}
-
 // 進行中行程：快速重新 GPS 定位（不需進 picker）
 async function retripActiveGPS() {
   if (!state.activeTrip) return;
@@ -4184,6 +4181,8 @@ async function confirmStartTrip() {
     accuracy: state.tripPickingAccuracy, notes: ''
   };
   // 清掉 picker 狀態
+  const stayOnTrips = state.stayOnTripsAfterStart;
+  state.stayOnTripsAfterStart = false;
   state.tripPicking = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = ''; state.tripPickingDetectedSpot = ''; state.tripPickingCustom = '';
@@ -4196,12 +4195,11 @@ async function confirmStartTrip() {
   // v141：背景記低開始時嘅環境（唔阻住用戶）
   { const t0 = state.activeTrip, at0 = at;
     tripConditions(t0, at0, 8000).then(snap => dbSaveTripStartConditions(t0.id, snap)); }
-  // 重新載入 trips 並跳到記錄 tab 讓用戶加第一條魚
+  // 重新載入行程，再按開啟行程嘅入口決定留喺行程定去記錄。
   state.trips = await dbLoadTrips();
   renderTripsView();
-  state.openRecordAfterTrip = false;
   resetRecordFields();
-  switchView('record');
+  if (!stayOnTrips) switchView('record');
 }
 
 async function endTrip(skipConfirm) {
@@ -4935,23 +4933,24 @@ function stopBiggestFish() {
 }
 
 function biggestRecordHtml(catchItem) {
-  const weight = weightDisplay(catchItem);
-  const species = catchItem ? escapeHtml(catchItem.species) : '等你釣第一條魚';
-  const details = catchItem
-    ? (catchItem.length ? escapeHtml(catchItem.length) + 'cm · ' : '') + escapeHtml(catchItem.spot)
-      + ' · ' + formatDate(catchItem.date) + ' ' + escapeHtml(catchItem.time || '')
-    : '記錄第一條魚獲，就會顯示喺度';
-  const thumb = catchItem?.photoUrl ? catchThumbHtml(catchItem)
-    : (window.fishIconSvg?.(catchItem?.species || '', 80) || '🐟');
-  const action = catchItem ? '' : '<button type="button" class="btn btn-primary first-catch-cta" onclick="goToView(\'record\')">記錄第一條魚</button>';
+  let body = '<div class="biggest-card-body biggest-card-empty">'
+    + '<button type="button" class="btn btn-primary first-catch-cta" onclick="goToView(\'trips\')">記錄第一條魚</button></div>';
+  if (catchItem) {
+    const weight = weightDisplay(catchItem);
+    const details = (catchItem.length ? escapeHtml(catchItem.length) + 'cm · ' : '') + escapeHtml(catchItem.spot)
+      + ' · ' + formatDate(catchItem.date) + ' ' + escapeHtml(catchItem.time || '');
+    const thumb = catchItem.photoUrl ? catchThumbHtml(catchItem)
+      : (window.fishIconSvg?.(catchItem.species, 80) || '🐟');
+    body = '<div class="biggest-card-body"><div class="biggest-info">'
+      + '<div class="biggest-species">' + escapeHtml(catchItem.species) + '</div>'
+      + '<div class="biggest-weight">' + weight.value + ' <span>' + weight.unit + '</span></div>'
+      + '<div class="biggest-meta">' + details + '</div>'
+      + '</div><div class="catch-fish-icon">' + thumb + '</div></div>';
+  }
   return '<div class="biggest-card">'
     + '<canvas class="biggest-fish' + (FISH_OVER_CARD ? ' biggest-fish-over' : '') + '" aria-hidden="true"></canvas>'
     + '<div class="biggest-card-header"><span class="biggest-badge">我的最重紀錄</span></div>'
-    + '<div class="biggest-card-body"><div class="biggest-info">'
-    + '<div class="biggest-species">' + species + '</div>'
-    + '<div class="biggest-weight">' + (catchItem ? weight.value : '—') + ' <span>' + weight.unit + '</span></div>'
-    + '<div class="biggest-meta">' + details + '</div>' + action
-    + '</div><div class="catch-fish-icon">' + thumb + '</div></div>'
+    + body
     + '<div class="biggest-note">個人紀錄，唔代表排行榜名次</div></div>';
 }
 
@@ -6121,10 +6120,10 @@ function renderLeaderboardView() {
     + '2. 有 GPS 定位，而且喺香港範圍<br>'
     + '3. 日期唔係未來，亦唔早過 ' + lbLib.MAX_AGE_DAYS + ' 日前<br>'
     + '4. 魚種要喺列表內（自訂「其他」魚種唔計）<br>'
-    + '5. 重量王者：要另外上載磅／尺相，每條經管理員審核後先上榜<br>'
+    + '5. 重量王者：要另外上載重量照片，每條經管理員審核後先上榜<br>'
     + '6. 同一張相只計一次<br>'
     + '<b>數量王者 / 品種王者</b>另外要求：魚獲屬於一個行程（喺行程時間內記錄）、兩條相隔最少 1 分鐘；同一行程同一魚種超過 30 條需人手審核。每個榜只顯示頭 10 名。<br>'
-    + '<b>品種王者</b>：每人每個新魚種第一次要管理員睇魚相審核一次（認得出係咩魚就得，唔使磅／尺相），批准後呢個魚種一直計；未批准前只有你自己見到「待審核」。<br>'
+    + '<b>品種王者</b>：每人每個新魚種第一次要管理員睇魚相審核一次（認得出係咩魚就得，唔使重量照片），批准後呢個魚種一直計；未批准前只有你自己見到「待審核」。<br>'
     + '<span style="color:var(--gray-4);">由系統自動判定，唔達標嘅魚獲仍會保存喺「我的魚獲」。排行榜只顯示名稱、魚種、重量同日期，唔會顯示釣點。</span></details>';
 }
 function setLbType(t) { state.lbType = t; renderLeaderboardView(); }
@@ -7023,7 +7022,11 @@ function togglePokedexSpecies(name) {
 /* ===== Navigation ===== */
 function switchView(name) {
   if (name !== 'my') stopBiggestFish();
-  if (name !== 'record') document.getElementById('record-species-sheet')?.close();
+  const entering = state.view !== name;
+  if (name !== 'record') {
+    document.getElementById('record-species-sheet')?.close();
+    document.getElementById('record-trip-dialog').close();
+  }
   if (name !== 'trips' && state.justEndedTripId) { state.justEndedTripId = null; state.tripDetailId = null; }
   state.view = name;
   document.getElementById('app').classList.toggle('record-view', name === 'record');
@@ -7038,20 +7041,20 @@ function switchView(name) {
   const titles = { record:'記錄魚獲', my:'我的魚獲', trips:'釣魚行程', leaderboard:'排行榜', map:'釣點地圖' };
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) {
-    headerTitle.innerHTML = (titles[name] || name) + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v218</span>';
+    headerTitle.innerHTML = (titles[name] || name) + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v219</span>';
   }
   if (name !== 'record') renderActiveTripBanner();
-  renderView(name);
+  renderView(name, entering);
 }
 function goToView(name) { switchView(name); }
-function renderView(name) {
+function renderView(name, entering = false) {
   // v187：未登入（訪客）只可以睇 地圖 tab 入面嘅 潮汐／天氣（本地數據 + Open-Meteo，唔使 Supabase）；其他一律叫佢登入
   if (SB_ENABLED && !state.user) {
     if (name === 'map' && (state.mapTab === 'tide' || state.mapTab === 'weather')) renderMapView();
     else renderGuestLoginPrompt(name);
     return;
   }
-  if (name==='record') renderRecordView();
+  if (name==='record') renderRecordView(entering);
   else if (name==='my') renderMyView();
   else if (name==='trips') {  // Route H
     // 進入 trips view 時若 trips 還沒載過，重新拉
@@ -7146,6 +7149,7 @@ function openPrivacyPolicy(event) {
 }
 
 function renderLoginScreen() {
+  document.getElementById('record-trip-dialog').close();
   if (tutorialOn()) tutorialFinish(false);
   document.getElementById('consent-modal').classList.remove('show');
   const screen = document.getElementById('login-screen');
