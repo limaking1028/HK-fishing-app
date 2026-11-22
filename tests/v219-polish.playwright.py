@@ -170,8 +170,9 @@ def check_trip_dialog(page):
     picker.locator('#trip-start-time').fill('21:44')
     confirm.click()
     page.wait_for_function('state.activeTrip && !state.tripPicking')
-    expect(picker).to_be_visible()
-    assert page.evaluate("state.view === 'trips' && tripWrites.at(-1).started_at === '2026-11-22T13:44:00.000Z'")
+    expect(page.locator('#view-record')).to_be_visible()
+    expect(dialog).to_be_hidden()
+    assert page.evaluate("state.view === 'record' && tripWrites.at(-1).started_at === '2026-11-22T13:44:00.000Z'")
     assert page.evaluate('snapshotAt === Date.parse(tripWrites.at(-1).started_at)')
 
     page.evaluate("""() => {

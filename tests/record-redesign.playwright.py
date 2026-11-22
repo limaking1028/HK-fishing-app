@@ -234,9 +234,6 @@ def run(page, url):
     expect(error).to_be_hidden()
     confirm.click()
     page.clock.run_for(400)
-    expect(page.locator("#view-trips")).to_be_visible()
-    page.get_by_role("button", name="加魚", exact=True).click()
-    page.clock.run_for(400)
     expect(details).to_be_visible()
     assert page.evaluate('savedTrip.started_at') == '2026-11-20T15:42:00.000Z'
     assert page.evaluate('conditionsAt') == int(chosen.timestamp() * 1000)

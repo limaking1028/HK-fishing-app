@@ -3790,7 +3790,6 @@ async function dbFindOpenTrip() {
 
 // 將資料庫入面嘅未結束行程設為「進行中」，並提示用戶先結束佢
 async function adoptOpenTrip(trip, msg) {
-  state.returnToRecordAfterStart = false;
   state.activeTrip = trip;
   state.tripPicking = false; state.editingActiveTrip = false;
   window.tripsLib.saveActiveTrip(trip);
@@ -3807,10 +3806,10 @@ function startTripFromRecord() {
   resetRecordFields();
   clearPhotoInputs();
   goToView('trips');
-  startTrip({ returnToRecord: true });
+  startTrip();
 }
 
-async function startTrip({ returnToRecord = false } = {}) {
+async function startTrip() {
   if (tutorialOn()) { tutorialBeginPicker(); return; }
   if (!sb || !state.user) { toast('請先登入'); return; }
   if (state.activeTrip) { toast('已有進行中嘅行程，請先結束佢'); return; }
@@ -3820,7 +3819,6 @@ async function startTrip({ returnToRecord = false } = {}) {
     await adoptOpenTrip(open.trip, '你有一個未結束嘅行程，已帶你返去。請先結束佢，先可以開新行程');
     return;
   }
-  state.returnToRecordAfterStart = returnToRecord;
   // Route H+: 進入 picker 模式（GPS 自動檢測釣點）
   state.tripPicking = true;
   state.tripPickingSpot = '';
@@ -3856,7 +3854,6 @@ function editActiveTrip() {
 }
 
 function cancelTripPick() {
-  state.returnToRecordAfterStart = false;
   state.tripPicking = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = '';
@@ -4188,8 +4185,6 @@ async function confirmStartTrip() {
     accuracy: state.tripPickingAccuracy, notes: ''
   };
   // 清掉 picker 狀態
-  const returnToRecord = state.returnToRecordAfterStart;
-  state.returnToRecordAfterStart = false;
   state.tripPicking = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = ''; state.tripPickingDetectedSpot = ''; state.tripPickingCustom = '';
@@ -4202,11 +4197,11 @@ async function confirmStartTrip() {
   // v141：背景記低開始時嘅環境（唔阻住用戶）
   { const t0 = state.activeTrip, at0 = at;
     tripConditions(t0, at0, 8000).then(snap => dbSaveTripStartConditions(t0.id, snap)); }
-  // 重新載入行程，再按開啟行程嘅入口決定留喺行程定去記錄。
+  // 重新載入行程，仍然喺行程頁就去記錄第一條魚。
   state.trips = await dbLoadTrips();
   renderTripsView();
   resetRecordFields();
-  if (returnToRecord && state.view === 'trips') goToView('record');
+  if (state.view === 'trips') switchView('record');
 }
 
 async function endTrip(skipConfirm) {
