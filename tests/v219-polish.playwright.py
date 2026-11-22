@@ -1,4 +1,4 @@
-"""離線驗收 v219。設 SHOT_DIR 可輸出三張 390×844 截圖。"""
+"""離線驗收魚卡同行程。設 SHOT_DIR 可輸出兩張 v220 截圖。"""
 import functools
 import http.server
 import os
@@ -19,7 +19,7 @@ def screenshot(page, name):
     if directory := os.environ.get('SHOT_DIR'):
         target = Path(directory)
         target.mkdir(parents=True, exist_ok=True)
-        page.screenshot(path=target / f'v219-{name}-390x844.png', animations='disabled', scale='css')
+        page.screenshot(path=target / f'v220-{name}-390x844.png', animations='disabled', scale='css')
 
 
 def check_fish(page):
@@ -68,7 +68,6 @@ def check_fish(page):
         canvas.style.pointerEvents = '';
       }
     }""")
-    screenshot(page, 'record-card')
 
     page.evaluate("state.catches = []; renderMyView()")
     body = card.locator('.biggest-card-body')
@@ -82,7 +81,6 @@ def check_fish(page):
         && Math.abs((b.top + b.bottom) - (p.top + p.bottom)) < 1;
     }""")
     card.scroll_into_view_if_needed()
-    screenshot(page, 'empty-card')
     button.click()
     assert page.evaluate("state.view === 'trips' && !state.tripPicking && !state.activeTrip && tripChecks === 0")
 
@@ -98,8 +96,12 @@ def check_trip_dialog(page):
       return Math.abs((r.left + r.right) - innerWidth) < 1 &&
         Math.abs((r.top + r.bottom) - innerHeight) < 1;
     }""")
+    start = dialog.get_by_role('button', name='開啟行程')
+    cancel = dialog.get_by_role('button', name='取消')
+    assert start.bounding_box()['x'] + start.bounding_box()['width'] <= cancel.bounding_box()['x']
+    expect(cancel).to_be_focused()
     screenshot(page, 'trip-dialog')
-    dialog.get_by_role('button', name='取消').click()
+    cancel.click()
     assert page.evaluate("state.view === 'record' && !state.tripPicking && !state.activeTrip")
     page.evaluate("renderRecordView(); switchView('record')")
     expect(dialog).to_be_hidden()
@@ -119,22 +121,58 @@ def check_trip_dialog(page):
     page.locator('#proof-preview-container').get_by_role('button', name='換一張').click()
     expect(dialog).to_be_hidden()
 
+    picker = page.locator('#view-trips')
+    confirm = picker.locator('#trip-picker-confirm')
+
     trips.click()
     record.click()
-    dialog.get_by_role('button', name='開啟行程').click()
+    start.click()
+    expect(confirm).to_be_visible()
+    picker.get_by_role('button', name='取消').click()
+    expect(picker.locator('.start-trip-btn')).to_be_visible()
+    assert page.evaluate("state.view === 'trips' && !state.activeTrip && tripWrites.length === 0")
+
+    record.click()
+    page.clock.set_fixed_time('2026-11-22T14:13:05.000Z')
+    start.click()
     expect(dialog).to_be_hidden()
-    expect(page.locator('#trip-picker-confirm')).to_be_visible()
-    assert page.evaluate("state.view === 'trips' && !state.activeTrip && state.catches.length === 0 && tripChecks === 1")
+    expect(confirm).to_be_visible()
+    expect(picker.locator('#trip-start-time')).to_have_value('22:13')
+    assert page.evaluate("state.view === 'trips' && !state.activeTrip && state.catches.length === 0")
     page.locator('#trip-gps-btn').click()
     page.locator('#trip-method-select').select_option('磯釣')
     page.locator('#trip-bait-select').select_option('生蝦')
-    page.locator('#trip-picker-confirm').click()
-    page.wait_for_function('state.activeTrip?.id === "v219-trip" && !state.tripPicking')
-    expect(page.locator('#view-trips')).to_be_visible()
-    assert page.evaluate("state.view === 'trips' && state.catches.length === 0")
-    page.evaluate('addCatchInTrip()')
+    page.clock.set_fixed_time('2026-11-22T14:14:55.000Z')
+    page.evaluate('failTripSave = true')
+    confirm.click()
+    page.wait_for_function('tripWrites.length === 1')
+    expect(picker).to_be_visible()
+    assert page.evaluate("state.view === 'trips' && !state.activeTrip")
+
+    page.evaluate('failTripSave = false')
+    clicked_at = page.evaluate('Date.now()')
+    confirm.click()
     expect(page.locator('#view-record')).to_be_visible()
     expect(dialog).to_be_hidden()
+    expect(page.locator('#atb-timer')).to_have_text('00:00:00')
+    expect(page.locator('#catch-weight')).to_have_value('')
+    expect(page.locator('#record-details-summary')).to_contain_text('磯釣 · 生蝦')
+    assert page.evaluate("state.catches.length === 0 && state.selectedSpecies === null")
+    assert abs(page.evaluate('Date.parse(tripWrites.at(-1).started_at)') - clicked_at) < 2000
+    assert page.evaluate('snapshotAt') == clicked_at
+    screenshot(page, 'record-timer')
+
+    page.evaluate("state.activeTrip = null; tripsLib.stopTimer(); tripsLib.clearActiveTrip()")
+    trips.click()
+    picker.locator('.start-trip-btn').click()
+    expect(confirm).to_be_visible()
+    page.locator('#trip-gps-btn').click()
+    picker.locator('#trip-start-time').fill('21:44')
+    confirm.click()
+    page.wait_for_function('state.activeTrip && !state.tripPicking')
+    expect(picker).to_be_visible()
+    assert page.evaluate("state.view === 'trips' && tripWrites.at(-1).started_at === '2026-11-22T13:44:00.000Z'")
+    assert page.evaluate('snapshotAt === Date.parse(tripWrites.at(-1).started_at)')
 
     page.evaluate("""() => {
       state.activeTrip = null;
@@ -170,9 +208,14 @@ with http.server.ThreadingHTTPServer(
       window.tripChecks = 0;
       dbFindOpenTrip = async () => { tripChecks++; return {trip:null}; };
       dbLoadTrips = async () => [];
-      dbAddTrip = async data => ({id:'v219-trip', ...data});
+      window.tripWrites = [];
+      window.failTripSave = false;
+      dbAddTrip = async data => {
+        tripWrites.push(data);
+        return failTripSave ? null : {id:'v220-trip', ...data};
+      };
       dbSaveTripStartConditions = async () => {};
-      tripConditions = async () => null;
+      tripConditions = async (_, at) => { window.snapshotAt = at; return null; };
       autoDetectSpot = async () => ({type:'local', spot:'西貢公眾碼頭', distance:30});
       getPositionRobust = onSuccess => onSuccess({coords:{latitude:22.381, longitude:114.274, accuracy:12}});
       showApp(); setupGlobalHandlers(); switchView('my');
@@ -181,4 +224,4 @@ with http.server.ThreadingHTTPServer(
     check_trip_dialog(page)
     assert not errors, errors
     browser.close()
-print('PASS v219 魚影大小、顏色同疊放、示範卡、行程彈框、重量照片同上榜條件')
+print('PASS 魚影、示範卡、重量照片、行程彈框、返回記錄、即時計時同補開時間')

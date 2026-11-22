@@ -1442,7 +1442,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v219</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v220</span></div>
     <div class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></div>
   </header>
   <main id="main">
@@ -1476,8 +1476,8 @@ button { touch-action: manipulation; }
   <dialog id="record-trip-dialog" aria-labelledby="record-trip-dialog-title">
     <p id="record-trip-dialog-title">開啟行程記錄將有更多釣魚數據分析</p>
     <form method="dialog" class="modal-btns">
-      <button type="submit" class="btn btn-outline" autofocus>取消</button>
       <button type="button" class="btn btn-primary" onclick="startTripFromRecord()">開啟行程</button>
+      <button type="submit" class="btn btn-outline" autofocus>取消</button>
     </form>
   </dialog>
 
@@ -3790,7 +3790,7 @@ async function dbFindOpenTrip() {
 
 // 將資料庫入面嘅未結束行程設為「進行中」，並提示用戶先結束佢
 async function adoptOpenTrip(trip, msg) {
-  state.stayOnTripsAfterStart = false;
+  state.returnToRecordAfterStart = false;
   state.activeTrip = trip;
   state.tripPicking = false; state.editingActiveTrip = false;
   window.tripsLib.saveActiveTrip(trip);
@@ -3807,10 +3807,10 @@ function startTripFromRecord() {
   resetRecordFields();
   clearPhotoInputs();
   goToView('trips');
-  startTrip({ stayOnTrips: true });
+  startTrip({ returnToRecord: true });
 }
 
-async function startTrip({ stayOnTrips = false } = {}) {
+async function startTrip({ returnToRecord = false } = {}) {
   if (tutorialOn()) { tutorialBeginPicker(); return; }
   if (!sb || !state.user) { toast('請先登入'); return; }
   if (state.activeTrip) { toast('已有進行中嘅行程，請先結束佢'); return; }
@@ -3820,7 +3820,7 @@ async function startTrip({ stayOnTrips = false } = {}) {
     await adoptOpenTrip(open.trip, '你有一個未結束嘅行程，已帶你返去。請先結束佢，先可以開新行程');
     return;
   }
-  state.stayOnTripsAfterStart = stayOnTrips;
+  state.returnToRecordAfterStart = returnToRecord;
   // Route H+: 進入 picker 模式（GPS 自動檢測釣點）
   state.tripPicking = true;
   state.tripPickingSpot = '';
@@ -3831,7 +3831,7 @@ async function startTrip({ stayOnTrips = false } = {}) {
   state.tripPickingLat = null;
   state.tripPickingLng = null;
   state.tripPickingAccuracy = null;
-  state.tripPickingStart = hongKongDateTime();
+  resetTripPickerStart();
   renderTripsView();
 }
 
@@ -3856,7 +3856,7 @@ function editActiveTrip() {
 }
 
 function cancelTripPick() {
-  state.stayOnTripsAfterStart = false;
+  state.returnToRecordAfterStart = false;
   state.tripPicking = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = '';
@@ -3946,26 +3946,33 @@ function gpsDeniedHelp(err) {
     '<br><button type="button" onclick="location.reload()" style="margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid var(--gray-3);background:#fff;font-size:12px;">重新載入</button></div>';
 }
 
-function tripStartTime() {
+function resetTripPickerStart() {
+  state.tripPickingStart = hongKongDateTime();
+  state.tripPickingStartEdited = false;
+}
+
+function tripStartTime(now) {
   const { date, time } = state.tripPickingStart || {};
-  const now = Date.now();
-  const at = hongKongTimestamp(date, time);
+  const at = state.tripPickingStartEdited ? hongKongTimestamp(date, time) : now;
   const error = recordDateError(at, now) || (now - at > TRIP_BACKDATE_MAX_HOURS * 3600000
     ? '最多只可以補開 ' + TRIP_BACKDATE_MAX_HOURS + ' 小時內嘅行程' : '');
   return { at, error };
 }
-function updateTripPickerTime() {
+function updateTripPickerTime(edited = false, now = Date.now()) {
   const date = document.getElementById('trip-start-date');
   if (!date) return;
   const time = document.getElementById('trip-start-time');
   state.tripPickingStart = { date: date.value, time: time.value };
-  date.max = hongKongDateTime().date;
-  const { at, error } = tripStartTime();
+  if (edited) state.tripPickingStartEdited = true;
+  date.max = hongKongDateTime(now).date;
+  const timing = tripStartTime(now);
+  const { at, error } = timing;
   time.setCustomValidity(error);
   document.getElementById('trip-start-error').textContent = error;
   const button = document.getElementById('trip-picker-confirm');
   button.disabled = !!error || !(state.tripPickingDetectedSpot || state.tripPickingSpot);
   renderAstroCard(document.getElementById('trip-astro-info'), at, state.tripPickingLat, state.tripPickingLng);
+  return timing;
 }
 function onTripSpotChange(s) {
   state.tripPickingSpot = s;
@@ -4101,6 +4108,7 @@ function getRecentSpots(limit) {
 
 async function confirmStartTrip() {
   if (tutorialOn()) { tutorialBeginRecord(); return; }
+  const clickedAt = Date.now();
   const spot = state.tripPickingDetectedSpot || state.tripPickingSpot;
   if (!spot) { toast('請先啟用 GPS 自動識別'); return; }
   const custom = (state.tripPickingCustom || '').trim();
@@ -4149,8 +4157,7 @@ async function confirmStartTrip() {
     return;
   }
 
-  updateTripPickerTime();
-  const { at, error: startError } = tripStartTime();
+  const { at, error: startError } = updateTripPickerTime(false, clickedAt) || tripStartTime(clickedAt);
   if (startError) { toast(startError); return; }
   const startedAt = new Date(at).toISOString();
 
@@ -4181,8 +4188,8 @@ async function confirmStartTrip() {
     accuracy: state.tripPickingAccuracy, notes: ''
   };
   // 清掉 picker 狀態
-  const stayOnTrips = state.stayOnTripsAfterStart;
-  state.stayOnTripsAfterStart = false;
+  const returnToRecord = state.returnToRecordAfterStart;
+  state.returnToRecordAfterStart = false;
   state.tripPicking = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = ''; state.tripPickingDetectedSpot = ''; state.tripPickingCustom = '';
@@ -4199,7 +4206,7 @@ async function confirmStartTrip() {
   state.trips = await dbLoadTrips();
   renderTripsView();
   resetRecordFields();
-  if (!stayOnTrips) switchView('record');
+  if (returnToRecord && state.view === 'trips') goToView('record');
 }
 
 async function endTrip(skipConfirm) {
@@ -4313,7 +4320,7 @@ function renderTripsView() {
     // 進入 picker（開始新行程 或 編輯進行中行程）
     // 內嵌 picker（開始 / 編輯都用）— GPS 自動識別釣點
     const isEditing = state.editingActiveTrip;
-    if (!isEditing && !state.tripPickingStart) state.tripPickingStart = hongKongDateTime();
+    if (!isEditing && !state.tripPickingStart) resetTripPickerStart();
     const titleText = isEditing ? '編輯這次行程' : 'GPS 自動識別這次行程';
     const subtitleText = isEditing ? '可重新定位釣點或調整釣法/釣餌' : '點按下方按鈕，無需手動選擇釣點';
     const detectedSpot = state.tripPickingDetectedSpot || (state.tripPickingLat && state.tripPickingSpot ? state.tripPickingSpot : '');
@@ -4333,9 +4340,9 @@ function renderTripsView() {
       + (isEditing
         ? '<div id="trip-tide-preview" style="margin-top:8px;font-size:12px;color:var(--gray-5);"></div>'
         : '<div class="form-row trip-start-row"><div class="form-group"><label class="form-label" for="trip-start-date">日期</label>'
-          + '<input class="form-input" id="trip-start-date" type="date" value="' + state.tripPickingStart.date + '" oninput="updateTripPickerTime()" required></div>'
+          + '<input class="form-input" id="trip-start-date" type="date" value="' + state.tripPickingStart.date + '" oninput="updateTripPickerTime(true)" required></div>'
           + '<div class="form-group"><label class="form-label" for="trip-start-time">時間</label>'
-          + '<input class="form-input" id="trip-start-time" type="time" value="' + state.tripPickingStart.time + '" oninput="updateTripPickerTime()" aria-describedby="trip-start-error" required></div></div>'
+          + '<input class="form-input" id="trip-start-time" type="time" value="' + state.tripPickingStart.time + '" oninput="updateTripPickerTime(true)" aria-describedby="trip-start-error" required></div></div>'
           + '<div id="trip-start-error" class="record-time-error" role="status"></div><div id="trip-astro-info" class="astro-card"></div>')
       // 釣法
       + '<div class="form-group" style="margin-top:12px;"><label class="form-label">釣法</label><select class="form-select" id="trip-method-select" onchange="onTripMethodChange(this.value)"><option value="">不指定</option>'
@@ -4859,7 +4866,7 @@ function maybeAutoTutorial() {
   startTutorial();
 }
 function tutorialBeginPicker() {
-  state.tripPickingStart = hongKongDateTime();
+  resetTripPickerStart();
   if (!tutorialOn()) return;
   state.tripPicking = true;
   state.editingActiveTrip = false;
@@ -7041,7 +7048,7 @@ function switchView(name) {
   const titles = { record:'記錄魚獲', my:'我的魚獲', trips:'釣魚行程', leaderboard:'排行榜', map:'釣點地圖' };
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) {
-    headerTitle.innerHTML = (titles[name] || name) + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v219</span>';
+    headerTitle.innerHTML = (titles[name] || name) + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v220</span>';
   }
   if (name !== 'record') renderActiveTripBanner();
   renderView(name, entering);
