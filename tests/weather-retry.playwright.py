@@ -3,6 +3,7 @@
 # api.open-meteo.com 全部用 mock；supabase.co request 記錄並 abort（唔會掂 prod）。
 import http.server, threading, functools, os, json
 from playwright.sync_api import sync_playwright
+from playwright_sdk import with_local_sdk
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 shots = os.environ.get('SHOT_DIR', '/tmp')
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root))
@@ -25,7 +26,7 @@ def run(p, failset, tag):
             if st['fail'] == 'all': return r.fulfill(status=503, body='{"error":true,"reason":"busy"}', content_type='application/json')
             return r.fulfill(status=200, body=json.dumps([json.loads(OK)] * len(lats)) if len(lats) > 1 else OK, content_type='application/json')
         r.continue_()
-    pg.route('**/*', route)
+    pg.route('**/*', with_local_sdk(route))
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(2500)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(1000)
     n0 = len(sbreq)

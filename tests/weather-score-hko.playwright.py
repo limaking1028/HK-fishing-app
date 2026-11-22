@@ -1,6 +1,7 @@
 # 暴雨卡：390×844 訪客模式，Open-Meteo 全部 mock（supabase.co abort）。鰂魚涌嗰個鐘 hourly 35mm → 「暴雨」；另一站冇 hourly → 照 15 分鐘雨量；舊 cache 格式唔出錯。
 import http.server, threading, functools, os, json
 from playwright.sync_api import sync_playwright
+from playwright_sdk import with_local_sdk
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 shots = os.environ.get('SHOT_DIR', '/tmp')
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root))
@@ -33,7 +34,7 @@ def run(p, mode):
             if mode == 'oldcache': return r.fulfill(status=503, body='{}', content_type='application/json')
             return r.fulfill(status=200, body=body(u), content_type='application/json')
         r.continue_()
-    pg.route('**/*', route)
+    pg.route('**/*', with_local_sdk(route))
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(2500)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(800)
     pg.evaluate("switchMapTab('weather')"); pg.wait_for_selector('.weather-card', timeout=30000); pg.wait_for_timeout(800)

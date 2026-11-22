@@ -2,6 +2,7 @@
 # 測：合併 1 個請求嘅對應、503 重試時間、timeout 重試、全失敗顯示舊資料「更新於」、>24 小時警告、第一次用冇資料嘅錯誤卡、catchStats。
 import http.server, threading, functools, os, json, time
 from playwright.sync_api import sync_playwright
+from playwright_sdk import with_local_sdk
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 shots = os.environ.get('SHOT_DIR', '/tmp')
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root))
@@ -34,7 +35,7 @@ def session(p, plan, saved=None, tag=''):
             if a == 'ok': return r.fulfill(status=200, body=body_for(u), content_type='application/json')
             return r.fulfill(status=a, body='{"error":true,"reason":"The service is overloaded"}', content_type='application/json')
         r.continue_()
-    pg.route('**/*', route)
+    pg.route('**/*', with_local_sdk(route))
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(2500)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(800)
     st['n0'] = len(st['sb']); st['t0'] = time.time()

@@ -2,6 +2,7 @@
 # 所有 supabase.co request 都記錄並 abort（唔會掂 prod）；唔會撳任何提交掣。
 import http.server, threading, functools, os, sys
 from playwright.sync_api import sync_playwright
+from playwright_sdk import with_local_sdk
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 shots = os.environ.get('SHOT_DIR', '/tmp')
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root))
@@ -22,7 +23,7 @@ def run(p, mode):
     def route(r):
         if 'supabase.co' in r.request.url: sbreq.append(r.request.url); return r.abort()
         r.continue_()
-    pg.route('**/*', route)
+    pg.route('**/*', with_local_sdk(route))
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(3000)
     t = f'[{mode}] '
     vis = lambda sel: pg.locator(sel).first.is_visible()
