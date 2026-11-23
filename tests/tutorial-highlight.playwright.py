@@ -117,12 +117,12 @@ def check_lock(pg):
     assert pg.evaluate('window.scrollY > 0')
     pg.evaluate("document.body.style.minHeight = ''; tutorialPaint()")
 
-def check_blocked_uploads(pg, action):
+def check_blocked_uploads(pg):
     choosers = []
     handler = lambda chooser: choosers.append(chooser)
     pg.on('filechooser', handler)
     try:
-        getattr(pg.locator('#view-record button[onclick*="catch-photo-gallery"]'), action)()
+        pg.locator("#catch-gallery-button").dispatch_event("click")
         pg.wait_for_timeout(50)
         assert pg.locator('#tut-card').evaluate("el => el.classList.contains('tut-nudge')")
         assert not choosers and pg.evaluate('state.tutorial.step') == 6
@@ -191,7 +191,7 @@ with sync_playwright() as p:
         pg.evaluate("tutorialTarget().style.transform = ''; tutorialPaint()")
         pg.wait_for_timeout(100)
         photo={'name':'practice.svg','mimeType':'image/svg+xml','buffer':b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="teal"/></svg>'}
-        check_blocked_uploads(pg, action)
+        check_blocked_uploads(pg)
         choose_upload(pg, '#view-record .photo-upload', 'catch-photo', action, photo)
         check_target(pg, 7)
         choose_upload(pg, '#proof-upload', 'catch-proof', action, photo)

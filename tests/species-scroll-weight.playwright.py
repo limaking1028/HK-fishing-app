@@ -26,6 +26,7 @@ def run(p, flow, species):
         pg.wait_for_timeout(600); pg.evaluate("state.formSuccess=true; resetForm()")   # 「記錄下一條」 onclick="resetForm()"
     else:
         pg.evaluate("goToView('record')")
+        pg.locator("#record-trip-dialog button[autofocus]").click()
     pg.wait_for_timeout(800)
     pg.fill('#catch-notes', '測試備註') if pg.locator('#catch-notes').count() else None
     method = pg.evaluate("(document.getElementById('catch-method')||{}).value||null")
