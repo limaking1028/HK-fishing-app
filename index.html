@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港</title>
+  <title>釣港 v221</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -1428,6 +1428,13 @@ button { touch-action: manipulation; }
 }
 .guest-download-actions .share-login-link { margin-top: 10px; }
 
+
+  .lb-promo-card { margin: 0 0 10px; padding: 12px 14px; border-radius: var(--radius); background: #edf6f7; color: #17414c; overflow-wrap: anywhere; }
+  .lb-promo-card.lb-contest { background: #fff4df; color: #603b18; }
+  .lb-promo-card h2 { font-size: 16px; margin: 0 0 4px; }
+  .lb-promo-card p, .lb-promo-card a { font-size: 14px; line-height: 1.5; }
+  .lb-promo-card a { color: inherit; text-decoration: underline; }
+  #leaderboard-promo:not(:empty) { padding: 12px 16px 0; }
 </style>
 
   <!-- Leaflet CSS -->
@@ -1442,7 +1449,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v220</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v221</span></div>
     <div class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></div>
   </header>
   <main id="main">
@@ -6048,6 +6055,97 @@ async function unblockUser(pid) {
 }
 window.openReport = openReport; window.closeReport = closeReport; window.rpKind = rpKind; window.rpReason = rpReason;
 window.sendReport = sendReport; window.blockFromReport = blockFromReport; window.openBlockList = openBlockList; window.unblockUser = unblockUser;
+let leaderboardPromo = null;
+let leaderboardPromoRequest = null;
+let leaderboardContestTimer = null;
+
+function stopLeaderboardContestTimer() {
+  clearInterval(leaderboardContestTimer);
+  leaderboardContestTimer = null;
+}
+
+async function loadLeaderboardPromo() {
+  const user = state.user?.id;
+  if (!user || !sb || leaderboardPromoRequest?.user === user) return;
+  const request = { user };
+  leaderboardPromoRequest = request;
+  try {
+    const [sponsor, contest] = await Promise.all([
+      sb.rpc('get_leaderboard_sponsor'),
+      sb.rpc('get_leaderboard_contest')
+    ]);
+    if (sponsor.error || contest.error) throw sponsor.error || contest.error;
+    if (leaderboardPromoRequest === request) {
+      leaderboardPromo = { user, sponsor: sponsor.data, contest: contest.data };
+    }
+  } catch (error) {
+    console.warn('[leaderboard promo]', error.message || error);
+    if (leaderboardPromoRequest === request) leaderboardPromo = null;
+  } finally {
+    if (leaderboardPromoRequest === request) {
+      leaderboardPromoRequest = null;
+      if (state.view === 'leaderboard') renderLeaderboardPromo();
+    }
+  }
+}
+
+function renderLeaderboardPromo() {
+  stopLeaderboardContestTimer();
+  const slot = document.getElementById('leaderboard-promo');
+  if (!slot) return;
+  let html = '';
+  let startsAt = NaN;
+  if (leaderboardPromo && leaderboardPromo.user === state.user?.id) {
+    const { contest, sponsor } = leaderboardPromo;
+    if (contest?.title && contest.visible !== false) {
+      startsAt = Date.parse(contest.starts_at);
+      const localStart = Number.isFinite(startsAt) ? new Date(startsAt).toLocaleString('zh-HK', {
+        timeZone: 'Asia/Hong_Kong', dateStyle: 'medium', timeStyle: 'short'
+      }) : '';
+      html += '<section class="lb-promo-card lb-contest"><h2>' + escapeHtml(contest.title) + '</h2>'
+        + (contest.subtitle ? '<p>' + escapeHtml(contest.subtitle) + '</p>' : '')
+        + (localStart ? '<p>' + escapeHtml(localStart) + '（香港時間）</p>' : '')
+        + '<p id="lb-contest-countdown">即將開始，敬請期待</p></section>';
+    }
+    if (sponsor?.shop_name) {
+      const name = escapeHtml(sponsor.shop_name);
+      let shop = name;
+      try {
+        if (/^https:\/\//i.test(sponsor.link_url)) {
+          const url = new URL(sponsor.link_url);
+          if (url.protocol === 'https:') {
+            shop = '<a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(url.href) + '">' + name + '</a>';
+          }
+        }
+      } catch (error) { /* 網址無效時只顯示店名 */ }
+      html += '<section class="lb-promo-card lb-sponsor"><h2>' + shop + '</h2>'
+        + (sponsor.address ? '<p>' + escapeHtml(sponsor.address) + '</p>' : '')
+        + (sponsor.prize ? '<p>贊助獎品：' + escapeHtml(sponsor.prize) + '</p>' : '') + '</section>';
+    } else if (sponsor === null) {
+      html += '<section class="lb-promo-card lb-sponsor"><h2>招募贊助商</h2>'
+        + '<p>歡迎釣具店合作，獎品可顯示喺全港排行榜。</p>'
+        + '<a href="https://wa.me/85251789279" target="_blank" rel="noopener noreferrer">用 WhatsApp 聯絡</a></section>';
+    }
+  }
+  slot.innerHTML = html;
+  if (!Number.isFinite(startsAt)) return;
+  const countdown = slot.querySelector('#lb-contest-countdown');
+  const tick = () => {
+    const remaining = Math.ceil((startsAt - Date.now()) / 1000);
+    if (remaining <= 0) {
+      countdown.textContent = '已經開始';
+      stopLeaderboardContestTimer();
+      return;
+    }
+    const days = Math.floor(remaining / 86400);
+    const hours = Math.floor(remaining / 3600) % 24;
+    const minutes = Math.floor(remaining / 60) % 60;
+    countdown.textContent = '仲有 ' + days + ' 日 ' + hours + ' 小時 ' + minutes + ' 分鐘 ' + remaining % 60 + ' 秒';
+  };
+  leaderboardContestTimer = setInterval(tick, 1000);
+  tick();
+}
+
 function renderLeaderboardView() {
   const view = document.getElementById('view-leaderboard');
   let lbData = [], loading = false, offlineNote = '';
@@ -6111,7 +6209,7 @@ function renderLeaderboardView() {
       }
     });
   }
-  view.innerHTML = '<div class="lb-tabs"><button class="lb-tab '+(state.lbType==='biggest'?'active':'')+'" onclick="setLbType(\'biggest\')">重量王者</button><button class="lb-tab '+(state.lbType==='quantity'?'active':'')+'" onclick="setLbType(\'quantity\')">數量王者</button><button class="lb-tab '+(state.lbType==='species'?'active':'')+'" onclick="setLbType(\'species\')">品種王者</button></div>'
+  view.innerHTML = '<div id="leaderboard-promo"></div><div class="lb-tabs"><button class="lb-tab '+(state.lbType==='biggest'?'active':'')+'" onclick="setLbType(\'biggest\')">重量王者</button><button class="lb-tab '+(state.lbType==='quantity'?'active':'')+'" onclick="setLbType(\'quantity\')">數量王者</button><button class="lb-tab '+(state.lbType==='species'?'active':'')+'" onclick="setLbType(\'species\')">品種王者</button></div>'
     + '<div class="lb-period-row"><button class="lb-period '+(state.lbPeriod==='all'?'active':'')+'" onclick="setLbPeriod(\'all\')">全部</button><button class="lb-period '+(state.lbPeriod==='year'?'active':'')+'" onclick="setLbPeriod(\'year\')">年度</button><button class="lb-period '+(state.lbPeriod==='quarter'?'active':'')+'" onclick="setLbPeriod(\'quarter\')">季度</button><button class="lb-period '+(state.lbPeriod==='month'?'active':'')+'" onclick="setLbPeriod(\'month\')">月度</button></div>'
     + '<div class="lb-period-row" style="align-items:center;"><span style="font-size:12px;color:var(--gray-4);flex-shrink:0;">單位</span>'+weightLib.UNITS.map(u => '<button class="lb-period '+(state.lbUnit===u?'active':'')+'" onclick="setLbUnit(\''+u+'\')">'+weightLib.NAMES[u]+'</button>').join('')+'</div>'
     + (useServer ? myRankHtml(state.lbType, state.lbPeriod) : '')
@@ -6127,6 +6225,7 @@ function renderLeaderboardView() {
     + '<b>數量王者 / 品種王者</b>另外要求：魚獲屬於一個行程（喺行程時間內記錄）、兩條相隔最少 1 分鐘；同一行程同一魚種超過 30 條需人手審核。每個榜只顯示頭 10 名。<br>'
     + '<b>品種王者</b>：每人每個新魚種第一次要管理員睇魚相審核一次（認得出係咩魚就得，唔使重量照片），批准後呢個魚種一直計；未批准前只有你自己見到「待審核」。<br>'
     + '<span style="color:var(--gray-4);">由系統自動判定，唔達標嘅魚獲仍會保存喺「我的魚獲」。排行榜只顯示名稱、魚種、重量同日期，唔會顯示釣點。</span></details>';
+  renderLeaderboardPromo();
 }
 function setLbType(t) { state.lbType = t; renderLeaderboardView(); }
 function setLbPeriod(p) { state.lbPeriod = p; renderLeaderboardView(); }
@@ -7023,6 +7122,7 @@ function togglePokedexSpecies(name) {
 
 /* ===== Navigation ===== */
 function switchView(name) {
+  if (name !== 'leaderboard') stopLeaderboardContestTimer();
   if (name !== 'my') stopBiggestFish();
   const entering = state.view !== name;
   if (name !== 'record') {
@@ -7043,7 +7143,7 @@ function switchView(name) {
   const titles = { record:'記錄魚獲', my:'我的魚獲', trips:'釣魚行程', leaderboard:'排行榜', map:'釣點地圖' };
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) {
-    headerTitle.innerHTML = (titles[name] || name) + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v220</span>';
+    headerTitle.innerHTML = (titles[name] || name) + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v221</span>';
   }
   if (name !== 'record') renderActiveTripBanner();
   renderView(name, entering);
@@ -7064,12 +7164,17 @@ function renderView(name, entering = false) {
       dbLoadTrips().then(trips => { state.trips = trips; renderTripsView(); });
     } else renderTripsView();
   }
-  else if (name==='leaderboard') { state.lbServerFailed = false; renderLeaderboardView(); }
+  else if (name==='leaderboard') {
+    state.lbServerFailed = false;
+    renderLeaderboardView();
+    loadLeaderboardPromo();
+  }
   else if (name==='map') renderMapView();
 }
 function renderAll() { renderView(state.view); }
 /* v187：訪客模式 */
 function renderGuestLoginPrompt(name) {
+  if (name === 'leaderboard') stopLeaderboardContestTimer();
   const view = document.getElementById('view-' + name);
   if (!view) return;
   if (name === 'my') stopBiggestFish();
@@ -7151,6 +7256,9 @@ function openPrivacyPolicy(event) {
 }
 
 function renderLoginScreen() {
+  stopLeaderboardContestTimer();
+  leaderboardPromo = null;
+  leaderboardPromoRequest = null;
   document.getElementById('record-trip-dialog').close();
   if (tutorialOn()) tutorialFinish(false);
   document.getElementById('consent-modal').classList.remove('show');
