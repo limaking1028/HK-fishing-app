@@ -1430,6 +1430,9 @@ button { touch-action: manipulation; }
 
 
   .lb-promo-card { margin: 0 0 10px; padding: 12px 14px; border-radius: var(--radius); background: #edf6f7; color: #17414c; overflow-wrap: anywhere; }
+  .lb-sponsor-with-prize { display: flex; align-items: flex-start; gap: 12px; }
+  .lb-sponsor-copy { flex: 1; min-width: 0; }
+  .lb-sponsor-image { flex: none; width: 104px; height: 104px; max-width: 40%; object-fit: cover; border-radius: 10px; }
   .lb-promo-card.lb-contest { background: #fff4df; color: #603b18; }
   .lb-promo-card h2 { font-size: 16px; margin: 0 0 4px; }
   .lb-promo-card p, .lb-promo-card a { font-size: 14px; line-height: 1.5; }
@@ -6118,9 +6121,13 @@ function renderLeaderboardPromo() {
           }
         }
       } catch (error) { /* 網址無效時只顯示店名 */ }
-      html += '<section class="lb-promo-card lb-sponsor"><h2>' + shop + '</h2>'
-        + (sponsor.address ? '<p>' + escapeHtml(sponsor.address) + '</p>' : '')
-        + (sponsor.prize ? '<p>贊助獎品：' + escapeHtml(sponsor.prize) + '</p>' : '') + '</section>';
+      const address = (sponsor.address || '').trim();
+      const imageUrl = /^https:\/\//.test(sponsor.prize_image_url || '') ? escapeHtml(sponsor.prize_image_url) : '';
+      html += '<section class="lb-promo-card lb-sponsor lb-sponsor-with-prize"><div class="lb-sponsor-copy"><h2>' + shop + '</h2>'
+        + (address ? '<p>' + (/^地址[：:]/.test(address) ? '' : '地址：') + escapeHtml(address) + '</p>' : '')
+        + (sponsor.prize ? '<p>贊助獎品：' + escapeHtml(sponsor.prize) + '</p>' : '') + '</div>'
+        + (imageUrl ? '<img class="lb-sponsor-image" src="' + imageUrl + '" data-zoom="' + imageUrl
+          + '" alt="贊助獎品相片" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</section>';
     } else if (sponsor === null) {
       html += '<section class="lb-promo-card lb-sponsor"><h2>招募贊助商</h2>'
         + '<p>歡迎釣具店合作，獎品可顯示喺全港排行榜。</p>'
