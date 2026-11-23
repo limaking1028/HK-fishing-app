@@ -111,7 +111,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     }""")
     expect(countdown).to_have_text('即將開始，敬請期待')
     screenshot(page, 'contest-no-date')
-    expect(sponsor.get_by_role('link')).to_have_attribute('href', 'https://wa.me/85251789279')
+    contact = sponsor.get_by_role('link', name='私訊釣港 FB 專頁')
+    expect(contact).to_have_attribute('href', 'https://m.me/61595029872121')
+    expect(contact).to_have_attribute('target', '_blank')
+    expect(contact).to_have_attribute('rel', 'noopener noreferrer')
+    expect(page.locator('body')).not_to_contain_text('51789279')
     page.evaluate("promoResults.get_leaderboard_contest.data.visible = false; loadLeaderboardPromo()")
     expect(contest).to_have_count(0)
     page.evaluate("""() => {
