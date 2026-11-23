@@ -1,15 +1,19 @@
 """全港排行榜宣傳離線驗收。設 SHOT_DIR 可輸出 390×844 截圖。"""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 import os
 from pathlib import Path
 from threading import Thread
 
+from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIZE = 'https://images.example.org/prize.webp'
+PORTRAIT_PRIZE = 'https://images.example.org/portrait-prize.png'
+PRIZE_FILE = ROOT / 'photos/黑鱲.webp'
 MISSING_PRIZE = 'https://images.example.org/missing.webp'
 
 
@@ -25,17 +29,41 @@ def screenshot(page, name):
         page.screenshot(path=target / f'{name}-390x844.png', animations='disabled', scale='css')
 
 
+def check_prize_layout(page, sponsor, url, orientation):
+    photo = sponsor.locator('.lb-sponsor-image')
+    expect(photo).to_have_attribute('src', url)
+    expect(photo).to_be_visible()
+    page.wait_for_function("document.querySelector('.lb-sponsor-image')?.naturalWidth > 0")
+    natural_width, natural_height = photo.evaluate('img => [img.naturalWidth, img.naturalHeight]')
+    original_ratio = natural_width / natural_height
+    assert (original_ratio > 1 if orientation == 'landscape' else original_ratio < 1)
+    box = photo.bounding_box()
+    text = sponsor.locator('.lb-sponsor-copy').bounding_box()
+    assert abs(box['width'] / box['height'] / original_ratio - 1) <= 0.02
+    assert box['width'] <= 130 and box['height'] <= 104
+    assert box['x'] >= text['x'] + text['width']
+    assert abs(box['y'] + box['height'] / 2 - text['y'] - text['height'] / 2) <= 1
+    assert sponsor.evaluate('el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= 390')
+    assert page.evaluate('document.documentElement.scrollWidth <= 390')
+
+
 with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as server, sync_playwright() as p:
     Thread(target=server.serve_forever, daemon=True).start()
     origin = f'http://127.0.0.1:{server.server_port}'
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                             timezone_id='America/New_York', locale='zh-HK', service_workers='block')
+    portrait = BytesIO()
+    with Image.open(PRIZE_FILE) as prize:
+        prize.transpose(Image.Transpose.ROTATE_90).save(portrait, format='PNG')
+
     def offline(route):
         if route.request.url.startswith(origin + '/'):
             return route.continue_()
         if route.request.url == PRIZE:
-            return route.fulfill(path=ROOT / 'photos/黑鱲.webp', content_type='image/webp')
+            return route.fulfill(path=PRIZE_FILE, content_type='image/webp')
+        if route.request.url == PORTRAIT_PRIZE:
+            return route.fulfill(body=portrait.getvalue(), content_type='image/png')
         if route.request.url == MISSING_PRIZE:
             return route.fulfill(status=404, body='')
         return route.abort()
@@ -144,17 +172,19 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
       promoResults.get_leaderboard_sponsor.data.address = '地址：香港仔海旁道 18 號';
       loadLeaderboardPromo();
     }""", PRIZE)
-    expect(photo).to_be_visible()
-    page.wait_for_function("document.querySelector('.lb-sponsor-image')?.naturalWidth > 0")
-    assert photo.bounding_box()['x'] > sponsor.locator('.lb-sponsor-copy').bounding_box()['x']
-    assert photo.bounding_box()['width'] == 104
-    assert sponsor.evaluate('el => el.scrollWidth === el.clientWidth')
+    check_prize_layout(page, sponsor, PRIZE, 'landscape')
     assert sponsor.inner_text().count('地址：') == 1
     screenshot(page, 'sponsor-image')
     photo.click()
     expect(page.locator('#photo-zoom img')).to_have_attribute('src', PRIZE)
     page.keyboard.press('Escape')
     expect(page.locator('#photo-zoom')).to_be_hidden()
+
+    page.evaluate("""url => {
+      promoResults.get_leaderboard_sponsor.data.prize_image_url = url;
+      loadLeaderboardPromo();
+    }""", PORTRAIT_PRIZE)
+    check_prize_layout(page, sponsor, PORTRAIT_PRIZE, 'portrait')
 
     with page.expect_response(MISSING_PRIZE) as missing:
         page.evaluate("""url => {
