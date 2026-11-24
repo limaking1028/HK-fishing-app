@@ -69,39 +69,80 @@ def check_fish(page):
     expect(log.locator('.stat-card')).to_have_count(4)
     sprite = log.locator('canvas')
     expect(sprite).to_have_count(1)
-    assert sprite.evaluate("""c => getComputedStyle(c).pointerEvents === 'none'
-      && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(value => value > 0)""")
-    expect(sprite).to_have_css('animation-play-state', 'running')
+    expect(sprite).to_have_css('pointer-events', 'none')
+    assert log.evaluate("el => getComputedStyle(el).rowGap === '12px'")
+    assert sprite.evaluate("""c => new Promise(resolve => {
+      const blank = c.toDataURL();
+      setTimeout(() => resolve(c.toDataURL() !== blank), 200);
+    })""")
     capture(page, 'catch-log')
     page.locator('.nav-item[data-view=map]').click()
-    expect(sprite).to_have_css('animation-play-state', 'paused')
+    assert page.evaluate('statsFish === null && biggestFish === null')
 
     page.locator('.nav-item[data-view=my]').click()
     page.get_by_role('button', name='我的統計').click()
-    stats = page.locator('.ms-wrap')
-    expect(stats.locator('canvas')).to_have_count(2)
-    expect(stats.locator('.ms-card').first).to_be_visible()
-    swimmer = stats.locator('.stats-fish').first
-    expect(swimmer).to_have_css('animation-play-state', 'running')
+    stats = page.locator('.ms-fish-area')
+    expect(stats.locator('canvas')).to_have_count(1)
+    expect(stats.locator('.ms-card')).to_have_count(2)
+    expect(stats.locator('.ms-card').last).to_contain_text('每月魚獲')
+    page.wait_for_function("""() => {
+      const c = document.querySelector('.ms-fish-area canvas');
+      return c.width > 0 && c.height > 0 &&
+        c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(value => value > 0);
+    }""")
     capture(page, 'my-stats')
     page.emulate_media(reduced_motion='reduce')
-    expect(swimmer).to_have_css('animation-play-state', 'paused')
+    assert_canvas_still(stats.locator('canvas'))
     page.emulate_media(reduced_motion='no-preference')
     page.evaluate("""() => {
       Object.defineProperty(document, 'hidden', {configurable:true, value:true});
       document.dispatchEvent(new Event('visibilitychange'));
     }""")
-    expect(swimmer).to_have_css('animation-play-state', 'paused')
+    assert_canvas_still(stats.locator('canvas'))
     page.evaluate("""() => {
       delete document.hidden;
       document.dispatchEvent(new Event('visibilitychange'));
     }""")
-    expect(swimmer).to_have_css('animation-play-state', 'running')
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
     page.get_by_role('button', name='近 90 日').click()
-    expect(stats.locator('canvas')).to_have_count(2)
     page.get_by_role('button', name='魚種圖鑑').click()
     expect(page.locator('#view-my .stats-fish')).to_have_count(0)
+    assert page.evaluate('statsFish === null')
+
+
+def assert_canvas_still(canvas):
+    assert canvas.evaluate("""async c => {
+      await new Promise(resolve => setTimeout(resolve, 70));
+      const pixels = c.toDataURL();
+      await new Promise(resolve => setTimeout(resolve, 150));
+      return pixels === c.toDataURL();
+    }""")
+
+
+def check_record_hero(page):
+    page.locator('.nav-item[data-view=record]').click()
+    page.locator('#record-trip-dialog').get_by_role('button', name='取消').click()
+    hero = page.locator('.record-hero')
+    form = page.locator('.record-form-card')
+
+    def check():
+        expect(hero.get_by_role('heading', name='記錄新魚獲')).to_be_in_viewport()
+        assert hero.locator('img').evaluate("""img => img.complete && img.naturalWidth &&
+          Math.abs(img.clientHeight - img.clientWidth * img.naturalHeight / img.naturalWidth) <= 1""")
+        box = hero.bounding_box()
+        assert box['y'] + box['height'] > form.bounding_box()['y']
+        expect(page.locator('#species-selector')).to_be_in_viewport()
+
+    check()
+    capture(page, 'record-no-trip')
+    page.evaluate("""() => {
+      state.activeTrip = {id:'active-fixture', spot:'西貢公眾碼頭', startedAt:new Date().toISOString()};
+      renderRecordView();
+      renderActiveTripBanner();
+    }""")
+    expect(page.locator('.record-hero.with-trip')).to_be_visible()
+    check()
+    capture(page, 'record-with-trip')
 
 
 with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as server, sync_playwright() as p:
@@ -135,6 +176,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
             page.locator('.start-trip-btn').click()
             expect(page.locator('#trip-gps-btn')).to_be_visible()
             assert page.evaluate('tripChecks === 1 && !state.activeTrip')
+            page.evaluate('cancelTripPick()')
+        if width in (375, 390):
+            check_record_hero(page)
         page.close()
     browser.close()
 

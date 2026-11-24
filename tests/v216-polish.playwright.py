@@ -305,7 +305,7 @@ def check_trip_and_tide(page):
     hero = page.locator('#view-record .record-hero.with-trip')
     expect(hero).to_be_visible()
     expect(hero).to_have_css('position', 'relative')
-    expect(hero.locator('h2')).to_have_css('bottom', '34px')
+    expect(hero.locator('h2')).to_have_css('top', '28px')
     assert abs(card.bounding_box()['y'] - (header.bounding_box()['y'] + header.bounding_box()['height'])) < 1
     capture(page, 'active-short-spot')
     settings = header.locator('.header-settings')

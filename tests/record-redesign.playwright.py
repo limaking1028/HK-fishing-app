@@ -46,7 +46,8 @@ def check_species(page):
     sheet_cards = sheet.locator('.sp-card:not(.custom-species)')
     expect(hero.locator('img')).to_have_js_property('complete', True)
     assert hero.locator('img').evaluate('img => img.naturalWidth') > 0
-    assert hero.evaluate('el => el.offsetHeight') == 150
+    assert hero.locator('img').evaluate("""img =>
+        Math.abs(img.height - img.width * img.naturalHeight / img.naturalWidth) <= 1""")
     expect(cards).to_have_count(8)
     assert cards.evaluate_all('nodes => new Set(nodes.slice(0, 4).map(node => node.offsetTop)).size') == 1
     assert cards.nth(4).evaluate('node => node.offsetTop') > cards.first.evaluate('node => node.offsetTop')
@@ -54,7 +55,8 @@ def check_species(page):
     expect(all_button).to_be_visible()
     shot(page, 'r2-default-390')
     page.set_viewport_size({'width': 375, 'height': 667})
-    assert hero.evaluate('el => el.offsetHeight') == 124
+    assert hero.locator('img').evaluate("""img =>
+        Math.abs(img.height - img.width * img.naturalHeight / img.naturalWidth) <= 1""")
     shot(page, 'r2-default-375')
     page.set_viewport_size({'width': 390, 'height': 844})
 
