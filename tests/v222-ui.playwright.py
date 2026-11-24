@@ -78,7 +78,7 @@ def check_fish(page):
     expect(sprite).to_have_count(1)
     assert sprite.evaluate('canvas => canvas.fishOptions.scale === 1.5')
     assert log.locator('.stat-card').evaluate_all("""cards => cards.every(card =>
-      getComputedStyle(card).backgroundImage.includes('rgba(255, 255, 255, 0.6)') &&
+      getComputedStyle(card).backgroundImage.includes('rgba(255, 255, 255, 0.24)') &&
       getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)')""")
     expect(sprite).to_have_css('pointer-events', 'none')
     assert log.evaluate("el => getComputedStyle(el).rowGap === '12px'")
@@ -96,7 +96,12 @@ def check_fish(page):
     page.get_by_role('button', name='我的統計').click()
     stats = page.locator('.ms-fish-area')
     expect(stats.locator('canvas')).to_have_count(1)
-    assert stats.locator('canvas').evaluate('c => c.fishOptions.solid && String(c.fishOptions.shapes) === "5,6"')
+    assert stats.locator('canvas').evaluate("""c => !c.fishOptions.solid &&
+      c.fishOptions.speed === 0.5 && String(c.fishOptions.shapes) === '5,6'""")
+    kpis = stats.locator('.ms-kpi')
+    expect(kpis).to_have_count(4)
+    assert kpis.evaluate_all("""cards => cards.every(card =>
+      getComputedStyle(card).backgroundColor === 'rgba(230, 248, 249, 0.14)')""")
     expect(stats.locator('.ms-card')).to_have_count(2)
     expect(stats.locator('.ms-card').last).to_contain_text('每月魚獲')
     page.wait_for_function("""() => {
@@ -106,7 +111,7 @@ def check_fish(page):
     }""")
     if SHOTS:
         # Capture during the pass where both sharks are visible through the cards.
-        page.clock.run_for(600)
+        page.clock.run_for(1200)
     capture(page, 'my-stats')
     page.emulate_media(reduced_motion='reduce')
     assert_canvas_still(stats.locator('canvas'))
@@ -151,7 +156,7 @@ def check_record_hero(page):
           const grid = card.querySelector('#species-selector > .sp-grid');
           const style = getComputedStyle(card);
           const edge = parseFloat(style.getPropertyValue('--record-glass-end'));
-          return style.backgroundImage.includes('rgba(255, 255, 255, 0.62)') &&
+          return style.backgroundImage.includes('rgba(255, 255, 255, 0.3)') &&
             style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
             Math.abs(edge - (grid.getBoundingClientRect().top - card.getBoundingClientRect().top)) < 1;
         }""")
