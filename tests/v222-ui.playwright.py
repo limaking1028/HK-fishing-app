@@ -64,11 +64,22 @@ def check_trip_home(page):
 
 
 def check_fish(page):
+    page.evaluate("""() => {
+      const original = window.initPixelFish;
+      window.initPixelFish = (canvas, options) => {
+        if (canvas.matches('.stats-fish')) canvas.fishOptions = options;
+        return original(canvas, options);
+      };
+    }""")
     page.locator('.nav-item[data-view=my]').click()
     log = page.locator('#view-my .stats-row')
     expect(log.locator('.stat-card')).to_have_count(4)
     sprite = log.locator('canvas')
     expect(sprite).to_have_count(1)
+    assert sprite.evaluate('canvas => canvas.fishOptions.scale === 1.5')
+    assert log.locator('.stat-card').evaluate_all("""cards => cards.every(card =>
+      getComputedStyle(card).backgroundImage.includes('rgba(255, 255, 255, 0.6)') &&
+      getComputedStyle(card).backgroundColor === 'rgba(0, 0, 0, 0)')""")
     expect(sprite).to_have_css('pointer-events', 'none')
     assert log.evaluate("el => getComputedStyle(el).rowGap === '12px'")
     assert sprite.evaluate("""c => new Promise(resolve => {
@@ -80,9 +91,12 @@ def check_fish(page):
     assert page.evaluate('statsFish === null && biggestFish === null')
 
     page.locator('.nav-item[data-view=my]').click()
+    if SHOTS:
+        page.clock.install()
     page.get_by_role('button', name='我的統計').click()
     stats = page.locator('.ms-fish-area')
     expect(stats.locator('canvas')).to_have_count(1)
+    assert stats.locator('canvas').evaluate('c => c.fishOptions.solid && String(c.fishOptions.shapes) === "5,6"')
     expect(stats.locator('.ms-card')).to_have_count(2)
     expect(stats.locator('.ms-card').last).to_contain_text('每月魚獲')
     page.wait_for_function("""() => {
@@ -90,6 +104,9 @@ def check_fish(page):
       return c.width > 0 && c.height > 0 &&
         c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(value => value > 0);
     }""")
+    if SHOTS:
+        # Capture during the pass where both sharks are visible through the cards.
+        page.clock.run_for(600)
     capture(page, 'my-stats')
     page.emulate_media(reduced_motion='reduce')
     assert_canvas_still(stats.locator('canvas'))
@@ -129,6 +146,15 @@ def check_record_hero(page):
         expect(hero.get_by_role('heading', name='記錄新魚獲')).to_be_in_viewport()
         assert hero.locator('img').evaluate("""img => img.complete && img.naturalWidth &&
           Math.abs(img.clientHeight - img.clientWidth * img.naturalHeight / img.naturalWidth) <= 1""")
+        page.wait_for_function("""() => {
+          const card = document.querySelector('.record-form-card');
+          const grid = card.querySelector('#species-selector > .sp-grid');
+          const style = getComputedStyle(card);
+          const edge = parseFloat(style.getPropertyValue('--record-glass-end'));
+          return style.backgroundImage.includes('rgba(255, 255, 255, 0.62)') &&
+            style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+            Math.abs(edge - (grid.getBoundingClientRect().top - card.getBoundingClientRect().top)) < 1;
+        }""")
         box = hero.bounding_box()
         assert box['y'] + box['height'] > form.bounding_box()['y']
         expect(page.locator('#species-selector')).to_be_in_viewport()
