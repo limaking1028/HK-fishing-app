@@ -1,4 +1,4 @@
-"""全港排行榜宣傳離線驗收。設 SHOT_DIR 可輸出 390×844 截圖。"""
+"""全港排行榜宣傳離線驗收。設 SHOT_DIR 可輸出 375×844 截圖。"""
 from datetime import datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -27,7 +27,12 @@ def screenshot(page, name):
     if directory := os.environ.get('SHOT_DIR'):
         target = Path(directory)
         target.mkdir(parents=True, exist_ok=True)
-        page.screenshot(path=target / f'{name}-390x844.png', animations='disabled', scale='css')
+        viewport = page.viewport_size
+        page.set_viewport_size({'width': 375, 'height': 844})
+        try:
+            page.screenshot(path=target / f'{name}-375x844.png', animations='disabled', scale='css')
+        finally:
+            page.set_viewport_size(viewport)
 
 
 def check_prize_layout(page, sponsor, url, orientation):
@@ -106,7 +111,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
         shop_name:'維港釣具', address:'香港仔海旁道 18 號', prize:'釣具禮券', link_url:'https://example.org/shop'
       }};
       promoResults.get_leaderboard_contest = {data:{
-        title:'釣港首次釣魚比賽即將開始', subtitle:'全港釣友一齊參加',
+        title:'釣港冬季釣魚比賽', subtitle:'全港釣友一齊參加',
         starts_at:new Date(Date.now() + 90061000).toISOString(), visible:true
       }};
       switchView('leaderboard');
@@ -115,7 +120,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     sponsor = cards.locator('.lb-sponsor')
     countdown = sponsor.locator('#lb-contest-countdown')
     expect(page.locator('.lb-list')).to_be_visible()
-    expect(sponsor).to_contain_text('11月比賽 · 即將開始')
+    expect(sponsor).to_contain_text('釣港冬季釣魚比賽 · 即將開始')
+    expect(sponsor).to_contain_text('全港釣友一齊參加')
+    start = page.evaluate("""() => new Date('2026-11-26T09:01:01+08:00')
+      .toLocaleString('zh-HK', {timeZone:'Asia/Hong_Kong', dateStyle:'medium', timeStyle:'short'})""")
+    expect(sponsor.get_by_text(start + '（香港時間）', exact=True)).to_be_visible()
     expect(cards.locator('.lb-contest')).to_have_count(0)
     expect(countdown).to_contain_text('仲有 1 日 1 小時 1 分鐘')
     expect(sponsor).to_contain_text('香港仔海旁道 18 號')
@@ -138,7 +147,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
       promoResults.get_leaderboard_contest.data.starts_at = new Date(Date.now() - 1000).toISOString();
       loadLeaderboardPromo();
     }""")
-    expect(sponsor).to_contain_text('11月比賽 · 仲有 6 日')
+    expect(sponsor).to_contain_text('釣港冬季釣魚比賽 · 仲有 6 日')
+    expect(sponsor).not_to_contain_text('（香港時間）')
+    screenshot(page, 'contest-title')
+    page.get_by_role('button', name='上一月').click()
+    expect(cards).to_have_text('10月比賽已結束')
+    page.get_by_role('button', name='下一月').click()
+    expect(sponsor).to_contain_text('釣港冬季釣魚比賽')
     expect(countdown).to_have_count(0)
     assert page.evaluate('contestTimers.size === 0')
 
@@ -148,13 +163,27 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
       loadLeaderboardPromo();
     }""")
     expect(countdown).to_have_count(0)
-    screenshot(page, 'contest-no-date')
+    expect(sponsor).to_contain_text('釣港冬季釣魚比賽 · 仲有 6 日')
+    expect(sponsor).to_contain_text('招募贊助商')
+    page.evaluate("delete promoResults.get_leaderboard_contest.data.title; loadLeaderboardPromo()")
+    expect(sponsor).to_contain_text('11月比賽 · 仲有 6 日')
+    screenshot(page, 'contest-no-title')
     contact = sponsor.get_by_role('link', name='私訊釣港 FB 專頁')
     expect(contact).to_have_attribute('href', 'https://m.me/61595029872121')
     expect(contact).to_have_attribute('target', '_blank')
     expect(contact).to_have_attribute('rel', 'noopener noreferrer')
     expect(page.locator('body')).not_to_contain_text('51789279')
+    page.evaluate("""() => {
+      Object.assign(promoResults.get_leaderboard_contest.data, {
+        title:'釣港 <em>冬季</em> 比賽', subtitle:'<strong>全港釣友</strong>'
+      });
+      loadLeaderboardPromo();
+    }""")
+    expect(sponsor.get_by_role('heading', level=2)).to_have_text('釣港 <em>冬季</em> 比賽 · 仲有 6 日')
+    expect(sponsor).to_contain_text('<strong>全港釣友</strong>')
     page.evaluate("promoResults.get_leaderboard_contest.data.visible = false; loadLeaderboardPromo()")
+    expect(sponsor.get_by_role('heading', level=2)).to_have_text('11月比賽 · 仲有 6 日')
+    expect(sponsor).not_to_contain_text('全港釣友')
     expect(countdown).to_have_count(0)
     page.evaluate("""() => {
       promoResults.get_leaderboard_sponsor = {data:{shop_name:'維港釣具', address:'香港仔海旁道 18 號',
