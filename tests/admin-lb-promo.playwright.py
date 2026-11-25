@@ -1,6 +1,7 @@
 """後台排行榜宣傳離線驗收。"""
 from functools import partial
 import base64
+import os
 import re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -9,6 +10,7 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+SCREENSHOTS = os.environ.get('ADMIN_LBPROMO_SCREENSHOTS')
 SDK = """
 window.promoWrites = [];
 window.prizeUploads = [];
@@ -67,7 +69,27 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     page.route('**/*', offline)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto(origin + '/admin.html#lbpromo')
+    submenu = page.locator('#snav')
+    promo_link = submenu.get_by_role('link', name='排行榜宣傳', exact=True)
+    promo_heading = page.locator('main').get_by_role('heading', name='排行榜宣傳', exact=True)
+    growth_links = submenu.locator('.ng:text-is("增長") + a + a')
+
+    for width, height in [(1280, 900), (375, 812)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        page.goto(origin + '/admin.html#overview')
+        expect(page.locator('main').get_by_role('heading', name='總覽', exact=True)).to_be_visible()
+        if width == 375:
+            page.locator('#tnav').get_by_role('button', name='更多').click()
+        expect(promo_link).to_be_visible()
+        expect(growth_links).to_have_text('排行榜宣傳')
+        if SCREENSHOTS:
+            screenshot_dir = Path(SCREENSHOTS)
+            screenshot_dir.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=screenshot_dir / f'admin-lbpromo-menu-{width}.png', animations='disabled')
+        promo_link.click()
+        expect(page).to_have_url(re.compile(r'#lbpromo$'))
+        expect(promo_heading).to_be_visible()
+
     expect(page.locator('main')).to_contain_text('排行榜宣傳')
     expect(page.locator('main')).to_contain_text('贊助生效中')
     expect(page.locator('#lb-sponsor_start')).to_have_value('2020-01-01T18:00')
@@ -149,4 +171,4 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     expect(page.locator('#lb-shop_name')).to_have_count(0)
     assert not errors, errors
     browser.close()
-print('PASS 後台獎品相片上載、壓縮、預覽、移除、錯誤提示同比賽設定')
+print('PASS 後台桌面及手機導航、獎品相片上載、壓縮、預覽、移除、錯誤提示同比賽設定')
