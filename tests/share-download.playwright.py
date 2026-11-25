@@ -154,6 +154,7 @@ def run(server):
                 modal.get_by_role('button', name='打開 App').click()
                 expect(modal).to_be_hidden()
                 page.locator('.nav-item[data-view="record"]').click()
+                page.locator('#record-trip-dialog').get_by_role('button', name='取消').click()
                 expect(page.locator('#view-record')).to_contain_text('記錄新魚獲')
                 page.locator('.nav-item[data-view="leaderboard"]').click()
                 expect(page.locator('#view-leaderboard')).to_contain_text('暫無排行榜數據')

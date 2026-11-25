@@ -471,7 +471,7 @@ const rt=c=>(window.lbLib&&lbLib.reasonText)?lbLib.reasonText(c):(c||'');
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);};
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw new Error(error.message||'發生錯誤');return data;}
 const S={tab:'overview',detail:null,pending:0,fbNew:0,fbFilter:'new',photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,fbCat:'all',users:[],queue:[],updated:null,email:''};
-const TABS=[['overview','總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log']];
+const TABS=[['overview','總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log']];
 
 /* ---------- Dialog ---------- */
 function ask(o){ // {title, body, ok, danger, note, confirm}
@@ -620,7 +620,7 @@ async function go(tab,keep){
   if(keep!=='keep')S.detail=null;
   S.tab=tab;history.replaceState(null,'','#'+tab);renderNav();
   const m=$('main');m.classList.add('enter');clearTimeout(S.enterT);m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+loading(tab);
-  try{await ({overview:vOverview,catches:vCatches,trips:vTrips,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
+  try{await ({overview:vOverview,catches:vCatches,trips:vTrips,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
   catch(e){m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+'<div class="card err" role="alert"><h2>載入失敗</h2><p class="hint" style="color:inherit">'+esc(e.message)+'</p><button class="btn" onclick="go(S.tab)">'+ic('refresh')+'再試一次</button></div>';}
   window.scrollTo({top:0,behavior:'instant'});
   S.enterT=setTimeout(()=>{const mm=$('main');if(mm)mm.classList.remove('enter');},900);
@@ -1494,7 +1494,154 @@ async function annSave(ev){
   catch(e){toast(e.message);}
 }
 /* ---------- v139：操作記錄 ---------- */
-const AUDIT_ACT={exclude_catch:['排除魚獲','bad'],approve_lb_catch:['批准上榜','ok'],restore_catch:['恢復魚獲','ok'],ban_user:['停用帳戶','bad'],unban_user:['恢復帳戶','ok'],review_approved:['批准審核','ok'],review_rejected:['拒絕審核','bad'],review_pending:['撤銷審核',''],feedback_done:['意見已處理','ok'],feedback_new:['意見重開',''],exclude_user_catches:['排除用戶全部魚獲','bad'],restore_user_catches:['恢復用戶全部魚獲','ok'],delete_user_records:['永久刪除用戶紀錄','bad'],admin_add:['設為管理員','warn'],admin_remove:['移除管理員',''],announcement_on:['開啟公告','warn'],announcement_off:['關閉公告',''],founder_revoke:['取消創始編號','bad']};
+async function vLeaderboardPromo(){
+  const [sponsor,contest]=await Promise.all([rpc('admin_get_leaderboard_sponsor'),rpc('admin_get_leaderboard_contest')]);
+  if(S.tab!=='lbpromo')return;
+  const field=(key,label,value,type='text',max=80)=>'<div><label class="f" for="lb-'+key+'">'+label+'</label>'
+    +'<input id="lb-'+key+'" name="'+key+'" type="'+type+'" maxlength="'+max+'" value="'+esc(value??'')+'" style="width:100%"></div>';
+  const date=(key,label,value)=>field(key,label,annLocal(value),'datetime-local');
+  const s=sponsor||{},c=contest||{};
+  $('main').innerHTML=header('排行榜宣傳')
+    +'<section class="card"><h2>贊助商</h2><form onsubmit="lbPromoSave(event,\'sponsor\')" style="display:grid;gap:10px">'
+    +field('shop_name','店名',s.shop_name)+field('address','地址',s.address)+field('prize','獎品',s.prize)
+    +field('link_url','連結（只限 HTTPS）',s.link_url,'url',200)
+    +'<div><label class="f" for="lb-prize-file">獎品相片</label>'
+    +'<input id="lb-prize-file" name="prize_file" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewPrizeImage(this.form)">'
+    +'<input name="prize_image_url" type="hidden" value="'+esc(s.prize_image_url ?? '')+'">'
+    +'<img id="lb-prize-preview" alt="獎品相片預覽" style="max-width:104px;max-height:104px;margin:8px 0;border-radius:10px" hidden>'
+    +'<button class="btn" type="button" id="lb-prize-remove" onclick="removePrizeImage(this.form)" hidden>移除相片</button></div>'
+    +date('sponsor_start','開始（香港時間）',s.starts_at)+date('sponsor_end','結束（香港時間）',s.ends_at)
+    +'<p class="hint">'+(s.shop_name && Date.parse(s.starts_at)<=Date.now() && Date.now()<=Date.parse(s.ends_at)?'贊助生效中':'贊助未生效')+'</p>'
+    +'<div><button class="btn pri" type="submit">儲存贊助</button></div></form></section>'
+    +'<section class="card" style="margin-top:12px"><h2>比賽預告</h2><form onsubmit="lbPromoSave(event,\'contest\')" oninput="updateContestPreview()" style="display:grid;gap:10px">'
+    +'<label><input type="checkbox" name="visible"'+(c.visible?' checked':'')+'> 顯示比賽預告</label>'
+    +field('title','標題',c.title)+field('subtitle','副題',c.subtitle,'text',200)
+    +date('contest_start','開始（香港時間，可留空）',c.starts_at)
+    +'<p id="lb-contest-preview" class="hint"></p>'
+    +'<div><button class="btn pri" type="submit">儲存比賽預告</button></div></form></section>';
+  previewPrizeImage($('lb-prize-file').form);
+  updateContestPreview();
+}
+
+function updateContestPreview(){
+  const start=$('lb-contest_start').value;
+  $('lb-contest-preview').textContent='預覽：'+(start?'倒數至 '+start.replace('T',' ')+'（香港時間）':'即將開始，敬請期待');
+}
+
+const PRIZE_IMAGE_BUCKET='leaderboard-sponsor';
+const PRIZE_IMAGE_TYPES=['image/jpeg','image/png','image/webp'];
+const PRIZE_IMAGE_PUBLIC=SB_URL+'/storage/v1/object/public/'+PRIZE_IMAGE_BUCKET+'/';
+
+function previewPrizeImage(form){
+  const file=form.elements.prize_file.files[0];
+  const saved=form.elements.prize_image_url.value;
+  const img=form.querySelector('#lb-prize-preview');
+  const remove=form.querySelector('#lb-prize-remove');
+  const local=file && PRIZE_IMAGE_TYPES.includes(file.type)?URL.createObjectURL(file):'';
+  const src=local||(saved.startsWith(PRIZE_IMAGE_PUBLIC)?saved:'');
+  img.hidden=!src;
+  remove.hidden=!file&&!saved;
+  if(src){
+    img.src=src;
+    img.decode().catch(()=>{if(img.getAttribute('src')===src)img.hidden=true;})
+      .finally(()=>{if(local)URL.revokeObjectURL(local);});
+  }else img.removeAttribute('src');
+}
+
+function removePrizeImage(form){
+  form.elements.prize_file.value='';
+  form.elements.prize_image_url.value='';
+  previewPrizeImage(form);
+}
+
+async function compressPrizeImage(file){
+  if(!PRIZE_IMAGE_TYPES.includes(file.type))throw new Error('獎品相片只接受 JPG、PNG 或 WebP');
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();
+    img.src=url;
+    await img.decode();
+    const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.85));
+    if(!jpeg || jpeg.type!=='image/jpeg')throw new Error('JPEG 壓縮失敗');
+    return jpeg;
+  }catch(e){
+    throw new Error('讀取或壓縮獎品相片失敗，請揀另一張相');
+  }finally{
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function uploadPrizeImage(file){
+  const jpeg=await compressPrizeImage(file);
+  if(jpeg.size>5*1024*1024)throw new Error('獎品相片超過 5 MB 上限');
+  const bucket=sb.storage.from(PRIZE_IMAGE_BUCKET);
+  const path='prize-'+Date.now()+'.jpg';
+  try{
+    const {error}=await bucket.upload(path,jpeg,{contentType:'image/jpeg',upsert:false});
+    if(error)throw error;
+  }catch(e){
+    const status=Number(e.statusCode||e.status);
+    if(status===401||status===403)throw new Error('你冇權限上載獎品相片');
+    if(status===413)throw new Error('獎品相片超過 5 MB 上限');
+    throw new Error('儲存服務未能接收獎品相片，請稍後再試');
+  }
+  const url=bucket.getPublicUrl(path).data?.publicUrl;
+  if(!url || !url.startsWith(PRIZE_IMAGE_PUBLIC))throw new Error('相片網址唔正確，請重新上載');
+  return url;
+}
+
+async function lbPromoSave(event,kind){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const button=form.querySelector('[type="submit"]');
+  if(button.disabled)return;
+  const fields=new FormData(form);
+  const text=key=>(fields.get(key)||'').trim();
+  const time=key=>text(key)?text(key)+':00+08:00':null;
+  const sponsor=kind==='sponsor';
+  const args=sponsor?{
+    p_shop_name:text('shop_name'),p_address:text('address'),p_prize:text('prize'),
+    p_link_url:text('link_url'),p_starts_at:time('sponsor_start'),p_ends_at:time('sponsor_end'),
+    p_prize_image_url:text('prize_image_url')||null
+  }:{
+    p_visible:fields.has('visible'),p_title:text('title'),p_subtitle:text('subtitle'),p_starts_at:time('contest_start')
+  };
+  if(sponsor && args.p_link_url && !/^https:\/\//i.test(args.p_link_url)){toast('連結只接受 HTTPS 網址');return;}
+  if(sponsor && args.p_shop_name && args.p_starts_at && args.p_ends_at && args.p_starts_at>=args.p_ends_at){toast('結束時間要遲過開始時間');return;}
+  if(!sponsor && args.p_visible && !args.p_title){toast('請輸入比賽預告標題');return;}
+  const label=sponsor?'贊助':'比賽預告';
+  const file=sponsor?form.elements.prize_file.files[0]:null;
+  button.disabled=true;
+  try{
+    if(await ask({title:'儲存'+label+'？',body:'設定會套用喺全港排行榜。',ok:'確定'})===null)return;
+    if(file){
+      try{
+        args.p_prize_image_url=await uploadPrizeImage(file);
+      }catch(e){
+        toast('上載失敗：'+(e.message||'請稍後再試'));
+        return;
+      }
+    }
+    await rpc('admin_set_leaderboard_'+kind,args);
+    toast('已儲存'+label);
+    if(S.tab==='lbpromo')await go('lbpromo','keep');
+  }catch(e){
+    const messages={invalid_image_url:'相片網址唔正確，請重新上載',forbidden:'你冇權限改排行榜宣傳',invalid_https_url:'連結只接受有效嘅 HTTPS 網址',text_too_long:'輸入內容太長',invalid_date_range:'結束時間要遲過開始時間',title_required:'請輸入比賽預告標題'};
+    toast(messages[e.message]||'儲存失敗，請稍後再試');
+  }finally{
+    button.disabled=false;
+  }
+}
+
+const AUDIT_ACT={sponsor_on:['設定排行榜贊助','ok'],sponsor_off:['關閉排行榜贊助',''],contest_on:['開啟比賽預告','ok'],contest_off:['關閉比賽預告',''],exclude_catch:['排除魚獲','bad'],approve_lb_catch:['批准上榜','ok'],restore_catch:['恢復魚獲','ok'],ban_user:['停用帳戶','bad'],unban_user:['恢復帳戶','ok'],review_approved:['批准審核','ok'],review_rejected:['拒絕審核','bad'],review_pending:['撤銷審核',''],feedback_done:['意見已處理','ok'],feedback_new:['意見重開',''],exclude_user_catches:['排除用戶全部魚獲','bad'],restore_user_catches:['恢復用戶全部魚獲','ok'],delete_user_records:['永久刪除用戶紀錄','bad'],admin_add:['設為管理員','warn'],admin_remove:['移除管理員',''],announcement_on:['開啟公告','warn'],announcement_off:['關閉公告',''],founder_revoke:['取消創始編號','bad']};
 async function vAudit(){
   let rows;
   try{rows=await rpc('admin_audit_list',{p_limit:200});}
