@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v211</title>
+  <title>釣港 v212</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -1410,10 +1410,29 @@ button { touch-action: manipulation; }
   #record-trip-dialog-title { margin-bottom: 16px; font-size: 17px; font-weight: 700; text-align: center; }
 
   .lb-promo-card { margin: 0 0 10px; padding: 12px 14px; border-radius: var(--radius); background: #edf6f7; color: #17414c; overflow-wrap: anywhere; }
+  #lb-rules-info { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 2px 5px; }
+  #lb-rules-modal .modal-sheet { max-height: 85vh; overflow-y: auto; }
+  #lb-date-picker { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 0 0 12px; font-weight: 700; }
+  #lb-date-picker button { border: 1px solid var(--gray-2); border-radius: 8px; background: var(--white); color: var(--teal-dark); font-size: 23px; min-width: 44px; min-height: 40px; cursor: pointer; }
+  #lb-date-picker button:disabled { opacity: .4; cursor: default; }
+  #lb-my-rank { margin: 0 0 12px; font-weight: 700; color: var(--orange); }
+  #lb-past-champs dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
+  #lb-past-champs dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+  .lb-weight-alt { display: block; color: var(--gray-4); font-size: 11px; font-weight: 600; }
+  .lb-me-tag { font-size: 11px; color: var(--orange); }
+  #lb-podium { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin: 16px 0 12px; }
+  #lb-podium .lb-item { flex: 0 1 33.33%; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 8px 4px !important; margin: 0 !important; text-align: center; overflow-wrap: anywhere; }
+  #lb-podium [data-rank="2"] { order: -1; }
+  #lb-podium .lb-item-champion { padding-bottom: 22px !important; }
+  #lb-podium .lb-user { display: block; width: 100%; }
+  #lb-podium .lb-username { white-space: normal; }
+  #lb-podium .lb-value { text-align: center; font-size: 15px; }
+  #lb-podium .lb-champion-badge { white-space: normal; padding: 3px 4px; letter-spacing: 0; }
+  .lb-entry-actions { display: flex; justify-content: flex-end; align-items: center; }
+  #lb-podium .lb-entry-actions { justify-content: center; }
   .lb-sponsor-with-prize { display: flex; align-items: center; gap: 12px; }
   .lb-sponsor-copy { flex: 1; min-width: 0; }
   .lb-sponsor-image { width: auto; height: auto; max-width: min(130px, 40%); max-height: 104px; object-fit: contain; border-radius: 10px; flex: none; }
-  .lb-promo-card.lb-contest { background: #fff4df; color: #603b18; }
   .lb-promo-card h2 { font-size: 16px; margin: 0 0 4px; }
   .lb-promo-card p, .lb-promo-card a { font-size: 14px; line-height: 1.5; }
   .lb-promo-card a { color: inherit; text-decoration: underline; }
@@ -1488,7 +1507,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v211</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v212</span></div>
     <div class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">改名</span></div>
   </header>
   <main id="main">
@@ -2073,7 +2092,7 @@ function genSampleCatches() {
 /* ===== State & Persistence ===== */
 const STORAGE_KEY = 'hk_fishing_catches_v5';
 const USERNAME_KEY = 'hk_fishing_username';
-let state = { view:'my', mapTab:'map', mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'all', lbUnit:'kg', lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
+let state = { view:'my', mapTab:'map', mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
 
 // 載入用戶 pin 嘅魚種（持久化）
 try {
@@ -2309,7 +2328,7 @@ function escapeHtml(s) {
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[c]));
 }
-function periodFilter(c, period) {
+function myCatchPeriodFilter(c, period) {
   if (period==='all') return true;
   const d=new Date(c.date), now=new Date();
   if (period==='month') return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
@@ -4935,8 +4954,8 @@ function renderMyView() {
   });
   // 過濾後的列表（用於「全部記錄」section）
   let filtered = myCatches;
-  if (state.myFilter === 'month') filtered = myCatches.filter(c => periodFilter(c, 'month'));
-  else if (state.myFilter === 'quarter') filtered = myCatches.filter(c => periodFilter(c, 'quarter'));
+  if (state.myFilter === 'month') filtered = myCatches.filter(c => myCatchPeriodFilter(c, 'month'));
+  else if (state.myFilter === 'quarter') filtered = myCatches.filter(c => myCatchPeriodFilter(c, 'quarter'));
   // 各魚種數量（摺疊）
   let speciesGroupHtml = '';
   if (allBreakdown.length > 0) {
@@ -5697,40 +5716,150 @@ function closeImportModal() { document.getElementById('import-modal').classList.
 
 /* ===== Leaderboard View ===== */
 const LB_TTL = 60000;
-async function fetchLbRows(type, period) {
-  let res;
-  if (type === 'biggest') res = await sb.rpc('lb_biggest', { p_period: period });
-  else res = await sb.rpc('lb_stats', { p_period: period, p_sort: type });
+const LB_EARLIEST = {year: 2026, month: 10};
+const LB_BOARDS = {biggest: '重量王者', quantity: '數量王者', species: '品種王者'};
+const lbCalendar = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+
+function lbHongKongDate(date = new Date()) {
+  const parts = lbCalendar.formatToParts(date);
+  const get = type => Number(parts.find(part => part.type === type).value);
+  return { year: get('year'), month: get('month'), day: get('day') };
+}
+
+function lbMonthKey({year, month}) {
+  return year + '-' + String(month).padStart(2, '0');
+}
+
+function lbAnchor(period, date = state.lbDate || lbHongKongDate()) {
+  if (period === 'all') return null;
+  return lbMonthKey({year: date.year, month: period === 'year' ? 1 : date.month}) + '-01';
+}
+
+function lbCacheKey(type, period, anchor) {
+  return type + '|' + period + (anchor ? '|' + anchor.slice(0, period === 'year' ? 4 : 7) : '');
+}
+
+function lbPeriodArgs(period, anchor) {
+  return anchor ? { p_period: period, p_anchor: anchor } : { p_period: period };
+}
+
+function lbCatchDateKey(value) {
+  // 日期欄位本身係香港日曆日，只有完整時間先需要換時區。
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(value);
+  if (!value || !Number.isFinite(date.getTime())) return '';
+  const hk = lbHongKongDate(date);
+  return lbMonthKey(hk) + '-' + String(hk.day).padStart(2, '0');
+}
+
+function lbCatchAge(value, today) {
+  const date = lbCatchDateKey(value);
+  if (!date) return '';
+  const days = (Date.UTC(today.year, today.month - 1, today.day) - Date.parse(date)) / 86400000;
+  return ' · ' + (days <= 0 ? '今天' : days === 1 ? '昨天' : days + '日前');
+}
+
+function periodFilter(c, period, anchor) {
+  const key = lbCatchDateKey(c.date);
+  if (period === 'all') return key >= '1900-01-01';
+  const length = period === 'year' ? 4 : 7;
+  return key.slice(0, length) === anchor.slice(0, length);
+}
+
+function lbDatePickerHtml(period, date, today) {
+  if (period === 'all') return '';
+  const monthly = period === 'month';
+  const first = monthly ? lbMonthKey(date) <= lbMonthKey(LB_EARLIEST) : date.year <= LB_EARLIEST.year;
+  const last = monthly ? lbMonthKey(date) >= lbMonthKey(today) : date.year >= today.year;
+  const unit = monthly ? '月' : '年';
+  return '<div id="lb-date-picker">'
+    + '<button type="button" aria-label="上一' + unit + '" onclick="stepLbDate(-1)"' + (first ? ' disabled' : '') + '>‹</button>'
+    + '<span aria-live="polite">' + date.year + '年' + (monthly ? date.month + '月' : '') + '</span>'
+    + '<button type="button" aria-label="下一' + unit + '" onclick="stepLbDate(1)"' + (last ? ' disabled' : '') + '>›</button></div>';
+}
+
+function stepLbDate(step) {
+  const today = lbHongKongDate();
+  const {year, month} = state.lbDate || today;
+  if (state.lbPeriod === 'month') {
+    const target = new Date(Date.UTC(year, month - 1 + step, 1));
+    const next = {year: target.getUTCFullYear(), month: target.getUTCMonth() + 1};
+    if (lbMonthKey(next) < lbMonthKey(LB_EARLIEST) || lbMonthKey(next) > lbMonthKey(today)) return;
+    state.lbDate = next;
+  } else if (state.lbPeriod === 'year') {
+    const next = year + step;
+    if (next < LB_EARLIEST.year || next > today.year) return;
+    state.lbDate = {year: next, month};
+  } else return;
+  renderLeaderboardView();
+}
+
+function lbWeightHtml(kg) {
+  let unit = 'jin';
+  try {
+    if (localStorage.getItem('hk_fishing_weight_unit') !== null) unit = weightLib.getPref();
+  } catch (e) {}
+  return weightLib.format(kg, unit).text + '<small class="lb-weight-alt">'
+    + weightLib.format(kg, unit === 'kg' ? 'jin' : 'kg').text + '</small>';
+}
+
+function lbValueHtml(type, item) {
+  if (type === 'biggest') return lbWeightHtml(item.weight);
+  return type === 'quantity' ? item.count + ' 條' : item.speciesCount + ' 種';
+}
+
+async function fetchLbRows(type, period, anchor = lbAnchor(period)) {
+  const args = lbPeriodArgs(period, anchor);
+  const res = type === 'biggest'
+    ? await sb.rpc('lb_biggest', args)
+    : await sb.rpc('lb_stats', { ...args, p_sort: type });
   if (res.error) throw res.error;
-  let rows = res.data || [];
-  rows = await lbFilterBlocked(type, rows);   // v185：隱藏我封鎖咗嘅用戶
-  state.lbCache[type + '|' + period] = { at: Date.now(), rows };
-  loadLbFounders(rows);   // v174
+  const rows = await lbFilterBlocked(type, res.data || []);
+  state.lbCache[lbCacheKey(type, period, anchor)] = { at: Date.now(), rows };
+  loadLbFounders(rows);
   return rows;
 }
-// v159：我自己嘅排名同差距（只有自己睇到）
-function fetchMyRank(type, period) {
-  const key = 'my|' + type + '|' + period;
+
+function fetchMyRank(type, period, anchor) {
+  const key = 'my|' + lbCacheKey(type, period, anchor);
   if (state.lbFetching[key]) return;
   state.lbFetching[key] = true;
-  sb.rpc('lb_my_rank', { p_board: type, p_period: period }).then(res => {
+  sb.rpc('lb_my_rank', { p_board: type, ...lbPeriodArgs(period, anchor) }).then(res => {
     if (res.error) throw res.error;
     state.lbCache[key] = { at: Date.now(), rows: res.data };
-  }).catch(e => console.warn('[my rank]', e.message || e))
-    .finally(() => { delete state.lbFetching[key]; if (state.view === 'leaderboard') renderLeaderboardView(); });
+  }).catch(e => {
+    console.warn('[my rank]', e.message || e);
+    state.lbCache[key] = { at: Date.now(), rows: state.lbCache[key]?.rows };
+  }).finally(() => {
+    delete state.lbFetching[key];
+    if (state.view === 'leaderboard' && state.user) renderLeaderboardView();
+  });
 }
-function myRankHtml(type, period) {
-  const hit = state.lbCache['my|' + type + '|' + period];
-  if (!hit || Date.now() - hit.at >= LB_TTL) fetchMyRank(type, period);
-  const r = hit && hit.rows;
+
+function myRankHtml(type, period, anchor) {
+  const hit = state.lbCache['my|' + lbCacheKey(type, period, anchor)];
+  if (!hit || Date.now() - hit.at >= LB_TTL) fetchMyRank(type, period, anchor);
+  const r = hit?.rows;
   if (!r) return '';
-  const fmtGap = g => type === 'biggest' ? (w => w.value + ' ' + w.unit)(weightDisplay({ weight: Number(g) }, state.lbUnit)) : (Number(g) + (type === 'quantity' ? ' 條' : ' 種'));
-  let t;
-  if (r.rank) t = '你嘅排名：第 ' + r.rank + ' 名' + (r.gap == null ? '（第一名！）' : '，距離上一名差 ' + fmtGap(r.gap)) + (r.pending ? ' · 另有魚獲審核中' : '');
-  else t = r.pending ? '你嘅魚獲審核中' : '你暫時未上呢個榜';
-  if (r.pending_species > 0) t += ' · ' + r.pending_species + ' 個新魚種待審核';   // v172：只係自己見到
-  const pick = type === 'biggest' ? '' : ' <button type="button" class="login-link" style="font-size:12px;" onclick="openRepPicker()">揀代表相</button>';
-  return '<div class="lb-rules" id="lb-my-rank" style="margin:0 0 8px;font-weight:700;color:var(--orange);">' + escapeHtml(t) + pick + '</div>';
+  let content;
+  if (r.rank) {
+    content = '你而家第 ' + Number(r.rank) + ' 名';
+    if (r.rank <= 3) content += '，已入頭三名！';
+    else if (r.gap != null && r.total >= 3) {
+      content += '，差第三名 ' + (type === 'biggest' ? lbWeightHtml(r.gap)
+        : Number(r.gap) + (type === 'quantity' ? ' 條' : ' 種'));
+    }
+    if (r.pending) content += '<div>另有魚獲審核中</div>';
+  } else if (r.pending || r.pending_species > 0) {
+    content = '你嘅魚獲審核中';
+  } else {
+    content = '<button type="button" class="login-link" onclick="switchView(\'record\')">記錄魚獲去上榜</button>';
+  }
+  if (r.pending_species > 0) content += '<div>' + Number(r.pending_species) + ' 個新魚種待審核</div>';
+  if (type !== 'biggest') content += ' <button type="button" class="login-link" onclick="openRepPicker()">揀代表相</button>';
+  return '<div id="lb-my-rank" class="lb-rules">' + content + '</div>';
 }
 // v159：榜上主相縮圖（只接受 catch-photos 公開 URL；點擊放大）+ 讚
 function lbThumbHtml(item) {
@@ -5770,17 +5899,21 @@ async function setRepPhoto(catchId) {
   const ov = document.getElementById('rep-picker'); if (ov) ov.remove();
   if (error) { toast('設定唔到：' + error.message); return; }
   toast('已設定代表相');
-  delete state.lbCache['quantity|' + state.lbPeriod]; delete state.lbCache['species|' + state.lbPeriod];
+  for (const key of Object.keys(state.lbCache)) {
+    if (/^(quantity|species)\|/.test(key)) delete state.lbCache[key];
+  }
   await fetchLbRows(state.lbType, state.lbPeriod).catch(() => {});
   if (state.view === 'leaderboard') renderLeaderboardView();
 }
 function prefetchLeaderboards(force) {
   if (!SB_ENABLED || !state.user || !sb || state.lbServerFailed) return Promise.resolve();
-  const jobs = ['biggest', 'quantity', 'species'].map(t => {
-    const hit = state.lbCache[t + '|all'];
+  const today = lbHongKongDate();
+  const jobs = ['all', 'month'].flatMap(period => Object.keys(LB_BOARDS).map(type => {
+    const anchor = lbAnchor(period, today);
+    const hit = state.lbCache[lbCacheKey(type, period, anchor)];
     if (!force && hit && Date.now() - hit.at < LB_TTL) return null;
-    return fetchLbRows(t, 'all').catch(e => { console.warn('[leaderboard prefetch]', e.message || e); });
-  }).filter(Boolean);
+    return fetchLbRows(type, period, anchor).catch(e => { console.warn('[leaderboard prefetch]', e.message || e); });
+  })).filter(Boolean);
   return Promise.all(jobs).then(() => { if (state.view === 'my') renderMyView(); });
 }
 function lbItemsFromRows(type, rows) {
@@ -5790,8 +5923,8 @@ function lbItemsFromRows(type, rows) {
   return rows.map(r => Object.assign({ user: r.display_name || '釣友', isMine: !!r.is_mine, speciesCount: r.species_count, spotCount: r.spot_count, biggestWeight: parseFloat(r.biggest_kg) }, soc(r)));
 }
 // 離線 / 伺服器未能連接：只用本機「我自己」嘅有效魚獲
-function lbItemsLocal(type, period) {
-  const f = state.catches.filter(c => c.isMine && !c.imported && c.eligible === true && periodFilter(c, period));
+function lbItemsLocal(type, period, anchor) {
+  const f = state.catches.filter(c => c.isMine && !c.imported && c.eligible === true && periodFilter(c, period, anchor));
   const me = getUserName();
   if (!f.length) return [];
   if (type === 'biggest') { const b = f.reduce((m, c) => c.weight > m.weight ? c : m, f[0]); return [{ ...b, user: me, isMine: true }]; }
@@ -5922,52 +6055,55 @@ function renderLeaderboardPromo() {
   stopLeaderboardContestTimer();
   const slot = document.getElementById('leaderboard-promo');
   if (!slot) return;
-  let html = '';
-  let startsAt = NaN;
-  if (leaderboardPromo && leaderboardPromo.user === state.user?.id) {
-    const { contest, sponsor } = leaderboardPromo;
-    if (contest?.title && contest.visible !== false) {
-      startsAt = Date.parse(contest.starts_at);
-      const localStart = Number.isFinite(startsAt) ? new Date(startsAt).toLocaleString('zh-HK', {
-        timeZone: 'Asia/Hong_Kong', dateStyle: 'medium', timeStyle: 'short'
-      }) : '';
-      html += '<section class="lb-promo-card lb-contest"><h2>' + escapeHtml(contest.title) + '</h2>'
-        + (contest.subtitle ? '<p>' + escapeHtml(contest.subtitle) + '</p>' : '')
-        + (localStart ? '<p>' + escapeHtml(localStart) + '（香港時間）</p>' : '')
-        + '<p id="lb-contest-countdown">即將開始，敬請期待</p></section>';
-    }
-    if (sponsor?.shop_name) {
-      const name = escapeHtml(sponsor.shop_name);
-      let shop = name;
-      try {
-        if (/^https:\/\//i.test(sponsor.link_url)) {
-          const url = new URL(sponsor.link_url);
-          if (url.protocol === 'https:') {
-            shop = '<a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(url.href) + '">' + name + '</a>';
-          }
+  const today = lbHongKongDate();
+  const date = state.lbDate || today;
+  if (state.lbPeriod === 'month' && lbMonthKey(date) < lbMonthKey(today)) {
+    slot.innerHTML = '<section class="lb-promo-card"><h2>'
+      + (date.year === today.year ? '' : date.year + '年') + date.month + '月比賽已結束</h2></section>';
+    return;
+  }
+  const promo = leaderboardPromo?.user === state.user?.id ? leaderboardPromo : null;
+  const { contest, sponsor } = promo || {};
+  const startsAt = contest?.visible !== false ? Date.parse(contest?.starts_at) : NaN;
+  const upcoming = startsAt > Date.now();
+  const daysLeft = new Date(Date.UTC(today.year, today.month, 0)).getUTCDate() - today.day + 1;
+  const closingText = daysLeft === 1 ? '今日截止' : '仲有 ' + daysLeft + ' 日';
+  const heading = '<h2>' + today.month + '月比賽 · '
+    + (upcoming ? '即將開始' : closingText) + '</h2>';
+  const countdownHtml = upcoming ? '<p id="lb-contest-countdown" aria-label="比賽開始倒數"></p>' : '';
+  let html;
+  if (sponsor?.shop_name) {
+    const name = escapeHtml(sponsor.shop_name);
+    let shop = name;
+    try {
+      if (/^https:\/\//i.test(sponsor.link_url)) {
+        const url = new URL(sponsor.link_url);
+        if (url.protocol === 'https:') {
+          shop = '<a target="_blank" rel="noopener noreferrer" href="' + escapeHtml(url.href) + '">' + name + '</a>';
         }
-      } catch (error) { /* 網址無效時只顯示店名 */ }
-      const address = (sponsor.address || '').trim();
-      const imageUrl = /^https:\/\//.test(sponsor.prize_image_url || '') ? escapeHtml(sponsor.prize_image_url) : '';
-      html += '<section class="lb-promo-card lb-sponsor lb-sponsor-with-prize"><div class="lb-sponsor-copy"><h2>' + shop + '</h2>'
-        + (address ? '<p>' + (/^地址[：:]/.test(address) ? '' : '地址：') + escapeHtml(address) + '</p>' : '')
-        + (sponsor.prize ? '<p>贊助獎品：' + escapeHtml(sponsor.prize) + '</p>' : '') + '</div>'
-        + (imageUrl ? '<img class="lb-sponsor-image" src="' + imageUrl + '" data-zoom="' + imageUrl
-          + '" alt="贊助獎品相片" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</section>';
-    } else if (sponsor === null) {
-      html += '<section class="lb-promo-card lb-sponsor"><h2>招募贊助商</h2>'
-        + '<p>歡迎釣具店合作，獎品可顯示喺全港排行榜。</p>'
-        + '<a href="https://m.me/61595029872121" target="_blank" rel="noopener noreferrer">私訊釣港 FB 專頁</a></section>';
-    }
+      }
+    } catch (error) { /* 網址無效時只顯示店名 */ }
+    const address = (sponsor.address || '').trim();
+    const imageUrl = /^https:\/\//.test(sponsor.prize_image_url || '') ? escapeHtml(sponsor.prize_image_url) : '';
+    html = '<section class="lb-promo-card lb-sponsor lb-sponsor-with-prize"><div class="lb-sponsor-copy">' + heading + countdownHtml + '<p><strong>' + shop + '</strong></p>'
+      + (address ? '<p>' + (/^地址[：:]/.test(address) ? '' : '地址：') + escapeHtml(address) + '</p>' : '')
+      + (sponsor.prize ? '<p>贊助獎品：' + escapeHtml(sponsor.prize) + '</p>' : '') + '</div>'
+      + (imageUrl ? '<img class="lb-sponsor-image" src="' + imageUrl + '" data-zoom="' + imageUrl
+        + '" alt="贊助獎品相片" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</section>';
+  } else if (sponsor === null) {
+    html = '<section class="lb-promo-card lb-sponsor">' + heading + countdownHtml + '<h3>招募贊助商</h3>'
+      + '<p>歡迎釣具店合作，獎品可顯示喺全港排行榜。</p>'
+      + '<a href="https://m.me/61595029872121" target="_blank" rel="noopener noreferrer">私訊釣港 FB 專頁</a></section>';
+  } else {
+    html = '<section class="lb-promo-card lb-sponsor">' + heading + countdownHtml + '</section>';
   }
   slot.innerHTML = html;
-  if (!Number.isFinite(startsAt)) return;
+  if (!upcoming) return;
   const countdown = slot.querySelector('#lb-contest-countdown');
   const tick = () => {
     const remaining = Math.ceil((startsAt - Date.now()) / 1000);
     if (remaining <= 0) {
-      countdown.textContent = '已經開始';
-      stopLeaderboardContestTimer();
+      renderLeaderboardPromo();
       return;
     }
     const days = Math.floor(remaining / 86400);
@@ -5979,91 +6115,137 @@ function renderLeaderboardPromo() {
   tick();
 }
 
-function renderLeaderboardView() {
-  const view = document.getElementById('view-leaderboard');
-  let lbData = [], loading = false, offlineNote = '';
-  const useServer = SB_ENABLED && state.user && sb && !state.lbServerFailed;
-  if (useServer) {
-    const key = state.lbType + '|' + state.lbPeriod;
-    const hit = state.lbCache[key];
-    if (hit) lbData = lbItemsFromRows(state.lbType, hit.rows);
-    else loading = true;
-    if (!hit || Date.now() - hit.at >= LB_TTL) {
-      if (!state.lbFetching[key]) {
-        state.lbFetching[key] = true;
-        fetchLbRows(state.lbType, state.lbPeriod).catch(e => {
-          console.warn('[leaderboard]', e.message || e);
-          state.lbServerFailed = true;
-        }).finally(() => { delete state.lbFetching[key]; if (state.view === 'leaderboard') renderLeaderboardView(); });
-      }
-    }
-  } else {
-    lbData = lbItemsLocal(state.lbType, state.lbPeriod);
-    if (SB_ENABLED && state.user) offlineNote = '暫時連接唔到排行榜伺服器，只顯示你自己嘅有效紀錄。';
-  }
-  let listHtml = '';
-  if (loading) {
-    listHtml = '<div class="empty-state"><div class="empty-text">載入排行榜中...</div></div>';
-  } else if (lbData.length === 0) {
-    listHtml = '<div class="empty-state"><div class="empty-text">暫無排行榜數據<br><span style="font-size:12px;">符合上榜條件嘅魚獲先會出現喺呢度</span></div></div>';
-  } else {
-    lbData.forEach((item, idx) => {
-      const rank = idx + 1; let rankClass = 'normal';
-      if (rank===1) rankClass='gold'; else if (rank===2) rankClass='silver'; else if (rank===3) rankClass='bronze';
-      let value='', detail='';
-      if (state.lbType==='biggest') { const lbWd=weightDisplay(item, state.lbUnit); value=lbWd.value+'<span class="unit">'+lbWd.unit+'</span>'; detail=escapeHtml(item.species)+' · '+daysAgo(item.date)+(item.pending?' · <span title="管理員審核後其他人先睇到" style="color:#b45309;font-weight:700;">待審核</span>':''); }
-      else if (state.lbType==='quantity') { value=item.count+'<span class="unit">條</span>'; detail=item.speciesCount+' 種魚 · '+item.spotCount+' 個釣點'; }
-      else { var spWd = weightDisplay({weight:item.biggestWeight}, state.lbUnit); value=item.speciesCount+'<span class="unit">種</span>'; detail='最大 '+spWd.value+' '+spWd.unit+' · 釣過 '+item.spotCount+' 個釣點'; }
-      // 第一名「全港霸主」：用原本 flex 結構，只加金色背景 + 徽章跨行 + detail 跨行
-      let championTitle = '';
-      if (state.lbType === 'biggest') championTitle = '全港重量霸主';
-      else if (state.lbType === 'quantity') championTitle = '全港魚獲霸主';
-      else if (state.lbType === 'species') championTitle = '全港魚種霸主';
-      const meTag = item.isMine?' <span style="font-size:11px;color:var(--orange)">（我）</span>':'';
-      const fTag = founderTag((state.lbFounders || {})[item.id || item.likeKey]);   // v174
-      if (rank === 1) {
-        listHtml += '<div class="lb-item lb-item-champion'+(item.isMine?' mine':'')+'">'
-          +'<div class="lb-rank '+rankClass+'">'+rank+'</div>'
-          +(useServer ? lbThumbHtml(item) : '')
-          +'<div class="lb-user">'
-            +'<div class="lb-username">'+escapeHtml(item.user)+fTag+meTag+'</div>'
-            +'<div class="lb-champion-badge">'+championTitle+'</div>'
-            +'<div class="lb-detail">'+detail+'</div>'
-          +'</div>'
-          +'<div class="lb-value">'+value+(useServer ? lbLikeHtml(item) : '')+(useServer ? lbMoreHtml(item) : '')+'</div>'
-          +'</div>';
-      } else {
-        listHtml += '<div class="lb-item'+(item.isMine?' mine':'')+'">'
-          +'<div class="lb-rank '+rankClass+'">'+rank+'</div>'
-          +(useServer ? lbThumbHtml(item) : '')
-          +'<div class="lb-user"><div class="lb-username">'+escapeHtml(item.user)+fTag+meTag+'<div class="lb-detail">'+detail+'</div></div></div>'
-          +'<div class="lb-value">'+value+(useServer ? lbLikeHtml(item) : '')+(useServer ? lbMoreHtml(item) : '')+'</div>'
-          +'</div>';
-      }
+function lbBoardData(type, period, anchor, useServer, primary = false) {
+  if (!useServer) return lbItemsLocal(type, period, anchor);
+  const key = lbCacheKey(type, period, anchor);
+  const hit = state.lbCache[key];
+  if ((!hit || Date.now() - hit.at >= LB_TTL) && !state.lbFetching[key]) {
+    state.lbFetching[key] = true;
+    fetchLbRows(type, period, anchor).catch(error => {
+      console.warn('[leaderboard]', error.message || error);
+      // 過往冠軍其中一榜失敗，唔影響目前睇緊嗰榜。
+      state.lbCache[key] = { at: Date.now(), rows: hit?.rows || [], failed: true };
+    }).finally(() => {
+      delete state.lbFetching[key];
+      if (state.view === 'leaderboard' && state.user) renderLeaderboardView();
     });
   }
-  view.innerHTML = '<div id="leaderboard-promo"></div><div class="lb-tabs"><button class="lb-tab '+(state.lbType==='biggest'?'active':'')+'" onclick="setLbType(\'biggest\')">重量王者</button><button class="lb-tab '+(state.lbType==='quantity'?'active':'')+'" onclick="setLbType(\'quantity\')">數量王者</button><button class="lb-tab '+(state.lbType==='species'?'active':'')+'" onclick="setLbType(\'species\')">品種王者</button></div>'
-    + '<div class="lb-period-row"><button class="lb-period '+(state.lbPeriod==='all'?'active':'')+'" onclick="setLbPeriod(\'all\')">全部</button><button class="lb-period '+(state.lbPeriod==='year'?'active':'')+'" onclick="setLbPeriod(\'year\')">年度</button><button class="lb-period '+(state.lbPeriod==='quarter'?'active':'')+'" onclick="setLbPeriod(\'quarter\')">季度</button><button class="lb-period '+(state.lbPeriod==='month'?'active':'')+'" onclick="setLbPeriod(\'month\')">月度</button></div>'
-    + '<div class="lb-period-row" style="align-items:center;"><span style="font-size:12px;color:var(--gray-4);flex-shrink:0;">單位</span>'+weightLib.UNITS.map(u => '<button class="lb-period '+(state.lbUnit===u?'active':'')+'" onclick="setLbUnit(\''+u+'\')">'+weightLib.NAMES[u]+'</button>').join('')+'</div>'
-    + (useServer ? myRankHtml(state.lbType, state.lbPeriod) : '')
-    + '<div class="lb-list">'+listHtml+'</div>'
-    + (offlineNote ? '<div class="lb-rules" style="color:#b45309;">' + offlineNote + '</div>' : '')
-    + '<details class="lb-rules"><summary><b>上榜條件</b></summary>'
-    + '1. 即時影相（相片拍攝時間距離上傳 ≤ 30 分鐘）<br>'
-    + '2. 有 GPS 定位，而且喺香港範圍<br>'
-    + '3. 日期唔係未來，亦唔早過 ' + lbLib.MAX_AGE_DAYS + ' 日前<br>'
-    + '4. 魚種要喺列表內（自訂「其他」魚種唔計）<br>'
-    + '5. 重量王者：要另外上載重量照片，每條經管理員審核後先上榜<br>'
-    + '6. 同一張相只計一次<br>'
-    + '<b>數量王者 / 品種王者</b>另外要求：魚獲屬於一個行程（喺行程時間內記錄）、兩條相隔最少 1 分鐘；同一行程同一魚種超過 30 條需人手審核。每個榜只顯示頭 10 名。<br>'
-    + '<b>品種王者</b>：每人每個新魚種第一次要管理員睇魚相審核一次（認得出係咩魚就得，唔使重量照片），批准後呢個魚種一直計；未批准前只有你自己見到「待審核」。<br>'
-    + '<span style="color:var(--gray-4);">由系統自動判定，唔達標嘅魚獲仍會保存喺「我的魚獲」。排行榜只顯示名稱、魚種、重量同日期，唔會顯示釣點。</span></details>';
+  if (!hit) return null;
+  if (hit.failed && primary && !hit.rows.length) return lbItemsLocal(type, period, anchor);
+  return lbItemsFromRows(type, hit.rows);
+}
+
+function lbPastChampionsHtml(period, anchor, useServer) {
+  return '<section id="lb-past-champs" class="lb-promo-card"><h2>過往月份冠軍</h2><dl>'
+    + Object.entries(LB_BOARDS).map(([type, title]) => {
+      const rows = lbBoardData(type, period, anchor, useServer);
+      const champ = rows?.[0];
+      const result = champ ? escapeHtml(champ.user) + ' · ' + lbValueHtml(type, champ) : rows ? '暫無' : '載入中…';
+      return '<div><dt>' + title + '</dt><dd>' + result + '</dd></div>';
+    }).join('') + '</dl></section>';
+}
+
+function lbEntryHtml(type, item, rank, useServer, today) {
+  const champion = {biggest: '全港重量霸主', quantity: '全港魚獲霸主', species: '全港魚種霸主'};
+  let detail;
+  if (type === 'biggest') {
+    detail = escapeHtml(item.species) + lbCatchAge(item.date, today)
+      + (item.pending ? ' · <span title="管理員審核後其他人先睇到" style="color:#b45309;font-weight:700;">待審核</span>' : '');
+  } else if (type === 'quantity') {
+    detail = item.speciesCount + ' 種魚 · ' + item.spotCount + ' 個釣點';
+  } else {
+    detail = '最大 ' + lbWeightHtml(item.biggestWeight) + ' · 釣過 ' + item.spotCount + ' 個釣點';
+  }
+  const meTag = item.isMine ? ' <span class="lb-me-tag">（我）</span>' : '';
+  const fTag = founderTag((state.lbFounders || {})[item.id || item.likeKey]);
+  const actions = useServer ? lbLikeHtml(item) + lbMoreHtml(item) : '';
+  const podium = rank <= 3;
+  return '<div class="lb-item' + (rank === 1 ? ' lb-item-champion' : '') + (item.isMine ? ' mine' : '')
+    + '" data-rank="' + rank + '">'
+    + '<div class="lb-rank ' + (['gold', 'silver', 'bronze'][rank - 1] || 'normal') + '">' + rank + '</div>'
+    + (podium || useServer ? lbThumbHtml(item) : '')
+    + '<div class="lb-user"><div class="lb-username">' + escapeHtml(item.user) + fTag + meTag + '</div>'
+    + (rank === 1 ? '<div class="lb-champion-badge">' + champion[type] + '</div>' : '')
+    + '<div class="lb-detail">' + detail + '</div></div>'
+    + '<div class="lb-value">' + lbValueHtml(type, item) + (actions ? '<div class="lb-entry-actions">' + actions + '</div>' : '')
+    + '</div></div>';
+}
+
+function renderLeaderboardView() {
+  if (SB_ENABLED && !state.user) return;
+  if (state.lbPeriod === 'quarter') { state.lbPeriod = 'month'; state.lbDate = null; }
+  const view = document.getElementById('view-leaderboard');
+  const {lbType: type, lbPeriod: period} = state;
+  const today = lbHongKongDate();
+  const date = state.lbDate || today;
+  const anchor = lbAnchor(period, date);
+  const useServer = !!(SB_ENABLED && state.user && sb && !state.lbServerFailed);
+  const hit = state.lbCache[lbCacheKey(type, period, anchor)];
+  const entries = lbBoardData(type, period, anchor, useServer, true);
+  const offline = !useServer || (hit?.failed && !hit.rows.length);
+  const historical = period === 'month' && lbMonthKey(date) < lbMonthKey(today);
+  let list = '';
+  if (!entries) {
+    list = '<div class="empty-state"><div class="empty-text">載入排行榜中...</div></div>';
+  } else if (!entries.length) {
+    list = '<div class="empty-state"><div class="empty-text">暫無排行榜數據<br><span style="font-size:12px;">符合上榜條件嘅魚獲先會出現喺呢度</span></div></div>';
+  } else {
+    list = entries.slice(3).map((item, index) => lbEntryHtml(type, item, index + 4, !offline, today)).join('');
+  }
+  const podium = entries?.length ? '<div id="lb-podium" aria-label="頭三名">'
+    + entries.slice(0, 3).map((item, index) => lbEntryHtml(type, item, index + 1, !offline, today)).join('') + '</div>' : '';
+  view.innerHTML = '<div id="leaderboard-promo"></div>'
+    + (historical ? lbPastChampionsHtml(period, anchor, useServer) : '')
+    + '<div class="lb-tabs">' + Object.entries(LB_BOARDS).map(([board, title]) =>
+      '<button class="lb-tab ' + (type === board ? 'active' : '') + '" onclick="setLbType(\'' + board + '\')">' + title + '</button>').join('') + '</div>'
+    + '<div class="lb-period-row">' + Object.entries({month: '月度', year: '年度', all: '總榜'}).map(([key, title]) =>
+      '<button class="lb-period ' + (period === key ? 'active' : '') + '" onclick="setLbPeriod(\'' + key + '\')">' + title + '</button>').join('') + '</div>'
+    + lbDatePickerHtml(period, date, today)
+    + (useServer && !offline ? myRankHtml(type, period, anchor) : '')
+    + podium + '<div class="lb-list">' + list + '</div>'
+    + (offline && SB_ENABLED && state.user ? '<div class="lb-rules" style="color:#b45309;">暫時連接唔到排行榜伺服器，只顯示你自己嘅有效紀錄。</div>' : '');
   renderLeaderboardPromo();
 }
 function setLbType(t) { state.lbType = t; renderLeaderboardView(); }
-function setLbPeriod(p) { state.lbPeriod = p; renderLeaderboardView(); }
-function setLbUnit(u) { if (!weightLib.isUnit(u)) return; state.lbUnit = u; renderLeaderboardView(); }
-window.setLbUnit = setLbUnit;
+function setLbPeriod(p) {
+  if (state.lbPeriod !== p) state.lbDate = null;
+  state.lbPeriod = p;
+  renderLeaderboardView();
+}
+
+function openLbRules() {
+  let overlay = document.getElementById('lb-rules-modal');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'lb-rules-modal';
+    overlay.className = 'modal-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '上榜條件');
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeLbRules(); });
+    overlay.addEventListener('keydown', event => { if (event.key === 'Escape') closeLbRules(); });
+    document.body.appendChild(overlay);
+    overlay.innerHTML = '<div class="modal-sheet"><h3>上榜條件</h3><p class="lb-rules">'
+      + '1. 即時影相（相片拍攝時間距離上傳 ≤ 30 分鐘）<br>'
+      + '2. 有 GPS 定位，而且喺香港範圍<br>'
+      + '3. 日期唔係未來，亦唔早過 ' + lbLib.MAX_AGE_DAYS + ' 日前<br>'
+      + '4. 魚種要喺列表內（自訂「其他」魚種唔計）<br>'
+      + '5. 重量王者：要另外上載重量照片，每條經管理員審核後先上榜<br>'
+      + '6. 同一張相只計一次<br>'
+      + '<b>數量王者 / 品種王者</b>另外要求：魚獲屬於一個行程（喺行程時間內記錄）、兩條相隔最少 1 分鐘；同一行程同一魚種超過 30 條需人手審核。每個榜只顯示頭 10 名。<br>'
+      + '<b>品種王者</b>：每人每個新魚種第一次要管理員睇魚相審核一次（認得出係咩魚就得，唔使重量照片），批准後呢個魚種一直計；未批准前只有你自己見到「待審核」。<br>'
+      + '<span style="color:var(--gray-4);">由系統自動判定，唔達標嘅魚獲仍會保存喺「我的魚獲」。排行榜只顯示名稱、魚種、重量同日期，唔會顯示釣點。</span>'
+      + '</p><button type="button" class="login-link" onclick="closeLbRules()">關閉</button></div>';
+  }
+  overlay.classList.add('show');
+  overlay.querySelector('button').focus();
+}
+function closeLbRules() {
+  const overlay = document.getElementById('lb-rules-modal');
+  if (!overlay?.classList.contains('show')) return;
+  overlay.classList.remove('show');
+  document.getElementById('lb-rules-info')?.focus();
+}
 
 /* ===== Map View ===== */
 let mapInstance = null;
@@ -6946,7 +7128,7 @@ function togglePokedexSpecies(name) {
 
 /* ===== Navigation ===== */
 function switchView(name) {
-  if (name !== 'leaderboard') stopLeaderboardContestTimer();
+  if (name !== 'leaderboard') { stopLeaderboardContestTimer(); closeLbRules(); }
   if (name !== 'my') stopMyFish();
   const entering = state.view !== name;
   if (name !== 'record') document.getElementById('record-trip-dialog').close();
@@ -6963,7 +7145,10 @@ function switchView(name) {
   const titles = { record:'記錄魚獲', my:'我的魚獲', trips:'釣魚行程', leaderboard:'排行榜', map:'釣點地圖' };
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) {
-    headerTitle.innerHTML = (titles[name] || name) + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v211</span>';
+    headerTitle.innerHTML = (titles[name] || name)
+      + (name === 'leaderboard' && (!SB_ENABLED || state.user)
+        ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '')
+      + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v212</span>';
   }
   renderView(name, entering);
 }
