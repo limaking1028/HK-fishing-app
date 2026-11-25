@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v225</title>
+  <title>釣港 v226</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -1510,7 +1510,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v225</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v226</span></div>
     <div class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></div>
   </header>
   <main id="main">
@@ -6034,13 +6034,35 @@ function stepLbDate(step) {
   renderLeaderboardView();
 }
 
-function lbWeightHtml(kg) {
+function lbWeightUnit() {
   let unit = 'jin';
   try {
     if (localStorage.getItem('hk_fishing_weight_unit') !== null) unit = weightLib.getPref();
   } catch (e) {}
+  return unit;
+}
+
+function lbWeightHtml(kg) {
+  const unit = lbWeightUnit();
   return weightLib.format(kg, unit).text + '<small class="lb-weight-alt">'
     + weightLib.format(kg, unit === 'kg' ? 'jin' : 'kg').text + '</small>';
+}
+
+function lbWeightGapHtml(value, gap) {
+  const unit = lbWeightUnit();
+  const mine = Number(value);
+  const third = mine + Number(gap);
+  const displayedGap = displayUnit => {
+    const from = weightLib.format(mine, displayUnit);
+    const to = weightLib.format(third, displayUnit);
+    const decimals = from.value.split('.')[1]?.length || 0;
+    const diff = (Number(to.value) - Number(from.value)).toFixed(decimals);
+    return Number(diff) > 0 ? diff + ' ' + from.unit : '';
+  };
+  const primary = displayedGap(unit);
+  if (!primary) return '差少少就追到第三名！';
+  const alternate = displayedGap(unit === 'kg' ? 'jin' : 'kg');
+  return '差第三名 ' + primary + (alternate ? '<small class="lb-weight-alt">' + alternate + '</small>' : '');
 }
 
 function lbValueHtml(type, item) {
@@ -6086,8 +6108,8 @@ function myRankHtml(type, period, anchor) {
     content = '你而家第 ' + Number(r.rank) + ' 名';
     if (r.rank <= 3) content += '，已入頭三名！';
     else if (r.gap != null && r.total >= 3) {
-      content += '，差第三名 ' + (type === 'biggest' ? lbWeightHtml(r.gap)
-        : Number(r.gap) + (type === 'quantity' ? ' 條' : ' 種'));
+      content += '，' + (type === 'biggest' ? lbWeightGapHtml(r.value, r.gap)
+        : '差第三名 ' + Number(r.gap) + (type === 'quantity' ? ' 條' : ' 種'));
     }
     if (r.pending) content += '<div>另有魚獲審核中</div>';
   } else if (r.pending || r.pending_species > 0) {
@@ -6301,14 +6323,23 @@ function renderLeaderboardPromo() {
     return;
   }
   const promo = leaderboardPromo?.user === state.user?.id ? leaderboardPromo : null;
-  const { contest, sponsor } = promo || {};
-  const startsAt = contest?.visible !== false ? Date.parse(contest?.starts_at) : NaN;
+  const { sponsor } = promo || {};
+  const contest = promo?.contest?.visible === false ? null : promo?.contest;
+  const startsAt = Date.parse(contest?.starts_at);
   const upcoming = startsAt > Date.now();
   const daysLeft = new Date(Date.UTC(today.year, today.month, 0)).getUTCDate() - today.day + 1;
   const closingText = daysLeft === 1 ? '今日截止' : '仲有 ' + daysLeft + ' 日';
-  const heading = '<h2>' + today.month + '月比賽 · '
+  const title = contest?.title || today.month + '月比賽';
+  let contestHtml = '<h2>' + escapeHtml(title) + ' · '
     + (upcoming ? '即將開始' : closingText) + '</h2>';
-  const countdownHtml = upcoming ? '<p id="lb-contest-countdown" aria-label="比賽開始倒數"></p>' : '';
+  if (contest?.subtitle) contestHtml += '<p>' + escapeHtml(contest.subtitle) + '</p>';
+  if (upcoming) {
+    const localStart = new Date(startsAt).toLocaleString('zh-HK', {
+      timeZone: 'Asia/Hong_Kong', dateStyle: 'medium', timeStyle: 'short'
+    });
+    contestHtml += '<p>' + escapeHtml(localStart) + '（香港時間）</p>'
+      + '<p id="lb-contest-countdown" aria-label="比賽開始倒數"></p>';
+  }
   let html;
   if (sponsor?.shop_name) {
     const name = escapeHtml(sponsor.shop_name);
@@ -6323,17 +6354,17 @@ function renderLeaderboardPromo() {
     } catch (error) { /* 網址無效時只顯示店名 */ }
     const address = (sponsor.address || '').trim();
     const imageUrl = /^https:\/\//.test(sponsor.prize_image_url || '') ? escapeHtml(sponsor.prize_image_url) : '';
-    html = '<section class="lb-promo-card lb-sponsor lb-sponsor-with-prize"><div class="lb-sponsor-copy">' + heading + countdownHtml + '<p><strong>' + shop + '</strong></p>'
+    html = '<section class="lb-promo-card lb-sponsor lb-sponsor-with-prize"><div class="lb-sponsor-copy">' + contestHtml + '<p><strong>' + shop + '</strong></p>'
       + (address ? '<p>' + (/^地址[：:]/.test(address) ? '' : '地址：') + escapeHtml(address) + '</p>' : '')
       + (sponsor.prize ? '<p>贊助獎品：' + escapeHtml(sponsor.prize) + '</p>' : '') + '</div>'
       + (imageUrl ? '<img class="lb-sponsor-image" src="' + imageUrl + '" data-zoom="' + imageUrl
         + '" alt="贊助獎品相片" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</section>';
   } else if (sponsor === null) {
-    html = '<section class="lb-promo-card lb-sponsor">' + heading + countdownHtml + '<h3>招募贊助商</h3>'
+    html = '<section class="lb-promo-card lb-sponsor">' + contestHtml + '<h3>招募贊助商</h3>'
       + '<p>歡迎釣具店合作，獎品可顯示喺全港排行榜。</p>'
       + '<a href="https://m.me/61595029872121" target="_blank" rel="noopener noreferrer">私訊釣港 FB 專頁</a></section>';
   } else {
-    html = '<section class="lb-promo-card lb-sponsor">' + heading + countdownHtml + '</section>';
+    html = '<section class="lb-promo-card lb-sponsor">' + contestHtml + '</section>';
   }
   slot.innerHTML = html;
   if (!upcoming) return;
@@ -7399,7 +7430,7 @@ function switchView(name) {
     headerTitle.innerHTML = (titles[name] || name)
       + (name === 'leaderboard' && (!SB_ENABLED || state.user)
         ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '')
-      + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v225</span>';
+      + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v226</span>';
   }
   if (name !== 'record') renderActiveTripBanner();
   renderView(name, entering);

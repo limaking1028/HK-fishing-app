@@ -54,7 +54,8 @@ def check_record_card(page):
         && getComputedStyle(photo).objectFit === 'cover';
     }""")
     card.scroll_into_view_if_needed()
-    page.wait_for_function('fishPaints.size === 1 && fishFrame.pending.size === 1')
+    # The log now animates a fish in the stats strip as well as the biggest card.
+    page.wait_for_function('fishPaints.size === 2 && fishFrame.pending.size === 2')
     assert canvas.evaluate('c => c.width === Math.round(c.clientWidth * 1.5)')
     screenshot(page, 'v218-record-card')
 
@@ -75,20 +76,20 @@ def check_record_card(page):
     }""")
     expect(canvas).to_have_count(1)
     card.scroll_into_view_if_needed()
-    page.wait_for_function('fishPaints.size === 1 && fishFrame.pending.size === 1')
+    page.wait_for_function('fishPaints.size === 2 && fishFrame.pending.size === 2')
     assert canvas.evaluate('c => fishPaints.has(c)')
     card.evaluate("el => el.style.marginTop = '100vh'")
-    page.wait_for_function('fishFrame.pending.size === 0')
+    page.wait_for_function('fishFrame.pending.size === 1')
     card.evaluate("el => el.style.marginTop = ''")
     card.scroll_into_view_if_needed()
-    page.wait_for_function('fishFrame.pending.size === 1')
-    for tab in ('pokedex', 'stats'):
+    page.wait_for_function('fishFrame.pending.size === 2')
+    for tab, pending in [('pokedex', 0), ('stats', 1)]:
         page.evaluate("tab => setMySubTab(tab)", tab)
         expect(canvas).to_have_count(0)
-        assert page.evaluate('fishFrame.pending.size') == 0
+        page.wait_for_function('count => fishFrame.pending.size === count', arg=pending)
         page.evaluate("setMySubTab('log')")
         card.scroll_into_view_if_needed()
-        page.wait_for_function('fishFrame.pending.size === 1')
+        page.wait_for_function('fishFrame.pending.size === 2')
 
     page.evaluate("""() => {
       Object.defineProperty(document, 'hidden', {configurable: true, value: true});
@@ -99,12 +100,12 @@ def check_record_card(page):
       delete document.hidden;
       document.dispatchEvent(new Event('visibilitychange'));
     }""")
-    page.wait_for_function('fishFrame.pending.size === 1')
+    page.wait_for_function('fishFrame.pending.size === 2')
     page.emulate_media(reduced_motion='reduce')
     page.wait_for_function('fishFrame.pending.size === 0')
     page.evaluate('fishFrame.requested = 0; fishPaints.clear(); renderMyView()')
     card.scroll_into_view_if_needed()
-    page.wait_for_function('fishPaints.size === 1')
+    page.wait_for_function('fishPaints.size === 2')
     page.wait_for_timeout(150)
     assert page.evaluate('fishFrame.requested') == 0
 
@@ -112,7 +113,7 @@ def check_record_card(page):
     page.evaluate('state.catches = []; renderMyView()')
     expect(canvas).to_have_count(1)
     card.scroll_into_view_if_needed()
-    page.wait_for_function('fishFrame.pending.size === 1')
+    page.wait_for_function('fishFrame.pending.size === 2')
     screenshot(page, 'v218-empty-card')
     card.get_by_role('button', name='記錄第一條魚').click()
     expect(page.locator('#view-trips')).to_have_class(re.compile(r'\bactive\b'))
@@ -211,7 +212,7 @@ with http.server.ThreadingHTTPServer(
       window.fishFrame = {pending:new Set(), requested:0};
       const clear = CanvasRenderingContext2D.prototype.clearRect;
       CanvasRenderingContext2D.prototype.clearRect = function (...args) {
-        if (this.canvas.classList.contains('biggest-fish')) {
+        if (this.canvas.matches('.biggest-fish, .stats-fish')) {
           fishPaints.set(this.canvas, (fishPaints.get(this.canvas) || 0) + 1);
         }
         return clear.apply(this, args);
