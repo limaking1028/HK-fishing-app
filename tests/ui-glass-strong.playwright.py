@@ -189,6 +189,8 @@ def check_home_layout(page, home):
     quick = hero.locator('.ui-quick-action')
     settings = page.locator('#header .header-settings')
     photo_box, quick_box, settings_box = [item.bounding_box() for item in (hero, quick, settings)]
+    if page.viewport_size['width'] == 390:
+        assert 300 <= photo_box['height'] <= 340, photo_box
     assert photo_box['y'] <= settings_box['y'] < quick_box['y']
     assert settings_box['y'] + settings_box['height'] < quick_box['y']
     assert photo_box['y'] + photo_box['height'] >= quick_box['y'] + quick_box['height']
@@ -206,6 +208,12 @@ def top_gap(element, pseudo=None):
 
 
 def check_home_photo(home):
+    header = home.page.locator('#header')
+    for property_name, value in (
+        ('background-color', 'rgba(0, 0, 0, 0)'), ('background-image', 'none'),
+        ('backdrop-filter', 'none'), ('border-bottom-width', '0px'), ('box-shadow', 'none'),
+    ):
+        expect(header).to_have_css(property_name, value)
     hero = home.locator('.ui-home-hero')
     expect(hero).to_have_css('background-image', re.compile('record-hero.webp'))
     expect(hero).to_have_css('background-color', 'rgb(10, 61, 83)')
@@ -222,7 +230,7 @@ def home_and_my(browser, origin, size):
     verify_home_size(home)
     home_photo_height = check_home_layout(page, home)
     check_home_photo(home)
-    for selector in ('#header', '#bottom-nav', '#home-summary', '.ui-entry-tile'):
+    for selector in ('#bottom-nav', '#home-summary', '.ui-entry-tile'):
         frosted_surface(page.locator(selector).first)
     check_blur_budget(page, 'home', size)
     check_contrast(page, size, 'home', HOME_TEXT)
@@ -298,7 +306,7 @@ def home_and_my(browser, origin, size):
 def check_fallback(page, size, reason, *, screenshot_variants=False):
     home = active_view(page, 'home')
     assert not viewport_blurs(page), viewport_blurs(page)
-    for selector in ('#header', '#bottom-nav', '#home-summary', '.ui-entry-tile', '.ui-home-catch'):
+    for selector in ('#bottom-nav', '#home-summary', '.ui-entry-tile', '.ui-home-catch'):
         frosted_surface(page.locator(selector).first, fallback=True)
     check_home_photo(home)
     check_contrast(page, size, f'home-{reason}', HOME_TEXT)

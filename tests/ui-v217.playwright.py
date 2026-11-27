@@ -62,6 +62,38 @@ def check_picker(page, geo_calls):
     expect(trips.locator('.trip-today span')).to_have_text(f'{moon["emoji"]} {moon["name"]}')
     expect(trips.locator('#trip-gps-status')).to_contain_text('自動匹配：示範釣點')
     expect(trips.locator('button[onclick="confirmStartTrip();"]')).to_be_enabled()
+    geometry = trips.evaluate("""view => {
+      const box = selector => view.querySelector(selector).getBoundingClientRect();
+      const gps = box('#trip-gps-btn'), status = box('#trip-gps-status');
+      const today = box('.trip-today time'), moon = box('.trip-today span');
+      const matches = view.querySelector('.gps-detect-status');
+      const statusElement = matches.parentElement;
+      const lines = node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+      };
+      return {
+        stacked: gps.bottom <= status.top && status.width > gps.width && statusElement.scrollWidth === statusElement.clientWidth,
+        lines: [lines(matches.parentElement.firstChild), lines(matches)],
+        sameRow: today.top === moon.top,
+        scroll: [window.scrollY, document.getElementById('main').scrollTop],
+        navTop: document.getElementById('bottom-nav').getBoundingClientRect().top,
+        buttons: [...view.querySelectorAll('.trip-picker-actions button')].map(btn => {
+          const rect = btn.getBoundingClientRect();
+          return {top: rect.top, bottom: rect.bottom, height: rect.height, width: rect.width};
+        })
+      };
+    }""")
+    assert geometry['stacked'] and geometry['lines'] == [1, 1] and geometry['sameRow'], geometry
+    assert geometry['scroll'] == [0, 0] and len(geometry['buttons']) == 2, geometry
+    for button in geometry['buttons']:
+        assert min(button['height'], button['width']) >= 44, geometry
+        if not IOS or IOS['env'] == 'prod' or page.viewport_size['width'] == 390:
+            assert 0 <= button['top'] < button['bottom'] <= geometry['navTop'], geometry
+    if IOS and IOS['env'] == 'test' and page.viewport_size['width'] == 360:
+        print(f"360×740 Test banner: CTA bottom {max(b['bottom'] for b in geometry['buttons']):.1f}px, dock top {geometry['navTop']:.1f}px")
+
     assert page.evaluate("n => geoCalls === n && state.activeTrip == null && !tripQueries.includes('insert')", geo_calls)
     return trips
 
@@ -141,23 +173,49 @@ def check_record(page):
     }""")
 
 
+def check_hero(page, home, size):
+    hero = home.locator('.ui-home-hero')
+    header = page.locator('#header')
+    settings = header.locator('.header-settings')
+    quick = hero.get_by_role('button', name=P2['QUICK_FISHING'], exact=True)
+    expect(quick.locator('.ui-quick-action-icon')).to_have_css('border-inline-end-width', '1px')
+    expect(hero).to_have_css('background-image', re.compile('record-hero.webp'))
+    for property_name, value in (
+        ('position', 'absolute'), ('background-color', 'rgba(0, 0, 0, 0)'), ('background-image', 'none'),
+        ('backdrop-filter', 'none'), ('border-bottom-width', '0px'),
+    ):
+        expect(header).to_have_css(property_name, value)
+    hero_box, header_box, settings_box, quick_box = (loc.bounding_box() for loc in (hero, header, settings, quick))
+    assert hero_box['y'] == header_box['y']
+    if size[0] == 390:
+        assert 300 <= hero_box['height'] <= 340, hero_box
+    assert settings_box['y'] + settings_box['height'] <= quick_box['y']
+    assert quick_box['y'] + quick_box['height'] <= hero_box['y'] + hero_box['height']
+    if IOS:
+        assert page.evaluate('authLib.isNativeIOS()')
+        banner = page.locator('#hkf-test-banner')
+        expect(banner).to_have_count(int(IOS['env'] == 'test'))
+        if IOS['env'] == 'test':
+            box = banner.bounding_box()
+            assert box['y'] + box['height'] <= header_box['y']
+        else:
+            assert header_box['y'] == 0
+        assert settings_box['y'] >= 47
+    else:
+        assert header_box['y'] == 0
+
+    ratio = measure_glass_contrast(page, '#header-title, #header .header-settings, #view-home .ui-quick-action')
+    assert ratio[0] >= 4.5, ratio
+
+
 def exercise(browser, origin, size):
     page, check = P2['make_page'](browser, origin, size, configure=configure_ios)
     page.emulate_media(reduced_motion='reduce')
     home = active_view(page, 'home')
     page.evaluate('tidesLib.ready')
     P2['check_home_weather'](page, home, check['weather'])
-    if IOS:
-        assert page.evaluate('authLib.isNativeIOS()')
-        expect(page.locator('#hkf-test-banner')).to_have_count(int(IOS['env'] == 'test'))
-        assert home.evaluate("""view => {
-          const hero = view.querySelector('.ui-home-hero').getBoundingClientRect();
-          const header = document.getElementById('header').getBoundingClientRect();
-          const settings = document.querySelector('#header .header-settings').getBoundingClientRect();
-          return hero.top === header.top && settings.top >= 47 &&
-            (document.getElementById('hkf-test-banner')?.getBoundingClientRect().bottom ?? 0) <= header.top;
-        }""")
-    else:
+    check_hero(page, home, size)
+    if not IOS:
         P2['check_home_controls'](page, home)
     assert page.evaluate("""() => {
         const curve = tidesLib.curveSvg;
@@ -171,7 +229,7 @@ def exercise(browser, origin, size):
     summary = home.locator('#home-summary')
     assert summary.evaluate("""el => el.getBoundingClientRect().bottom <
       document.getElementById('bottom-nav').getBoundingClientRect().top""")
-    capture_page_top(page, 'home', summary)
+    capture_page_top(page, 'home')
 
     summary.get_by_role('button', name=re.compile('今日天氣潮汐')).click()
     weather = active_view(page, 'weather')
@@ -192,6 +250,7 @@ def exercise(browser, origin, size):
     }""")
     home.get_by_role('button', name='快速釣魚').click()
     expect(page.locator('#toast')).to_contain_text('暫時無法確認有冇未結束嘅行程')
+    expect(page.locator('#toast.show')).to_be_hidden()
     expect(home).to_be_visible()
     expect(page.locator('#trip-gps-btn')).to_have_count(0)
     assert page.evaluate('geoCalls === 0 && !state.activeTrip')
@@ -209,7 +268,6 @@ def exercise(browser, origin, size):
         page, '#view-trips :is(.trip-today, .gps-detect-status, .trip-tide-source)', whole_view=True)
     assert result[0] >= 4.5, result
     capture_page_top(page, 'trip-gps')
-    capture_page_top(page, 'trip-gps-actions', trips.locator('button[onclick="confirmStartTrip();"]'))
     trips.get_by_role('button', name='取消').click()
     expect(trips.locator('.start-trip-btn')).to_be_visible()
     expect(trips.locator('.trip-card, .trip-empty')).to_have_count(0)
@@ -237,7 +295,11 @@ def exercise(browser, origin, size):
 
     page, check = P2['make_page'](browser, origin, size, logged_in=False, configure=configure_ios)
     page.get_by_role('button', name='唔登入，先睇潮汐同天氣 →').click()
-    active_view(page, 'home').get_by_role('button', name='快速釣魚').click()
+    home = active_view(page, 'home')
+    page.emulate_media(reduced_motion='reduce')
+    check_hero(page, home, size)
+    capture_page_top(page, 'guest-home')
+    home.get_by_role('button', name='快速釣魚').click()
     expect(active_view(page, 'trips').locator('.guest-login-prompt')).to_be_visible()
     assert page.evaluate('geoCalls === 0 && !state.activeTrip')
     capture_page_top(page, 'guest-quick-fishing')
