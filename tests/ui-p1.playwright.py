@@ -6,6 +6,7 @@ from io import BytesIO
 import os
 from pathlib import Path
 import re
+import subprocess
 from threading import Thread
 from urllib.parse import unquote, urlsplit
 
@@ -250,8 +251,8 @@ def exercise_leaderboard(browser, origin):
     expect(podium.locator('[data-rank="1"] .lb-champion-badge')).to_have_text('全港重量霸主')
     assert '全港重量霸主' not in page.evaluate('renderLeaderboardPromo.toString()')
     expect(promo).not_to_contain_text('全港重量霸主')
-    assert 'hk-fishing-v216' in (ROOT / 'sw.js').read_text()
-    expect(page.locator('#app-version')).to_have_text('v216')
+    assert 'hk-fishing-v217' in (ROOT / 'sw.js').read_text()
+    expect(page.locator('#app-version')).to_have_text('v217')
 
     page.set_viewport_size(NARROW)
     assert_leaderboard_controls(view)
@@ -357,14 +358,24 @@ def exercise_tide(browser, origin):
     page.close()
 
 
-with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as server, sync_playwright() as p:
+# The iOS source includes test-only notification markup. Exercise its settings
+# assertion against the prod bundle, where that markup must be removed.
+app_root = ROOT
+if (ROOT / 'ios').is_dir():
+    if bundle := os.getenv('UI_P1_APP_ROOT'):
+        app_root = Path(bundle)
+    else:
+        subprocess.run(['node', 'scripts/build-ios-web.js'], cwd=ROOT,
+                       env={**os.environ, 'APP_ENV': 'prod'}, check=True)
+        app_root = ROOT / 'www'
+with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=app_root)) as server, sync_playwright() as p:
     Thread(target=server.serve_forever, daemon=True).start()
     origin = f'http://127.0.0.1:{server.server_port}'
     browser = p.chromium.launch()
     exercise_styleguide(browser, origin)
     print('PASS styleguide: all tokens and components, fallback, zero API requests')
     exercise_leaderboard(browser, origin)
-    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v216')
+    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v217')
     exercise_tide(browser, origin)
     print('PASS guest tide: local hourly data, today and tomorrow, zero API requests')
     browser.close()

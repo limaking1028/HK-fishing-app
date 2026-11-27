@@ -67,9 +67,10 @@ with sync_playwright() as p:
  b.close()
 base=subprocess.check_output(['git','show','ed33101:sw.js'],cwd=root).decode()
 current=(root/'sw.js').read_text()
-assert current.startswith("const CACHE = 'hk-fishing-v216';")
-assert current == base
-assert s.count('id="app-version"')==2 and s.count('>v216</span>')==2
-print('PASS both app-version render paths and SW CACHE use v216; website photo caching unchanged')
+assert current.startswith("const CACHE = 'hk-fishing-v217';")
+assert base.startswith("const CACHE = 'hk-fishing-v216';")
+assert current == base.replace("const CACHE = 'hk-fishing-v216';", "const CACHE = 'hk-fishing-v217';", 1)
+assert s.count('id="app-version"')==2 and s.count('>v217</span>')==2
+print('PASS both app-version render paths and SW CACHE use v217; website photo caching unchanged')
 scripts=[js for attrs,js in re.findall(r'<script([^>]*)>(.*?)</script>',s,re.S) if 'src=' not in attrs and 'application/json' not in attrs]
 subprocess.run(['node','-e',"const vm=require('vm'),fs=require('fs');for(const s of JSON.parse(fs.readFileSync(0,'utf8')))new vm.Script(s);console.log('PASS inline JS parses')"],input=json.dumps(scripts),text=True,check=True)
