@@ -22,7 +22,8 @@ window.supabase = {createClient: () => ({
   rpc: async () => ({data:null})
 })};
 """
-COMPONENTS = {'card', 'segmented', 'navigation', 'hero', 'podium', 'rank', 'contest', 'setting', 'switch'}
+COMPONENTS = {'card', 'segmented', 'navigation', 'hero', 'podium', 'rank', 'contest', 'setting', 'switch', 'quick-action',
+              'entry-tile', 'weather-summary', 'view-link', 'view-back'}
 BOARD_LABELS = {'weight': '重量王者', 'quantity': '數量王者', 'species': '品種王者'}
 PERIOD_LABELS = {'month': '月度', 'year': '年度', 'all': '總榜'}
 IMAGE_NAMES = {'yellow': '黃腳鱲', 'silver': '連尖', 'brown': '泥鯭'}
@@ -278,8 +279,8 @@ def exercise_leaderboard(browser, origin):
     expect(podium.locator('[data-rank="1"] .lb-champion-badge')).to_have_text('全港重量霸主')
     assert '全港重量霸主' not in page.evaluate('renderLeaderboardPromo.toString()')
     expect(promo).not_to_contain_text('全港重量霸主')
-    assert 'hk-fishing-v214' in (ROOT / 'sw.js').read_text()
-    expect(page.locator('#app-version')).to_have_text('v214')
+    assert 'hk-fishing-v215' in (ROOT / 'sw.js').read_text()
+    expect(page.locator('#app-version')).to_have_text('v215')
 
     page.set_viewport_size(NARROW)
     assert_leaderboard_controls(view)
@@ -376,6 +377,7 @@ def exercise_leaderboard(browser, origin):
 def exercise_tide(browser, origin):
     page, requests, errors = make_page(browser, origin)
     page.get_by_text('唔登入，先睇潮汐同天氣').click()
+    page.locator('#view-home .ui-summary-link').click()
     page.evaluate('tidesLib.ready')
     card = page.locator('.tide-card[data-station="QUB"]')
     expect(card.locator('.tide-explorer')).to_have_attribute('data-source', 'hourly')
@@ -396,7 +398,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     exercise_styleguide(browser, origin)
     print('PASS styleguide: all tokens and components, fallback, zero API requests')
     exercise_leaderboard(browser, origin)
-    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v214')
+    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v215')
     exercise_tide(browser, origin)
     print('PASS guest tide: local hourly data, today and tomorrow, zero API requests')
     browser.close()

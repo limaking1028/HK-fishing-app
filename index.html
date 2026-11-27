@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v214</title>
+  <title>釣港 v215</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -914,17 +914,6 @@ button { touch-action: manipulation; }
   }
 
   /* 地圖 sub-tabs（地圖 / 潮汐） */
-  .map-subtabs {
-    display: flex; gap: 4px; padding: 8px 12px 6px;
-    border-bottom: 1px solid #eee; background: white; position: sticky; top: 0; z-index: 10;
-  }
-  .map-subtab {
-    flex: 1; padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 8px;
-    background: white; color: var(--gray-5); font-size: 13px; font-weight: 600;
-    cursor: pointer; font-family: inherit; text-align: center;
-  }
-  .map-subtab.active { background: var(--orange); color: white; border-color: var(--orange); }
-  .map-subtab:hover:not(.active) { background: #f7fafa; }
 
   /* 潮汐卡片列表（Layout A） */
   .tide-list { padding: 10px 12px; overflow-y: auto; }
@@ -1481,34 +1470,36 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version">v214</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version">v215</span></div>
     <button type="button" class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></button>
   </header>
   <main id="main">
     <!-- Route H: 進行中行程 banner（無行程時隱藏） — 永遠黏在 main 頂部，跨所有 view 顯示 -->
     <div id="active-trip-banner" style="display:none;"></div>
+    <div id="view-home" class="view active"></div>
     <div id="view-record" class="view"></div>
-    <div id="view-my" class="view active"></div>
+    <div id="view-my" class="view"></div>
     <div id="view-trips" class="view"></div>
     <div id="view-leaderboard" class="view"></div>
     <div id="view-map" class="view"></div>
+    <div id="view-weather" class="view"></div>
+    <div id="view-shops" class="view"></div>
   </main>
   <nav id="bottom-nav" class="ui-bottom-nav ui-glass-blur">
-    <button class="nav-item active" data-view="my">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 11h6M9 15h4"/></svg></span><span class="nav-label">我的</span>
+    <button type="button" class="nav-item active" data-view="home" aria-current="page">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">首頁</span>
     </button>
-    <!-- Route H: 行程 tab（我的右邊） -->
-    <button class="nav-item" data-view="trips">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span class="nav-label">行程</span>
+    <button class="nav-item" data-view="map">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="nav-label">釣點</span>
     </button>
-    <button class="nav-item" data-view="record">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span class="nav-label">記錄</span>
+    <button type="button" class="nav-item ui-nav-primary" data-view="record" aria-label="記錄魚獲">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span><span class="nav-label">記錄</span>
     </button>
     <button class="nav-item" data-view="leaderboard">
       <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span class="nav-label">排行</span>
     </button>
-    <button class="nav-item" data-view="map">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="nav-label">地圖</span>
+    <button type="button" class="nav-item" data-view="my">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg></span><span class="nav-label">我的</span>
     </button>
   </nav>
 
@@ -1888,6 +1879,7 @@ async function retryUnsyncedCatches() {
   }
   persistUnsynced();
   if (state.view === 'my') renderMyView();
+  if (state.view === 'home' && state.user) renderHomeView();
   if (success > 0) toast('已補傳 ' + success + ' 條魚獲到雲端' + (failed > 0 ? ' (' + failed + ' 條仍失敗)' : ''), 3000);
   else if (failed > 0) toast('仍有 ' + failed + ' 條魚獲未同步', 3000);
 }
@@ -2029,7 +2021,7 @@ function genSampleCatches() {
       id: id++, user: users[d[0]], species: FISH_SPECIES[d[1]].name, speciesIcon: FISH_SPECIES[d[1]].icon,
       weight: weightLib.jinToKg(d[2]), length: d[3], spot: FISHING_SPOTS[d[4]].name, spotArea: FISHING_SPOTS[d[4]].area,
       date: localDateStr(date), time: d[6], method: FISHING_METHODS[d[7]], bait: BAIT_TYPES[d[8]],
-      verified: d[9], notes: d[10], isMine: users[d[0]] === getUserName(),
+      verified: d[9], notes: d[10], isMine: users[d[0]] === getUserName(), isDemo: true,
     });
   });
   return catches.sort((a, b) => b.date.localeCompare(a.date));
@@ -2038,7 +2030,7 @@ function genSampleCatches() {
 /* ===== State & Persistence ===== */
 const STORAGE_KEY = 'hk_fishing_catches_v5';
 const USERNAME_KEY = 'hk_fishing_username';
-let state = { view:'my', mapTab:'map', mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
+let state = { view:'home', weatherTab:'tide', tripsHistoryOnly:false, mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
 
 // 載入用戶 pin 嘅魚種（持久化）
 try {
@@ -2161,7 +2153,7 @@ function catchThumbHtml(c, opts) {
       ? fishPhotoImg(fishInfo.photo, fishInfo.icon, klass).replace('alt=""', 'alt="' + safeAlt + '"')
       : fallbackSvg;
     // fallback HTML 放入 data 屬性（escape 後），載入失敗時由 photoFallback 還原
-    const zoomAttr = /^https:\/\//.test(c.photoUrl) ? ' data-zoom="' + escapeHtml(c.photoUrl) + '"' : '';   // v138：點相放大
+    const zoomAttr = opts.zoom !== false && /^https:\/\//.test(c.photoUrl) ? ' data-zoom="' + escapeHtml(c.photoUrl) + '"' : '';   // v138：點相放大
     return '<img class="' + klass + '"' + zoomAttr + ' src="' + escapeHtml(c.photoUrl) + '" alt="' + safeAlt + '" loading="lazy" '
       + 'data-fallback="' + escapeHtml(fallback) + '" onerror="photoFallback(this)">';
   }
@@ -3641,7 +3633,7 @@ function renderActiveTripBanner() {
     '<div class="active-trip-banner" onclick="goToView(\'trips\');">'
       + '<span class="atb-dot"></span>'
       + '<div class="atb-info">'
-        + '<div class="atb-title">行程進行中' + (t.spot ? ' · ' + escapeHtml(t.spot) : '') + '</div>'
+        + '<div class="atb-title">行程進行中' + (t.spot ? '<span class="atb-spot"> · ' + escapeHtml(t.spot) + '</span>' : '') + '</div>'
         + '<div class="atb-timer" id="atb-timer">' + window.tripsLib.formatTimerDisplay(sec) + '</div>'
         + '<div class="atb-meta">' + summary.count + ' 條魚 · ' + fmtWeight(summary.totalWeight) + (tallyTotal(t.id) ? ' · <span class="tally-chip">計數 ' + tallyTotal(t.id) + ' 條</span>' : '') + '</div>'
         + tideChip
@@ -3724,6 +3716,14 @@ function goToTripsHome() {
   window.scrollTo(0, 0);
 }
 
+function openMyTrips() {
+  state.tripDetailId = null;
+  state.justEndedTripId = null;
+  state.tripPicking = false;
+  state.editingActiveTrip = false;
+  switchView('trips', {historyOnly: true});
+}
+
 async function startTrip() {
   if (tutorialOn()) { tutorialBeginPicker(); return; }
   if (!sb || !state.user) { toast('請先登入'); return; }
@@ -3784,7 +3784,7 @@ function recordFirstFish() {
   if (tutorialOn()) return;
   if (state.activeTrip) { goToView('record'); return; }
   state.openRecordAfterTrip = state.view || 'my';
-  if (state.view !== 'trips') goToView('trips');
+  if (state.view !== 'trips' || state.tripsHistoryOnly) goToView('trips');
   startTrip().then(function () {
     if (!state.openRecordAfterTrip || state.tripPicking) return;
     var back = state.openRecordAfterTrip;
@@ -4196,17 +4196,19 @@ function renderTripsView() {
   }
   const active = state.activeTrip;
   const trips = (state.trips || []).filter(t => !t.isDemo && t.endedAt);  // 歷史 = 已結束的
-  let html = '<div class="section-title">釣魚行程</div>';
+  let html = state.tripsHistoryOnly
+    ? viewBackButton()
+    : '<div class="section-title">釣魚行程</div>';
   // 進行中行程的詳情由頂部 sticky banner 統一顯示（含加魚/編輯/結束按鈕）
   // 此處只顯示一個小提示引導用戶看頂部；如果是編輯模式，則顯示 picker
-  if (active && !state.editingActiveTrip) {
+  if (!state.tripsHistoryOnly && active && !state.editingActiveTrip) {
     const tags = [];
     if (active.method) tags.push('' + escapeHtml(active.method));
     if (active.bait) tags.push('' + escapeHtml(active.bait));
     html += '<div class="card" style="background:var(--orange-light);border:1px solid var(--orange);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--gray-6);line-height:1.5;">'
       + '<b style="color:var(--orange);">行程進行中</b> · 計時和操作按鈕在頂部橫幅' + (tags.length ? '<br>' + tags.join(' · ') : '')
     + '</div>';
-  } else if (state.tripPicking) {
+  } else if (!state.tripsHistoryOnly && state.tripPicking) {
     // 進入 picker（開始新行程 或 編輯進行中行程）
     // 內嵌 picker（開始 / 編輯都用）— GPS 自動識別釣點
     const recentSpots = getRecentSpots(5);
@@ -4241,7 +4243,7 @@ function renderTripsView() {
         + '<button class="btn" style="flex:1;background:var(--gray-2);color:var(--gray-6);" onclick="cancelTripPick();">取消</button>'
         + '<button class="btn btn-primary" style="flex:2;" onclick="confirmStartTrip();" ' + (!detectedSpot ? 'disabled style="opacity:0.5;flex:2;"' : 'style="flex:2;"') + '>' + (isEditing ? '儲存變更' : '▶ 開始行程') + '</button>'
       + '</div></div>';
-  } else {
+  } else if (!state.tripsHistoryOnly) {
     html += '<div class="card trip-start-card">'
       + '<div class="trip-start-hero"><img class="trip-start-photo" src="./assets/lau-fau-shan.webp" width="960" height="640" alt=""></div>'
       + '<div class="trip-start-content"><div class="trip-start-heading">準備好去釣魚？</div>'
@@ -4254,7 +4256,7 @@ function renderTripsView() {
     trips.forEach(t => {
       html += renderTripCard(t);
     });
-  } else if (!active) {
+  } else if (!active || state.tripsHistoryOnly) {
     html += '<div style="text-align:center;color:var(--gray-4);font-size:13px;padding:20px 0;">還沒有歷史行程</div>';
   }
   view.innerHTML = html;
@@ -4803,7 +4805,7 @@ const SPLIT_DISMISS_KEY = 'hkf-split-dismissed';
 function splitDismissed() { try { return sessionStorage.getItem(SPLIT_DISMISS_KEY) === '1'; } catch (e) { return false; } }
 function dismissSplit() { try { sessionStorage.setItem(SPLIT_DISMISS_KEY, '1'); } catch (e) {} if (state.view === 'my') renderMyView(); }
 function chooseShore() { state.shoreMode = true; state.ashoreTip = false; switchView('record'); }
-function chooseTide() { state.shoreMode = false; state.ashoreTip = true; state.mapTab = 'tide'; switchView('map'); }
+function chooseTide() { state.shoreMode = false; state.ashoreTip = true; switchWeatherTab('tide'); }
 function splitPromptHtml() {
   if (splitDismissed()) return '';
   return '<div class="split-card" id="split-card">'
@@ -4858,12 +4860,14 @@ function renderMyView() {
     + '<button class="my-sub-tab '+(state.mySubTab==='pokedex'?'active':'')+'" onclick="setMySubTab(\'pokedex\')">魚種圖鑑</button>'
     + '<button class="my-sub-tab '+(state.mySubTab==='stats'?'active':'')+'" onclick="setMySubTab(\'stats\')">我的統計</button>'
     + '</div>';
+  const myTripsLink = '<button type="button" class="ui-glass-card ui-view-link" onclick="openMyTrips()">'
+    + '<span aria-hidden="true">◷</span> 我的行程 <span class="ui-link-chevron" aria-hidden="true">›</span></button>';
   if (state.mySubTab === 'pokedex') {
-    view.innerHTML = subTabsHtml + getPokedexHTML();
+    view.innerHTML = subTabsHtml + myTripsLink + getPokedexHTML();
     return;
   }
   if (state.mySubTab === 'stats') {
-    view.innerHTML = subTabsHtml + getMyStatsHTML();
+    view.innerHTML = subTabsHtml + myTripsLink + getMyStatsHTML();
     const canvas = view.querySelector('.stats-fish');
     if (state.view === 'my' && canvas) statsFish = initPixelFish(canvas, { shapes: [5, 6], speed: 0.5 });
     return;
@@ -4939,7 +4943,7 @@ function renderMyView() {
     + '<div class="collapsible-header" onclick="toggleSection(\''+recKey+'\')"><span class="collapsible-title">全部記錄（'+filtered.length+' 條）</span><span class="collapsible-arrow">▶</span></div>'
     + '<div class="collapsible-content">' + listHtml + '</div>'
     + '</div>';
-  view.innerHTML = subTabsHtml + splitPromptHtml()
+  view.innerHTML = subTabsHtml + myTripsLink + splitPromptHtml()
     + '<div style="padding:0 16px"><div class="my-founder-slot"></div><div class="founder-banner-slot"></div></div>'
     + '<div class="stats-row">' + statsFishHTML()
     + '<div class="stat-card"><div class="stat-value">'+totalCatches+'</div><div class="stat-label">總魚獲</div></div>'
@@ -5577,7 +5581,7 @@ function renderGuestSharedCatch(d, rankText, weight) {
     </section>
     <div class="share-landing-actions">
       ${target ? downloadLink(target, hint) : '<button class="btn btn-primary" onclick="closeImportModal();renderLoginScreen()">登入／註冊，記低你自己條魚</button>'}
-      <button class="btn btn-outline" onclick="closeImportModal();enterGuestMode()">先睇潮汐同天氣</button>
+      <button class="btn btn-outline" onclick="closeImportModal();enterGuestMode('weather')">先睇潮汐同天氣</button>
       ${target ? shareLoginLink('closeImportModal();renderLoginScreen()') : ''}
     </div>`;
 }
@@ -6267,29 +6271,7 @@ function renderMapView() {
   const view = document.getElementById('view-map');
   const gpsCatches = (state.catches || []).filter(c => c.isMine && c.latitude && c.longitude);   // v134：地圖只顯示自己嘅魚獲
   const hasMapTilerKey = (typeof localStorage !== 'undefined' && (localStorage.getItem('maptiler_key') || '').length > 10);
-  // Sub-tab bar（地圖 / 潮汐 / 天氣）
-  const tab = state.mapTab || 'map';
-  const subTabs = '<div class="map-subtabs">'
-    + '<button class="map-subtab'+(tab==='map'?' active':'')+'" data-tab="map" onclick="switchMapTab(this.dataset.tab)">地圖</button>'
-    + '<button class="map-subtab'+(tab==='tide'?' active':'')+'" data-tab="tide" onclick="switchMapTab(this.dataset.tab)">潮汐</button>'
-    + '<button class="map-subtab'+(tab==='weather'?' active':'')+'" data-tab="weather" onclick="switchMapTab(this.dataset.tab)">天氣</button>'
-    + '</div>';
-
-  if (tab === 'tide') {
-    // 潮汐 sub-tab：渲染 6 站卡片列表
-    renderMapTideList(view);
-    return;
-  }
-
-  if (tab === 'weather') {
-    // 天氣 sub-tab：渲染 6 站天氣 dashboard
-    renderMapWeatherDashboard(view);
-    return;
-  }
-
-  // 地圖 sub-tab：原有地圖
-  view.innerHTML = subTabs
-    + '<div id="location-card"></div>'
+  view.innerHTML = '<div id="location-card"></div>'
     + '<div class="map-container"><div id="map-canvas"></div>'
     + '<div class="map-overlay"><div class="map-overlay-title">釣點分佈<span class="map-overlay-close" onclick="closeMapOverlay()">×</span></div>'
     + '<div class="map-stats"><span>已記錄 <span class="map-stat-value">'+gpsCatches.length+'</span> 個 GPS 點</span>'
@@ -6312,7 +6294,7 @@ function renderMapView() {
     return;
   }
   // 等下一個 tick 才初始化地圖（確保 DOM 已建立）
-  setTimeout(() => initMap(gpsCatches), 50);
+  setTimeout(() => { if (state.view === 'map') initMap(gpsCatches); }, 50);
 
   // 自動請求用戶定位（首次進入地圖 tab 時；避免重複彈權限）
   requestUserLocation();
@@ -6394,7 +6376,7 @@ async function requestUserLocation(force) {
     state.nearestStations = [];
   }
   // 如果用戶仲停留喺地圖 tab，refresh 卡片
-  if (state.view === 'map' && (state.mapTab || 'map') === 'map') {
+  if (state.view === 'map') {
     renderLocationCard();
   }
 }
@@ -6403,7 +6385,7 @@ function renderLocationCard() {
   const card = document.getElementById('location-card');
   if (!card) return;
   // 卡片只喺地圖 sub-tab 顯示
-  if (state.view !== 'map' || (state.mapTab || 'map') !== 'map') {
+  if (state.view !== 'map') {
     card.innerHTML = '';
     return;
   }
@@ -6479,11 +6461,27 @@ function renderLocationCard() {
 /* ============================================================
  * Route I+: 地圖 sub-tab 切換 + 潮汐卡片列表
  * ============================================================ */
-function switchMapTab(tab) {
-  state.mapTab = tab;
-  // 銷毀舊地圖實例（重新 init）
-  if (mapInstance) { try { mapInstance.remove(); } catch(e) {} mapInstance = null; }
-  renderView('map');   // v187：經 renderView，訪客揀「地圖」會見到登入提示（已登入同以前一樣 → renderMapView）
+function renderWeatherView() {
+  const view = document.getElementById('view-weather');
+  view.innerHTML = viewBackButton() + '<div class="ui-seg ui-weather-tabs" role="group" aria-label="天氣潮汐分頁">'
+    + '<button type="button" class="ui-seg-btn" data-tab="tide" onclick="switchWeatherTab(this.dataset.tab)">潮汐</button>'
+    + '<button type="button" class="ui-seg-btn" data-tab="weather" onclick="switchWeatherTab(this.dataset.tab)">天氣</button>'
+    + '</div><div id="weather-panel"></div>';
+  switchWeatherTab(state.weatherTab);
+}
+
+function switchWeatherTab(tab) {
+  state.weatherTab = tab;
+  if (state.view !== 'weather') { switchView('weather'); return; }
+  document.querySelectorAll('#view-weather [data-tab]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.tab === tab));
+  });
+  const panel = document.getElementById('weather-panel');
+  if (tab === 'tide') renderMapTideList(panel);
+  else {
+    clearTimeout(tideMidnightTimer);
+    renderMapWeatherDashboard(panel);
+  }
 }
 
 let tideMidnightTimer = null;
@@ -6566,23 +6564,20 @@ function renderMapTideList(view) {
   const tideNotice = window.tidesLib.isHourlyLoading() ? '<div class="lb-tip" style="margin:10px 12px;">潮汐數據載入中…</div>' : window.tidesLib.isDataValid(now) ? ''
     : window.tidesLib.getDayEvents('QUB', now).length ? '<div class="lb-tip" style="margin:10px 12px;">逐小時資料未能載入，暫用高低潮插值估算。</div>'
     : '<div style="margin:10px 12px;padding:10px 12px;background:#fff4e8;border:1px solid #f5a623;border-radius:10px;font-size:12px;color:#8a5a1c;line-height:1.5;">潮汐數據只涵蓋至 ' + window.tidesLib.getDataYear() + ' 年，目前日期暫無潮汐預報。請更新 App 版本。</div>';
-  view.innerHTML = '<div class="map-subtabs">'
-    + '<button class="map-subtab" data-tab="map" onclick="switchMapTab(this.dataset.tab)">地圖</button>'
-    + '<button class="map-subtab active" data-tab="tide" onclick="switchMapTab(this.dataset.tab)">潮汐</button>'
-    + '<button class="map-subtab" data-tab="weather" onclick="switchMapTab(this.dataset.tab)">天氣</button>'
-    + '</div>' + (state.ashoreTip ? '<div class="lb-tip" style="margin:10px 12px;">未落場？先睇潮水揀日子。<br>大潮（潮差 ≥1.5m）水流強，磯釣、防波堤一般較有利；小潮水流弱。<br>潮汐：香港天文台天文潮預測（政府／DATA.GOV.HK）｜天氣：Open-Meteo</div>' : '') + tideNotice
+  view.innerHTML = (state.ashoreTip ? '<div class="lb-tip" style="margin:10px 12px;">未落場？先睇潮水揀日子。<br>大潮（潮差 ≥1.5m）水流強，磯釣、防波堤一般較有利；小潮水流弱。<br>潮汐：香港天文台天文潮預測（政府／DATA.GOV.HK）｜天氣：Open-Meteo</div>' : '') + tideNotice
     + '<div class="tide-list ui-tide-list"><div class="tide-list-grid">' + cards + '</div></div>'
     + '<div class="tide-source">潮汐預測（天文潮）由香港天文台提供。資料來源：香港特別行政區政府／香港天文台／DATA.GOV.HK；政府及香港天文台為資料知識產權擁有人。潮高以圖表基準面（Chart Datum）為準。西貢、南丫島、東涌、坪洲並無獨立官方站，相關高度按鄰近官方站估算。逐小時檔載入失敗時回退高低潮插值，並標示估算。</div>';
   window.tidesLib.mountExplorers(view);
   clearTimeout(tideMidnightTimer);
   const midnight = new Date(now); midnight.setHours(24,0,0,100);
   tideMidnightTimer = setTimeout(function () {
-    if (state.view === 'map' && state.mapTab === 'tide') renderMapTideList(view);
+    if (state.view === 'weather' && state.weatherTab === 'tide') renderMapTideList(view);
   }, midnight.getTime() - now);
 }
 
 window.addEventListener('tide-hourly-ready', function () {
-  if (state.view === 'map' && state.mapTab === 'tide') renderMapTideList(document.getElementById('view-map'));
+  if (state.view === 'home') updateHomeTides();
+  if (state.view === 'weather' && state.weatherTab === 'tide') renderMapTideList(document.getElementById('weather-panel'));
 });
 
 function closeMapOverlay() {
@@ -6595,40 +6590,30 @@ function closeMapOverlay() {
  * ============================================================ */
 function renderMapWeatherDashboard(view) {
   if (!window.weatherLib || !window.tidesLib) {
-    view.innerHTML = '<div class="map-subtabs">'
-      + '<button class="map-subtab" data-tab="map" onclick="switchMapTab(this.dataset.tab)">地圖</button>'
-      + '<button class="map-subtab" data-tab="tide" onclick="switchMapTab(this.dataset.tab)">潮汐</button>'
-      + '<button class="map-subtab active" data-tab="weather" onclick="switchMapTab(this.dataset.tab)">天氣</button>'
-      + '</div><div style="padding:24px;text-align:center;color:var(--gray-5);">天氣模組未就緒</div>';
+    view.innerHTML = '<p class="ui-glass-card">天氣模組未就緒</p>';
     return;
   }
-  // 取得所有站（從 tide 模組共用）
   const stations = window.tidesLib.getAllStations();
-  // 1. 先 render loading + sub-tabs
-  view.innerHTML = '<div class="map-subtabs">'
-    + '<button class="map-subtab" data-tab="map" onclick="switchMapTab(this.dataset.tab)">地圖</button>'
-    + '<button class="map-subtab" data-tab="tide" onclick="switchMapTab(this.dataset.tab)">潮汐</button>'
-    + '<button class="map-subtab active" data-tab="weather" onclick="switchMapTab(this.dataset.tab)">天氣</button>'
-    + '</div>'
-    + '<div class="weather-loading">'
-      + '<div class="weather-spinner"></div>'
-      + '<div>正在取得 ' + stations.length + ' 個地點實時天氣...</div>'
-      + '<div style="font-size:11px;color:var(--gray-5);margin-top:6px;">Open-Meteo API</div>'
+  view.innerHTML = '<div class="weather-loading">'
+    + '<div class="weather-spinner"></div>'
+    + '<div>正在取得 ' + stations.length + ' 個地點實時天氣...</div>'
+    + '<div style="font-size:11px;color:var(--gray-5);margin-top:6px;">Open-Meteo API</div>'
     + '</div>';
-
-  // 3. 平行 fetch 所有站天氣
+  const loading = view.firstElementChild;
+  const currentRequest = () => loading.isConnected && state.view === 'weather' && state.weatherTab === 'weather';
   window.weatherLib.fetchAllStationsWeather(stations).then(results => {
-    renderWeatherCards(view, results);
+    if (currentRequest()) renderWeatherCards(view, results);
   }).catch(err => {
-    view.innerHTML = view.innerHTML.replace('.weather-loading',
-      '<div style="padding:24px;text-align:center;color:var(--red);">無法取得天氣數據<br><span style="font-size:12px;color:var(--gray-5);">' + (err.message || err) + '</span><br><button class="btn btn-primary" style="margin-top:12px;" onclick="renderMapView()">重新嘗試</button></div>');
+    if (!currentRequest()) return;
+    view.innerHTML = '<div class="ui-glass-card">無法取得天氣數據<br>' + escapeHtml(err.message || err)
+      + '<button class="btn btn-primary" onclick="switchWeatherTab(\'weather\')">重新嘗試</button></div>';
   });
 }
 
 function renderWeatherCards(view, results) {
   const cards = results.map(r => {
     if (!r.data) {
-      return `<div class="weather-card weather-card-error">
+      return `<div class="weather-card ui-glass-card weather-card-error">
         <div class="weather-card-head">
           <span class="weather-card-name">${escapeHtml(r.station.name_zh)}</span>
           <span class="weather-card-area">${escapeHtml(r.station.area)}</span>
@@ -6651,7 +6636,7 @@ function renderWeatherCards(view, results) {
     const wEstBadge = r.station.estimated
       ? `<span class="weather-card-est" title="潮汐基於 ${r.station.source} 站估算（誤差 ±10cm）；天氣實時">估算</span>`
       : '';
-    return `<div class="weather-card">
+    return `<div class="weather-card ui-glass-card">
       <div class="weather-card-head">
         <span class="weather-card-name">${escapeHtml(r.station.name_zh)}</span>
         <div style="display:flex;gap:4px;align-items:center;">
@@ -6704,12 +6689,7 @@ function renderWeatherCards(view, results) {
       </div>
     </div>`;
   }).join('');
-  view.innerHTML = '<div class="map-subtabs">'
-    + '<button class="map-subtab" data-tab="map" onclick="switchMapTab(this.dataset.tab)">地圖</button>'
-    + '<button class="map-subtab" data-tab="tide" onclick="switchMapTab(this.dataset.tab)">潮汐</button>'
-    + '<button class="map-subtab active" data-tab="weather" onclick="switchMapTab(this.dataset.tab)">天氣</button>'
-    + '</div>'
-    + (results.some(r => !r.data || r.savedAt) ? '<div style="text-align:center;padding:12px 0 0;"><button class="btn btn-primary" id="weather-retry-btn" onclick="retryFailedWeather(this)">重新嘗試</button></div>' : '')   // v189
+  view.innerHTML = (results.some(r => !r.data || r.savedAt) ? '<div style="text-align:center;padding:12px 0 0;"><button class="btn btn-primary" id="weather-retry-btn" onclick="retryFailedWeather(this)">重新嘗試</button></div>' : '')   // v189
     + weatherSavedNote(results)   // v192
     + '<div class="weather-list"><div class="weather-list-grid">' + cards + '</div></div>';
   state.weatherResults = results; state.weatherView = view;
@@ -6732,7 +6712,7 @@ function retryFailedWeather(btn) {
   if (!failed.length || !window.weatherLib) return;
   btn.disabled = true; btn.textContent = '重新攞緊…';
   window.weatherLib.fetchAllStationsWeather(failed).then(res => {
-    if (!btn.isConnected) return;   // 已經轉咗頁
+    if (!btn.isConnected || state.view !== 'weather' || state.weatherTab !== 'weather') return;
     renderWeatherCards(state.weatherView, prev.map(r => {   // v192：今次都失敗就保留之前顯示緊嘅（舊資料／錯誤）
       const n = res.find(x => x.station === r.station);
       return (r.data && !r.savedAt) || !n || (!n.data && r.data) ? r : n;
@@ -6894,8 +6874,8 @@ function buildTideStationPopup(code) {
 }
 
 function openThreeDayTide(code) {
-  state.mapTab = 'tide'; switchView('map');
-  const card = document.querySelector('.tide-card[data-station="'+code+'"]');
+  switchWeatherTab('tide');
+  const card = document.querySelector('#view-weather .tide-card[data-station="'+code+'"]');
   if (card) {
     const header = document.getElementById('header');
     card.style.scrollMarginTop = ((header ? header.getBoundingClientRect().bottom : 0)+8)+'px';
@@ -6974,7 +6954,11 @@ function startTripAtStation(code) {
   for (const { p, s } of (data.spotMap || [])) {
     if (s === code && p.length) { spotName = p[0]; break; }
   }
-  // 設置 state，導向行程 tab
+  // 設置 state，導向原有開行程頁
+  state.tripDetailId = null;
+  state.justEndedTripId = null;
+  state.tripPicking = false;
+  state.editingActiveTrip = false;
   state.tripPickingSpot = spotName;
   state.tripPickingCustom = '';
   if (typeof closeMapOverlay === 'function') closeMapOverlay();
@@ -6995,19 +6979,18 @@ function showStationOnMap(code) {
   const meta = window.tidesLib.getStationMeta(code);
   if (!meta) { toast('搵唔到站：' + code); return; }
 
-  // 切換到地圖 sub-tab
-  state.mapTab = 'map';
   state._stationFocus = true;  // 即使沒有 GPS 魚獲也要顯示地圖
   // 跳去地圖 view（如未喺度）
   if (state.view !== 'map') {
     goToView('map');
   } else {
-    // 已喺地圖 view，強制 re-render map sub-tab（v187：經 renderView，訪客會見登入提示）
+    // 已喺釣點頁，更新地圖
     renderView('map');
   }
 
   // 等 DOM 更新 + map init
   setTimeout(() => {
+    if (state.view !== 'map' || (SB_ENABLED && !state.user)) return;
     // 如果地圖未初始化（用戶未有 GPS 魚獲），用空 list init
     if (!mapInstance && document.getElementById('map-canvas')) {
       try { initMap((state.catches || []).filter(c => c.isMine && c.latitude && c.longitude)); } catch(e) { console.warn('initMap fail', e); }
@@ -7149,11 +7132,217 @@ function togglePokedexSpecies(name) {
   renderMyView();  // 圖鑑在 view-my 內，要 rerender 我的頁
 }
 
+/* ===== 首頁 ===== */
+const homeShortcuts = [
+  ['魚種圖鑑', "state.mySubTab='pokedex';switchView('my')", '<path d="M4 3h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 2 3 3 0 0 0-2-2H4zM12 4v16M7 8h2m6 0h2M7 12h2m6 0h2"/>'],
+  ['我的行程', 'openMyTrips()', '<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-12 5h3"/>'],
+  ['我的統計', "state.mySubTab='stats';switchView('my')", '<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'],
+  ['漁具店・船家', "switchView('shops')", '<path d="M3 14h18l-3 5H6zM7 14V8h8l2 6M12 8V4m-9 18h18"/>']
+];
+
+function homeHeroHtml(interactive = true) {
+  const label = state.activeTrip ? '繼續行程' : '快速釣魚';
+  return '<button type="button" class="ui-hero ui-hero-alt ui-home-hero" aria-label="' + label + '，去行程頁"'
+    + (interactive ? ' onclick="goToTripsHome()"' : '') + '>' + label + '</button>';
+}
+
+function homeShortcutsHtml(interactive = true) {
+  return homeShortcuts.map(([label, action, icon]) =>
+    '<button type="button" class="ui-glass-card ui-entry-tile"'
+    + (interactive ? ' onclick="' + action + '"' : '')
+    + '><svg class="ui-home-icon" viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>'
+    + label + '</button>').join('');
+}
+
+const homeWeatherSymbols = {
+  sun: '<circle cx="14" cy="14" r="4"/><path class="ui-weather-motion" d="M14 3v3m0 16v3M3 14h3m16 0h3M6.2 6.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M8.3 19.7l-2.1 2.1"/>',
+  cloud: '<path class="ui-weather-motion" d="M7 20a4 4 0 0 1-.4-8 6 6 0 0 1 11.5.7 3.7 3.7 0 1 1 2.1 7.3z"/>',
+  rain: '<path d="M8 15a3.5 3.5 0 1 1 0-7 5 5 0 0 1 9.5 1A3.3 3.3 0 1 1 19 15z"/><path class="ui-weather-motion" d="m10 18-1.5 3m6-3-1.5 3m6-3-1.5 3"/>',
+  moon: '<path d="M22 17.2A8.6 8.6 0 0 1 10.8 6 8.8 8.8 0 1 0 22 17.2z"/><path d="M19 7v4m-2-2h4"/>'
+};
+
+function homeWeatherIcon(kind) {
+  return '<svg class="ui-weather-symbol" data-weather="' + kind + '" viewBox="0 0 28 28" aria-hidden="true">'
+    + homeWeatherSymbols[kind] + '</svg>';
+}
+
+const homeHkClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Hong_Kong', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit'
+});
+
+function homeWeatherCondition(now, station) {
+  const code = now?.weatherCode;
+  if (now?.weatherCodeAvailable === false || !Number.isFinite(code)) return '';
+  const rain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99);
+  const cloud = (code >= 1 && code <= 3) || code === 45 || code === 48
+    || (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
+  if (!rain && !cloud && code !== 0) return '';
+
+  let kind = rain ? 'rain' : cloud ? 'cloud' : 'sun';
+  if (!rain && window.tidesLib && window.Astro) {
+    const todayMs = window.tidesLib.now();
+    const {year, month, day} = lbHongKongDate(new Date(todayMs));
+    const sun = window.Astro.getSunTimes(new Date(year, month - 1, day, 12), station.lat, station.lng);
+    const time = homeHkClock.format(todayMs).slice(0, 5);
+    if (sun && (time < sun.sunrise || time >= sun.sunset)) kind = 'moon';
+  }
+  return homeWeatherIcon(kind) + '<span>' + escapeHtml(window.weatherLib.weatherCodeInfo(code).label) + '</span>';
+}
+
+function homeCatchListHtml() {
+  if (SB_ENABLED && !state.user) return '<div class="ui-glass-card ui-home-empty">'
+    + '<p>登入後就會見到你自己嘅魚獲</p><button type="button" class="btn btn-primary" onclick="renderLoginScreen()">登入</button></div>';
+  const dateTime = catchItem => (catchItem.date || '') + 'T' + (catchItem.time || '');
+  const recent = state.catches.filter(c => c.isMine && !c.isDemo)
+    .sort((a, b) => dateTime(b).localeCompare(dateTime(a))).slice(0, 3);
+  if (!recent.length) return '<p class="ui-glass-card ui-home-empty">仲未有魚獲，撳快速釣魚開始啦</p>';
+  return '<div class="ui-home-catches">' + recent.map(c => {
+    const photo = c.photoUrl ? catchThumbHtml(c, {klass:'ui-home-catch-image', zoom:false})
+      : (window.fishIconSvg ? window.fishIconSvg(c.species, 80) : '🐟');
+    return '<button type="button" class="ui-glass-card ui-home-catch" onclick="switchView(\'my\')">'
+      + '<span class="ui-home-catch-photo">' + photo + '</span><strong>' + escapeHtml(c.species) + '</strong>'
+      + '<span>' + (Number.isFinite(c.weight) ? escapeHtml(fmtWeight(c.weight)) : '—') + '</span>'
+      + '<time>' + escapeHtml(c.date || '—') + '</time></button>';
+  }).join('') + '</div>';
+}
+
+function renderHomeView() {
+  const view = document.getElementById('view-home');
+  const station = window.tidesLib?.getStationMeta(state.nearestStations?.[0]?.code)
+    || window.tidesLib?.getStationMeta('QUB');
+  const stationName = escapeHtml(station?.name_zh || '—');
+  view.innerHTML = homeHeroHtml()
+    + '<div class="ui-home-shortcuts">' + homeShortcutsHtml() + '</div>'
+    + '<section id="home-summary" class="ui-glass-card ui-home-summary">'
+    + '<button type="button" class="ui-summary-link" aria-label="今日天氣潮汐，' + stationName
+      + '，睇詳情" onclick="switchView(\'weather\')"></button>'
+    + '<h2 class="ui-summary-heading"><strong>今日天氣潮汐</strong><span>'
+      + stationName + ' <span aria-hidden="true">›</span></span></h2>'
+    + '<div class="ui-summary-grid">'
+    + '<div>氣溫<strong data-reading="temp">—</strong><span class="ui-home-condition"></span></div>'
+    + '<div>風速<strong data-reading="wind">—</strong><span class="ui-home-wind-speed"></span></div>'
+    + '<div>下次高潮<strong data-reading="high">—</strong></div>'
+    + '<div>下次低潮<strong data-reading="low">—</strong></div></div>'
+    + '<div class="ui-home-tide"><span class="ui-home-tide-trend" hidden></span>'
+    + '<div class="ui-home-tide-chart" aria-hidden="true"></div></div>'
+    + '<p id="home-weather-status" role="status"></p>'
+    + '<button type="button" class="ui-view-back ui-home-retry" hidden>重新嘗試</button></section>'
+    + '<section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section>';
+  const summary = view.querySelector('#home-summary');
+  summary.dataset.station = station?.code || '';
+  updateHomeTides();
+  summary.querySelector('.ui-home-retry').addEventListener('click', () => loadHomeWeather(summary, station));
+  loadHomeWeather(summary, station);
+}
+
+function updateHomeTides() {
+  const summary = document.getElementById('home-summary');
+  const station = summary?.dataset.station;
+  if (!station || !window.tidesLib) return;
+  const lib = window.tidesLib;
+  const nowMs = lib.now();
+  const {year, month, day} = lbHongKongDate(new Date(nowMs));
+  const today = new Date(year, month - 1, day).getTime();
+  const tomorrow = new Date(year, month - 1, day + 1).getTime();
+  const afterTomorrow = new Date(year, month - 1, day + 2).getTime();
+  const [hour, minute, second] = homeHkClock.format(nowMs).split(':').map(Number);
+  // The existing tide library expects device-local wall time. Pass the HK clock on that same basis.
+  const tideNow = new Date(year, month - 1, day, hour, minute, second).getTime();
+  const tide = lib.getCurrentTide(station, tideNow);
+  for (const [field, event] of [['high', tide.nextHigh], ['low', tide.nextLow]]) {
+    const prefix = event && event.ms >= tomorrow && event.ms < afterTomorrow ? '明日 ' : '';
+    summary.querySelector('[data-reading="' + field + '"]').textContent = event
+      ? prefix + lib.formatTime(event.ms) : '—';
+  }
+  const trend = summary.querySelector('.ui-home-tide-trend');
+  trend.textContent = tide.trend === 'rising' ? '↗ 漲潮' : tide.trend === 'falling' ? '↘ 退潮' : '';
+  trend.hidden = !trend.textContent;
+
+  const points = lib.getTideCurve(station, today, tomorrow, 30);
+  const events = lib.getForecastDays(station, today, 1)[0]?.events.filter(event => event.type !== 'unknown');
+  summary.querySelector('.ui-home-tide-chart').innerHTML = points.length > 1
+    ? lib.curveSvg(points, 304, 76, {hideAxisLabels:true, events, nowMs:tideNow, hideNowChip:true}) : '';
+}
+
+const homeWeatherRequests = new Map();
+async function loadHomeWeather(summary, station) {
+  const status = summary.querySelector('#home-weather-status');
+  const retry = summary.querySelector('.ui-home-retry');
+  status.textContent = '天氣載入中…';
+  retry.hidden = true;
+  let weather;
+  if (station && window.weatherLib) {
+    if (!homeWeatherRequests.has(station.code)) {
+      const request = window.weatherLib.fetchWeather(station.lat, station.lng)
+        .catch(() => null).finally(() => homeWeatherRequests.delete(station.code));
+      homeWeatherRequests.set(station.code, request);
+    }
+    weather = await homeWeatherRequests.get(station.code);
+  }
+  if (!summary.isConnected || state.view !== 'home') return;
+  const {now, stale} = weather || {};
+  const hasTemp = Number.isFinite(now?.temp);
+  const hasWind = now?.windSpeedAvailable !== false && Number.isFinite(now?.windSpeed);
+  summary.querySelector('[data-reading="temp"]').textContent = hasTemp ? now.temp.toFixed(1) + ' °C' : '—';
+  const wind = hasWind ? window.weatherLib.beaufortLevel(now.windSpeed) : null;
+  summary.querySelector('[data-reading="wind"]').textContent = wind ? wind.level + '級 ' + wind.name : '—';
+  summary.querySelector('.ui-home-wind-speed').textContent = wind ? now.windSpeed.toFixed(1) + ' km/h' : '';
+  summary.querySelector('.ui-home-condition').innerHTML = stale ? '' : homeWeatherCondition(now, station);
+  const hasReadings = hasTemp || hasWind;
+  status.textContent = !hasReadings ? '暫時未有天氣資料' : stale ? '未能更新天氣，顯示上次讀數' : '';
+  retry.hidden = hasReadings && !stale;
+}
+
+function renderShopsView() {
+  document.getElementById('view-shops').innerHTML = viewBackButton()
+    + '<section class="ui-glass-card ui-shops-card"><h2>漁具店・船家</h2>'
+    + '<p>即將推出：漁具店同出海船家目錄</p><p>歡迎漁具店同出海船家登記。</p>'
+    + '<a class="btn btn-primary" href="https://m.me/61595029872121" target="_blank" rel="noopener">商戶登記</a></section>';
+}
+
 /* ===== Navigation ===== */
-function switchView(name) {
+function subviewParent(name, historyOnly) {
+  if (name === 'weather' || name === 'shops') return 'home';
+  if (name === 'trips' && historyOnly) return 'my';
+  return null;
+}
+
+function viewBackButton() {
+  return '<button type="button" class="ui-view-back" onclick="closeSubview()">‹ 返回</button>';
+}
+
+function closeSubview() {
+  const parent = subviewParent(state.view, state.tripsHistoryOnly);
+  if (parent) switchView(parent);
+}
+
+let subviewBackPending = false;
+function syncSubviewHistory(parent) {
+  if (subviewBackPending || history.state?.hkfSettings) return;
+  if (parent && !history.state?.hkfSubview) {
+    history.pushState({...history.state, hkfSubview: true}, '');
+  } else if (!parent && history.state?.hkfSubview) {
+    subviewBackPending = true;
+    history.back();
+  }
+}
+
+window.addEventListener('popstate', () => {
+  const parent = subviewParent(state.view, state.tripsHistoryOnly);
+  const wasPending = subviewBackPending;
+  subviewBackPending = false;
+  if (history.state?.hkfSubview || wasPending) syncSubviewHistory(parent);
+  else if (parent) switchView(parent);
+});
+
+function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'leaderboard') { stopLeaderboardContestTimer(); closeLbRules(); }
   if (name !== 'my') stopMyFish();
   const entering = state.view !== name;
+  if (state.tripsHistoryOnly && !historyOnly && !state.justEndedTripId) state.tripDetailId = null;
+  state.tripsHistoryOnly = name === 'trips' && historyOnly;
+  syncSubviewHistory(subviewParent(name, state.tripsHistoryOnly));
+  if (name !== 'weather') clearTimeout(tideMidnightTimer);
   if (name !== 'record') document.getElementById('record-trip-dialog').close();
   if (name !== 'trips' && state.justEndedTripId) { state.justEndedTripId = null; state.tripDetailId = null; }
   state.view = name;
@@ -7162,33 +7351,41 @@ function switchView(name) {
   if (!viewEl) throw new Error('找不到 view 元素: view-' + name);
   viewEl.classList.add('active', 'fade-in');
   setTimeout(() => viewEl.classList.remove('fade-in'), 300);
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  const navBtn = document.querySelector('.nav-item[data-view="'+name+'"]');
-  if (navBtn) navBtn.classList.add('active');
-  const titles = { record:'記錄魚獲', my:'我的魚獲', trips:'釣魚行程', leaderboard:'排行榜', map:'釣點地圖' };
+  const navView = subviewParent(name, state.tripsHistoryOnly) || (name === 'trips' ? 'home' : name);
+  document.querySelectorAll('#bottom-nav .nav-item').forEach(btn => {
+    const active = btn.dataset.view === navView;
+    btn.classList.toggle('active', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+  const titles = {home:'釣港', record:'記錄魚獲', my:'我的魚獲', trips:historyOnly ? '我的行程' : '釣魚行程',
+    leaderboard:'排行榜', map:'釣點地圖', weather:'天氣潮汐', shops:'漁具店・船家'};
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) {
     headerTitle.innerHTML = (titles[name] || name)
       + (name === 'leaderboard' && (!SB_ENABLED || state.user)
         ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '')
-      + ' <span id="app-version">v214</span>';
+      + ' <span id="app-version">v215</span>';
   }
   renderView(name, entering);
+  if (entering) {
+    document.getElementById('main').scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
 }
 function goToView(name) { switchView(name); }
 function renderView(name, entering = false) {
-  // v187：未登入（訪客）只可以睇 地圖 tab 入面嘅 潮汐／天氣（本地數據 + Open-Meteo，唔使 Supabase）；其他一律叫佢登入
-  if (SB_ENABLED && !state.user) {
-    if (name === 'map' && (state.mapTab === 'tide' || state.mapTab === 'weather')) renderMapView();
-    else renderGuestLoginPrompt(name);
-    return;
-  }
+  if (name === 'home') { renderHomeView(); return; }
+  if (name === 'weather') { renderWeatherView(); return; }
+  if (name === 'shops') { renderShopsView(); return; }
+  if (SB_ENABLED && !state.user) { renderGuestLoginPrompt(name); return; }
   if (name==='record') renderRecordView(entering);
   else if (name==='my') renderMyView();
   else if (name==='trips') {  // Route H
     // 進入 trips view 時若 trips 還沒載過，重新拉
     if (!tutorialOn() && SB_ENABLED && state.user && (!state.trips || state.trips.length === 0)) {
-      dbLoadTrips().then(trips => { state.trips = trips; renderTripsView(); });
+      renderTripsView();
+      dbLoadTrips().then(trips => { state.trips = trips; if (state.view === 'trips') renderTripsView(); });
     } else renderTripsView();
   }
   else if (name==='leaderboard') {
@@ -7206,33 +7403,29 @@ function renderGuestLoginPrompt(name) {
   if (!view) return;
   if (name === 'my') stopMyFish();
   if (name === 'record') releasePhotoPreviews();
-  const tabs = name === 'map' ? '<div class="map-subtabs">'
-    + '<button class="map-subtab" data-tab="map" onclick="switchMapTab(this.dataset.tab)">地圖</button>'
-    + '<button class="map-subtab" data-tab="tide" onclick="switchMapTab(this.dataset.tab)">潮汐</button>'
-    + '<button class="map-subtab" data-tab="weather" onclick="switchMapTab(this.dataset.tab)">天氣</button></div>' : '';
   const target = downloadTarget();
   if (target) {
-    view.innerHTML = tabs + `<div class="map-empty guest-login-prompt guest-download-actions">
+    view.innerHTML = `<div class="map-empty guest-login-prompt guest-download-actions">
       <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">呢個功能要用釣港 App</div>
       <div style="font-size:13px;color:var(--gray-4);margin-bottom:16px;">未下載都可以先睇潮汐同天氣。記錄魚獲、睇排行榜同查看自己嘅紀錄都要用 App。</div>
       ${downloadLink(target)}
-      <button class="btn btn-outline" onclick="state.mapTab='tide';switchView('map')">睇潮汐</button>
+      <button class="btn btn-outline" onclick="switchWeatherTab('tide')">睇潮汐</button>
       ${shareLoginLink('renderLoginScreen()')}
     </div>`;
     return;
   }
-  view.innerHTML = tabs + '<div class="map-empty guest-login-prompt">'
+  view.innerHTML = '<div class="map-empty guest-login-prompt">'
     + '<div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">登入後先可以用呢個功能</div>'
     + '<div style="font-size:13px;color:var(--gray-4);margin-bottom:16px;">未登入都可以睇潮汐同天氣。<br>想記低自己條魚、同香港釣友比排行榜，就要登入。用電郵驗證碼就唔使記密碼。</div>'
     + '<button class="btn btn-primary" onclick="renderLoginScreen()">登入／註冊</button>'
-    + ' <button class="btn btn-outline" onclick="state.mapTab=\'tide\';switchView(\'map\')">睇潮汐</button></div>';
+    + ' <button class="btn btn-outline" onclick="switchWeatherTab(\'tide\')">睇潮汐</button></div>';
 }
-function enterGuestMode() {
-  state.mapTab = 'tide';
+function enterGuestMode(view = 'home') {
   setupGlobalHandlers();
   showApp();
   const u = document.getElementById('header-username'); if (u) u.textContent = '登入';
-  switchView('map');
+  if (view === 'weather') state.weatherTab = 'tide';
+  switchView(view);
 }
 window.enterGuestMode = enterGuestMode;
 
@@ -7761,7 +7954,7 @@ async function init() {
     loadMyFounder();   // v174
     maybeShowConsentModal();   // v175：登入後先問
     checkSharedCatch();
-    switchView('my');
+    switchView('home');
     showApp();
     maybeAutoTutorial();
   } catch (e) {
@@ -7855,7 +8048,7 @@ async function completeSignInInner(userProfile) {
     try { await withTimeout(resumeActiveTrip(), 8000, '恢復進行中行程'); } catch(e) { console.warn('resumeActiveTrip failed', e); }
   }
   // 關閉 login screen + 顯示 app
-  setInitStatus('正在顯示主畫面', 'switchView(my)...');
+  setInitStatus('正在顯示主畫面', 'switchView(home)...');
   document.getElementById('login-screen').innerHTML = '';
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('header').style.display = '';
@@ -7866,7 +8059,7 @@ async function completeSignInInner(userProfile) {
   setupGlobalHandlers();
   checkSharedCatch();
   maybeShowConsentModal();   // v175：登入後先問
-  safeSwitchView('my');
+  safeSwitchView('home');
 }
 
 function safeSwitchView(name) {
@@ -8030,7 +8223,10 @@ document.addEventListener('DOMContentLoaded', () => {
       renderStyleguide({
         boards: LB_BOARDS,
         nav: document.getElementById('bottom-nav'),
-        entryHtml: lbEntryHtml
+        entryHtml: lbEntryHtml,
+        heroHtml: homeHeroHtml(false),
+        shortcutsHtml: homeShortcutsHtml(false),
+        weatherIcon: homeWeatherIcon
       });
     });
     return;

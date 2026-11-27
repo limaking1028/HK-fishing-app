@@ -116,7 +116,7 @@ def run(server):
                 screenshot(page, 'iphone-share')
                 modal.get_by_role('button', name='先睇潮汐同天氣').click()
                 expect(modal).to_be_hidden()
-                expect(page.locator('#view-map .map-subtab[data-tab="tide"]')).to_have_class('map-subtab active')
+                expect(page.locator('#view-weather [data-tab="tide"]')).to_have_attribute('aria-pressed', 'true')
                 page.locator('.nav-item[data-view="leaderboard"]').click()
                 prompt = page.locator('#view-leaderboard .guest-login-prompt')
                 expect(prompt).to_contain_text('呢個功能要用釣港 App')
