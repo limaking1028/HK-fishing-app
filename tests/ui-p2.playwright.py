@@ -170,14 +170,6 @@ def active_view(page, name):
     return view
 
 
-def visible_blurs(page):
-    return page.evaluate("""() => [...document.querySelectorAll('body *')].filter(el => {
-      const style = getComputedStyle(el);
-      const filter = style.backdropFilter || style.webkitBackdropFilter;
-      return el.getClientRects().length && style.visibility === 'visible' && filter && filter !== 'none';
-    }).length""")
-
-
 def check_home_controls(page, home):
     nav = page.locator('#bottom-nav')
     expect(nav.locator('.nav-label')).to_have_text(['首頁', '釣點', '記錄', '排行', '我的'])
@@ -324,15 +316,16 @@ def exercise_signed_in(browser, origin, size):
     if size == (360, 740):
         assert page.locator('#main').evaluate("""el => {
           const rect = el.getBoundingClientRect();
-          return getComputedStyle(el).backgroundImage.startsWith('linear-gradient') &&
+          const scene = getComputedStyle(el.parentElement, '::before');
+          return getComputedStyle(el).backgroundImage === 'none' && scene.position === 'fixed' &&
+            scene.backgroundImage.includes('record-hero.webp') && scene.backgroundSize.includes('cover') &&
             [150, 600].every(y => rect.top <= y && rect.bottom > y &&
               el.contains(document.elementFromPoint(5, y)));
         }""")
         with Image.open(BytesIO(page.screenshot(scale='css'))) as captured:
             ocean = captured.convert('RGB')
-            app = page.locator('#app').evaluate("el => getComputedStyle(el).backgroundColor")
-            grey = tuple(map(int, re.findall(r'\d+', app)[:3]))
-            assert all(ocean.getpixel((5, y)) != grey for y in (150, 600))
+            samples = [ocean.getpixel((5, y)) for y in (150, 600)]
+            assert samples[0] != samples[1] and all(red < green < blue for red, green, blue in samples)
     screenshot(page, 'shops')
     page.evaluate('history.back()')
     active_view(page, 'home')
@@ -341,7 +334,8 @@ def exercise_signed_in(browser, origin, size):
     weather = active_view(page, 'weather')
     expect(weather.get_by_role('button', name='潮汐')).to_have_attribute('aria-pressed', 'true')
     expect(weather.locator('.tide-card[data-station="QUB"]')).to_be_visible()
-    assert visible_blurs(page) <= 3
+    assert len(viewport_blurs(page)) <= 3
+    assert weather.locator('.tide-card').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
     screenshot(page, 'weather-tide')
     weather.get_by_role('button', name='天氣', exact=True).click()
     expect(weather.locator('.weather-card')).to_have_count(12)
@@ -367,7 +361,8 @@ def exercise_signed_in(browser, origin, size):
       return parseFloat(getComputedStyle(card).paddingLeft) >= 12 && !overflow.length;
     }""")
     expect(first_card.locator('.weather-card-sparkline svg')).to_have_css('overflow', 'visible')
-    assert visible_blurs(page) <= 3
+    assert len(viewport_blurs(page)) <= 3
+    assert weather.locator('.weather-card').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
     screenshot(page, 'weather-dashboard')
     page.locator('.header-settings').click()
     expect(page.get_by_role('heading', name='設定')).to_be_focused()

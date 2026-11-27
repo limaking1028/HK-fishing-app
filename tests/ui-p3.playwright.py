@@ -3,6 +3,7 @@ from datetime import datetime
 from functools import partial
 from http.server import ThreadingHTTPServer
 import os
+import re
 from pathlib import Path
 import runpy
 from threading import Thread
@@ -35,14 +36,11 @@ def screenshot(page, name):
 
 def audit_view(page, view, name, *, primary):
     view_id = view.get_attribute('id')
-    strong = view_id in ('view-home', 'view-my')
-    if strong:
-        blurs = viewport_blurs(page)
-        assert len(blurs) <= 8, (name, blurs)
-    else:
-        assert P2['visible_blurs'](page) <= 3, name
+    expect(page.locator('html')).to_have_class(re.compile(r'\bui-glass-strong\b'))
+    blurs = viewport_blurs(page)
+    assert len(blurs) <= (5 if view_id == 'view-map' else 8), (name, blurs)
     assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), name
-    problems = view.evaluate("""(view, {primary, strong}) => {
+    problems = view.evaluate("""(view, primary) => {
       const shown = el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible';
       const issue = (el, actual) => [el.className || el.id || el.tagName, el.textContent.trim().slice(0, 40), actual];
       const problems = [];
@@ -66,34 +64,17 @@ def audit_view(page, view, name, *, primary):
         const {width, height} = el.getBoundingClientRect();
         if (Math.min(width, height) < 43.9) problems.push(issue(el, [width, height]));
       }
-      const channels = value => value.match(/[\\d.]+/g).map(Number);
-      const over = (fg, bg) => bg.map((b, i) => fg[i] * (fg[3] ?? 1) + b * (1 - (fg[3] ?? 1)));
-      const luma = rgb => rgb.reduce((sum, v, i) => {
-        const c = v / 255;
-        return sum + (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4) * [.2126, .7152, .0722][i];
-      }, 0);
       for (const el of view.querySelectorAll(primary)) {
         if (!shown(el)) continue;
         const style = getComputedStyle(el);
         if (parseFloat(style.fontSize) < 15) problems.push(issue(el, style.fontSize));
-        if (strong) continue;
-        const surfaces = [];
-        for (let ancestor = el; ancestor && ancestor !== view; ancestor = ancestor.parentElement) {
-          const surface = channels(getComputedStyle(ancestor).backgroundColor);
-          if (surface[3] !== 0) surfaces.push(surface);
-        }
-        const bg = surfaces.reverse().reduce((base, surface) => over(surface, base), [197, 232, 241]);
-        const [fgL, bgL] = [luma(over(channels(style.color), bg)), luma(bg)];
-        const ratio = (Math.max(fgL, bgL) + .05) / (Math.min(fgL, bgL) + .05);
-        if (ratio < 4.5) problems.push(issue(el, ratio.toFixed(2)));
       }
       return problems;
-    }""", {'primary': primary, 'strong': strong})
-    if strong:
-        selectors = ', '.join(f'#{view_id} {part.strip()}' for part in primary.split(','))
-        ratio, element, label = measure_glass_contrast(page, selectors, whole_view=True)
-        if ratio < 4.5:
-            problems.append([element, label, f'{ratio:.2f}:1'])
+    }""", primary)
+    selectors = ', '.join(f'#{view_id} {part.strip()}' for part in primary.split(','))
+    ratio, element, label = measure_glass_contrast(page, selectors, whole_view=True)
+    if ratio < 4.5:
+        problems.append([element, label, f'{ratio:.2f}:1'])
     if problems:
         AUDIT_FAILURES.append((name, problems[:18]))
 

@@ -64,52 +64,99 @@ def ratio_at_background(foreground, background):
     return (max(light, ink) + .05) / (min(light, ink) + .05)
 
 
-def measure_glass_contrast(page, selectors, *, whole_view=False):
+def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, scroller=None, svg=False):
     """Hide glyphs and shadows while preserving backdrop filters, gradients and currentColor borders."""
-    original_scroll = page.evaluate('scrollY')
+    page.evaluate('document.fonts.ready.then(() => true)')
+    scroll = page.locator(scroller) if scroller else None
+    original_scroll = scroll.evaluate('el => el.scrollTop') if scroll else page.evaluate('scrollY')
     positions = [original_scroll]
     if whole_view:
-        scroll_end, stride = page.evaluate("""() => [
+        scroll_end, stride = scroll.evaluate("""el => [
+          Math.max(0, Math.ceil(el.scrollHeight - el.clientHeight)), Math.max(1, el.clientHeight - 40)
+        ]""") if scroll else page.evaluate("""() => [
           Math.max(0, Math.ceil(document.scrollingElement.scrollHeight - innerHeight)),
           Math.max(1, Math.floor(document.getElementById('bottom-nav').getBoundingClientRect().top -
             document.getElementById('header').getBoundingClientRect().bottom - 40))
         ]""")
         positions = sorted({*range(0, scroll_end + 1, stride), scroll_end})
+
+    def scroll_to(y):
+        if scroll:
+            scroll.evaluate("(el, y) => el.scrollTo({top:y, behavior:'instant'})", y)
+        else:
+            page.evaluate("y => window.scrollTo({top:y, behavior:'instant'})", y)
+
     samples = []
     try:
         for y in positions:
             if whole_view:
-                page.evaluate("y => window.scrollTo({top:y, behavior:'instant'})", y)
-            text = page.evaluate("""selectors => {
+                scroll_to(y)
+            page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+            text = page.evaluate("""({selectors, overlay, svg}) => {
               const header = document.getElementById('header'), nav = document.getElementById('bottom-nav');
+              const sheet = overlay && document.querySelector(overlay);
+              const viewport = {left:0, right:innerWidth, top:0, bottom:innerHeight};
+              const bodyTop = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+              const bodyBottom = Math.min(innerHeight, nav?.getBoundingClientRect().top ?? innerHeight);
+              const dockAction = nav?.querySelector('.ui-nav-primary .nav-icon')?.getBoundingClientRect();
+              const visibleAroundDock = r => !dockAction || r.bottom <= dockAction.top ||
+                r.right <= dockAction.left || r.left >= dockAction.right;
+              const clipCache = new WeakMap();
+              const clip = el => {
+                if (!el || el === document.body) return viewport;
+                if (clipCache.has(el)) return clipCache.get(el);
+                const parent = clip(el.parentElement), style = getComputedStyle(el);
+                const clipsX = el === sheet || /^(auto|hidden|scroll|clip)$/.test(style.overflowX);
+                const clipsY = el === sheet || /^(auto|hidden|scroll|clip)$/.test(style.overflowY);
+                const r = clipsX || clipsY ? el.getBoundingClientRect() : parent;
+                const bounds = {
+                  left:clipsX ? Math.max(parent.left, r.left) : parent.left,
+                  right:clipsX ? Math.min(parent.right, r.right) : parent.right,
+                  top:clipsY ? Math.max(parent.top, r.top) : parent.top,
+                  bottom:clipsY ? Math.min(parent.bottom, r.bottom) : parent.bottom,
+                };
+                clipCache.set(el, bounds);
+                return bounds;
+              };
               const candidates = new Map();
               for (const match of document.querySelectorAll(selectors)) {
                 const walker = document.createTreeWalker(match, NodeFilter.SHOW_TEXT);
                 while (walker.nextNode()) {
                   const node = walker.currentNode, el = node.parentElement;
-                  if (!node.textContent.trim() || candidates.has(node) || el.closest('svg,[aria-hidden=true]')) continue;
+                  if (!node.textContent.trim() || candidates.has(node) || el.closest('script, style, option')) continue;
+                  if (overlay && !sheet?.contains(el)) continue;
+                  if (el.closest('[aria-hidden=true]') && !el.closest('.ui-entry-label')) continue;
+                  const inSvg = !!el.closest('svg');
+                  if (inSvg && (!svg || !el.matches('text:not(.tide-event-symbol)'))) continue;
+                  const box = el.getBoundingClientRect();
+                  const bounds = clip(el);
+                  const chrome = header?.contains(el) || nav?.contains(el);
+                  const {left, right} = bounds;
+                  const top = sheet || chrome ? bounds.top : Math.max(bounds.top, bodyTop);
+                  const bottom = sheet || chrome ? bounds.bottom : Math.min(bounds.bottom, bodyBottom);
+                  if (box.bottom < top - 1 || box.top > bottom + 1 || box.right < left - 1 || box.left > right + 1) continue;
                   const style = getComputedStyle(el);
                   if (style.visibility !== 'visible' || !el.getClientRects().length) continue;
                   const range = document.createRange();
                   range.selectNodeContents(node);
-                  const top = header?.contains(el) || nav?.contains(el) ? 0 : Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
-                  const bottom = header?.contains(el) || nav?.contains(el) ? innerHeight : Math.min(innerHeight, nav?.getBoundingClientRect().top ?? innerHeight);
-                  const rects = [...range.getClientRects()].filter(r => r.width >= 1 && r.height >= 1 &&
-                    r.top >= top - 1 && r.bottom <= bottom + 1 && r.right > 0 && r.left < innerWidth)
-                    .map(r => [Math.max(0, r.left), Math.max(top, r.top), Math.min(innerWidth, r.right), Math.min(bottom, r.bottom)]);
+                  const rects = (inSvg ? [box] : [...range.getClientRects()])
+                    .filter(r => r.width >= 1 && r.height >= 1 && r.top >= top - 1 && r.bottom <= bottom + 1 &&
+                      r.left >= left - 1 && r.right <= right + 1 && (sheet || chrome || visibleAroundDock(r)))
+                    .map(r => [Math.max(left, r.left), Math.max(top, r.top), Math.min(right, r.right), Math.min(bottom, r.bottom)]);
                   if (rects.length) candidates.set(node, {
                     name:el.id || [...el.classList].join('.') || match.id || [...match.classList].join('.') || el.tagName,
-                    text:node.textContent.trim(), color:style.color, rects
+                    text:node.textContent.trim(), color:inSvg ? style.fill : style.color, rects
                   });
                 }
               }
               return [...candidates.values()];
-            }""", selectors)
+            }""", {'selectors': selectors, 'overlay': overlay, 'svg': svg})
             if not text:
                 continue
             hidden = page.add_style_tag(content="""
               * { -webkit-text-fill-color: transparent !important; text-shadow: none !important;
                   text-decoration-color: transparent !important; }
+              svg text { fill: transparent !important; stroke: transparent !important; }
             """)
             try:
                 with Image.open(BytesIO(page.screenshot(animations='disabled', scale='css'))) as captured:
@@ -129,6 +176,6 @@ def measure_glass_contrast(page, selectors, *, whole_view=False):
                 hidden.evaluate('el => el.remove()')
     finally:
         if whole_view:
-            page.evaluate("y => window.scrollTo({top:y, behavior:'instant'})", original_scroll)
+            scroll_to(original_scroll)
     assert samples, selectors
     return min(samples)

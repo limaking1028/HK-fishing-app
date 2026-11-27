@@ -149,19 +149,23 @@ def check_record_hero(page):
 
     def check():
         expect(hero.get_by_role('heading', name='記錄新魚獲')).to_be_in_viewport()
-        assert hero.locator('img').evaluate("""img => img.complete && img.naturalWidth &&
-          Math.abs(img.clientHeight - img.clientWidth * img.naturalHeight / img.naturalWidth) <= 1""")
+        expect(hero.locator('img')).to_be_hidden()
+        assert page.locator('#app').evaluate("""app => {
+          const scene = getComputedStyle(app, '::before');
+          return scene.position === 'fixed' && scene.backgroundSize.includes('cover') &&
+            scene.backgroundImage.includes('record-hero.webp');
+        }""")
         page.wait_for_function("""() => {
           const card = document.querySelector('.record-form-card');
           const grid = card.querySelector('#species-selector > .sp-grid');
           const style = getComputedStyle(card);
           const edge = parseFloat(style.getPropertyValue('--record-glass-end'));
-          return style.backgroundImage.includes('rgba(255, 255, 255, 0.3)') &&
-            style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+          return style.backdropFilter.includes('blur(18px)') &&
+            style.backgroundColor === 'rgba(3, 24, 40, 0.48)' &&
             Math.abs(edge - (grid.getBoundingClientRect().top - card.getBoundingClientRect().top)) < 1;
         }""")
         box = hero.bounding_box()
-        assert box['y'] + box['height'] > form.bounding_box()['y']
+        assert box['height'] >= 44 and form.bounding_box()['y'] - (box['y'] + box['height']) == 12
         expect(page.locator('#species-selector')).to_be_in_viewport()
 
     check()
