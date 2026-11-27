@@ -25,10 +25,13 @@ def session(p, plan, saved=None, tag=''):
     if saved: c.add_init_script('localStorage.setItem("wx_last_good_v1", %s)' % json.dumps(json.dumps(saved)))
     pg = c.new_page(); st = {'errs': [], 'sb': [], 'req': [], 'hung': []}
     pg.on('pageerror', lambda e: st['errs'].append(str(e)))
+    dashboard_started = False
     def route(r):
         u = r.request.url
         if 'supabase.co' in u: st['sb'].append(u); return r.abort()
         if 'api.open-meteo.com' in u:
+            # The home request is separate from the dashboard cases below.
+            if not dashboard_started: return r.fulfill(status=429, body='{}', content_type='application/json')
             st['req'].append((time.time(), u)); a = plan[min(len(st['req']) - 1, len(plan) - 1)]
             if a == 'hang': st['hung'].append(r); return
             if a == 'ok': return r.fulfill(status=200, body=body_for(u), content_type='application/json')
@@ -38,7 +41,8 @@ def session(p, plan, saved=None, tag=''):
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(2500)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(800)
     st['n0'] = len(st['sb']); st['t0'] = time.time()
-    pg.evaluate("switchMapTab('weather')")
+    dashboard_started = True
+    pg.evaluate("switchWeatherTab('weather')")
     return b, pg, st
 def wait_cards(pg, ms):
     pg.wait_for_function("document.querySelector('.weather-list-grid')", timeout=ms)

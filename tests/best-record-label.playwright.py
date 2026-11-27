@@ -1,4 +1,4 @@
-# 「我的」頁個人最重卡：標題「🎣 我的最重紀錄」+ 細字「個人紀錄，唔代表排行榜名次」；排行榜「重量王者」唔變。390x844，Supabase 全部 block，假資料
+# 「我的」頁個人最重卡：標題「我的最重紀錄」+ 細字「個人紀錄，唔代表排行榜名次」；排行榜「重量王者」唔變。390x844，Supabase 全部 block，假資料
 # SHOT_DIR=目錄 SHOT_TAG=前綴 出截圖；BEFORE=1 只截圖唔 check
 import http.server, threading, functools, os
 from playwright.sync_api import sync_playwright
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     if not before:
         t = card.inner_text()
         check(card.count() == 1, '有一張個人最重卡')
-        check(pg.locator('.biggest-badge').inner_text().strip() == '🎣 我的最重紀錄', '標題係「🎣 我的最重紀錄」')
+        check(pg.locator('.biggest-badge').inner_text().strip() == '我的最重紀錄', '標題係「我的最重紀錄」')
         check('個人紀錄，唔代表排行榜名次' in t, '卡內有細字「個人紀錄，唔代表排行榜名次」')
         check('王者' not in t and '👑' not in t, '卡內冇「王者」同 👑')
         check('黑鱲' in t and '2.5' in t, '卡照舊顯示最重一條（黑鱲 2.5）')
@@ -40,16 +40,15 @@ with sync_playwright() as p:
         check(geo['n'][0] >= geo['c'][0] and geo['n'][1] <= geo['c'][1] and geo['n'][2] <= geo['c'][2] and geo['sw'] <= 390, '細字喺卡內、冇爆版 ' + str(geo))
         col = pg.evaluate("getComputedStyle(document.querySelector('.biggest-note')).color")
         L1 = pg.evaluate(LUM + '(' + repr(col) + ')')
-        # 卡底色：漸變最淺端 #0e8495（最壞情況）同中間 #0a5866，疊 rgba(255,255,255,.08)? 細字唔喺 body 內，直接喺卡底
-        # 實際卡底色：收埋細字，喺細字位置截圖，揀最淺（最壞）嗰粒像素計對比
+        # 取細字位置嘅實際底色，檢查對比最低嗰點。
         import io; from PIL import Image
         bb = pg.locator('.biggest-note').bounding_box()
         pg.evaluate("document.querySelector('.biggest-note').style.visibility='hidden'")
         im = Image.open(io.BytesIO(pg.screenshot(clip=bb))).convert('RGB')
         pg.evaluate("document.querySelector('.biggest-note').style.visibility=''")
-        worst = max(pg.evaluate(LUM + "('rgb(%d,%d,%d)')" % px) for px in set(im.getdata()))
-        ratio = (L1 + 0.05) / (worst + 0.05)
-        check(ratio >= 4.5, '細字對比（白字 vs 細字位置最淺卡底色）%.2f:1 ≥ 4.5' % ratio)
+        backgrounds = [pg.evaluate(LUM + "('rgb(%d,%d,%d)')" % px) for px in set(im.getdata())]
+        ratio = min((max(L1, bg) + 0.05) / (min(L1, bg) + 0.05) for bg in backgrounds)
+        check(ratio >= 4.5, '細字最低對比 %.2f:1 ≥ 4.5' % ratio)
         pg.evaluate("switchView('leaderboard')"); pg.wait_for_timeout(800)
         check('重量王者' in pg.locator('.lb-tabs').inner_text(), '排行榜 tab「重量王者」唔變')
         check(not errs, 'no page errors ' + str(errs))
