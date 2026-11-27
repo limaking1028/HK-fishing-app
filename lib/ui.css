@@ -1116,6 +1116,37 @@ html.ui-no-blur .modal-overlay {
 }
 #view-record :is(.auto-gps-badge, .trip-inherit-badge) { background: var(--ui-teal); }
 #view-record .gps-auto-title, #view-record .success-sub { font-size: var(--ui-body); color: var(--ui-text); }
+.catch-weight-later, .catch-defaults { margin-bottom: var(--ui-space-2); }
+:is(.catch-weight-later, .catch-defaults) > summary {
+  min-height: var(--ui-target);
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: 6px var(--ui-space-2);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-sm);
+  font-size: var(--ui-small);
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+:is(.catch-weight-later, .catch-defaults) > summary::-webkit-details-marker { display: none; }
+:is(.catch-weight-later, .catch-defaults) > summary::after { content: '▾'; margin-inline-start: auto; }
+:is(.catch-weight-later, .catch-defaults)[open] > summary::after { content: '▴'; }
+:is(.catch-weight-later, .catch-defaults)[open] > summary { margin-bottom: var(--ui-space-2); }
+#catch-defaults-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.catch-defaults-more { flex: none; }
+.catch-defaults[open] .catch-defaults-more { display: none; }
+.record-photos .form-group:first-child { margin-bottom: var(--ui-space-2); }
+.record-photos .form-group:last-child { margin-bottom: 0; }
+
 .catch-datetime { margin-block-end: var(--ui-space-2); }
 .catch-datetime summary {
   display: flex;
@@ -1159,13 +1190,15 @@ html.ui-no-blur .modal-overlay {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--ui-space-1);
+  grid-auto-rows: 1fr;
 }
 .sp-card {
   min-width: 0;
-  min-height: var(--ui-target);
+  height: 102px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--ui-space-1);
   position: relative;
   padding: var(--ui-space-1);
@@ -1181,6 +1214,7 @@ html.ui-no-blur .modal-overlay {
 .sp-card.selected.pinned { border-color: var(--ui-teal); }
 .sp-card.custom-species { border-style: dashed; }
 .sp-card.custom-species .sp-name::after { content: ' (自訂)'; color: var(--ui-orange); }
+.sp-icon { flex-shrink: 0; }
 .sp-pin-mark {
   position: absolute;
   inset-block-start: 3px;
@@ -1193,7 +1227,6 @@ html.ui-no-blur .modal-overlay {
 }
 #species-pin-help { margin-block: var(--ui-space-1) var(--ui-space-2); }
 .sp-name { font-size: var(--ui-small); font-weight: 750; overflow-wrap: anywhere; }
-.sp-count { font-size: var(--ui-small); color: var(--ui-muted); }
 .sp-icon {
   display: grid;
   place-items: center;
@@ -1248,17 +1281,33 @@ html.ui-no-blur .modal-overlay {
 .trip-picker-heading h2 { margin-bottom: 2px; line-height: 1.2; }
 .trip-today {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: stretch;
   flex-wrap: wrap;
-  gap: var(--ui-space-1);
-  font-size: var(--ui-small);
-  line-height: 1.5;
+  gap: 4px;
+  min-height: var(--ui-target);
+  padding: 0 6px;
+  color: #f1faff;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: start;
 }
-.trip-today > :is(time, span) {
-  padding: 1px 6px;
+button.trip-today {
+  cursor: pointer;
+  background: #103247;
   border: 1px solid var(--glass-line);
-  border-radius: var(--glass-radius-pill);
-  white-space: nowrap;
+  border-radius: var(--glass-radius-sm);
 }
+.trip-today time { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.trip-today strong { font-size: 28px; line-height: 1; }
+.trip-today-moon { white-space: nowrap; }
+#trip-start-editor .form-row { margin-bottom: 0; }
+#trip-start-editor .form-label { min-width: 0; }
+#trip-start-editor input { display: block; width: 100%; margin-top: 4px; padding-inline: 6px; }
+.trip-start-editor-actions { display: flex; align-items: center; gap: var(--ui-space-2); }
+#trip-start-error { font-size: var(--ui-small); color: var(--ui-orange); }
 .trip-picker .gps-section {
   display: grid;
   gap: var(--ui-space-1);
@@ -1282,8 +1331,6 @@ html.ui-no-blur .modal-overlay {
   line-height: 1.25;
   color: var(--ui-text);
 }
-.trip-picker #trip-tide-preview { line-height: 1.35; }
-.trip-picker #trip-tide-preview:empty { display: none; }
 .trip-picker .form-select { padding-inline: var(--ui-space-2); }
 .gps-denied-help {
   margin-top: 6px;
@@ -1300,7 +1347,6 @@ html.ui-no-blur .modal-overlay {
   font-size: 12px;
 }
 #trip-gps-status :is(.gps-denied-help, .gps-denied-help button, .gps-detect-status) { font-size: var(--ui-small); }
-.trip-tide-source { margin-top: 2px; color: var(--ui-muted); font-size: var(--ui-small); }
 #trip-gps-status .gps-denied-help button {
   min-height: var(--ui-target);
   min-width: var(--ui-target);
@@ -1320,7 +1366,7 @@ html.ui-no-blur .modal-overlay {
 .trip-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-block-start: var(--ui-space-3); }
 .trip-actions .btn { width: auto; flex: 1 1 40%; min-height: var(--ui-target); }
 .trip-picker-actions { margin: 0; }
-.trip-picker-actions .btn { padding-block: var(--ui-space-2); }
+.trip-picker-actions .btn { min-height: 52px; padding-block: var(--ui-space-2); font-size: 18px; }
 .trip-picker-actions .btn-primary { flex-grow: 2; }
 .trip-picker-actions .btn:disabled { opacity: .55; }
 .trip-ended-actions { flex-direction: column; }
@@ -1342,7 +1388,32 @@ html.ui-no-blur .modal-overlay {
 .trip-catch-mini { display: flex; align-items: center; gap: var(--ui-space-2); padding: var(--ui-space-2); }
 .trip-catch-thumb { width: 64px; }
 .trip-catch-mini-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.trip-catch-mini-weight { color: var(--ui-teal); }
+.trip-catch-mini-info > span { display: block; }
+.trip-catch-mini-weight { color: var(--ui-teal); text-align: end; }
+button.trip-catch-mini { width: 100%; text-align: start; color: inherit; font: inherit; cursor: pointer; }
+.trip-catch-mini .supplement-action, .trip-catch-mini .supplement-time { display: block; }
+.supplement-time { color: var(--ui-muted); font-size: var(--ui-small); font-weight: 600; }
+.supplement-time[hidden], .trip-catch-mini:disabled .supplement-action { display: none; }
+#catch-supplement {
+  color: #f1faff;
+  background: #103247;
+  padding: var(--ui-space-3);
+}
+#catch-supplement h2 { margin-bottom: var(--ui-space-1); }
+#catch-supplement .form-label { color: inherit; }
+#catch-supplement .supplement-time, #catch-supplement .record-help { color: #cbe4ed; }
+#catch-supplement .supplement-time { margin-bottom: var(--ui-space-3); }
+#catch-supplement .weight-unit-select { align-self: stretch; height: auto; min-height: var(--ui-target); }
+#catch-supplement::backdrop { background: rgba(7, 23, 34, .55); }
+#supplement-proof { max-width: 100%; }
+
+#trip-return-reminder {
+  margin: var(--ui-space-2) var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  color: #f1faff;
+  background: #103247;
+}
+#trip-return-reminder .trip-actions { margin: var(--ui-space-1) 0 0; }
 .active-trip-banner {
   display: flex;
   align-items: center;
@@ -2274,7 +2345,7 @@ html.ui-glass-strong #view-trips :is(.trip-tag, .gps-section, .gps-btn, .gps-det
   border-color: var(--glass-strong-border);
 }
 html.ui-glass-strong #view-trips .gps-btn { color: var(--glass-strong-accent); }
-html.ui-glass-strong #view-trips :is(.gps-denied-help, .trip-tide-source) { color: var(--glass-strong-muted); }
+html.ui-glass-strong #view-trips .gps-denied-help { color: var(--glass-strong-muted); }
 html.ui-glass-strong #trip-gps-status .gps-detect-status { background: var(--glass-strong-dark-bg); }
 html.ui-glass-strong #trip-gps-status .gps-detect-status.success { color: #a9edc1; }
 html.ui-glass-strong #trip-gps-status .gps-detect-status.warn { color: var(--ui-medal-gold-text); }

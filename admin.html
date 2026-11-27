@@ -651,7 +651,8 @@ async function vCatches(more=false){
  S.catchRows=more?S.catchRows.concat(rows):rows;S.catchMore=rows.length===50;drawCatches();
 }
 function userLink(row){return '<a href="#users" data-user="'+esc(row.user_id)+'" onclick="event.preventDefault();openUser(this.dataset.user)">'+esc(row.display_name||'（未命名）')+'</a>';}
-function drawCatches(){const rows=S.catchRows||[];$('main').innerHTML=header('魚獲')+filterBar('catches')+'<section class="card">'+(rows.length?'<div class="tw"><table class="t"><thead><tr><th>時間</th><th>用戶</th><th>魚種</th><th>重量 kg</th><th>釣點</th><th>相片</th><th>上榜／原因</th><th>行程內</th></tr></thead><tbody>'+rows.map(c=>'<tr><td data-l="時間">'+esc(fmt(c.created_at))+'</td><td data-l="用戶">'+userLink(c)+'</td><td data-l="魚種">'+esc(c.species||'—')+'</td><td data-l="重量 kg">'+esc(c.weight_kg??'—')+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="相片">'+(safeImg(c.photo_url)?'<button type="button" class="btn sm" data-url="'+esc(c.photo_url)+'" onclick="zoom(this.dataset.url)">查看相片</button>':'—')+'</td><td data-l="上榜／原因">'+(c.excluded?'管理員已排除 · ':'')+esc(c.eligible?'符合':rt(c.reason)||'未能上榜')+'</td><td data-l="行程內">'+(c.trip_id?'是':'否')+'</td></tr>').join('')+'</tbody></table></div>':empty('fish','冇符合篩選嘅魚獲'))+(S.catchMore?'<button type="button" class="btn" onclick="loadDrill(this,\'catches\')">載入更多</button>':'')+'</section>';}
+function catchWeightLabel(kg){return kg==null?'未填重量':kg+' kg';}
+function drawCatches(){const rows=S.catchRows||[];$('main').innerHTML=header('魚獲')+filterBar('catches')+'<section class="card">'+(rows.length?'<div class="tw"><table class="t"><thead><tr><th>時間</th><th>用戶</th><th>魚種</th><th>重量 kg</th><th>釣點</th><th>相片</th><th>上榜／原因</th><th>行程內</th></tr></thead><tbody>'+rows.map(c=>'<tr><td data-l="時間">'+esc(fmt(c.created_at))+'</td><td data-l="用戶">'+userLink(c)+'</td><td data-l="魚種">'+esc(c.species||'—')+'</td><td data-l="重量 kg">'+esc(c.weight_kg??'未填重量')+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="相片">'+(safeImg(c.photo_url)?'<button type="button" class="btn sm" data-url="'+esc(c.photo_url)+'" onclick="zoom(this.dataset.url)">查看相片</button>':'—')+'</td><td data-l="上榜／原因">'+(c.excluded?'管理員已排除 · ':'')+esc(c.eligible?'符合':rt(c.reason)||'未能上榜')+'</td><td data-l="行程內">'+(c.trip_id?'是':'否')+'</td></tr>').join('')+'</tbody></table></div>':empty('fish','冇符合篩選嘅魚獲'))+(S.catchMore?'<button type="button" class="btn" onclick="loadDrill(this,\'catches\')">載入更多</button>':'')+'</section>';}
 /* 行程：先選用戶，再載入該用戶的行程。 */
 let tripSearchTimer=null;
 async function vTrips(more=false){
@@ -752,7 +753,7 @@ function tripConditions(snap,label){
 function tripDetailHtml(c,t,i){
   let h=c.error?'<div class="alert" role="alert">'+esc(c.error)+' <button type="button" class="btn sm" onclick="fetchTripDetail('+i+','+!!c.data+')">再試一次</button></div>':'';
   const d=c.data;if(!d)return h+(c.loading?'<p role="status">載入詳情中…</p>':'');
-  h+='<section><h3>行程魚獲</h3>'+(d.catches&&d.catches.length?'<div class="tw"><table class="t"><thead><tr><th>魚種</th><th>重量</th><th>魚獲時間</th><th>建立時間</th><th>相片</th><th>上榜／原因</th></tr></thead><tbody>'+d.catches.map(x=>'<tr><td data-l="魚種">'+tripValue(x.species)+'</td><td data-l="重量">'+tripWeight(x.weight_kg)+'</td><td data-l="魚獲時間">'+tripValue(x.date)+' '+(x.time?esc(String(x.time).slice(0,5)):'未記錄時間')+'</td><td data-l="建立時間">'+esc(fmt(x.created_at))+'</td><td data-l="相片">'+(safeImg(x.photo_url)?'<button type="button" class="btn sm" data-url="'+esc(x.photo_url)+'" onclick="zoom(this.dataset.url)">查看相片</button>':'未記錄')+'</td><td data-l="上榜／原因">'+(x.excluded?'管理員已排除 · ':'')+esc(x.eligible?'符合':rt(x.reason)||'未能上榜')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">未記錄逐筆魚獲</p>')
+  h+='<section><h3>行程魚獲</h3>'+(d.catches&&d.catches.length?'<div class="tw"><table class="t"><thead><tr><th>魚種</th><th>重量</th><th>魚獲時間</th><th>建立時間</th><th>相片</th><th>上榜／原因</th></tr></thead><tbody>'+d.catches.map(x=>'<tr><td data-l="魚種">'+tripValue(x.species)+'</td><td data-l="重量">'+esc(catchWeightLabel(x.weight_kg))+'</td><td data-l="魚獲時間">'+tripValue(x.date)+' '+(x.time?esc(String(x.time).slice(0,5)):'未記錄時間')+'</td><td data-l="建立時間">'+esc(fmt(x.created_at))+'</td><td data-l="相片">'+(safeImg(x.photo_url)?'<button type="button" class="btn sm" data-url="'+esc(x.photo_url)+'" onclick="zoom(this.dataset.url)">查看相片</button>':'未記錄')+'</td><td data-l="上榜／原因">'+(x.excluded?'管理員已排除 · ':'')+esc(x.eligible?'符合':rt(x.reason)||'未能上榜')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">未記錄逐筆魚獲</p>')
     +(d.catches.length<d.catches_total?'<button type="button" class="btn" onclick="fetchTripDetail('+i+',true)"'+(c.loading?' disabled':'')+'>載入更多魚獲</button>':'')+'</section>';
   h+='<section><h3>快速計數</h3><p class="hint">獨立列出，不與逐筆魚獲合併；未記錄重量。</p>'+(d.tallies&&d.tallies.length?d.tallies.map(q=>'<div class="trip-tally"><b>'+esc(q.species)+'</b> '+tripValue(q.qty,'條')+tripPhotos(q.photos,q.species+'計數相片')+'</div>').join(''):'<p class="hint">未記錄</p>')+'</section>';
   h+='<section><h3>行程相片</h3>'+tripPhotos(d.haul_photos,'行程相片')+'</section><div class="grid two">'+tripConditions(d.conditions?.start,'開始環境快照')+(t.ended_at?tripConditions(d.conditions?.end,'結束環境快照'):'<section><h3>結束環境快照</h3><p class="hint">行程進行中</p></section>')+'</div>';
@@ -961,7 +962,7 @@ async function vReview(){
   if(!q.length)h+='<div class="card"><h2>待審核：同一行程同一魚種超過 30 條</h2>'+empty('check','冇待審核項目','全部處理好咗')+'</div>';   // v172：加標題，免得同上面兩張卡混淆
   q.forEach((g,i)=>{
     h+='<section class="card" style="margin-bottom:12px" aria-label="審核項目 '+(i+1)+'"><div class="top" style="margin-bottom:0"><div><b style="font-size:16px">'+esc(g.display_name||'（未命名）')+'</b> <span class="pill warn">'+esc(g.species)+' · '+g.catch_count+' 條</span><div class="d" style="color:var(--mu);font-size:13px">行程 '+fmt(g.started_at)+(g.spot?' · '+esc(g.spot):'')+'</div></div></div>'
-     +'<div class="rv-photos">'+(g.catches||[]).map(c=>{const u=safeImg(c.photo_url);return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(g.species)+' '+esc(c.weight_kg)+'kg · '+fmt(c.created_at)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(g.species)+'"></button>':'<div class="noimg">無相片</div>')+'<div class="m"><span>'+fmt(c.created_at).slice(5)+'</span><span class="d">'+esc(c.weight_kg)+' kg</span></div></div>';}).join('')+'</div>'
+     +'<div class="rv-photos">'+(g.catches||[]).map(c=>{const u=safeImg(c.photo_url);return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(g.species)+' '+esc(catchWeightLabel(c.weight_kg))+' · '+fmt(c.created_at)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(g.species)+'"></button>':'<div class="noimg">無相片</div>')+'<div class="m"><span>'+fmt(c.created_at).slice(5)+'</span><span class="d">'+esc(c.weight_kg)+' kg</span></div></div>';}).join('')+'</div>'
      +'<div class="act" style="justify-content:flex-start"><button class="btn ok" onclick="decide('+i+',\'approved\')">'+ic('check')+'批准</button><button class="btn bad" onclick="decide('+i+',\'rejected\')">'+ic('x')+'拒絕</button></div></section>';
   });
   h+='<section class="card" style="margin-top:16px"><h2>最近審核紀錄</h2>'+(done.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>魚種</th><th>結果</th><th>時間</th><th></th></tr></thead><tbody>'
@@ -979,9 +980,9 @@ async function vLbPending(){
   S.pending=(S.queue||[]).length+S.lbp.length;renderNav();
   let h='<section class="card" id="lbp-card" style="margin-bottom:16px"><h2>待審核：重量王者</h2><p class="hint" style="color:var(--mu);margin:4px 0 10px">重量王者只顯示已批准嘅魚獲（每個時段頭 10 名）。每條都要睇磅／尺相；「超重」= 超過該魚種一般上限，只係提示。改魚種、重量或磅相後要重新審核。</p><p><button class="btn sm ghost-bad" type="button" onclick="purgeTest(null)">'+ic('ban')+'清走所有測試魚獲</button></p>';
   if(!S.lbp.length)h+=empty('check','冇待審核魚獲');
-  else h+='<div class="rv-photos">'+S.lbp.map((c,i)=>{const u=safeImg(c.photo_url);return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+' '+esc(c.weight_kg)+'kg\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
-    +(c.proof_url&&safeImg(c.proof_url)?'<button class="im" type="button" aria-label="放大磅／尺相" onclick="zoom(\''+esc(c.proof_url)+'\',\'磅／尺相 '+esc(c.weight_kg)+'kg\')"><img loading="lazy" src="'+esc(c.proof_url)+'" alt="磅／尺相"></button>':'<div class="noimg">無磅相</div>')
-    +'<div class="m"><b>'+esc(c.display_name||'（未命名）')+'</b><span>'+(c.is_test?'<span class="pill warn">測試</span> ':'')+(c.over_limit?'<span class="pill bad">超重</span> ':'')+esc(c.species)+' · '+esc(c.weight_kg)+' kg'+(c.max_kg?'（上限 '+esc(c.max_kg)+'）':'')+'</span><span class="d">'+fmt(c.created_at)+'</span>'
+  else h+='<div class="rv-photos">'+S.lbp.map((c,i)=>{const u=safeImg(c.photo_url);return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+' '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
+    +(c.proof_url&&safeImg(c.proof_url)?'<button class="im" type="button" aria-label="放大磅／尺相" onclick="zoom(\''+esc(c.proof_url)+'\',\'磅／尺相 '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" src="'+esc(c.proof_url)+'" alt="磅／尺相"></button>':'<div class="noimg">無磅相</div>')
+    +'<div class="m"><b>'+esc(c.display_name||'（未命名）')+'</b><span>'+(c.is_test?'<span class="pill warn">測試</span> ':'')+(c.over_limit?'<span class="pill bad">超重</span> ':'')+esc(c.species)+' · '+esc(catchWeightLabel(c.weight_kg))+(c.max_kg?'（上限 '+esc(c.max_kg)+'）':'')+'</span><span class="d">'+fmt(c.created_at)+'</span>'
     +'<span><button class="btn sm ok" type="button"'+(c.proof_url&&safeImg(c.proof_url)?'':' disabled title="冇磅相（或者攞唔到相），唔可以批准"')+' onclick="lbpDecide('+i+',true)">'+ic('check')+'批准</button> <button class="btn sm ghost-bad" type="button" onclick="lbpDecide('+i+',false)">'+ic('ban')+'排除</button>'+(c.is_test?' <button class="btn sm ghost-bad" type="button" onclick="purgeTest('+i+')">刪除測試</button>':'')+'</span></div></div>';}).join('')+'</div>';
   h+='</section>';
   const m=$('main');const hd=m.querySelector('.card,section');if(hd)hd.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('beforeend',h);
@@ -1009,7 +1010,7 @@ async function sppDecide(i,ok){
 /* v160：清走測試魚獲（null = 全部）。資料庫記錄由 RPC 刪；相檔用 Storage API 刪（policy 只容許刪自己資料夾） */
 async function purgeTest(i){
   const c=i==null?null:S.lbp[i];if(i!=null&&!c)return;
-  const r=await ask({title:c?'刪除呢條測試魚獲？':'清走所有測試魚獲？',body:c?(c.species+' '+c.weight_kg+' kg（測試）。連同批准、讚、代表相一齊刪，唔可以還原。'):'所有標記為測試嘅魚獲連同批准、讚、代表相都會刪除，唔可以還原。',ok:'刪除',danger:true});
+  const r=await ask({title:c?'刪除呢條測試魚獲？':'清走所有測試魚獲？',body:c?(c.species+' '+catchWeightLabel(c.weight_kg)+'（測試）。連同批准、讚、代表相一齊刪，唔可以還原。'):'所有標記為測試嘅魚獲連同批准、讚、代表相都會刪除，唔可以還原。',ok:'刪除',danger:true});
   if(!r)return;
   let rows;try{rows=await rpc('admin_purge_test_catches',{p_catch:c?c.id:null});}catch(e){toast(e.message);return;}
   const me=(await sb.auth.getUser()).data.user?.id,photos=[],proofs=[];let skip=0;
@@ -1021,7 +1022,7 @@ async function purgeTest(i){
 async function lbpDecide(i,ok){
   if(ok&&!(S.lbp[i]&&S.lbp[i].proof_url))return;   // v159：冇磅相唔可以批准
   const c=S.lbp[i];if(!c)return;
-  const r=await ask({title:ok?'批准呢條魚獲？':'排除呢條魚獲？',body:(c.display_name||'')+' 嘅 '+c.species+' '+c.weight_kg+' kg。'+(ok?'批准後所有人都睇到。':'標為「不計排行榜」，用戶自己仍然睇到。'),ok:ok?'批准':'排除',danger:!ok,note:true});
+  const r=await ask({title:ok?'批准呢條魚獲？':'排除呢條魚獲？',body:(c.display_name||'')+' 嘅 '+c.species+' '+catchWeightLabel(c.weight_kg)+'。'+(ok?'批准後所有人都睇到。':'標為「不計排行榜」，用戶自己仍然睇到。'),ok:ok?'批准':'排除',danger:!ok,note:true});
   if(!r)return;
   try{if(ok)await rpc('admin_lb_approve',{p_catch:c.id,p_reason:r.note||null});else await rpcR('admin_set_excluded',{p_catch:c.id,p_excluded:true},r.note);toast('已更新');vReviewRefresh();}catch(e){toast(e.message);}
 }
@@ -1058,8 +1059,8 @@ function drawPhotos(){
     +(S.photoUser?'<button type="button" class="chip" aria-pressed="true" onclick="photoUser(null)">只睇：'+esc(S.photoUserName||'此用戶')+' '+ic('x')+'</button>':'')+'</div>';
   if(!vis.length)h+='<div class="card">'+empty('image','冇符合條件嘅相片','試下轉換篩選條件')+'</div>';
   else h+='<div class="photos">'+vis.map(p=>{const i=S.photos.indexOf(p);const u=safeImg(p.photo_url);
-    return '<article class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(p.display_name||'')+' · '+esc(p.species)+' '+esc(p.weight_kg)+'kg\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(p.species)+'"></button>':'<div class="noimg">無相片</div>')
-     +'<div class="m"><button class="u" type="button" onclick="photoUser(\''+esc(p.user_id)+'\',\''+esc(p.display_name||'')+'\')">'+esc(p.display_name||'—')+'</button><span>'+esc(p.species)+' · '+esc(p.weight_kg)+' kg</span><span class="d">'+fmt(p.created_at)+'</span><span>'+tag(p)+'</span>'
+    return '<article class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(p.display_name||'')+' · '+esc(p.species)+' '+esc(catchWeightLabel(p.weight_kg))+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(p.species)+'"></button>':'<div class="noimg">無相片</div>')
+     +'<div class="m"><button class="u" type="button" onclick="photoUser(\''+esc(p.user_id)+'\',\''+esc(p.display_name||'')+'\')">'+esc(p.display_name||'—')+'</button><span>'+esc(p.species)+' · '+esc(catchWeightLabel(p.weight_kg))+'</span><span class="d">'+fmt(p.created_at)+'</span><span>'+tag(p)+'</span>'
      +(p.eligible||p.excluded?'<button class="btn sm '+(p.excluded?'':'ghost-bad')+'" type="button" onclick="excl('+i+')">'+(p.excluded?ic('undo')+'恢復':ic('ban')+'排除')+'</button>':'')+'</div></article>';}).join('')+'</div>';
   if(!S.photoDone&&S.photos.length)h+='<div style="text-align:center;margin-top:16px"><button class="btn" onclick="vPhotos(false)">載入更多</button></div>';
   $('main').innerHTML=h;
@@ -1167,7 +1168,7 @@ async function vReports(){
    +'<section class="card">'+(rows.length?'<div class="tw" style="box-shadow:none"><table class="t"><thead><tr><th>時間</th><th>類型</th><th>原因</th><th>被檢舉</th><th>內容</th><th>檢舉人</th><th>狀態</th><th>處理</th></tr></thead><tbody>'
    +rows.map((r,i)=>'<tr><td class="first" data-l="時間">'+esc(fmt(r.created_at))+'</td><td data-l="類型">'+(r.kind==='user'?'用戶':'內容')+'</td><td data-l="原因">'+esc(RP_REASON[r.reason]||r.reason)+(r.details?'<br><small class="hint">'+esc(r.details)+'</small>':'')+'</td>'
      +'<td data-l="被檢舉"><b>'+esc(r.target_name||'—')+'</b>'+(r.open_against_user>1?' <small class="hint">（'+esc(r.open_against_user)+' 單未處理）</small>':'')+'</td>'
-     +'<td data-l="內容">'+(r.catch_id?esc(r.species||'')+(r.weight_kg!=null?' '+esc(r.weight_kg)+'kg':'')+(safeImg(r.photo_url)?' <button type="button" class="btn" onclick="zoom(S.rpRows['+i+'].photo_url,\'被檢舉相片\')">睇相</button>':'')+(r.catch_excluded?' <small class="hint">（已隱藏）</small>':''):'—')+'</td>'
+     +'<td data-l="內容">'+(r.catch_id?esc(r.species||'')+' '+esc(catchWeightLabel(r.weight_kg))+(safeImg(r.photo_url)?' <button type="button" class="btn" onclick="zoom(S.rpRows['+i+'].photo_url,\'被檢舉相片\')">睇相</button>':'')+(r.catch_excluded?' <small class="hint">（已隱藏）</small>':''):'—')+'</td>'
      +'<td data-l="檢舉人">'+esc(r.reporter_name||'—')+'</td><td data-l="狀態">'+esc(RP_STATUS[r.status]||r.status)+(r.admin_note?'<br><small class="hint">'+esc(r.admin_note)+'</small>':'')+'</td>'
      +'<td data-l="處理"><div class="row" style="flex-wrap:wrap;gap:4px">'
        +(r.status!=='resolved'?'<button type="button" class="btn pri" onclick="rpSet('+i+',\'resolved\')">已處理</button>':'')
@@ -1695,7 +1696,7 @@ async function vUserDetail(){
   const cs=d.catches||[];
   h+='<section class="card" style="margin-top:12px"><h2>魚獲（最近 '+cs.length+' 條）</h2>'+(cs.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>相</th><th>魚種</th><th>重量</th><th>釣點</th><th>日期</th><th>上榜</th></tr></thead><tbody>'
    +cs.map(c=>{const u=safeImg(c.photo_url);return '<tr><td class="first" data-l="相">'+(u?'<button class="im" type="button" aria-label="放大相片" style="border:0;padding:0;background:none;cursor:zoom-in" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+'\')"><img src="'+esc(u)+'" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></button>':'—')+'</td>'
-     +'<td data-l="魚種"><b>'+esc(c.species)+'</b></td><td class="num" data-l="重量">'+esc(c.weight_kg==null?'—':c.weight_kg+' kg')+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="日期">'+esc(c.date||'')+' '+esc((c.time||'').slice(0,5))+'</td>'
+     +'<td data-l="魚種"><b>'+esc(c.species)+'</b></td><td class="num" data-l="重量">'+esc(catchWeightLabel(c.weight_kg))+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="日期">'+esc(c.date||'')+' '+esc((c.time||'').slice(0,5))+'</td>'
      +'<td data-l="上榜">'+(c.excluded?'<span class="pill bad">已排除</span>':c.eligible?'<span class="pill ok">符合</span>':'<span class="pill warn">'+esc(rt(c.reason)||'唔符合')+'</span>')+'</td></tr>';}).join('')+'</tbody></table></div>':empty('fish','未有魚獲'))+'</section>';
   const ts=d.trips||[];
   h+='<section class="card" style="margin-top:12px"><h2>行程（最近 '+ts.length+' 個）</h2>'+(ts.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>開始</th><th>釣點</th><th>時長</th><th>魚獲</th><th>快速計數</th><th>收成相</th></tr></thead><tbody>'
