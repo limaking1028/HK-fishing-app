@@ -135,8 +135,16 @@ def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, s
                   const top = sheet || chrome ? bounds.top : Math.max(bounds.top, bodyTop);
                   const bottom = sheet || chrome ? bounds.bottom : Math.min(bounds.bottom, bodyBottom);
                   if (box.bottom < top - 1 || box.top > bottom + 1 || box.right < left - 1 || box.left > right + 1) continue;
+                  // Chromium can report rectangles for descendants of a closed details.
+                  let concealed = false;
+                  for (let parent = el; parent; parent = parent.parentElement) {
+                    if (parent.parentElement?.matches('details:not([open])') && parent.tagName !== 'SUMMARY') {
+                      concealed = true;
+                      break;
+                    }
+                  }
                   const style = getComputedStyle(el);
-                  if (style.visibility !== 'visible' || !el.getClientRects().length) continue;
+                  if (concealed || style.visibility !== 'visible' || !el.getClientRects().length) continue;
                   const range = document.createRange();
                   range.selectNodeContents(node);
                   const rects = (inSvg ? [box] : [...range.getClientRects()])

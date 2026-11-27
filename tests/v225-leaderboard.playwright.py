@@ -115,8 +115,8 @@ def exercise(browser, origin, width):
     expect(rank.locator('.lb-weight-alt')).to_have_count(0)
     page.locator('#lb-rules-info').click()
     modal = page.get_by_role('dialog', name='上榜條件')
-    expect(modal).to_contain_text('即時影相')
-    expect(modal).to_contain_text('重量照片')
+    expect(modal).to_contain_text('即場影魚相')
+    expect(modal).to_contain_text('行程結束後 5 小時內補重量同磅相')
     page.keyboard.press('Escape')
     expect(modal).to_be_hidden()
 

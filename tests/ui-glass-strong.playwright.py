@@ -154,7 +154,7 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴', version='v217'):
+def wait_home(page, *, reading='晴', version='v218'):
     home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
@@ -511,7 +511,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
-    version = 'v216' if baseline else 'v217'
+    version = 'v216' if baseline else 'v218'
 
     def route_view(name):
         return active_view(page, name, version=version)
@@ -595,6 +595,8 @@ def capture_routes(browser, origin, size, *, baseline=False):
     expect(leaderboard.locator('.lb-list .lb-item')).to_have_count(3)
     expect(leaderboard.locator('#lb-my-rank')).to_contain_text('第 4 名')
     expect(leaderboard.locator('.lb-sponsor-image')).to_have_css('object-fit', 'contain')
+    # The sponsor fixture's intrinsic size shifts the podium until the image loads.
+    page.wait_for_function("document.querySelector('.lb-sponsor-image')?.naturalWidth > 0")
     audit(leaderboard, 'leaderboard', repeats='.lb-item', fallback=True)
     capture('leaderboard')
     focus_section(leaderboard.locator('#lb-my-rank'))
@@ -681,9 +683,11 @@ def capture_routes(browser, origin, size, *, baseline=False):
     expect(record.locator('#species-selector .sp-card').first).to_be_visible()
     if not baseline:
         date_control = record.locator('.catch-datetime summary')
+        record.locator('.catch-defaults > summary').click()
         date_control.click()
         verify_fields(record)
         date_control.click()
+        record.locator('.catch-defaults > summary').click()
         page.evaluate('window.scrollTo(0, 0)')
         verify_tutorial_record(record)
         expect(record.locator('.record-hero, .sp-pin-toggle')).to_have_count(0)

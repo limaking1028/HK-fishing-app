@@ -21,8 +21,8 @@ SETUP = """((withCatch, withTally) => {
   state.activeTrip = {id:'t-test', spot:'西貢', method:'岸釣', bait:'蝦', startedAt:iso(now-95*60e3), start_time:iso(now-95*60e3)};
   window.tripsLib.saveActiveTrip(state.activeTrip);
   state.catches = withCatch ? [
-    {id:'c1', tripId:'t-test', species:'黑鱲', weight:0.6, length:28, spot:'西貢', date:new Date(now+8*3600e3).toISOString().slice(0,10), time:'10:05', createdAt:iso(now-30*60e3)},
-    {id:'c2', tripId:'t-test', species:'連尖', weight:0.3, length:20, spot:'西貢', date:new Date(now+8*3600e3).toISOString().slice(0,10), time:'10:40', createdAt:iso(now-10*60e3)}] : [];
+    {id:'c1', isMine:true, userId:state.user.id, tripId:'t-test', species:'黑鱲', weight:0.6, length:28, spot:'西貢', date:new Date(now+8*3600e3).toISOString().slice(0,10), time:'10:05', createdAt:iso(now-30*60e3)},
+    {id:'c2', isMine:true, userId:state.user.id, tripId:'t-test', species:'連尖', weight:0.3, length:20, spot:'西貢', date:new Date(now+8*3600e3).toISOString().slice(0,10), time:'10:40', createdAt:iso(now-10*60e3)}] : [];
   state.lastCatchId = withCatch ? 'c2' : null;
   const copy = Object.assign({}, state.activeTrip);
   state.trips = [copy].concat(ended);
