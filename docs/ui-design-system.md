@@ -14,6 +14,9 @@
 - `.ui-glass-card` 包卡片。深色卡加 `.ui-glass-dark`。想用模糊時再加 `.ui-glass-blur`。
 - `.ui-seg` 包一組 `.ui-seg-btn`，用 `aria-pressed` 表示選中項目。
 - `.ui-bottom-nav` 提供底欄外觀，配合現有 `.nav-item` 同 `.nav-label`。
+- `.ui-nav-primary` 用喺底欄中央主掣，圓形圖示同互動範圍至少 56px，並提供文字標籤同 `aria-label`。
+- `.ui-quick-action` 係頭圖大掣，`.ui-home-shortcuts` 以兩欄擺 `.ui-entry-tile` 入口格。大掣同入口格沿用 `.ui-glass-card`。
+- `.ui-view-link` 用於成行入口，`.ui-view-back` 用於頁面返回。設計樣板有以上元件同底欄實例。
 - `.ui-hero` 提供本機 WebP 海景同遮罩，加 `.ui-hero-alt` 可以切換至另一張海景。頭圖上嘅文字用深色玻璃卡托底。
 - 排行榜沿用 `.lb-podium`、`.lb-item`、`.lb-promo-card` 配共用玻璃卡。設定用 `.settings-card` 包 `.settings-row`，開關用原生 checkbox 同 `.settings-switch-track`。
 

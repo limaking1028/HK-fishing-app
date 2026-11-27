@@ -34,7 +34,7 @@ with sync_playwright() as p:
   pg.route('**/*',route)
   pg.add_init_script("localStorage.setItem('sw-cleared-v106','1');")
   pg.goto(origin+'/index.html')
-  pg.evaluate("async()=>{await tidesLib.ready; tidesLib.setNowForTest(new Date(2026,10,15,11,30).getTime());showApp();enterGuestMode();switchMapTab('tide');}")
+  pg.evaluate("async()=>{await tidesLib.ready; tidesLib.setNowForTest(new Date(2026,10,15,11,30).getTime());showApp();enterGuestMode();switchWeatherTab('tide');}")
   pg.wait_for_timeout(300)
   assert pg.locator('.tide-card').count()==12
   assert pg.get_by_text('潮汐預測（天文潮）由香港天文台提供。', exact=False).count()==1
@@ -117,9 +117,9 @@ with sync_playwright() as p:
   assert card.locator('.tide-hours .falling').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(13, 148, 136)'
   chart.focus();pg.keyboard.press('Home');assert ex.get_attribute('data-selected')==initial
   pg.keyboard.press('ArrowRight');assert int(ex.get_attribute('data-selected'))==int(initial)+3600000
-  cpage=pg.locator('#view-map');assert all(t in cpage.inner_text() for t in ['香港天文台','香港特別行政區政府','DATA.GOV.HK','Chart Datum','知識產權擁有人'])
+  cpage=pg.locator('#view-weather');assert all(t in cpage.inner_text() for t in ['香港天文台','香港特別行政區政府','DATA.GOV.HK','Chart Datum','知識產權擁有人'])
   for date in [30,31]:
-   pg.evaluate(f"tidesLib.setNowForTest(new Date(2026,11,{date},23,30).getTime());renderMapTideList(document.getElementById('view-map'))")
+   pg.evaluate(f"tidesLib.setNowForTest(new Date(2026,11,{date},23,30).getTime());renderMapTideList(document.getElementById('weather-panel'))")
    card=pg.locator('.tide-card[data-station="QUB"]');ex=card.locator('.tide-explorer');card.locator('[data-day="2"]').click()
    assert ex.get_attribute('data-source')=='hourly'
    assert pg.evaluate('ms=>new Date(Number(ms)).getFullYear()',ex.get_attribute('data-selected'))==2027
@@ -129,7 +129,7 @@ with sync_playwright() as p:
   assert not any('data.weather.gov.hk' in u or 'data.gov.hk' in u for u in requests)
   # Deterministic random dates exercise all 12 stations at the rail boundaries.
   for day_index in random.Random(8081).sample(range(1,363),10):
-   pg.evaluate("i=>{tidesLib.setNowForTest(new Date(2026,0,1+i,11,30).getTime());renderMapTideList(document.getElementById('view-map'))}",day_index)
+   pg.evaluate("i=>{tidesLib.setNowForTest(new Date(2026,0,1+i,11,30).getTime());renderMapTideList(document.getElementById('weather-panel'))}",day_index)
    geometry=pg.evaluate("""()=>[...document.querySelectorAll('.tide-card')].map(card=>({code:card.dataset.station,valid:[...card.querySelectorAll('.tide-event-label')].every(label=>{
      const svg=label.ownerSVGElement,width=svg.viewBox.baseVal.width;
      const x=Number(label.getAttribute('x')),w=Number(label.getAttribute('width'));
@@ -145,7 +145,7 @@ with sync_playwright() as p:
      assert visible_event_labels_fit(station_chart),(day_index,day,station_chart.evaluate("e=>e.closest('.tide-card').dataset.station"))
 
   if width==390:
-   pg.evaluate("tidesLib.setNowForTest(new Date(2026,10,16,11,30).getTime());renderMapTideList(document.getElementById('view-map'));openThreeDayTide('TBT')")
+   pg.evaluate("tidesLib.setNowForTest(new Date(2026,10,16,11,30).getTime());renderMapTideList(document.getElementById('weather-panel'));openThreeDayTide('TBT')")
    tomorrow=pg.locator('.tide-card[data-station="TBT"]')
    tomorrow.locator('[data-day="1"]').click()
    assert visible_event_labels_fit(tomorrow.locator('.tide-chart'))
@@ -161,7 +161,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{os.environ["SHOT_DIR"]}/tomorrow-390.png')
   # Stress the event-label geometry on the specified >3m / negative-height dates.
   for code,month,day in [('TBT',10,25),('SPW',5,16)]:
-   pg.evaluate(f"tidesLib.setNowForTest(new Date(2026,{month},{day},23,30).getTime());renderMapTideList(document.getElementById('view-map'))")
+   pg.evaluate(f"tidesLib.setNowForTest(new Date(2026,{month},{day},23,30).getTime());renderMapTideList(document.getElementById('weather-panel'))")
    stressed=pg.locator(f'.tide-card[data-station="{code}"]')
    assert stressed.locator('.tide-chart').evaluate("""e=>[...e.querySelectorAll('.tide-event-label')].every(label=>{
      const symbol=[...e.querySelectorAll('.tide-event-symbol')].find(s=>s.dataset.event===label.dataset.event);
@@ -181,7 +181,7 @@ with sync_playwright() as p:
     Path(os.environ['SHOT_DIR']).mkdir(parents=True,exist_ok=True)
     pg.screenshot(path=f'{os.environ["SHOT_DIR"]}/{"tsim-bei-tsui" if code=="TBT" else "popup-destination"}-390.png')
   # No frame/timer wait: reduced-motion must not leave x/visibility in a CSS transition.
-  pg.evaluate("tidesLib.setNowForTest(new Date(2026,10,16,11,30).getTime());renderMapTideList(document.getElementById('view-map'))")
+  pg.evaluate("tidesLib.setNowForTest(new Date(2026,10,16,11,30).getTime());renderMapTideList(document.getElementById('weather-panel'))")
   instant_chart=pg.locator('.tide-card[data-station="QUB"] .tide-chart')
   assert visible_event_labels_fit(instant_chart)
   for instant_day in [2,0,1,2]:
@@ -193,7 +193,7 @@ with sync_playwright() as p:
  # A failed local hourly fetch must retain a usable, visibly labelled estimate.
  c=browser.new_context(service_workers='block');pg=c.new_page()
  pg.route('**/*',lambda r:r.abort() if not r.request.url.startswith(origin+'/') or 'tide-hourly-' in r.request.url else r.continue_())
- pg.goto(origin+'/index.html');pg.evaluate("async()=>{await tidesLib.ready;tidesLib.setNowForTest(new Date(2026,10,15,12).getTime());showApp();enterGuestMode();switchMapTab('tide');}")
+ pg.goto(origin+'/index.html');pg.evaluate("async()=>{await tidesLib.ready;tidesLib.setNowForTest(new Date(2026,10,15,12).getTime());showApp();enterGuestMode();switchWeatherTab('tide');}")
  assert pg.locator('.tide-card-est').count()==12
  assert pg.locator('.tide-explorer').first.get_attribute('data-source')=='cosine'
  assert '估算' in pg.locator('.tide-explorer-readout').first.inner_text()
@@ -204,10 +204,10 @@ with sync_playwright() as p:
  pg.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
  pg.add_init_script("""const tideFetch=window.fetch;window.fetch=(...args)=>String(args[0]).includes('tide-hourly-')?new Promise(resolve=>setTimeout(resolve,2000)).then(()=>tideFetch(...args)):tideFetch(...args);""")
  pg.goto(origin+'/index.html')
- pg.evaluate("tidesLib.setNowForTest(new Date(2026,10,25,11,30).getTime());showApp();enterGuestMode();switchMapTab('tide')")
+ pg.evaluate("tidesLib.setNowForTest(new Date(2026,10,25,11,30).getTime());showApp();enterGuestMode();switchWeatherTab('tide')")
  assert pg.evaluate('tidesLib.isHourlyLoading()')
  assert pg.evaluate('tidesLib.getDataYear()')==2027
- assert '未能載入' not in pg.locator('#view-map').inner_text()
+ assert '未能載入' not in pg.locator('#view-weather').inner_text()
  assert pg.locator('.tide-card-est').count()==4
  pg.evaluate('async()=>await tidesLib.ready')
  assert not pg.evaluate('tidesLib.isHourlyLoading()')
@@ -219,7 +219,7 @@ with sync_playwright() as p:
   c=browser.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Hong_Kong',service_workers='block');pg=c.new_page()
   pg.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
   pg.goto(origin+'/www/index.html')
-  pg.evaluate("async()=>{await tidesLib.ready;tidesLib.setNowForTest(new Date(2026,10,25,23,30).getTime());showApp();enterGuestMode();switchMapTab('tide')}")
+  pg.evaluate("async()=>{await tidesLib.ready;tidesLib.setNowForTest(new Date(2026,10,25,23,30).getTime());showApp();enterGuestMode();switchWeatherTab('tide')}")
   assert pg.locator('#hkf-test-banner').count()==1
   for safe in [0,59]:
    pg.evaluate("safe=>document.documentElement.style.setProperty('--hkf-safe-top',safe+'px')",safe)

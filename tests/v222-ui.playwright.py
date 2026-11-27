@@ -51,7 +51,7 @@ def open_fixture(browser, origin, width, height):
 
 
 def check_trip_home(page):
-    expect(page.locator('.nav-item.active')).to_have_attribute('data-view', 'trips')
+    expect(page.locator('.nav-item.active')).to_have_attribute('data-view', 'home')
     photo = page.locator('.trip-start-photo')
     expect(photo).to_be_visible()
     assert photo.evaluate('img => img.complete && img.naturalWidth > 0')
@@ -198,7 +198,8 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
             dialog.get_by_role('button', name='取消').click()
             expect(dialog).to_be_hidden()
             expect(page.locator('#view-record')).to_be_visible()
-            page.locator('.nav-item[data-view=trips]').click()
+            page.locator('.nav-item[data-view=home]').click()
+            page.get_by_role('button', name='快速釣魚').click()
             record.click()
             dialog.get_by_role('button', name='開啟行程').click()
             expect(dialog).to_be_hidden()

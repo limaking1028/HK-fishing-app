@@ -25,10 +25,13 @@ def run(p, mode):
         old = {'%.3f,%.3f' % (s['lat'], s['lng']): {'at': 1, 'data': {'now': {'time': 0, 'temp': 24, 'humidity': 70, 'precip': 0.1, 'weatherCode': 1, 'windSpeed': 8, 'windDir': 90, 'pressure': 1015, 'cloud': 20}, 'hours': []}} for s in ST}
         c.add_init_script('localStorage.setItem("wx_last_good_v1", %s)' % json.dumps(json.dumps(old)))
     pg = c.new_page(); errs = []; reqs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    dashboard_started = False
     def route(r):
         u = r.request.url
         if 'supabase.co' in u: return r.abort()
         if 'api.open-meteo.com' in u:
+            # The home request is separate from the dashboard cases below.
+            if not dashboard_started: return r.fulfill(status=429, body='{}', content_type='application/json')
             reqs.append(u)
             if mode == 'oldcache': return r.fulfill(status=503, body='{}', content_type='application/json')
             return r.fulfill(status=200, body=body(u), content_type='application/json')
@@ -36,7 +39,8 @@ def run(p, mode):
     pg.route('**/*', route)
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(2500)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(800)
-    pg.evaluate("switchMapTab('weather')"); pg.wait_for_selector('.weather-card', timeout=30000); pg.wait_for_timeout(800)
+    dashboard_started = True
+    pg.evaluate("switchWeatherTab('weather')"); pg.wait_for_selector('.weather-card', timeout=30000); pg.wait_for_timeout(800)
     cards = pg.locator('.weather-card'); txt = [cards.nth(i).inner_text() for i in range(3)]
     return b, pg, errs, reqs, txt
 with sync_playwright() as p:
