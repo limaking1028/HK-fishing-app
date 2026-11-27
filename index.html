@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v215</title>
+  <title>釣港 v216</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -470,111 +470,6 @@ button { touch-action: manipulation; }
     100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
   }
 
-  /* 地圖 sub-tabs（地圖 / 潮汐） */
-
-  /* 潮汐卡片列表（Layout A） */
-  .tide-list { padding: 10px 12px; overflow-y: auto; }
-  .tide-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-  .tide-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-  .tide-card-name { font-weight: 700; font-size: 16px; color: var(--dark); }
-  .tide-card-area { font-size: 11px; color: var(--gray-4); }
-  .tide-card-est { font-size: 10px; color: #b45309; background: #fef3c7; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
-  .tide-card-now { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 8px; }
-  .tide-card-now-h { font-size: 32px; font-weight: 800; color: var(--orange); line-height: 1; }
-  .tide-card-now-trend { font-size: 13px; font-weight: 700; }
-  .tide-card-now-trend.rising { color: #f97316; }
-  .tide-card-now-trend.falling { color: #0d9488; }
-  .tide-card-now-trend.unknown { color: var(--gray-4); }
-  .tide-card-next { font-size: 12px; color: var(--gray-5); line-height: 1.7; margin-bottom: 8px; }
-  .tide-card-next b { color: var(--dark); }
-  .tide-card-curve { background: #f7fafa; border-radius: 8px; padding: 6px; margin: 8px 0; }
-  .tide-card-forecast { background: #f7fafa; border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
-  .tide-card-forecast-title { font-size: 12px; font-weight: 700; color: var(--gray-6); margin-bottom: 6px; }
-  .tide-forecast-row { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 3px 0; border-top: 1px dashed #e5e7eb; }
-  .tide-forecast-row:first-of-type { border-top: none; }
-  .tide-forecast-date { font-weight: 700; color: var(--dark); min-width: 56px; }
-  .tide-forecast-date .lbl { color: var(--orange); font-size: 10px; margin-right: 2px; }
-  .tide-forecast-range { min-width: 74px; font-weight: 700; white-space: nowrap; }
-  .tide-forecast-range.lg { color: #f97316; }
-  .tide-forecast-range.md { color: #16a34a; }
-  .tide-forecast-range.sm { color: var(--gray-5); }
-  .tide-forecast-range.none { color: #b45309; font-weight: 600; }
-  .tide-forecast-events { flex: 1; color: var(--gray-6); font-size: 10px; line-height: 1.4; }
-  .tide-forecast-events .hi { color: #f97316; }
-  .tide-forecast-events .lo { color: #0d9488; }
-  .tide-forecast-events .uk { color: var(--gray-5); }
-  .tide-card-advice { padding: 8px 10px; background: #fff8ed; border-radius: 8px; font-size: 12px; line-height: 1.7; margin-top: 8px; }
-  .tide-card-advice div { margin: 2px 0; color: #444; }
-  .tide-card-action {
-    margin-top: 10px; width: 100%; padding: 8px;
-    background: var(--orange); color: white; border: none; border-radius: 8px;
-    font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
-  }
-  .tide-card-action:hover { background: #ea580c; }
-
-  /* GPS 定位卡（地圖 sub-tab 頂部） */
-  @keyframes spin { 100% { transform: rotate(360deg); } }
-  /* 天氣 dashboard（Route I++） */
-  .weather-list { padding: 10px 12px; overflow-y: auto; }
-  .weather-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-  .weather-card {
-    background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px;
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .weather-card-head { display: flex; justify-content: space-between; align-items: baseline; }
-  .weather-card-name { font-size: 15px; font-weight: 700; color: var(--dark); }
-  .weather-card-area { font-size: 11px; color: var(--gray-5); background: #f1f5f9; padding: 2px 7px; border-radius: 6px; }
-  .weather-card-est { font-size: 10px; color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
-  .weather-card-now { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
-  .weather-card-icon { font-size: 30px; line-height: 1; }
-  .weather-card-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .weather-card-main-l { min-width: 0; }
-  .weather-card-temp { font-size: 26px; font-weight: 800; color: var(--dark); line-height: 1; }
-  .weather-card-temp-unit { font-size: 13px; color: var(--gray-4); font-weight: 600; margin-left: 2px; }
-  .weather-card-desc { font-size: 11px; color: var(--gray-5); margin-top: 2px; }
-  .weather-card-wind {
-    display: flex; flex-direction: column; align-items: center;
-    padding: 4px 8px; border-radius: 8px;
-    background: #f0f9ff; border: 1.2px solid #e0f2fe;
-    min-width: 56px;
-  }
-  .weather-card-wind-lvl { font-size: 11px; font-weight: 800; line-height: 1; }
-  .weather-card-wind-name { font-size: 10px; font-weight: 700; margin-top: 1px; }
-  .weather-card-score {
-    text-align: center; padding: 6px 10px; border-radius: 10px;
-    min-width: 60px;
-  }
-  .weather-card-score-val { font-size: 22px; font-weight: 900; line-height: 1; }
-  .weather-card-score-lbl { font-size: 10px; font-weight: 700; margin-top: 2px; }
-  .weather-card-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .weather-metric {
-    background: #f8fafc; border-radius: 8px; padding: 6px 4px; text-align: center;
-    display: flex; flex-direction: column; gap: 2px;
-  }
-  .weather-metric-icon { font-size: 12px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
-  .weather-metric-val { font-size: 13px; font-weight: 800; color: var(--dark); }
-  .weather-metric-unit { font-size: 9px; color: var(--gray-4); font-weight: 500; }
-  .weather-metric-sub { font-size: 10px; color: var(--gray-5); }
-  .weather-card-sparkline-label { font-size: 11px; font-weight: 700; color: var(--gray-5); margin-top: 4px; }
-  .weather-card-sparkline { padding: 4px 0 0; }
-  .weather-card-reasons { font-size: 11px; color: var(--gray-6); line-height: 1.55; padding: 4px 6px; background: #f8fafc; border-radius: 6px; }
-  .weather-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
-  .weather-card-update { font-size: 10px; color: var(--gray-5); }
-  .weather-card-action {
-    padding: 7px 14px; background: var(--orange); color: white; border: none; border-radius: 8px;
-    font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
-  }
-  .weather-card-action:hover { background: #ea580c; }
-  .weather-card-error { background: #fef2f2; border-color: #fecaca; }
-  .weather-loading {
-    padding: 60px 20px; text-align: center; color: var(--gray-5); font-size: 14px;
-  }
-  .weather-spinner {
-    width: 32px; height: 32px; border: 3px solid #e5e7eb; border-top-color: var(--teal-dark);
-    animation: weather-spin 0.8s linear infinite; margin: 0 auto 14px; border-radius: 50%;
-  }
-  @keyframes weather-spin { to { transform: rotate(360deg); } }
-
   /* ============================================================
      v125 UI 美化層（只改外觀，唔改功能）
      海洋深青色系 · 較高對比 · 一致圓角同陰影 · 清晰焦點框 · 減少動態效果
@@ -776,23 +671,6 @@ button { touch-action: manipulation; }
     z-index: -1;
     pointer-events: none;
   }
-  .tide-card { min-width:0; }
-  .tide-explorer { margin:12px 0; min-width:0; }
-  .tide-explorer button { font:inherit; border:1px solid var(--gray-3); border-radius:8px; background:#fff; color:var(--gray-6); padding:7px 8px; min-height:36px; }
-  .tide-explorer button[aria-pressed="true"] { border-color:var(--teal); background:var(--teal); color:#fff; }
-  .tide-explorer-days,.tide-explorer-interval { display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:11px; }
-  .tide-explorer-days [data-now] { margin-left:auto; }
-  .tide-explorer-readout { font-size:12px; font-weight:700; color:var(--teal-dark); padding:9px 0; min-height:36px; }
-  .tide-chart-frame { display:flex; align-items:flex-start; }
-  .tide-y-axis { position:relative; flex:0 0 48px; height:196px; font-size:11px; color:var(--gray-5); }
-  .tide-y-axis span { position:absolute; right:5px; transform:translateY(-50%); white-space:nowrap; }
-  .tide-chart { min-width:0; flex:1; overflow-x:auto; touch-action:pan-x pan-y; overscroll-behavior-x:contain; scrollbar-width:thin; }
-  .tide-chart-rail { position:relative; }
-  .tide-read-line { position:absolute; top:18px; bottom:48px; width:2px; background:var(--ui-tide-read-line); pointer-events:none; }
-  .tide-hours { position:relative; display:flex; overflow-x:auto; touch-action:pan-x; gap:6px; padding:8px 0; }
-  .tide-hours button { flex:0 0 88px; display:flex; flex-direction:column; align-items:center; font-size:11px; border-top:3px solid; }
-  .tide-hours .rising { border-top-color:var(--ui-tide-rise); }
-  .tide-hours .falling { border-top-color:var(--ui-tide-fall); }
   @media (prefers-reduced-motion:reduce) { .tide-chart,.tide-hours { scroll-behavior:auto; } }
 </style>
 
@@ -817,7 +695,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version">v215</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version">v216</span></div>
     <button type="button" class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></button>
   </header>
   <main id="main">
@@ -5857,7 +5735,7 @@ function renderMapTideList(view) {
         </div>
       </div>
       <div class="tide-card-now">
-        <span class="tide-card-now-h">${curH}<span style="font-size:14px;color:var(--gray-4);font-weight:600;"> m</span></span>
+        <span class="tide-card-now-h">${curH}<span class="tide-height-unit"> m</span></span>
         <span class="tide-card-now-trend ${trendClass}">${trendText}</span>
       </div>
       <div class="tide-card-next">
@@ -5893,7 +5771,7 @@ function renderMapTideList(view) {
             return `<span class="${cls}">${sym}${window.tidesLib.formatTime(e.ms)} ${e.height.toFixed(2)}</span>`;
           }).join(' ') || '<span class="uk">當日未有潮汐數據</span>';
           return `<div class="tide-forecast-row">
-            <div class="tide-forecast-date">${d.label ? `<span class="lbl">${d.label}</span>` : ''}${md}<span style="color:var(--gray-4);font-weight:400;"> ${wd}</span></div>
+            <div class="tide-forecast-date">${d.label ? `<span class="lbl">${d.label}</span>` : ''}${md}<span class="tide-forecast-weekday"> ${wd}</span></div>
             <div class="tide-forecast-range ${rangeCls}">${rangeTxt}</div>
             <div class="tide-forecast-events">${evHtml}</div>
           </div>`;
@@ -5908,12 +5786,12 @@ function renderMapTideList(view) {
       <button class="tide-card-action" onclick="showStationOnMap('${st.code}')">在地圖上顯示位置</button>
     </div>`;
   }).join('');
-  const tideNotice = window.tidesLib.isHourlyLoading() ? '<div class="lb-tip" style="margin:10px 12px;">潮汐數據載入中…</div>' : window.tidesLib.isDataValid(now) ? ''
-    : window.tidesLib.getDayEvents('QUB', now).length ? '<div class="lb-tip" style="margin:10px 12px;">逐小時資料未能載入，暫用高低潮插值估算。</div>'
-    : '<div style="margin:10px 12px;padding:10px 12px;background:#fff4e8;border:1px solid #f5a623;border-radius:10px;font-size:12px;color:#8a5a1c;line-height:1.5;">潮汐數據只涵蓋至 ' + window.tidesLib.getDataYear() + ' 年，目前日期暫無潮汐預報。請更新 App 版本。</div>';
-  view.innerHTML = (state.ashoreTip ? '<div class="lb-tip" style="margin:10px 12px;">未落場？先睇潮水揀日子。<br>大潮（潮差 ≥1.5m）水流強，磯釣、防波堤一般較有利；小潮水流弱。<br>潮汐：香港天文台天文潮預測（政府／DATA.GOV.HK）｜天氣：Open-Meteo</div>' : '') + tideNotice
+  const tideNotice = window.tidesLib.isHourlyLoading() ? '<div class="ui-glass-card tide-notice">潮汐數據載入中…</div>' : window.tidesLib.isDataValid(now) ? ''
+    : window.tidesLib.getDayEvents('QUB', now).length ? '<div class="ui-glass-card tide-notice">逐小時資料未能載入，暫用高低潮插值估算。</div>'
+    : '<div class="ui-glass-card tide-notice">潮汐數據只涵蓋至 ' + window.tidesLib.getDataYear() + ' 年，目前日期暫無潮汐預報。請更新 App 版本。</div>';
+  view.innerHTML = (state.ashoreTip ? '<div class="ui-glass-card tide-notice">未落場？先睇潮水揀日子。<br>大潮（潮差 ≥1.5m）水流強，磯釣、防波堤一般較有利；小潮水流弱。<br>潮汐：香港天文台天文潮預測（政府／DATA.GOV.HK）｜天氣：Open-Meteo</div>' : '') + tideNotice
     + '<div class="tide-list ui-tide-list"><div class="tide-list-grid">' + cards + '</div></div>'
-    + '<div class="tide-source">潮汐預測（天文潮）由香港天文台提供。資料來源：香港特別行政區政府／香港天文台／DATA.GOV.HK；政府及香港天文台為資料知識產權擁有人。潮高以圖表基準面（Chart Datum）為準。西貢、南丫島、東涌、坪洲並無獨立官方站，相關高度按鄰近官方站估算。逐小時檔載入失敗時回退高低潮插值，並標示估算。</div>';
+    + '<div class="tide-source ui-glass-card">潮汐預測（天文潮）由香港天文台提供。資料來源：香港特別行政區政府／香港天文台／DATA.GOV.HK；政府及香港天文台為資料知識產權擁有人。潮高以圖表基準面（Chart Datum）為準。西貢、南丫島、東涌、坪洲並無獨立官方站，相關高度按鄰近官方站估算。逐小時檔載入失敗時回退高低潮插值，並標示估算。</div>';
   window.tidesLib.mountExplorers(view);
   clearTimeout(tideMidnightTimer);
   const midnight = new Date(now); midnight.setHours(24,0,0,100);
@@ -5941,10 +5819,10 @@ function renderMapWeatherDashboard(view) {
     return;
   }
   const stations = window.tidesLib.getAllStations();
-  view.innerHTML = '<div class="weather-loading">'
+  view.innerHTML = '<div class="weather-loading ui-glass-card">'
     + '<div class="weather-spinner"></div>'
     + '<div>正在取得 ' + stations.length + ' 個地點實時天氣...</div>'
-    + '<div style="font-size:11px;color:var(--gray-5);margin-top:6px;">Open-Meteo API</div>'
+    + '<div class="weather-caption">Open-Meteo API</div>'
     + '</div>';
   const loading = view.firstElementChild;
   const currentRequest = () => loading.isConnected && state.view === 'weather' && state.weatherTab === 'weather';
@@ -5958,6 +5836,7 @@ function renderMapWeatherDashboard(view) {
 }
 
 function renderWeatherCards(view, results) {
+  const nowMs = window.tidesLib.now();
   const cards = results.map(r => {
     if (!r.data) {
       return `<div class="weather-card ui-glass-card weather-card-error">
@@ -5965,14 +5844,15 @@ function renderWeatherCards(view, results) {
           <span class="weather-card-name">${escapeHtml(r.station.name_zh)}</span>
           <span class="weather-card-area">${escapeHtml(r.station.area)}</span>
         </div>
-        <div style="padding:20px;text-align:center;color:var(--gray-5);font-size:13px;">
-         暫時攞唔到天氣資料，可能係天氣來源繁忙，稍後再試<br><span class="weather-err-code" style="font-size:11px;color:var(--gray-4);">錯誤碼：${escapeHtml(r.error || '')}</span>
+        <div class="weather-error-message">
+         暫時攞唔到天氣資料，可能係天氣來源繁忙，稍後再試<br><span class="weather-err-code">錯誤碼：${escapeHtml(r.error || '')}</span>
         </div>
       </div>`;
     }
     const w = r.data.now;
     const scoreObj = window.weatherLib.getFishingWeatherScore(w);
     const wcInfo = window.weatherLib.weatherCodeInfo(w.weatherCode);
+    const isNightClear = w.weatherCode === 0 && w.weatherCodeAvailable !== false && isWeatherNight(r.station, nowMs);
     const wc = window.weatherLib.windCompass(w.windDir || 0);
     const bf = window.weatherLib.beaufortLevel(w.windSpeed || 0);
     const sparkline = window.weatherLib.windSparklineSvg(r.data.hours, 280, 70);
@@ -5992,18 +5872,18 @@ function renderWeatherCards(view, results) {
         </div>
       </div>
       <div class="weather-card-now">
-        <div class="weather-card-icon">${wcInfo.icon}</div>
+        <div class="weather-card-icon" aria-hidden="true">${isNightClear ? homeWeatherIcon('moon') : wcInfo.icon}</div>
         <div class="weather-card-main">
           <div class="weather-card-main-l">
             <div class="weather-card-temp">${w.temp !== null ? w.temp.toFixed(1) : '—'}<span class="weather-card-temp-unit">°C</span></div>
-            <div class="weather-card-desc">${wcInfo.label}</div>
+            <div class="weather-card-desc">${weatherConditionText(w.weatherCode, isNightClear)}</div>
           </div>
-          <div class="weather-card-wind" style="background:${bf.color}1a;border-color:${bf.color};">
-            <div class="weather-card-wind-lvl" style="color:${bf.color};">${bf.level} 級</div>
-            <div class="weather-card-wind-name" style="color:${bf.color};">${bf.name}</div>
+          <div class="weather-card-wind" data-wind-name="${bf.name}">
+            <div class="weather-card-wind-lvl">${bf.level} 級</div>
+            <div class="weather-card-wind-name">${bf.name}</div>
           </div>
         </div>
-        <div class="weather-card-score" style="background:${scoreObj.bg};color:${scoreObj.color};border:1.5px solid ${scoreObj.color};">
+        <div class="weather-card-score" data-rating="${scoreObj.label}">
           <div class="weather-card-score-val">${scoreObj.score}</div>
           <div class="weather-card-score-lbl">${scoreObj.label}</div>
         </div>
@@ -6027,7 +5907,7 @@ function renderWeatherCards(view, results) {
           <span class="weather-metric-sub">${w.humidity !== null ? '濕度 ' + w.humidity.toFixed(0) + '%' : '—'}</span>
         </div>
       </div>
-      <div class="weather-card-sparkline-label">24h 風速曲線 <span style="color:var(--gray-5);font-weight:400;">（<span style="color:#ef4444;">●</span> 現在 · <span style="color:#f97316;">●</span> 峰值）</span></div>
+      <div class="weather-card-sparkline-label">24h 風速曲線 <span class="weather-chart-key">（<span class="weather-chart-now">●</span> 現在 · <span class="weather-chart-peak">●</span> 峰值）</span></div>
       <div class="weather-card-sparkline">${sparkline}</div>
       <div class="weather-card-reasons">${reasonsShort}</div>
       <div class="weather-card-foot">
@@ -6036,9 +5916,10 @@ function renderWeatherCards(view, results) {
       </div>
     </div>`;
   }).join('');
-  view.innerHTML = (results.some(r => !r.data || r.savedAt) ? '<div style="text-align:center;padding:12px 0 0;"><button class="btn btn-primary" id="weather-retry-btn" onclick="retryFailedWeather(this)">重新嘗試</button></div>' : '')   // v189
+  view.innerHTML = (results.some(r => !r.data || r.savedAt) ? '<div class="weather-retry"><button class="btn btn-primary" id="weather-retry-btn" onclick="retryFailedWeather(this)">重新嘗試</button></div>' : '')   // v189
     + weatherSavedNote(results)   // v192
-    + '<div class="weather-list"><div class="weather-list-grid">' + cards + '</div></div>';
+    + '<div class="weather-list"><div class="weather-list-grid">' + cards + '</div></div>'
+    + '<p class="tide-source ui-glass-card">天氣資料：Open-Meteo</p>';
   state.weatherResults = results; state.weatherView = view;
 }
 
@@ -6049,7 +5930,7 @@ function weatherSavedNote(results) {
   const old = Date.now() - at > 24 * 3600 * 1000;
   const hk = new Date(at + 8 * 3600 * 1000), z = n => String(n).padStart(2, '0');   // 香港時間 UTC+8（冇夏令時間）
   const t = (old ? (hk.getUTCMonth() + 1) + '月' + z(hk.getUTCDate()) + '日 ' : '') + z(hk.getUTCHours()) + ':' + z(hk.getUTCMinutes());
-  return '<div class="weather-saved-note" style="margin:10px 12px 0;padding:8px 10px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:12px;text-align:center;">暫時攞唔到最新天氣，顯示緊之前嘅資料（更新於 ' + t + (old ? '，資料已超過 24 小時' : '') + '）</div>';
+  return '<div class="weather-saved-note ui-glass-card">暫時攞唔到最新天氣，顯示緊之前嘅資料（更新於 ' + t + (old ? '，資料已超過 24 小時' : '') + '）</div>';
 }
 
 /** v189：只重新攞失敗咗嘅站，成功嘅站保持不變 */
@@ -6517,6 +6398,18 @@ const homeHkClock = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Hong_Kong', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit'
 });
 
+function isWeatherNight(station, nowMs = window.tidesLib?.now()) {
+  if (!window.Astro || !Number.isFinite(nowMs)) return false;
+  const {year, month, day} = lbHongKongDate(new Date(nowMs));
+  const sun = window.Astro.getSunTimes(new Date(year, month - 1, day, 12), station.lat, station.lng);
+  const time = homeHkClock.format(nowMs).slice(0, 5);
+  return !!sun && (time < sun.sunrise || time >= sun.sunset);
+}
+
+function weatherConditionText(code, isNight) {
+  return code === 0 && isNight ? '天晴（夜間）' : window.weatherLib.weatherCodeInfo(code).label;
+}
+
 function homeWeatherCondition(now, station) {
   const code = now?.weatherCode;
   if (now?.weatherCodeAvailable === false || !Number.isFinite(code)) return '';
@@ -6525,15 +6418,9 @@ function homeWeatherCondition(now, station) {
     || (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
   if (!rain && !cloud && code !== 0) return '';
 
-  let kind = rain ? 'rain' : cloud ? 'cloud' : 'sun';
-  if (!rain && window.tidesLib && window.Astro) {
-    const todayMs = window.tidesLib.now();
-    const {year, month, day} = lbHongKongDate(new Date(todayMs));
-    const sun = window.Astro.getSunTimes(new Date(year, month - 1, day, 12), station.lat, station.lng);
-    const time = homeHkClock.format(todayMs).slice(0, 5);
-    if (sun && (time < sun.sunrise || time >= sun.sunset)) kind = 'moon';
-  }
-  return homeWeatherIcon(kind) + '<span>' + escapeHtml(window.weatherLib.weatherCodeInfo(code).label) + '</span>';
+  const isNight = !rain && isWeatherNight(station);
+  const kind = rain ? 'rain' : isNight ? 'moon' : cloud ? 'cloud' : 'sun';
+  return homeWeatherIcon(kind) + '<span>' + escapeHtml(weatherConditionText(code, isNight)) + '</span>';
 }
 
 function homeCatchListHtml() {
@@ -6712,7 +6599,7 @@ function switchView(name, {historyOnly = false} = {}) {
     headerTitle.innerHTML = (titles[name] || name)
       + (name === 'leaderboard' && (!SB_ENABLED || state.user)
         ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '')
-      + ' <span id="app-version">v215</span>';
+      + ' <span id="app-version">v216</span>';
   }
   renderView(name, entering);
   if (entering) {

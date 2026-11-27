@@ -159,7 +159,7 @@ def screenshot(page, label):
 def active_view(page, name):
     view = page.locator(f'#view-{name}.active')
     expect(view).to_be_visible()
-    expect(page.locator('#app #app-version')).to_have_text('v215')
+    expect(page.locator('#app #app-version')).to_have_text('v216')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
     return view
 
@@ -546,7 +546,7 @@ def exercise_weather_icons(browser, origin, size):
     for moment, code, kind, label, motion in [
         ('12:01', 2, 'cloud', '多雲', 'ui-weather-drift'),
         ('12:32', 61, 'rain', '雨', 'ui-weather-drops'),
-        ('22:00', 0, 'moon', '晴', None),
+        ('22:00', 0, 'moon', '天晴（夜間）', None),
         ('22:31', 61, 'rain', '雨', 'ui-weather-drops'),
         ('23:02', None, None, '', None),
     ]:
@@ -642,7 +642,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT)
     Thread(target=server.serve_forever, daemon=True).start()
     origin = f'http://127.0.0.1:{server.server_port}'
     browser = p.chromium.launch()
-    assert "const CACHE = 'hk-fishing-v215'" in (ROOT / 'sw.js').read_text()
+    assert "const CACHE = 'hk-fishing-v216'" in (ROOT / 'sw.js').read_text()
     for size in ((390, 844), (360, 740)):
         exercise_signed_in(browser, origin, size)
         exercise_empty_and_guest(browser, origin, size)
