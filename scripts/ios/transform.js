@@ -1,5 +1,66 @@
 // 正式版推送 UI 暫時關閉；下次大更新只改此行為 true（測試版永遠開啟）。
 const PROD_PUSH_UI = false;
+const IOS_LAYOUT = `<style id="hkf-ios-layout">
+:root {
+  --hkf-device-top: env(safe-area-inset-top, 0px);
+  --hkf-device-left: env(safe-area-inset-left, 0px);
+  --hkf-device-right: env(safe-area-inset-right, 0px);
+  --hkf-banner-height: 0px;
+}
+#app {
+  min-height: calc(100vh - var(--hkf-banner-height));
+  min-height: calc(100dvh - var(--hkf-banner-height));
+}
+#app > #header,
+html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))) > #header {
+  top: var(--hkf-banner-height);
+  padding-top: calc(12px + var(--hkf-device-top) - var(--hkf-safe-top, 0px));
+  padding-left: max(16px, var(--hkf-device-left));
+  padding-right: max(16px, var(--hkf-device-right));
+}
+#app > #bottom-nav, #app > #main {
+  padding-left: var(--hkf-device-left);
+  padding-right: var(--hkf-device-right);
+}
+#name-modal .settings-bar {
+  padding-left: max(var(--ui-space-3), var(--hkf-device-left));
+  padding-right: max(var(--ui-space-3), var(--hkf-device-right));
+}
+#name-modal .settings-content {
+  padding-left: max(var(--ui-space-4), var(--hkf-device-left));
+  padding-right: max(var(--ui-space-4), var(--hkf-device-right));
+}
+.login-screen {
+  top: var(--hkf-banner-height);
+  padding: calc(24px + var(--hkf-device-top) - var(--hkf-safe-top, 0px))
+    max(24px, var(--hkf-device-right)) max(24px, var(--safe-bottom)) max(24px, var(--hkf-device-left));
+  overflow-y: auto;
+  align-items: safe center;
+}
+</style>`;
+const TEST_BANNER_LAYOUT = `<style id="hkf-test-layout">
+body[data-hkf-env="test"] {
+  --hkf-safe-top: var(--hkf-device-top);
+  --hkf-banner-height: calc(var(--hkf-safe-top) + 28px);
+  padding-top: var(--hkf-banner-height);
+}
+#hkf-test-banner {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--hkf-banner-height);
+  z-index: 2147483647;
+  background: linear-gradient(#082638 0 var(--hkf-safe-top), #ffd600 var(--hkf-safe-top));
+  color: #111;
+  text-align: center;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: bold;
+  padding: calc(var(--hkf-safe-top) + 4px) max(8px, var(--hkf-device-right)) 4px max(8px, var(--hkf-device-left));
+  pointer-events: none;
+}
+body[data-hkf-env="test"] .modal-overlay { top: var(--hkf-banner-height); }
+body[data-hkf-env="test"] .pz-close { top: calc(12px + var(--hkf-banner-height)); }
+</style>`;
 // Checked transformations over current sources. A changed anchor fails the build.
 function replace(source, from, to) {
   if (!source.includes(from)) throw new Error('iOS source anchor changed: ' + from.slice(0, 70));
@@ -13,25 +74,25 @@ function transform(file, source, manifest) {
   if (file === 'index.html') {
     if (!pushUi) {
       // Remove whole notification sections from prod DOM; retain the shared push module.
-      for (const pattern of [
-        /  <div class="modal-overlay" id="push-explain"[\s\S]*?\n  <\/div>/,
-        /      <fieldset[^>]*>\s*<legend>通知<\/legend>[\s\S]*?<\/fieldset>/
+      for (const [name, pattern] of [
+        ['push-explain', /^  <div class="modal-overlay" id="push-explain"[^>]*>[\s\S]*?^  <\/div>\n/gm],
+        ['通知 settings group', /<section class="settings-group">\s*<h2>通知<\/h2>[\s\S]*?<\/section>/g]
       ]) {
-        const section = s.match(pattern);
-        if (!section) throw new Error('Missing push UI section anchor');
-        s = replace(s, section[0], '');
+        const sections = s.match(pattern);
+        if (sections?.length !== 1) throw new Error('Expected one push UI section: ' + name);
+        s = s.replace(pattern, '');
       }
     }
     const start = s.indexOf('  // 強制清除舊 Service Worker');
-    const end = s.indexOf('  </script>', start);
+    const end = s.indexOf('  // Load network dependencies only for the app.', start);
     if (start < 0 || end < 0) throw new Error('Missing SW cleanup anchor');
     s = s.slice(0, start) + '  // iOS: preserve all existing registrations and caches.\n' + s.slice(end);
     s = s.replace(/const SB_URL\s*= '[^']*';/, 'const SB_URL = HKF.manifest.url;')
       .replace(/const SB_KEY\s*= '[^']*';/, 'const SB_KEY = HKF.manifest.anonKey;');
-    const clients = /window.supabase.createClient\(SB_URL, SB_KEY, \{\s*auth: \{[^\n]+\}\s*\}\)/g;
+    const clients = /window\.supabase\.createClient\(SB_URL, SB_KEY, \{\s*auth: \{[^\n]+flowType: ([^\n]+?) \}\s*\}\)/g;
     const matches = s.match(clients) || [];
     if (matches.length !== 2) throw new Error('Expected both index client paths');
-    s = s.replace(clients, 'HKF.createClient(window.supabase, authLib.authFlowType())');
+    s = s.replace(clients, 'HKF.createClient(window.supabase, $1)');
     s = replace(s, "Object.keys(localStorage).filter(k => /^(hk[_-]fishing|sb-)/.test(k)).forEach(k => localStorage.removeItem(k));", 'HKF.clearOwner();');
     s = s.replace(/state.user = (data|user|profile|userProfile|null);/g, '$& HKF.setOwner(state.user && state.user.id);');
     s = replace(s, '  state.user = userProfile; HKF.setOwner(state.user && state.user.id);', '  state.user = userProfile; HKF.setOwner(state.user && state.user.id);\n  tallyLoadLocal();');
@@ -46,16 +107,9 @@ function transform(file, source, manifest) {
       for (const id of ['auth-tab-register', 'auth-forgot-btn']) s = replace(s, 'id="' + id + '"', 'disabled title="測試環境未啟用" id="' + id + '"');
       s = s.replace('用電郵登入／註冊 ›', '用電郵及密碼登入 ›');
       s = replace(s, '<body', '<body data-hkf-env="test"');
-      s = replace(s, '</head>', `<style>
-:root{--hkf-safe-top:env(safe-area-inset-top,0px);--hkf-banner-height:calc(var(--hkf-safe-top) + 28px)}
-#hkf-test-banner{position:fixed;top:0;left:0;right:0;height:var(--hkf-banner-height);z-index:2147483647;background:#ffd600;color:#111;text-align:center;font-size:16px;line-height:20px;font-weight:bold;padding:calc(var(--hkf-safe-top) + 4px) 8px 4px;pointer-events:none}
-body{padding-top:var(--hkf-banner-height)}
-#app{min-height:calc(100vh - var(--hkf-banner-height));min-height:calc(100dvh - var(--hkf-banner-height))}
-#header{top:var(--hkf-banner-height);padding:12px 16px}
-.login-screen{top:var(--hkf-banner-height)}
-</style></head>`);
       s = s.replace(/(<body[^>]*>)/, '$1<div id="hkf-test-banner" role="status">測試環境</div>');
     }
+    s = replace(s, '</head>', IOS_LAYOUT + (test ? TEST_BANNER_LAYOUT : '') + '\n</head>');
     s = s.replace(/^.*切換到新項目.*$/m, '// Environment supplied by iOS build manifest.');
     s = storage(s);
     // First synchronous script validates the manifest before app code can run.
@@ -75,7 +129,7 @@ body{padding-top:var(--hkf-banner-height)}
     }
     s = storage(s);
   } else if (file === 'sw.js') {
-    s = replace(s, "const CACHE = 'hk-fishing-v207';", `const CACHE_PREFIX = 'hkf:${manifest.env}:${manifest.ref}:';\nconst CACHE = CACHE_PREFIX + 'photos-v199';`);
+    s = replace(s, "const CACHE = 'hk-fishing-v216';", `const CACHE_PREFIX = 'hkf:${manifest.env}:${manifest.ref}:';\nconst CACHE = CACHE_PREFIX + 'photos-v199';`);
     s = replace(s, 'keys.filter(k => k !== CACHE)', 'keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE)');
     s = replace(s, 'caches.match(e.request, { ignoreSearch: true })', 'caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }))');
   } else if (file.endsWith('.js')) s = storage(s);

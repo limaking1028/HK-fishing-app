@@ -37,9 +37,12 @@ with sync_playwright() as p:
             assert page.locator('#auth-apple-btn').is_disabled()
             assert '測試環境未啟用' in page.locator('#auth-google-btn').inner_text()
         if env=='test':
+            cdp=context.new_cdp_session(page)
+            def set_safe_top(safe):
+                cdp.send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':safe,'right':0,'bottom':34,'left':0}})
             page.evaluate("showApp();state.user={id:'offline-layout-user',display_name:'測試用戶'};switchView('trips')")
             for safe in [0,59]:
-                page.evaluate("safe=>document.documentElement.style.setProperty('--hkf-safe-top',safe+'px')",safe)
+                set_safe_top(safe)
                 rects=page.evaluate("""() => Object.fromEntries(['hkf-test-banner','header','main'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,{top:r.top,bottom:r.bottom,height:r.height}]}))""")
                 assert rects['hkf-test-banner']['height']==safe+28,rects
                 assert rects['header']['top']>=rects['hkf-test-banner']['bottom'],rects
@@ -49,7 +52,7 @@ with sync_playwright() as p:
             page.evaluate('startTutorial()')
             page.wait_for_selector('#tut-card')
             for safe in [0,59]:
-                page.evaluate("safe=>document.documentElement.style.setProperty('--hkf-safe-top',safe+'px')",safe)
+                set_safe_top(safe)
                 page.evaluate('tutorialPaint()')
                 page.wait_for_timeout(100)
                 banner=page.locator('#hkf-test-banner').bounding_box()

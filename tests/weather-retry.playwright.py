@@ -17,10 +17,13 @@ def run(p, failset, tag):
     b = p.chromium.launch(); c = b.new_context(service_workers='block', viewport={'width': 390, 'height': 844}, device_scale_factor=2)
     pg = c.new_page(); errs = []; sbreq = []; meteo = []; st = {'fail': failset if failset == 'all' else set(failset)}
     pg.on('pageerror', lambda e: errs.append(str(e)))
+    dashboard_started = False
     def route(r):
         u = r.request.url
         if 'supabase.co' in u: sbreq.append(u); return r.abort()
         if 'api.open-meteo.com' in u:
+            # The home request is separate from the dashboard cases below.
+            if not dashboard_started: return r.fulfill(status=429, body='{}', content_type='application/json')
             lats = u.split('latitude=')[1].split('&')[0].split(','); meteo.append(lats)
             if st['fail'] == 'all': return r.fulfill(status=503, body='{"error":true,"reason":"busy"}', content_type='application/json')
             return r.fulfill(status=200, body=json.dumps([json.loads(OK)] * len(lats)) if len(lats) > 1 else OK, content_type='application/json')
@@ -29,7 +32,8 @@ def run(p, failset, tag):
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(2500)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(1000)
     n0 = len(sbreq)
-    pg.evaluate("switchMapTab('weather')"); pg.wait_for_function("document.querySelector('.weather-list-grid')", timeout=25000)
+    dashboard_started = True
+    pg.evaluate("switchWeatherTab('weather')"); pg.wait_for_function("document.querySelector('.weather-list-grid')", timeout=25000)
     if os.environ.get('BEFORE'):
         pg.screenshot(path=f'{shots}/before-main-503-390x844.png'); b.close(); return
     total = len(meteo[0]); nfail = total

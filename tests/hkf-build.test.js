@@ -13,16 +13,27 @@ test('both iOS bundles parse, all files scan, original web and Android sources u
     const html=fs.readFileSync(path.join(root,'www/index.html'),'utf8');
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'www/hkf-env.json')));assert.equal(manifest.env,env);
     for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if(m[1].trim()&&!m[0].includes('application/json'))new vm.Script(m[1]);
-    for(const f of fs.readdirSync(path.join(root,'www/lib')))if(f.endsWith('.js'))new vm.Script(fs.readFileSync(path.join(root,'www/lib',f),'utf8'));
+    for(const f of fs.readdirSync(path.join(root,'www/lib')).filter(name=>name.endsWith('.js'))){
+      const source=fs.readFileSync(path.join(root,'www/lib',f),'utf8');
+      if(f==='ui-styleguide.js'){
+        const parsed=cp.spawnSync(process.execPath,['--check','--input-type=module'],{input:source,encoding:'utf8'});
+        assert.equal(parsed.status,0,parsed.stderr);
+      }else new vm.Script(source,{filename:f});
+    }
     assert.ok(!html.includes('Object.keys(HKF.local)'));assert.ok(!html.includes('caches.delete'));
+    assert.match(html,/const appDependencies = UI_STYLEGUIDE \? null : Promise\.all\(/);
     assert.equal(html.includes('id="hkf-test-banner"'),env==='test');
     const flags=JSON.parse(html.match(/window.HKF_BUILD=(\{[^;]+\});/)[1]);
     assert.equal(flags.pushUi,env==='test');
     assert.ok(html.indexOf('window.HKF_BUILD=') < html.indexOf('./lib/push.js'));
-    for(const id of ['push-enabled','push-record_broken','push-overtaken','push-status','push-explain']) {
+    for(const id of ['push-enabled','push-record_broken','push-overtaken','push-tide_window','push-lb_chance','push-trip_open','push-weekly_summary','push-inactive','push-status','push-explain']) {
       assert.equal(html.includes('id="'+id+'"'),env==='test',id);
     }
-    assert.equal(/<legend>通知<\/legend>/.test(html),env==='test');
+    assert.equal(/<section class="settings-group">\s*<h2>通知<\/h2>/.test(html),env==='test');
+    for(const file of ['assets/record-hero.webp','assets/lau-fau-shan.webp','lib/ui.css','lib/share-download.js','lib/push.js']) {
+      assert.ok(fs.statSync(path.join(root,'www',file)).size>0,file);
+    }
+    assert.match(fs.readFileSync(path.join(root,'www/sw.js'),'utf8'),/const CACHE = CACHE_PREFIX \+ 'photos-v199';/);
     assert.ok(html.includes('src="./lib/push.js"'));
     assert.equal((html.match(/HKF.createClient\(/g)||[]).length,2);
     {
@@ -31,6 +42,13 @@ test('both iOS bundles parse, all files scan, original web and Android sources u
     }
   }
   originals.forEach((b,i)=>assert.deepEqual(fs.readFileSync(path.join(root,['index.html','lib/auth.js','lib/push.js','sw.js'][i])),b));
+});
+
+test('prod bundle fails when either notification removal anchor moves',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const manifest={env:'prod',ref:'offline-ref'};
+  assert.throws(()=>transform('index.html',html.replace('<h2>通知</h2>','<h2>提醒</h2>'),manifest),/Expected one push UI section: 通知 settings group/);
+  assert.throws(()=>transform('index.html',html.replace('id="push-explain"','id="push-opt-in"'),manifest),/Expected one push UI section: push-explain/);
 });
 test('service worker fetch stays same-origin photo-only, activate only removes own environment',async()=>{
   const handlers={},removed=[];const m={env:'test',ref:'qyijyrcbzalvqiautvjf'};

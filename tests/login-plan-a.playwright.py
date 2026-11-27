@@ -64,7 +64,7 @@ def run(p, mode):
     # 訪客模式：0 個 Supabase call
     before = len(sbreq)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(1500)
-    pg.evaluate("switchMapTab('weather')"); pg.wait_for_timeout(3000)
+    pg.evaluate("switchWeatherTab('weather')"); pg.wait_for_timeout(3000)
     guest = sbreq[before:]
     print(t + 'supabase requests during guest mode:', guest)
     check(guest == [], t + '訪客模式 0 個 Supabase call')

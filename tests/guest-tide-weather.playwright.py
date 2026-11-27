@@ -1,11 +1,16 @@
 # v187 guest smoke: real index.html, logged out. All supabase.co requests are recorded and aborted (nothing reaches prod).
-# Proves: tide + weather render for guests; every other tab shows the login prompt; entering/using guest mode makes NO Supabase calls.
+# Proves: tide + weather render for guests; every other tab shows the download prompt; entering/using guest mode makes NO Supabase calls.
 import http.server, threading, functools, os, sys, json
 from playwright.sync_api import sync_playwright
-root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+root = os.environ.get('APP_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root))
 srv.RequestHandlerClass.log_message = lambda *a: None
 threading.Thread(target=srv.serve_forever, daemon=True).start()
+origin = f'http://127.0.0.1:{srv.server_port}'
+SDK = """window.supabase = { createClient: () => ({
+  auth: { getSession: async () => ({data:{session:null}}), onAuthStateChange: () => ({}) },
+  rpc: async () => ({data:null})
+}) };"""
 sbreq, meteo, fails = [], [], []
 def check(cond, msg): print(('PASS ' if cond else 'FAIL ') + msg); cond or fails.append(msg)
 with sync_playwright() as p:
@@ -13,6 +18,10 @@ with sync_playwright() as p:
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     def route(r):
         u = r.request.url
+        if u.startswith(origin + '/'): return r.continue_()
+        if '/@supabase/supabase-js@2' in u:
+            return r.fulfill(content_type='application/javascript', body=SDK)
+        if 'data.weather.gov.hk' in u or 'data.gov.hk' in u: return r.abort()
         if 'supabase.co' in u: sbreq.append(u); return r.abort()
         if 'open-meteo' in u:
             meteo.append(u)
@@ -23,24 +32,35 @@ with sync_playwright() as p:
                     **{key:[value]*24 for key,value in current.items() if key != 'time'}}}
             count = len(u.split('latitude=')[1].split('&')[0].split(','))
             return r.fulfill(status=200, headers={'access-control-allow-origin':'*'}, content_type='application/json', body=json.dumps([data]*count if count > 1 else data))
-        r.continue_()
+        r.abort()
     pg.route('**/*', route)
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(3000)
+    pg.goto(origin + '/index.html'); pg.wait_for_timeout(3000)
     before = list(sbreq)
     check(pg.locator('text=唔登入，先睇潮汐同天氣').count() == 1, 'login screen shows guest button')
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(1500)
-    check(pg.evaluate("document.querySelector('#view-map').innerText.includes('潮')") and pg.locator('#view-map .guest-login-prompt').count() == 0, 'tide renders')
-    pg.evaluate("switchMapTab('weather')"); pg.wait_for_selector('.weather-card')
-    check(pg.locator('#view-map .guest-login-prompt').count() == 0 and len(pg.evaluate("document.querySelector('#view-map').innerText")) > 50, 'weather renders')
+    check(pg.locator('#view-home.active').count() == 1, 'guest lands on home')
+    pg.locator('#view-home .ui-summary-link').click()
+    check(pg.evaluate("document.querySelector('#view-weather').innerText.includes('潮')") and pg.locator('#view-weather .guest-login-prompt').count() == 0, 'tide renders')
+    pg.evaluate("switchWeatherTab('weather')"); pg.wait_for_selector('.weather-card')
+    check(pg.locator('#view-weather .guest-login-prompt').count() == 0 and len(pg.evaluate("document.querySelector('#view-weather').innerText")) > 50, 'weather renders')
     pg.screenshot(path='/tmp/guest-weather.png')
     pg.click('.weather-card-action >> nth=0'); pg.wait_for_timeout(800)
-    check(pg.locator('#view-map .guest-login-prompt').count() == 1, '「在地圖上顯示位置」 -> login prompt')
-    pg.evaluate("switchMapTab('weather')"); pg.wait_for_timeout(500)
-    pg.evaluate("switchMapTab('map')"); pg.wait_for_timeout(500)
-    check(pg.locator('#view-map .guest-login-prompt').count() == 1, 'map sub-tab -> login prompt')
+    check(pg.locator('#view-map .guest-login-prompt').count() == 1, '「在地圖上顯示位置」 -> download prompt')
+    pg.evaluate("switchWeatherTab('weather')"); pg.wait_for_timeout(500)
+    pg.locator('.nav-item[data-view="map"]').click(); pg.wait_for_timeout(500)
+    check(pg.locator('#view-map .guest-login-prompt').count() == 1, '釣點 nav -> download prompt')
     for v in ['my', 'trips', 'record', 'leaderboard']:
-        pg.click(f'.nav-item[data-view="{v}"]'); pg.wait_for_timeout(800)
-        check(pg.locator(f'#view-{v} .guest-login-prompt').count() == 1, f'{v} -> login prompt')
+        if v == 'trips':
+            pg.locator('.nav-item[data-view="home"]').click()
+            pg.get_by_role('button', name='快速釣魚').click()
+        else:
+            pg.click(f'.nav-item[data-view="{v}"]')
+        pg.wait_for_timeout(800)
+        prompt = pg.locator(f'#view-{v} .guest-login-prompt')
+        check(prompt.count() == 1 and '呢個功能要用釣港 App' in prompt.inner_text(), f'{v} -> download prompt')
+        check(prompt.get_by_role('link', name='iPhone 下載釣港 App').get_attribute('href') ==
+              'https://apps.apple.com/hk/app/id6829719028', f'{v} -> desktop App Store link')
+        check(prompt.get_by_role('button', name='已有帳戶？登入').is_visible(), f'{v} -> login remains available')
     pg.click('.header-settings'); pg.wait_for_timeout(500)
     check(pg.locator('#auth-google-btn').count() == 1, 'header 登入 -> login screen')
     after = sbreq[len(before):]
