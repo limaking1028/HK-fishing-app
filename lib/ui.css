@@ -2098,3 +2098,71 @@ html.ui-glass-strong body:has(#view-map.active) #toast {
   color: var(--glass-strong-text);
   font-size: var(--ui-body);
 }
+
+/* Catch form */
+html.ui-glass-strong #view-record :is(.record-hero, .record-form-card, .record-section) {
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+}
+html.ui-glass-strong #view-record .record-hero {
+  background: var(--glass-strong-hero-glaze) var(--glass-strong-dark-bg);
+  border: 1px solid var(--glass-strong-highlight);
+  border-radius: var(--glass-radius-pill);
+  box-shadow: var(--glass-strong-shadow);
+  margin-block-end: var(--ui-space-3);
+}
+html.ui-glass-strong #view-record .record-hero img { display: none; }
+html.ui-glass-strong #view-record .record-hero h2 {
+  position: static;
+  display: grid;
+  place-items: center;
+  min-height: 66px;
+  background: transparent;
+  text-align: center;
+  font-size: clamp(var(--ui-number), 7.15vw, 34px);
+  font-weight: 850;
+  line-height: 1.2;
+}
+html.ui-glass-strong #view-record .record-form-card { margin-block-start: 0; }
+html.ui-glass-strong #view-record .input-suffix { background: var(--glass-strong-field-bg); }
+html.ui-glass-strong #view-record .input-suffix :is(.suffix, .weight-unit-select) {
+  align-self: stretch;
+  height: auto;
+  border-inline-start: 1px solid #a0bbc8;
+  color: var(--glass-strong-field-text);
+  background: var(--glass-strong-field-bg);
+  text-shadow: none;
+}
+html.ui-glass-strong #view-record :is(.photo-upload, .sp-change-btn, .sp-expand-btn, .sp-pin-toggle, #gps-btn) {
+  background: var(--glass-strong-dark-bg);
+  color: var(--glass-strong-accent);
+  border-color: var(--glass-strong-border);
+}
+html.ui-glass-strong #view-record :is(.sp-expand-btn.open, .sp-pin-toggle.active, #gps-btn:not(:disabled):hover) {
+  color: var(--glass-strong-text);
+  background: var(--glass-strong-active);
+  border-color: var(--glass-strong-accent);
+}
+html.ui-glass-strong #view-record .sp-card { box-shadow: inset 0 1px 0 var(--glass-strong-border); }
+html.ui-glass-strong #view-record .sp-icon { background: var(--glass-strong-field-bg); }
+html.ui-glass-strong #view-record :is(.gps-auto-box, .elig-box, .success-screen, .auto-gps-badge, .trip-inherit-badge) {
+  background: var(--glass-strong-dark-bg);
+  border: 1px solid var(--glass-strong-border);
+  color: var(--glass-strong-text);
+}
+html.ui-glass-strong #view-record :is(.gps-auto-box.warn, .gps-auto-box.loading) {
+  border-color: var(--ui-medal-gold-text);
+}
+html.ui-glass-strong #view-record .trip-inherit-badge { color: #ffeba9; border-color: #285063; }
+html.ui-glass-strong #view-record :is(.gps-auto-box.success, .elig-box.ok) { border-color: #a9edc1; }
+html.ui-glass-strong #view-record :is(.gps-auto-box.error, .elig-row.bad) { color: #ffb3b3; }
+html.ui-glass-strong #view-record .elig-row.ok { color: #a9edc1; }
+html.ui-glass-strong #view-record :is(.gps-auto-status, .elig-row.pend) { color: var(--glass-strong-muted); }
+html.ui-glass-strong #view-record .astro-tide span[style*="color:#7b8aa3"] { color: var(--glass-strong-muted) !important; }
+html.ui-glass-strong #view-record #catch-gallery-button { color: var(--glass-strong-accent); }
+html.ui-glass-strong #view-record :is(#catch-upload, #proof-upload, #catch-gallery-button) { font-size: var(--ui-body); }
+html.ui-glass-strong #view-record #gps-btn:disabled {
+  opacity: 1;
+  color: var(--glass-strong-muted);
+  border-style: dashed;
+}
