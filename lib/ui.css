@@ -1053,7 +1053,7 @@ html.ui-no-blur .modal-overlay {
 #view-record .form-group { min-width: 0; }
 #view-record .form-label { color: var(--ui-text); font-size: var(--ui-body); }
 #view-record .form-label .req { color: var(--ui-orange); }
-:where(#view-record, #view-trips) :is(.form-input, .form-select, .form-textarea, .weight-unit-select) {
+:where(#view-record, #view-trips, #ui-styleguide) :is(.form-input, .form-select, .form-textarea, .weight-unit-select) {
   min-width: 0;
   min-height: var(--ui-target);
   border-color: var(--glass-line);
@@ -1453,3 +1453,7 @@ html.ui-no-blur .modal-overlay {
   }
 }
 .tide-notice { margin-block-end: var(--ui-space-3); color: var(--ui-muted); }
+
+.ui-p3-specimens { display: grid; gap: var(--ui-space-2); }
+.ui-p3-specimens > :is(.stats-row, .record-section, .trip-detail-header) { margin-block-end: 0; }
+#ui-styleguide .record-section .form-label { font-size: var(--ui-body); color: var(--ui-text); }

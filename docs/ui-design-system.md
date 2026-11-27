@@ -24,3 +24,11 @@
 新增頁面時沿用以上 token 同元件。禁止自行定義同用途嘅玻璃底色、陰影、圓角或模糊。每頁同時最多三個模糊元素，清單逐行用半透明底。排行榜嘅模糊用喺比賽橫幅、類別選擇同底欄。瀏覽器未支援模糊、使用者開咗減少透明度，或者頁面加咗 `ui-no-blur` 時，元件會用較實嘅半透明底。
 
 正文對比度至少 4.5:1，大字至少 3:1。互動區域最少 44 × 44 px，減少動態設定會停用介面過渡。開 `index.html#styleguide` 可以睇全部 token 同兩套元件示範。樣板獨立於登入同資料 API。
+
+## 我的、記錄、行程、釣點同天氣潮汐
+
+- 「我的」分頁用 `.ui-seg`，總覽用 `.stats-row` 同 `.stat-card`，統計用 `.ms-card`、`.ms-kpi`。`--ui-stats-glass` 同 `--ui-stats-inset` 保留玻璃下嘅像素魚效果。`--ui-medal-gold-text` 用於深色最重紀錄卡。
+- 記錄表單用 `.record-form-card` 同 `.record-section` 分組。魚種卡頂部延用 `--ui-record-glass` 顯示海景過渡。表單控制最少 44 px 高，輸入字級為 16 px。
+- 行程開始卡、詳情、總結同行程橫幅沿用 `.ui-glass-card`。詳情數字用 `.trip-stats-grid` 同 `.trip-stat-box`。釣點定位卡同地圖浮層用半透明底。
+- 潮汐、天氣同來源署名用同一套玻璃底。狀態色用 `--ui-danger`、`--ui-weather-alert`、`--ui-weather-good` 同 `--ui-weather-good-bg`。保留潮汐同風速 SVG 嘅內部刻度及事件標籤尺寸，避免窄位重疊。HTML 軸字至少 13 px。
+- 魚獲縮圖用固定 4:3 框，`.ui-catch-upload` 置中裁切。魚種參考相及相片放大檢視用 `contain`，保留完整魚身或原相。相片載入失敗沿用現有後備。

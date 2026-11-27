@@ -23,7 +23,8 @@ window.supabase = {createClient: () => ({
 })};
 """
 COMPONENTS = {'card', 'segmented', 'navigation', 'hero', 'podium', 'rank', 'contest', 'setting', 'switch', 'quick-action',
-              'entry-tile', 'weather-summary', 'view-link', 'view-back'}
+              'entry-tile', 'weather-summary', 'view-link', 'view-back', 'metric-card', 'record-field', 'trip-summary',
+              'station-weather', 'map-location'}
 BOARD_LABELS = {'weight': '重量王者', 'quantity': '數量王者', 'species': '品種王者'}
 PERIOD_LABELS = {'month': '月度', 'year': '年度', 'all': '總榜'}
 IMAGE_NAMES = {'yellow': '黃腳鱲', 'silver': '連尖', 'brown': '泥鯭'}

@@ -66,14 +66,18 @@ FIXTURE = """
     },
     from: table => {
       const rows = {users:profile ? [profile] : [], catches, fishing_trips:trips};
+      let tripsToRead = trips;
       const query = {
         maybeSingle: async () => ({data:table === 'users' ? profile : null}),
-        then: resolve => resolve({data:rows[table] || []}),
+        then: resolve => resolve({data:table === 'fishing_trips' ? tripsToRead : rows[table] || []}),
         insert: () => { tripQueries.push('insert'); return query; }
       };
       for (const method of ['select', 'eq', 'or', 'order', 'is', 'limit', 'gte', 'in']) {
         query[method] = (...args) => {
-          if (table === 'fishing_trips' && method === 'is') tripQueries.push(args[0]);
+          if (table === 'fishing_trips' && method === 'is') {
+            tripQueries.push(args[0]);
+            if (args[0] === 'ended_at' && args[1] === null) tripsToRead = trips.filter(trip => trip.ended_at == null);
+          }
           return query;
         };
       }
@@ -638,17 +642,18 @@ def exercise_entry_urls(browser, origin, size):
     page.close()
 
 
-with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT)) as server, sync_playwright() as p:
-    Thread(target=server.serve_forever, daemon=True).start()
-    origin = f'http://127.0.0.1:{server.server_port}'
-    browser = p.chromium.launch()
-    assert "const CACHE = 'hk-fishing-v216'" in (ROOT / 'sw.js').read_text()
-    for size in ((390, 844), (360, 740)):
-        exercise_signed_in(browser, origin, size)
-        exercise_empty_and_guest(browser, origin, size)
-        exercise_weather_icons(browser, origin, size)
-        exercise_entry_urls(browser, origin, size)
-        print(f'PASS {size[0]}×{size[1]}: home, guest, trips, map, weather, history, privacy and entry URLs')
-    exercise_tide_clock_and_legacy_curve(browser, origin)
-    print('PASS HK tide times outside Hong Kong timezone and unchanged legacy curve SVG')
-    browser.close()
+if __name__ == '__main__':
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT)) as server, sync_playwright() as p:
+        Thread(target=server.serve_forever, daemon=True).start()
+        origin = f'http://127.0.0.1:{server.server_port}'
+        browser = p.chromium.launch()
+        assert "const CACHE = 'hk-fishing-v216'" in (ROOT / 'sw.js').read_text()
+        for size in ((390, 844), (360, 740)):
+            exercise_signed_in(browser, origin, size)
+            exercise_empty_and_guest(browser, origin, size)
+            exercise_weather_icons(browser, origin, size)
+            exercise_entry_urls(browser, origin, size)
+            print(f'PASS {size[0]}×{size[1]}: home, guest, trips, map, weather, history, privacy and entry URLs')
+        exercise_tide_clock_and_legacy_curve(browser, origin)
+        print('PASS HK tide times outside Hong Kong timezone and unchanged legacy curve SVG')
+        browser.close()
