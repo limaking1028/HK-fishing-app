@@ -506,7 +506,13 @@
 }
 .settings-toggle input:checked + .settings-switch-track { background: var(--ui-teal); }
 .settings-toggle input:checked + .settings-switch-track::after { transform: translateX(17px); }
+.settings-push-type .settings-label { padding-inline-start: calc(19px + var(--ui-space-3)); }
+.settings-toggle input:disabled { cursor: default; }
+.settings-toggle input:disabled + .settings-switch-track { opacity: .65; }
 .settings-note { line-height: 1.5; margin: var(--ui-space-2) var(--ui-space-3) 0; }
+#push-status:empty { display: none; }
+#push-explain-title { font-size: var(--ui-heading); margin-block-end: var(--ui-space-2); }
+#push-explain .modal-btns { margin-block-start: var(--ui-space-4); }
 .settings-danger, .settings-danger svg { color: var(--ui-orange); }
 .settings-footer { text-align: center; padding: 2px 0 var(--ui-space-2); }
 .settings-small-dialog { align-items: center; }

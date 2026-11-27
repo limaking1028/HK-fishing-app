@@ -13,13 +13,13 @@ function transform(file, source, manifest) {
   if (file === 'index.html') {
     if (!pushUi) {
       // Remove whole notification sections from prod DOM; retain the shared push module.
-      for (const pattern of [
-        /  <div class="modal-overlay" id="push-explain"[\s\S]*?\n  <\/div>/,
-        /      <fieldset[^>]*>\s*<legend>通知<\/legend>[\s\S]*?<\/fieldset>/
+      for (const [name, pattern] of [
+        ['push-explain', /^  <div class="modal-overlay" id="push-explain"[^>]*>[\s\S]*?^  <\/div>\n/gm],
+        ['通知 settings group', /<section class="settings-group">\s*<h2>通知<\/h2>[\s\S]*?<\/section>/g]
       ]) {
-        const section = s.match(pattern);
-        if (!section) throw new Error('Missing push UI section anchor');
-        s = replace(s, section[0], '');
+        const sections = s.match(pattern);
+        if (sections?.length !== 1) throw new Error('Expected one push UI section: ' + name);
+        s = s.replace(pattern, '');
       }
     }
     const start = s.indexOf('  // 強制清除舊 Service Worker');
@@ -28,10 +28,10 @@ function transform(file, source, manifest) {
     s = s.slice(0, start) + '  // iOS: preserve all existing registrations and caches.\n' + s.slice(end);
     s = s.replace(/const SB_URL\s*= '[^']*';/, 'const SB_URL = HKF.manifest.url;')
       .replace(/const SB_KEY\s*= '[^']*';/, 'const SB_KEY = HKF.manifest.anonKey;');
-    const clients = /window.supabase.createClient\(SB_URL, SB_KEY, \{\s*auth: \{[^\n]+\}\s*\}\)/g;
+    const clients = /window\.supabase\.createClient\(SB_URL, SB_KEY, \{\s*auth: \{[^\n]+flowType: ([^\n]+?) \}\s*\}\)/g;
     const matches = s.match(clients) || [];
     if (matches.length !== 2) throw new Error('Expected both index client paths');
-    s = s.replace(clients, 'HKF.createClient(window.supabase, authLib.authFlowType())');
+    s = s.replace(clients, 'HKF.createClient(window.supabase, $1)');
     s = replace(s, "Object.keys(localStorage).filter(k => /^(hk[_-]fishing|sb-)/.test(k)).forEach(k => localStorage.removeItem(k));", 'HKF.clearOwner();');
     s = s.replace(/state.user = (data|user|profile|userProfile|null);/g, '$& HKF.setOwner(state.user && state.user.id);');
     s = replace(s, '  state.user = userProfile; HKF.setOwner(state.user && state.user.id);', '  state.user = userProfile; HKF.setOwner(state.user && state.user.id);\n  tallyLoadLocal();');
