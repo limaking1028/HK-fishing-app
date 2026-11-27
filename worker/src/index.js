@@ -47,7 +47,7 @@ export function buildMeta(d, unit) {
   if (!d || typeof d !== 'object' || !d.species) {
     return { title: '釣港 🎣 香港釣魚記錄＋排行榜', desc: '記低每條魚獲、同釣友鬥排行榜。唔使安裝，手機瀏覽器直接用。' };   // v175
   }
-  const w = fmtKg(d.weight_kg, unit);
+  const w = d.weight_kg == null ? '未填重量' : fmtKg(d.weight_kg, unit);
   const r = bestRank(d.ranks);
   const title = '🎣 ' + String(d.species).slice(0, 30) + (w ? ' ' + w : '') + (r ? '｜' + PERIOD[r.period] + '第 ' + r.rank + ' 名' : '');
   const place = String(d.area || d.spot || '').slice(0, 40);
