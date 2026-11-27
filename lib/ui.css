@@ -26,6 +26,7 @@
   --ui-focus: #0a5866;
   --ui-tide-rise: #f97316;
   --ui-tide-fall: #0d9488;
+  --ui-tide-read-line: #2563eb;
   --ui-body: 15px;
   --ui-small: 13px;
   --ui-heading: 22px;
@@ -187,14 +188,14 @@
 }
 .lb-period-controls { display: flex; gap: var(--ui-space-2); margin-block-end: var(--ui-space-3); }
 .lb-period-row { flex: 1; }
-.lb-period-row .ui-seg-btn { font-size: var(--ui-small); }
+.lb-period-row .ui-seg-btn { font-size: var(--ui-body); white-space: nowrap; }
 .lb-date-picker {
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--glass-radius-pill);
   padding: var(--ui-space-1) 0;
-  font-size: var(--ui-small);
+  font-size: var(--ui-body);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -255,7 +256,7 @@
   margin: 0;
   text-align: center;
 }
-.lb-podium [data-rank='1'] { padding-block: var(--ui-space-3); background: var(--ui-medal-gold); min-height: 202px; }
+.lb-podium [data-rank='1'] { padding-block-start: var(--ui-space-3); background: var(--ui-medal-gold); min-height: 202px; }
 .lb-podium :is([data-rank='2'], [data-rank='3']) { margin-block-start: var(--ui-space-6); }
 .lb-podium [data-rank='2'] { order: -1; background: var(--ui-medal-silver); }
 .lb-podium [data-rank='3'] { background: var(--ui-medal-bronze); }
@@ -280,17 +281,26 @@
   font-size: 18px;
 }
 .lb-podium .lb-rank.gold { width: 40px; height: 40px; background: var(--ui-gold); }
-.lb-item .lb-thumb {
+.lb-thumb {
+  display: block;
   flex: none;
-  width: 44px;
-  height: 44px;
-  margin: 0;
+  inline-size: 44px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
   border-radius: 50%;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg-strong);
 }
-.lb-podium .lb-thumb { width: 51px; height: 51px; }
-.lb-podium [data-rank='1'] .lb-thumb { width: 61px; height: 61px; }
+.lb-thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.lb-thumb-none { display: grid; place-items: center; font-size: 20px; }
+.lb-podium .lb-thumb { inline-size: 51px; }
+.lb-podium [data-rank='1'] .lb-thumb { inline-size: 61px; }
 .lb-user { flex: 1; min-width: 0; }
 .lb-podium .lb-user { width: 100%; }
 .lb-username { font-size: var(--ui-body); font-weight: 800; color: var(--ui-text); }
@@ -313,8 +323,9 @@
   font-size: var(--ui-small);
   font-weight: 800;
 }
-.lb-entry-actions { display: flex; justify-content: flex-end; gap: var(--ui-space-1); }
-.lb-podium .lb-entry-actions { justify-content: center; }
+.lb-entry-result { display: flex; flex-direction: column; align-items: flex-end; }
+.lb-podium .lb-entry-result { align-items: center; gap: var(--ui-space-2); }
+.lb-entry-actions { display: flex; align-items: center; gap: var(--ui-space-1); }
 .lb-entry-actions :is(.lb-like, .lb-more) {
   display: grid;
   place-items: center;
@@ -322,16 +333,28 @@
   padding: 0;
   min-width: var(--ui-target);
   min-height: var(--ui-target);
-  font-size: var(--ui-small);
-  cursor: pointer;
-}
-.lb-entry-actions .lb-more {
   border: 0;
-  border-radius: var(--glass-radius-sm);
+  border-radius: var(--glass-radius-pill);
   background: transparent;
   color: var(--ui-muted);
-  font-size: 19px;
+  cursor: pointer;
 }
+.lb-like { font: inherit; font-size: var(--ui-small); font-weight: 700; }
+.lb-like-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: 2px var(--ui-space-1);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.lb-like-heart { font-size: 16px; }
+.lb-like.on { color: var(--ui-teal); }
+.lb-like.on .lb-like-pill { border-color: currentColor; background: var(--teal-light); }
+.lb-entry-actions .lb-more { font-size: 19px; }
 #view-leaderboard .empty-text { color: var(--ui-muted); font-size: var(--ui-body); }
 #view-leaderboard .empty-text span { font-size: var(--ui-small); }
 #view-leaderboard .lb-offline { border-color: var(--glass-line); color: var(--ui-orange); font-size: var(--ui-small); }
@@ -499,8 +522,6 @@ html.ui-no-blur .biggest-card-body::before {
   color: var(--ui-on-dark);
 }
 .tide-explorer-readout { color: var(--ui-teal); }
-.tide-hours .rising { border-top-color: var(--ui-tide-rise); }
-.tide-hours .falling { border-top-color: var(--ui-tide-fall); }
 .tide-card-action, .tide-popup-action {
   min-height: var(--ui-target);
   border-radius: var(--glass-radius-sm);

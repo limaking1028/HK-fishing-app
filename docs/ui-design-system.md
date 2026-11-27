@@ -8,7 +8,7 @@
 | 模糊、陰影同圓角 | `--glass-blur`、`--glass-shadow`、`--glass-shadow-nav`、`--glass-radius-{lg,md,sm,pill}` |
 | 間距同觸控 | `--ui-space-{1,2,3,4,6}` 對應 4、8、12、16、24 px，`--ui-target` 係 44 px |
 | 字級同字色 | `--ui-body` 15 px、`--ui-small` 13 px、`--ui-heading` 22 px、`--ui-number` 24 px、`--ui-text`、`--ui-muted`、`--ui-on-dark` |
-| 強調色 | `--ui-teal`、`--ui-orange`、`--ui-gold`、`--ui-focus`、`--ui-tide-rise`、`--ui-tide-fall` |
+| 強調色 | `--ui-teal`、`--ui-orange`、`--ui-gold`、`--ui-focus`、`--ui-tide-rise`、`--ui-tide-fall`、`--ui-tide-read-line` |
 | 海景同獎牌 | `--ui-ocean`、`--ui-deep`、`--ui-hero-shade`、`--ui-hero-image`、`--ui-hero-alternate`、`--ui-medal-{gold,silver,bronze}` |
 
 - `.ui-glass-card` 包卡片。深色卡加 `.ui-glass-dark`。想用模糊時再加 `.ui-glass-blur`。
