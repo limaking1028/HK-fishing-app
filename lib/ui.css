@@ -1930,3 +1930,80 @@ html.ui-glass-strong #rep-picker > div {
 }
 html.ui-glass-strong #rep-picker > div > div[style*="color:#888"] { color: var(--glass-strong-muted) !important; }
 html.ui-glass-strong #rep-picker .login-link { min-height: var(--ui-target); color: var(--glass-strong-accent); }
+
+/* Tide and weather */
+html.ui-glass-strong .view .ui-view-back {
+  background: var(--glass-strong-glaze) var(--glass-strong-dark-bg);
+  color: var(--glass-strong-text);
+}
+html.ui-glass-strong #view-weather .ui-weather-tabs {
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+}
+html.ui-glass-strong #view-weather :is(.tide-card-name, .weather-card-name) { font-size: 18px; }
+html.ui-glass-strong #view-weather :is(.tide-card-advice, .tide-card-forecast, .weather-metric,
+                                     .weather-card-reasons, .weather-card-wind, .weather-card-score,
+                                     .tide-explorer button) {
+  background-color: var(--glass-strong-dark-bg);
+}
+html.ui-glass-strong #view-weather .weather-card-score[data-rating="極佳"] { color: #a9edc1; }
+html.ui-glass-strong #view-weather :is(.weather-card-error, .weather-saved-note, .weather-chart-now,
+                                     .weather-card-wind:is([data-wind-name="烈風"], [data-wind-name="暴風"], [data-wind-name="颶風"]),
+                                     .weather-card-score:is([data-rating="較差"], [data-rating="不建議"])) {
+  color: #ffb3b3;
+}
+html.ui-glass-strong #view-weather .tide-card-est {
+  background: var(--glass-strong-solid);
+  border: 1px solid #285063;
+  color: #ffeba9;
+}
+html.ui-glass-strong #view-weather :is(.tide-source a, .ui-weather-symbol[data-weather="rain"],
+                                     .ui-weather-symbol[data-weather="moon"]) { color: var(--glass-strong-accent); }
+html.ui-glass-strong #view-weather :is(.tide-explorer button[aria-pressed="true"], .tide-card-action, .weather-card-action) {
+  background: var(--glass-strong-active);
+  border-color: var(--glass-strong-border);
+  color: var(--glass-strong-text);
+}
+html.ui-glass-strong #view-weather .weather-spinner { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html.ui-glass-strong #view-weather .weather-spinner { animation: weather-spin .8s linear infinite; }
+}
+
+/* Keep the generated SVG geometry and change only its paint. */
+html.ui-glass-strong :is(#view-weather .tide-chart, #view-weather .weather-card-sparkline, #view-map .tide-popup-curve) {
+  background: var(--glass-strong-solid);
+  border-radius: var(--glass-radius-sm);
+  --chart-high: #ffc18c;
+  --chart-now: #ff9f9e;
+  --chart-low: var(--glass-strong-accent);
+}
+html.ui-glass-strong #view-weather .tide-chart-rail > svg { position: relative; z-index: 1; }
+html.ui-glass-strong #view-weather .tide-chart-rail svg rect[fill="#f0fafa"] { fill: transparent; }
+html.ui-glass-strong :is(.tide-chart, .weather-card-sparkline, .tide-popup-curve) svg text {
+  fill: var(--glass-strong-muted);
+}
+html.ui-glass-strong :is(.tide-chart, .weather-card-sparkline, .tide-popup-curve) svg line {
+  stroke: rgb(221 250 255 / .22);
+}
+html.ui-glass-strong :is(.tide-chart, .weather-card-sparkline, .tide-popup-curve) svg path[fill-opacity] {
+  fill: var(--glass-strong-accent);
+}
+html.ui-glass-strong :is(.tide-chart, .weather-card-sparkline, .tide-popup-curve) svg path[fill="none"] {
+  stroke: var(--glass-strong-accent);
+}
+html.ui-glass-strong :is(.tide-chart, .tide-popup-curve) svg :is(rect[fill="#f0fafa"], .tide-event-label) {
+  fill: var(--glass-strong-solid);
+}
+html.ui-glass-strong :is(.tide-chart, .tide-popup-curve) svg .tide-event-label {
+  fill-opacity: 1;
+  stroke: #285063;
+}
+html.ui-glass-strong :is(.tide-chart, .tide-popup-curve) svg .tide-event-symbol { stroke: var(--glass-strong-solid); }
+html.ui-glass-strong :is(.tide-chart, .weather-card-sparkline, .tide-popup-curve) svg :is(text, circle)[fill="#f97316"] {
+  fill: var(--chart-high);
+}
+html.ui-glass-strong :is(.tide-chart, .tide-popup-curve) svg text[fill="#0d9488"] { fill: var(--chart-low); }
+html.ui-glass-strong :is(.tide-chart, .weather-card-sparkline, .tide-popup-curve) svg circle[fill="#ef4444"] { fill: var(--chart-now); }
+html.ui-glass-strong .tide-chart svg circle[fill="#ef4444"] { stroke: var(--glass-strong-solid); }
+html.ui-glass-strong :is(.tide-chart, .tide-popup-curve) svg line[stroke="#ef4444"] { stroke: rgb(255 159 158 / .35); }
+html.ui-glass-strong :is(.tide-chart, .tide-popup-curve) svg rect[fill="#ef4444"] { fill: #85333f; }
