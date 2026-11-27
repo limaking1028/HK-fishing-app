@@ -69,6 +69,9 @@
   --glass-strong-hero-glaze: radial-gradient(ellipse at 12% 0%, rgb(57 189 203 / .29), transparent 72%), linear-gradient(130deg, rgb(13 112 126 / .64), rgb(0 41 60 / .75));
   --glass-strong-metric: var(--ui-stats-glass);
   --glass-strong-kpi: var(--ui-stats-inset);
+  --glass-strong-sheet: rgb(8 38 56 / .98);
+  --glass-strong-field-bg: #f3f9fc;
+  --glass-strong-field-text: #102f40;
 }
 
 .ui-glass-card,
@@ -509,7 +512,7 @@
 .settings-small-dialog { align-items: center; }
 .settings-small-dialog .modal-sheet { border-radius: var(--glass-radius-lg); max-width: 360px; margin: 20px; }
 /* Keep route dialogs within the same blur budget as their underlying view. */
-body:has(#view-leaderboard.active) .modal-overlay,
+html:not(.ui-glass-strong) body:has(#view-leaderboard.active) .modal-overlay,
 .settings-small-dialog,
 html.ui-no-blur .modal-overlay {
   -webkit-backdrop-filter: none;
@@ -1484,8 +1487,8 @@ html.ui-no-blur .modal-overlay {
 .ui-p3-specimens > :is(.stats-row, .record-section, .trip-detail-header) { margin-block-end: 0; }
 #ui-styleguide .record-section .form-label { font-size: var(--ui-body); color: var(--ui-text); }
 
-/* Strong glass pilot: Home, My Catch, and the design-system specimens. */
-html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage) {
+/* Shared strong-glass surfaces. Only prominent panels opt into blur. */
+html.ui-glass-strong :is(.view, .settings-page, .ui-strong-stage, .modal-sheet, #record-trip-dialog) {
   --ui-text: var(--glass-strong-text);
   --ui-muted: var(--glass-strong-muted);
   --ui-teal: var(--glass-strong-accent);
@@ -1496,7 +1499,7 @@ html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage) {
   text-shadow: var(--glass-strong-text-shadow);
 }
 
-html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
+html.ui-glass-strong :is(.view, .settings-page, .ui-strong-stage)
   :is(.ui-glass-card, .ui-seg, .filter-chip, .pokedex-expand-btn, .split-dismiss, .catch-card button,
       .ui-home-retry, .btn-outline, .guest-login-prompt) {
   background-color: var(--glass-strong-dark-bg);
@@ -1505,6 +1508,11 @@ html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
   box-shadow: var(--glass-strong-shadow);
   color: var(--glass-strong-text);
   text-shadow: var(--glass-strong-text-shadow);
+}
+
+html.ui-glass-strong :is(.view, .settings-page) .ui-glass-blur {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
@@ -1538,8 +1546,8 @@ html.ui-glass-strong #view-my .ms-fish-area .ms-kpi {
   box-shadow: none;
 }
 
-html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
-  :is(.ui-seg .ui-seg-btn[aria-pressed="true"], .filter-chip.active, .btn-primary) {
+html.ui-glass-strong :is(.view, .settings-page, .ui-strong-stage, .modal-sheet, #record-trip-dialog)
+  :is(.ui-seg .ui-seg-btn:is([aria-pressed="true"], .active), .filter-chip.active, .btn-primary) {
   background: var(--glass-strong-active);
   color: var(--glass-strong-text);
   box-shadow: var(--glass-strong-shadow);
@@ -1552,10 +1560,86 @@ html.ui-glass-strong :is(.ui-strong-stage .ui-seg-btn, #view-my .ui-seg-btn, #vi
   min-height: var(--ui-target);
 }
 
-html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
+html.ui-glass-strong :is(.view, .settings-page, .ui-strong-stage, .modal-sheet, #record-trip-dialog)
   :is(button, a[href]):focus-visible {
   outline-color: var(--glass-strong-accent);
 }
+
+html.ui-glass-strong :is(.view, .settings-page, .modal-sheet) option,
+html.ui-glass-strong :is(.view, .modal-sheet) :is(.form-input, .form-select, .form-textarea, .weight-unit-select,
+                                               .modal-input, .tally-qty) {
+  color-scheme: light;
+  background: var(--glass-strong-field-bg);
+  color: var(--glass-strong-field-text);
+  text-shadow: none;
+}
+html.ui-glass-strong :is(.view, .modal-sheet) :is(.form-input, .form-select, .form-textarea, .weight-unit-select,
+                                               .modal-input, .tally-qty) {
+  min-block-size: var(--ui-target);
+  font-size: 16px;
+}
+html.ui-glass-strong :is(.view, .modal-sheet) :is(.form-input, .form-textarea, .modal-input)::placeholder {
+  color: #3e5a68;
+  opacity: 1;
+}
+html.ui-glass-strong :is(.view, .modal-sheet) :is(.form-input, .form-select, .form-textarea, .weight-unit-select,
+                                               .modal-input, .tally-qty):focus-visible {
+  outline: 2px solid var(--glass-strong-accent);
+  outline-offset: 2px;
+}
+
+html.ui-glass-strong .modal-overlay {
+  background: rgb(3 18 30 / .65);
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+}
+html.ui-glass-strong .modal-overlay:has(~ .modal-overlay.show),
+html.ui-glass-strong:has(body > .modal-overlay.show, #record-trip-dialog[open]) #app .modal-overlay {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.ui-glass-strong #record-trip-dialog::backdrop { background: rgb(3 18 30 / .70); }
+html.ui-glass-strong :is(.modal-sheet, #record-trip-dialog) {
+  --gray-1: var(--glass-strong-dark-bg);
+  --gray-2: var(--glass-strong-border);
+  --gray-3: var(--glass-strong-border);
+  --gray-4: var(--glass-strong-muted);
+  --gray-5: var(--glass-strong-muted);
+  --gray-6: var(--glass-strong-text);
+  --dark: var(--glass-strong-text);
+  --teal-dark: var(--glass-strong-accent);
+  --green: #a9edc1;
+  background: var(--glass-strong-glaze) var(--glass-strong-sheet);
+  border: 1px solid var(--glass-strong-border);
+  box-shadow: var(--glass-strong-shadow);
+  font-size: var(--ui-body);
+  animation: none;
+}
+html.ui-glass-strong :is(.modal-sheet, #record-trip-dialog) :is(.btn, .modal-close, .tally-del, .login-link, .fb-cat) {
+  min-width: var(--ui-target);
+  min-height: var(--ui-target);
+}
+html.ui-glass-strong :is(.modal-sheet, #record-trip-dialog) :is(.btn-outline, .modal-close, .fb-cat, .tally-del, .tally-minus) {
+  background: var(--glass-strong-dark-bg);
+  border: 1px solid var(--glass-strong-border);
+  color: var(--glass-strong-text);
+}
+html.ui-glass-strong :is(.modal-sheet, #record-trip-dialog) .modal-close {
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--glass-radius-pill);
+}
+html.ui-glass-strong .modal-sheet .fb-cat.on { background: var(--glass-strong-active); border-color: var(--glass-strong-accent); }
+html.ui-glass-strong #share-modal .modal-sheet { padding-inline: 19px; }
+html.ui-glass-strong :is(#share-modal, #view-record) .sc-box { text-shadow: none; }
+html.ui-glass-strong #share-modal [data-action="card-link"] {
+  background-color: #126046 !important;
+  border-color: var(--glass-strong-border) !important;
+}
+html.ui-glass-strong #consent-modal .modal-sheet > div:nth-child(2) { font-size: var(--ui-body) !important; }
+html.ui-glass-strong #consent-modal .modal-sheet > div:nth-child(3) { font-size: var(--ui-small) !important; }
+html.ui-glass-strong #consent-modal .btn-primary { background: var(--glass-strong-active) !important; }
+html.ui-glass-strong :is(.modal-sheet, #record-trip-dialog) .tally-hint { font-size: var(--ui-small); }
 
 html.ui-glass-strong .ui-strong-section { margin-block: var(--ui-space-6); }
 html.ui-glass-strong .ui-strong-section summary {
@@ -1584,6 +1668,7 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
   --glass-strong-hero-glaze: none;
   --glass-strong-metric: var(--glass-strong-solid);
   --glass-strong-kpi: var(--glass-strong-solid);
+  --glass-strong-sheet: var(--glass-strong-solid);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html.ui-glass-strong {
@@ -1594,6 +1679,7 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
     --glass-strong-hero-glaze: none;
     --glass-strong-metric: var(--glass-strong-solid);
     --glass-strong-kpi: var(--glass-strong-solid);
+    --glass-strong-sheet: var(--glass-strong-solid);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -1605,11 +1691,16 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
     --glass-strong-hero-glaze: none;
     --glass-strong-metric: var(--glass-strong-solid);
     --glass-strong-kpi: var(--glass-strong-solid);
+    --glass-strong-sheet: var(--glass-strong-solid);
   }
 }
 
-/* Settings is a full-screen overlay, so it pauses the glass on the underlying route. */
-html.ui-glass-strong:has(#name-modal:not([hidden])) { --glass-strong-filter: none; }
+/* Covered surfaces do not need to sample the backdrop. */
+html.ui-glass-strong:has(.modal-overlay.show, #record-trip-dialog[open], #name-modal:not([hidden]), #rep-picker)
+  #app > :is(#main, #header, #bottom-nav),
+html.ui-glass-strong:has(.modal-overlay.show) #name-modal {
+  --glass-strong-filter: none;
+}
 html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))) {
   isolation: isolate;
   background: transparent;
@@ -1624,11 +1715,11 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden])))::before {
   pointer-events: none;
   background: var(--glass-strong-scene), var(--ui-hero-alternate) 76% center / cover no-repeat, var(--glass-strong-solid);
 }
-html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))) > #main,
-html.ui-glass-strong :is(#view-home, #view-my) {
+html.ui-glass-strong #app > #main,
+html.ui-glass-strong #app .view {
   background: transparent;
 }
-html.ui-glass-strong :is(#view-home, #view-my).fade-in { animation: none; }
+html.ui-glass-strong #app .view.fade-in { animation: none; }
 html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))) > :is(#header, #bottom-nav) {
   background-color: var(--glass-strong-dark-bg);
   background-image: var(--glass-strong-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));

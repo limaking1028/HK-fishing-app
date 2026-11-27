@@ -6575,6 +6575,8 @@ window.addEventListener('popstate', () => {
   else if (parent) switchView(parent);
 });
 
+const STRONG_GLASS_VIEWS = new Set(['home', 'my', 'record', 'trips', 'leaderboard', 'map', 'weather', 'shops']);
+
 function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'leaderboard') { stopLeaderboardContestTimer(); closeLbRules(); }
   if (name !== 'my') stopMyFish();
@@ -6586,7 +6588,7 @@ function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'record') document.getElementById('record-trip-dialog').close();
   if (name !== 'trips' && state.justEndedTripId) { state.justEndedTripId = null; state.tripDetailId = null; }
   state.view = name;
-  document.documentElement.classList.toggle('ui-glass-strong', name === 'home' || name === 'my');
+  document.documentElement.classList.toggle('ui-glass-strong', STRONG_GLASS_VIEWS.has(name));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const viewEl = document.getElementById('view-'+name);
   if (!viewEl) throw new Error('找不到 view 元素: view-' + name);
@@ -6717,6 +6719,7 @@ function renderLoginScreen() {
   stopMyFish();
   const screen = document.getElementById('login-screen');
   if (!SB_ENABLED) { screen.innerHTML = ''; screen.style.display = 'none'; return; }
+  document.documentElement.classList.remove('ui-glass-strong');
   authStep = 'pw';
   authMode = 'login';
   authEmail = '';
