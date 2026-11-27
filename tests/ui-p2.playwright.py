@@ -14,6 +14,8 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
+from ui_glass import measure_glass_contrast, viewport_blurs
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = {'id': 'ui-p2-fixture', 'display_name': '示範釣友'}
@@ -66,14 +68,18 @@ FIXTURE = """
     },
     from: table => {
       const rows = {users:profile ? [profile] : [], catches, fishing_trips:trips};
+      let tripsToRead = trips;
       const query = {
         maybeSingle: async () => ({data:table === 'users' ? profile : null}),
-        then: resolve => resolve({data:rows[table] || []}),
+        then: resolve => resolve({data:table === 'fishing_trips' ? tripsToRead : rows[table] || []}),
         insert: () => { tripQueries.push('insert'); return query; }
       };
       for (const method of ['select', 'eq', 'or', 'order', 'is', 'limit', 'gte', 'in']) {
         query[method] = (...args) => {
-          if (table === 'fishing_trips' && method === 'is') tripQueries.push(args[0]);
+          if (table === 'fishing_trips' && method === 'is') {
+            tripQueries.push(args[0]);
+            if (args[0] === 'ended_at' && args[1] === null) tripsToRead = trips.filter(trip => trip.ended_at == null);
+          }
           return query;
         };
       }
@@ -159,17 +165,9 @@ def screenshot(page, label):
 def active_view(page, name):
     view = page.locator(f'#view-{name}.active')
     expect(view).to_be_visible()
-    expect(page.locator('#app #app-version')).to_have_text('v215')
+    expect(page.locator('#app #app-version')).to_have_text('v216')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
     return view
-
-
-def visible_blurs(page):
-    return page.evaluate("""() => [...document.querySelectorAll('body *')].filter(el => {
-      const style = getComputedStyle(el);
-      const filter = style.backdropFilter || style.webkitBackdropFilter;
-      return el.getClientRects().length && style.visibility === 'visible' && filter && filter !== 'none';
-    }).length""")
 
 
 def check_home_controls(page, home):
@@ -188,26 +186,8 @@ def check_home_controls(page, home):
     for button in home.locator('.ui-entry-tile, .ui-home-hero, .ui-summary-link').all():
         box = button.bounding_box()
         assert min(box['height'], box['width']) >= 44, box
-    assert visible_blurs(page) == 1  # Bottom bar only.
-    # Check both bounds for the background underneath translucent cards.
-    ratios = home.locator('.ui-entry-tile, .ui-home-summary, .ui-home-catch').evaluate_all(r"""
-      cards => cards.map(card => {
-        const style = getComputedStyle(card);
-        const rgb = value => (value.match(/[\d.]+/g) || []).map(Number);
-        const luma = values => values.slice(0, 3).map(v => {
-          const s = v / 255;
-          return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
-        }).reduce((total, v, i) => total + v * [.2126,.7152,.0722][i], 0);
-        const fill = rgb(style.backgroundColor);
-        const alpha = fill[3] ?? 1;
-        const fg = luma(rgb(style.color));
-        return Math.min(...[0, 255].map(bound => {
-          const bg = luma(fill.slice(0, 3).map(c => c * alpha + bound * (1 - alpha)));
-          return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05);
-        }));
-      })
-    """)
-    assert min(ratios) >= 4.5, ratios
+    blurs = viewport_blurs(page)
+    assert len(blurs) <= 8, blurs
 
     page.keyboard.press('Tab')
     hero.focus()
@@ -215,23 +195,9 @@ def check_home_controls(page, home):
     expect(hero).to_have_css('outline-width', '3px')
     expect(hero).to_have_css('color', 'rgb(255, 255, 255)')
     hero.blur()
-    text_box = hero.evaluate("""el => {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      return range.getBoundingClientRect().toJSON();
-    }""")
-    hero.evaluate("el => el.style.color = 'transparent'")
-    try:
-        clip = {key: text_box[key] for key in ('x', 'y', 'width', 'height')}
-        with Image.open(BytesIO(page.screenshot(clip=clip))) as captured:
-            colors = captured.convert('RGB').getcolors(captured.width * captured.height)
-            def linear(channel):
-                value = channel / 255
-                return value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
-            brightest = max(sum(linear(c) * w for c, w in zip(color, (.2126, .7152, .0722))) for _, color in colors)
-            assert 1.05 / (brightest + .05) >= 4.5, brightest
-    finally:
-        hero.evaluate("el => el.style.removeProperty('color')")
+    lowest = measure_glass_contrast(page, '#view-home :is(.ui-home-hero, .ui-entry-tile, .ui-home-summary, .ui-home-catch)',
+                                   whole_view=True)
+    assert lowest[0] >= 4.5, lowest
 
 
 def check_home_weather(page, home, requests):
@@ -350,15 +316,16 @@ def exercise_signed_in(browser, origin, size):
     if size == (360, 740):
         assert page.locator('#main').evaluate("""el => {
           const rect = el.getBoundingClientRect();
-          return getComputedStyle(el).backgroundImage.startsWith('linear-gradient') &&
+          const scene = getComputedStyle(el.parentElement, '::before');
+          return getComputedStyle(el).backgroundImage === 'none' && scene.position === 'fixed' &&
+            scene.backgroundImage.includes('record-hero.webp') && scene.backgroundSize.includes('cover') &&
             [150, 600].every(y => rect.top <= y && rect.bottom > y &&
               el.contains(document.elementFromPoint(5, y)));
         }""")
         with Image.open(BytesIO(page.screenshot(scale='css'))) as captured:
             ocean = captured.convert('RGB')
-            app = page.locator('#app').evaluate("el => getComputedStyle(el).backgroundColor")
-            grey = tuple(map(int, re.findall(r'\d+', app)[:3]))
-            assert all(ocean.getpixel((5, y)) != grey for y in (150, 600))
+            samples = [ocean.getpixel((5, y)) for y in (150, 600)]
+            assert samples[0] != samples[1] and all(red < green < blue for red, green, blue in samples)
     screenshot(page, 'shops')
     page.evaluate('history.back()')
     active_view(page, 'home')
@@ -367,7 +334,8 @@ def exercise_signed_in(browser, origin, size):
     weather = active_view(page, 'weather')
     expect(weather.get_by_role('button', name='潮汐')).to_have_attribute('aria-pressed', 'true')
     expect(weather.locator('.tide-card[data-station="QUB"]')).to_be_visible()
-    assert visible_blurs(page) <= 3
+    assert len(viewport_blurs(page)) <= 3
+    assert weather.locator('.tide-card').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
     screenshot(page, 'weather-tide')
     weather.get_by_role('button', name='天氣', exact=True).click()
     expect(weather.locator('.weather-card')).to_have_count(12)
@@ -393,7 +361,8 @@ def exercise_signed_in(browser, origin, size):
       return parseFloat(getComputedStyle(card).paddingLeft) >= 12 && !overflow.length;
     }""")
     expect(first_card.locator('.weather-card-sparkline svg')).to_have_css('overflow', 'visible')
-    assert visible_blurs(page) <= 3
+    assert len(viewport_blurs(page)) <= 3
+    assert weather.locator('.weather-card').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
     screenshot(page, 'weather-dashboard')
     page.locator('.header-settings').click()
     expect(page.get_by_role('heading', name='設定')).to_be_focused()
@@ -546,7 +515,7 @@ def exercise_weather_icons(browser, origin, size):
     for moment, code, kind, label, motion in [
         ('12:01', 2, 'cloud', '多雲', 'ui-weather-drift'),
         ('12:32', 61, 'rain', '雨', 'ui-weather-drops'),
-        ('22:00', 0, 'moon', '晴', None),
+        ('22:00', 0, 'moon', '天晴（夜間）', None),
         ('22:31', 61, 'rain', '雨', 'ui-weather-drops'),
         ('23:02', None, None, '', None),
     ]:
@@ -638,17 +607,18 @@ def exercise_entry_urls(browser, origin, size):
     page.close()
 
 
-with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT)) as server, sync_playwright() as p:
-    Thread(target=server.serve_forever, daemon=True).start()
-    origin = f'http://127.0.0.1:{server.server_port}'
-    browser = p.chromium.launch()
-    assert "const CACHE = 'hk-fishing-v215'" in (ROOT / 'sw.js').read_text()
-    for size in ((390, 844), (360, 740)):
-        exercise_signed_in(browser, origin, size)
-        exercise_empty_and_guest(browser, origin, size)
-        exercise_weather_icons(browser, origin, size)
-        exercise_entry_urls(browser, origin, size)
-        print(f'PASS {size[0]}×{size[1]}: home, guest, trips, map, weather, history, privacy and entry URLs')
-    exercise_tide_clock_and_legacy_curve(browser, origin)
-    print('PASS HK tide times outside Hong Kong timezone and unchanged legacy curve SVG')
-    browser.close()
+if __name__ == '__main__':
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT)) as server, sync_playwright() as p:
+        Thread(target=server.serve_forever, daemon=True).start()
+        origin = f'http://127.0.0.1:{server.server_port}'
+        browser = p.chromium.launch()
+        assert "const CACHE = 'hk-fishing-v216'" in (ROOT / 'sw.js').read_text()
+        for size in ((390, 844), (360, 740)):
+            exercise_signed_in(browser, origin, size)
+            exercise_empty_and_guest(browser, origin, size)
+            exercise_weather_icons(browser, origin, size)
+            exercise_entry_urls(browser, origin, size)
+            print(f'PASS {size[0]}×{size[1]}: home, guest, trips, map, weather, history, privacy and entry URLs')
+        exercise_tide_clock_and_legacy_curve(browser, origin)
+        print('PASS HK tide times outside Hong Kong timezone and unchanged legacy curve SVG')
+        browser.close()

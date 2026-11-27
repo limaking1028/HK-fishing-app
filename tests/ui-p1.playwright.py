@@ -12,6 +12,8 @@ from urllib.parse import unquote, urlsplit
 from PIL import Image, ImageOps
 from playwright.sync_api import expect, sync_playwright
 
+from ui_glass import measure_glass_contrast, viewport_blurs
+
 ROOT = Path(__file__).resolve().parents[1]
 MOBILE = {'width': 390, 'height': 844}
 NARROW = {'width': 360, 'height': 740}
@@ -23,7 +25,8 @@ window.supabase = {createClient: () => ({
 })};
 """
 COMPONENTS = {'card', 'segmented', 'navigation', 'hero', 'podium', 'rank', 'contest', 'setting', 'switch', 'quick-action',
-              'entry-tile', 'weather-summary', 'view-link', 'view-back'}
+              'entry-tile', 'weather-summary', 'view-link', 'view-back', 'metric-card', 'record-field', 'trip-summary',
+              'station-weather', 'map-location'}
 BOARD_LABELS = {'weight': '重量王者', 'quantity': '數量王者', 'species': '品種王者'}
 PERIOD_LABELS = {'month': '月度', 'year': '年度', 'all': '總榜'}
 IMAGE_NAMES = {'yellow': '黃腳鱲', 'silver': '連尖', 'brown': '泥鯭'}
@@ -94,7 +97,9 @@ def exercise_styleguide(browser, origin):
     for variant in ('glass', 'fallback'):
         components = guide.locator(f'[data-variant="{variant}"] [data-component]')
         assert set(components.evaluate_all('els => els.map(el => el.dataset.component)')) == COMPONENTS
-    tokens = set(re.findall(r'^  (--[\w-]+):', (ROOT / 'lib/ui.css').read_text(), re.M))
+    css = (ROOT / 'lib/ui.css').read_text()
+    root = re.search(r':root\s*\{([^}]+)\}', css).group(1)
+    tokens = set(re.findall(r'^\s+(--[\w-]+):', root, re.M))
     specimens = set(guide.locator('.ui-specimen b').all_text_contents())
     assert specimens == tokens, (tokens - specimens, specimens - tokens)
     assert len(visible_blurs(page)) <= 3
@@ -110,40 +115,6 @@ def exercise_styleguide(browser, origin):
     assert all(url.startswith(origin + '/') and kind not in {'fetch', 'xhr'} for url, kind in requests), requests
     assert not errors, errors
     page.close()
-
-
-def rgba(value):
-    channels = tuple(map(float, re.findall(r'[\d.]+', value)))
-    return channels if len(channels) == 4 else (*channels[:3], 1.0)
-
-
-def composite(color, behind):
-    return tuple(value * color[3] + base * (1 - color[3]) for value, base in zip(color[:3], behind))
-
-
-def luminance(rgb):
-    def linear(channel):
-        channel /= 255
-        return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
-    return sum(linear(channel) * weight for channel, weight in zip(rgb, (0.2126, 0.7152, 0.0722)))
-
-
-def contrast(foreground, background):
-    lighter, darker = sorted((luminance(foreground), luminance(background)), reverse=True)
-    return (lighter + 0.05) / (darker + 0.05)
-
-
-def assert_contrast(label, text, surface):
-    fg = rgba(text.evaluate('el => getComputedStyle(el).color'))
-    style = surface.evaluate('el => {const s = getComputedStyle(el); return [s.backgroundColor, s.backgroundImage]}')
-    fill = rgba(style[0])
-    gradients = [rgba(stop) for stop in re.findall(r'rgba?\([^)]+\)', style[1])]
-    # The white/black bounds cover any image pixel underneath a translucent card.
-    backgrounds = [conservative[:3] for conservative in gradients] or [
-        composite(fill, bound) for bound in [(0, 0, 0), (255, 255, 255)]
-    ]
-    lowest = min(contrast(composite(fg, background), background) for background in backgrounds)
-    assert lowest >= 4.5, (label, lowest, style)
 
 
 def setup_leaderboard(page):
@@ -279,8 +250,8 @@ def exercise_leaderboard(browser, origin):
     expect(podium.locator('[data-rank="1"] .lb-champion-badge')).to_have_text('全港重量霸主')
     assert '全港重量霸主' not in page.evaluate('renderLeaderboardPromo.toString()')
     expect(promo).not_to_contain_text('全港重量霸主')
-    assert 'hk-fishing-v215' in (ROOT / 'sw.js').read_text()
-    expect(page.locator('#app-version')).to_have_text('v215')
+    assert 'hk-fishing-v216' in (ROOT / 'sw.js').read_text()
+    expect(page.locator('#app-version')).to_have_text('v216')
 
     page.set_viewport_size(NARROW)
     assert_leaderboard_controls(view)
@@ -293,27 +264,22 @@ def exercise_leaderboard(browser, origin):
     expect(rank).to_contain_text('差第三名 1.3 斤')
     expect(view).not_to_contain_text(re.compile(r'私密測試釣點|22\.123456|114\.654321'))
     blurs = visible_blurs(page)
-    assert len(blurs) == 3, blurs
+    assert len(blurs) == 7 and len(viewport_blurs(page)) <= 8, blurs
+    assert view.locator('.lb-item').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
     page.locator('#lb-rules-info').click()
-    assert len(visible_blurs(page)) <= 3
+    assert visible_blurs(page) == ['lb-rules-modal']
     page.keyboard.press('Escape')
     page.locator('#lb-rules-info').blur()
 
     def check_contrasts():
-        assert_contrast('my rank', rank.locator('strong'), rank)
-        assert_contrast('contest headline', promo.locator('h2'), promo.locator('section'))
-        for tab in view.locator('.lb-tab').all():
-            surface = tab if tab.get_attribute('aria-pressed') == 'true' else tab.locator('..')
-            assert_contrast(tab.inner_text(), tab, surface)
-        for card in view.locator('.lb-item').all():
-            assert_contrast('leaderboard value', card.locator('.lb-value'), card)
-            assert_contrast('display name', card.locator('.lb-username'), card)
+        lowest = measure_glass_contrast(page, '#view-leaderboard', whole_view=True)
+        assert lowest[0] >= 4.5, lowest
 
     check_contrasts()
     page.evaluate("document.documentElement.classList.add('ui-no-blur')")
     assert not visible_blurs(page)
     background = promo.locator('section').evaluate('el => getComputedStyle(el).backgroundColor')
-    assert 0.85 < rgba(background)[3] < 1, background
+    assert background == 'rgb(8, 38, 56)', background
     check_contrasts()
     page.evaluate("document.documentElement.classList.remove('ui-no-blur')")
     page.evaluate("fixtureContest.subtitle = '釣友公開報名'; renderLeaderboardPromo()")
@@ -398,7 +364,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     exercise_styleguide(browser, origin)
     print('PASS styleguide: all tokens and components, fallback, zero API requests')
     exercise_leaderboard(browser, origin)
-    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v215')
+    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v216')
     exercise_tide(browser, origin)
     print('PASS guest tide: local hourly data, today and tomorrow, zero API requests')
     browser.close()
