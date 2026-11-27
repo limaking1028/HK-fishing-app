@@ -392,9 +392,6 @@ button { touch-action: manipulation; }
   .fb-cats { display: flex; gap: 8px; margin-bottom: 10px; }
   .fb-cat { flex: 1; border: 1.5px solid var(--gray-3); background: #fff; color: var(--gray-5); font-weight: 700; font-size: 14px; padding: 10px 6px; border-radius: 12px; cursor: pointer; }
   .fb-cat.on { border-color: var(--teal); background: var(--teal-light); color: var(--teal-dark); }
-  .sp-chosen { display: flex; align-items: center; gap: 14px; }
-  .sp-chosen .sp-card { width: 96px; flex: none; }
-  .sp-change-btn { border: 1.5px solid var(--teal); background: #fff; color: var(--teal-dark); font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 12px; cursor: pointer; }
   .species-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .species-chip { text-align: center; padding: 8px 4px; border: 1.5px solid var(--gray-2); border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s; font-size: 12px; background: var(--white); position: relative; }
   .species-chip > svg { display: block; margin: 0 auto 3px; }
@@ -406,201 +403,6 @@ button { touch-action: manipulation; }
   .species-chip:active { transform: scale(0.95); }
 
   /* Route K: 智能揀魚種 UI（Top 8 + 摺疊展開） */
-  #species-selector { margin-top: 4px; }
-  .sp-section-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--gray-5);
-    margin: 4px 4px 8px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .sp-sub-section-title {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--teal-dark);
-    margin: 14px 4px 6px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .sp-sub-section-title span { color: var(--gray-4); font-weight: 600; }
-  .sp-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-  .sp-card {
-    position: relative;
-    background: white;
-    border: 1.5px solid var(--gray-2);
-    border-radius: 10px;
-    padding: 8px 4px 6px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.15s;
-    aspect-ratio: 1 / 1.1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-  .sp-card:hover {
-    border-color: var(--teal);
-    transform: translateY(-1px);
-  }
-  .sp-card.selected {
-    border-color: var(--teal);
-    background: var(--teal-light);
-    box-shadow: 0 0 0 1.5px var(--teal);
-  }
-  .sp-card.pinned {
-    border-color: #f5a623;
-    background: linear-gradient(180deg, #fff8ed 0%, #fff 100%);
-  }
-  .sp-card.selected.pinned {
-    border-color: var(--teal);
-    background: var(--teal-light);
-  }
-  .sp-card.custom-species { border: 1.5px dashed #f5a623 !important; background: linear-gradient(135deg, #fff8e1, #ffeaa7); }
-  .sp-card.custom-species .sp-name::after { content: ' (自訂)'; font-size: 9px; color: #b06820; font-weight: 500; }
-  .sp-card:active { transform: scale(0.95); }
-  .sp-icon {
-    font-size: 28px;
-    line-height: 1;
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-  }
-  .sp-icon-img {
-    width: 56px;
-    height: 56px;
-    object-fit: contain;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
-    padding: 2px;
-  }
-  .sp-icon-emoji {
-    font-size: 36px;
-    line-height: 1;
-  }
-  .sp-name {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--dark);
-    line-height: 1.2;
-    word-break: keep-all;
-  }
-  .sp-count {
-    position: absolute;
-    top: 2px;
-    right: 4px;
-    font-size: 9px;
-    background: var(--orange);
-    color: white;
-    padding: 1px 4px;
-    border-radius: 6px;
-    font-weight: 700;
-  }
-  .sp-pin {
-    position: static;
-    font-size: 10px;
-    font-weight: 800;
-    line-height: 1.2;
-    color: #b45309;
-    white-space: nowrap;
-  }
-  .sp-pin-toggle {
-    position: static;
-    margin-top: 2px;
-    font-size: 10px;
-    font-weight: 800;
-    line-height: 1.2;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    padding: 1px 4px;
-    border-radius: 6px;
-    background: rgba(255,255,255,0.92);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    opacity: 1;
-    border: 1px solid var(--gray-3);
-    z-index: 2;
-    white-space: nowrap;
-  }
-  .sp-card:hover .sp-pin-toggle { opacity: 0.85; }
-  .sp-pin-toggle:hover { transform: scale(1.15); }
-  .sp-pin-toggle:active { transform: scale(0.9); }
-  .sp-pin-toggle.active {
-    opacity: 1;
-    background: #fef3c7;
-    border-color: #f5a623;
-    box-shadow: 0 0 4px rgba(245,166,35,0.4);
-  }
-  .sp-empty, .sp-empty-tip {
-    grid-column: 1 / -1;
-    text-align: center;
-    color: var(--gray-4);
-    font-size: 12px;
-    padding: 16px 8px;
-    background: var(--gray-1);
-    border-radius: 8px;
-  }
-  .sp-empty-large {
-    text-align: center;
-    color: var(--gray-4);
-    font-size: 13px;
-    padding: 18px 8px;
-    background: var(--gray-1);
-    border-radius: 8px;
-    margin: 8px 4px;
-  }
-  .sp-empty-tip {
-    background: var(--teal-light);
-    color: var(--teal-dark);
-    margin: 4px;
-  }
-  .sp-expand-btn {
-    width: 100%;
-    background: linear-gradient(135deg, #e0f5f8 0%, #f0fafb 100%);
-    border: 1.5px dashed var(--teal);
-    color: var(--teal-dark);
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: all 0.2s;
-  }
-  .sp-expand-btn:hover {
-    background: linear-gradient(135deg, #d0eef3 0%, #e0f5f8 100%);
-  }
-  .sp-expand-btn.open {
-    border-style: solid;
-    background: var(--teal-light);
-  }
-  .sp-expand-btn span { font-weight: 800; }
-  .sp-expand-arrow {
-    font-size: 10px;
-    transition: transform 0.2s;
-  }
-  .sp-expand-btn.open .sp-expand-arrow { transform: rotate(0deg); }
-  .photo-upload { border: 2px dashed var(--gray-3); border-radius: var(--radius); padding: 24px 16px; text-align: center; cursor: pointer; transition: border-color 0.2s; position: relative; }
-  .photo-upload:active { border-color: var(--teal); }
-  .photo-upload .upload-icon { font-size: 16px; font-weight: 800; line-height: 1.2; }
   .photo-preview { width: 100%; max-height: 240px; object-fit: contain; display: block; border-radius: var(--radius-sm); margin-top: 10px; }
   /* Route A1: 月相/日出日落 資訊卡 */
   .astro-card { background: linear-gradient(135deg, #1a1a2e, #16213e); color: #e0f5f8; border-radius: var(--radius-sm); padding: 10px 14px; margin: 8px 0 14px; font-size: 13px; line-height: 1.7; box-shadow: 0 2px 8px rgba(10, 30, 50, 0.15); }
@@ -1201,11 +1003,8 @@ button { touch-action: manipulation; }
       max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
     width: min(360px, 100%); max-width: calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)));
     max-height: calc(100% - max(16px, env(safe-area-inset-top, 0px)) - max(16px, env(safe-area-inset-bottom, 0px)));
-    margin: auto; padding: 20px; border: 0; border-radius: var(--radius);
-    background: #fff; color: var(--dark); box-shadow: var(--shadow);
+    margin: auto;
   }
-  #record-trip-dialog::backdrop { background: rgba(12,25,36,.55); }
-  #record-trip-dialog-title { margin-bottom: 16px; font-size: 17px; font-weight: 700; text-align: center; }
 
   #lb-rules-modal .modal-sheet { max-height: 85vh; overflow-y: auto; }
 
@@ -1234,19 +1033,6 @@ button { touch-action: manipulation; }
   }
   .trip-start-heading { font-size: 22px; color: var(--gray-6); margin-bottom: 12px; font-weight: 700; }
 
-  .record-hero { position:relative; margin:-16px -14px 0; isolation:isolate; background:#b1dcfc; }
-  .record-hero img { display:block; width:100%; height:auto; }
-  .record-hero::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom,transparent 58%,rgba(242,246,248,.18)); pointer-events:none; }
-  .record-hero h2 { position:absolute; left:16px; top:13px; z-index:1; margin:0; color:#0b4855; font-size:22px; text-shadow:0 1px 4px #fff, 0 0 10px rgba(255,255,255,.8); }
-  .record-hero.with-trip h2 { top:28px; }
-  .record-form-card {
-    position:relative;
-    margin-top:-56px;
-    background:linear-gradient(to bottom, rgba(255,255,255,.30) var(--record-glass-end, 76px),
-      #fff calc(var(--record-glass-end, 76px) + 20px));
-  }
-  @media (max-height:700px) { .record-form-card { margin-top:-76px; } }
-
   .stats-row, .ms-fish-area { position: relative; isolation: isolate; }
   .stats-fish {
     position: absolute;
@@ -1256,7 +1042,6 @@ button { touch-action: manipulation; }
     z-index: -1;
     pointer-events: none;
   }
-  .record-form-card > .form-group:first-child > .form-label { text-shadow:0 1px 2px rgba(255,255,255,.7); }
   .tide-card { min-width:0; }
   .tide-explorer { margin:12px 0; min-width:0; }
   .tide-explorer button { font:inherit; border:1px solid var(--gray-3); border-radius:8px; background:#fff; color:var(--gray-6); padding:7px 8px; min-height:36px; }
@@ -1331,7 +1116,7 @@ button { touch-action: manipulation; }
     </button>
   </nav>
 
-  <dialog id="record-trip-dialog" aria-labelledby="record-trip-dialog-title">
+  <dialog class="ui-glass-card" id="record-trip-dialog" aria-labelledby="record-trip-dialog-title">
     <p id="record-trip-dialog-title">開啟行程記錄將有更多釣魚數據分析</p>
     <form method="dialog" class="modal-btns">
       <button type="button" class="btn btn-primary" onclick="goToTripsHome()">開啟行程</button>
@@ -2170,12 +1955,12 @@ function renderRecordView(entering = false) {
   const today = localDateStr(now);
   const nowTime = now.toTimeString().slice(0,5);
   // Route H: 進行中行程的提示由頂部 banner 統一顯示，表單內不再重複
-  const hero = '<div class="record-hero' + (state.activeTrip ? ' with-trip' : '') + '">'
+  const hero = '<div class="record-hero ui-hero' + (state.activeTrip ? ' with-trip' : '') + '">'
     + '<img src="assets/record-hero.webp" width="1400" height="788" alt=""><h2>記錄新魚獲</h2></div>';
-  view.innerHTML = hero + '<div class="card record-form-card">'
+  view.innerHTML = hero + '<div class="record-form-card ui-glass-card">'
     + '<div class="form-group"><label class="form-label">魚種 <span class="req">*</span></label><div id="species-selector"></div>'
-    + '</div></div>'
-    + '<div class="form-row"><div class="form-group"><label class="form-label">重量 <span class="req">*</span></label><div class="input-suffix"><input type="number" class="form-input" id="catch-weight" placeholder="0.0" step="any" min="0" inputmode="decimal" oninput="updateWeightConv()"><select id="catch-weight-unit" class="weight-unit-select" onchange="onWeightUnitChange(this)">'+weightUnitOptionsHtml(state.weightInputUnit||weightLib.getPref())+'</select></div><div class="login-hint" id="catch-weight-conv" style="min-height:14px"></div></div><div class="form-group"><label class="form-label">長度</label><div class="input-suffix"><input type="number" class="form-input" id="catch-length" placeholder="0" step="0.5" min="0"><span class="suffix">cm</span></div></div></div>'
+    + '</div></div><section class="record-section ui-glass-card">'
+    + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-weight">重量 <span class="req">*</span></label><div class="input-suffix"><input type="number" class="form-input" id="catch-weight" aria-required="true" placeholder="0.0" step="any" min="0" inputmode="decimal" oninput="updateWeightConv()"><select id="catch-weight-unit" aria-label="重量單位" class="weight-unit-select" onchange="onWeightUnitChange(this)">'+weightUnitOptionsHtml(state.weightInputUnit||weightLib.getPref())+'</select></div><div class="login-hint" id="catch-weight-conv" style="min-height:14px"></div></div><div class="form-group"><label class="form-label" for="catch-length">長度</label><div class="input-suffix"><input type="number" class="form-input" id="catch-length" placeholder="0" step="0.5" min="0"><span class="suffix">cm</span></div></div></div>'
     // Route L+: 釣點自動定位模式 — 用戶不需手動輸入
     // Route H+: 進行中行程預填 — 永遠從 activeTrip 帶入 spot 名稱(就算 GPS 未啟用都顯示)
     + (function(){
@@ -2204,8 +1989,8 @@ function renderRecordView(entering = false) {
       let titleText;
       if (isTripSpot && displaySpotName) {
         const lockBadge = tripHasGps
-          ? ' <span style="color:var(--teal);font-size:11px;">GPS 鎖定</span>'
-          : ' <span style="color:var(--orange);font-size:11px;">GPS 未啟用</span>';
+          ? ' <span class="record-help">GPS 鎖定</span>'
+          : ' <span class="record-help">GPS 未啟用</span>';
         titleText = '<b>行程帶入</b>：' + escapeHtml(displaySpotName) + lockBadge;
       } else if (hasGps && displaySpotName) {
         titleText = '<b>已記錄位置</b>：' + escapeHtml(displaySpotName);
@@ -2218,7 +2003,7 @@ function renderRecordView(entering = false) {
       let statusText;
       if (isTripSpot) {
         if (tripHasGps) {
-          statusText = '行程 GPS 已就緒' + accText + ' · 行程中保持當前位置，無需重新定位<br><span style="font-size:10px;color:var(--gray-5);">移動到新釣點時，按下方按鈕更新</span>';
+          statusText = '行程 GPS 已就緒' + accText + ' · 行程中保持當前位置，無需重新定位<br><span class="record-help">移動到新釣點時，按下方按鈕更新</span>';
         } else {
           statusText = '行程釣點已帶入 · GPS 未啟用，可按下方按鈕啟用（選填）';
         }
@@ -2246,7 +2031,7 @@ function renderRecordView(entering = false) {
         +   '</div>'
         + '</div>'
         + '<button type="button" id="gps-btn" class="' + btnClass + '" onclick="getCurrentLocation()" style="width:100%;margin-top:8px;">' + btnText + '</button>'
-        + '<div style="font-size:11px;color:var(--gray-4);margin-top:4px;">想上榜先要：喺香港範圍定位</div>'
+        + '<div class="record-help">想上榜先要：喺香港範圍定位</div>'
         + '<input type="hidden" id="catch-lat" value="'+(state.catchLat||'')+'"><input type="hidden" id="catch-lng" value="'+(state.catchLng||'')+'"><input type="hidden" id="catch-accuracy" value="'+(state.catchAccuracy||'')+'">'
         // v167：冇 GPS 唔再靜靜雞預設第一個（魚排）；顯示「未選釣點」俾用戶自己揀
         // v169：選單只留「未選釣點／秘點／其他」；GPS（或行程）自動識別嘅釣點會臨時加做一個選項，用戶可以改揀秘點
@@ -2256,19 +2041,19 @@ function renderRecordView(entering = false) {
         + '<option value="秘點"' + (state.selectedSpot==='秘點'?' selected':'') + '>秘點（對外唔顯示位置）</option>'
         + '<option value="其他"' + (state.selectedSpot==='其他'?' selected':'') + '>其他（自己輸入名）</option>'
         + '</select>'
-        + '<div style="font-size:11px;color:var(--gray-4);margin-top:4px;">揀「秘點」：分享同排行榜只顯示「秘點」，GPS 只留喺後台做驗證</div>'
+        + '<div class="record-help">揀「秘點」：分享同排行榜只顯示「秘點」，GPS 只留喺後台做驗證</div>'
         + '<input type="hidden" id="custom-spot" value="'+(state.customSpot||'')+'">'
         + '</div>';
     })()
-    + '<div class="form-row"><div class="form-group"><label class="form-label">日期</label><input type="date" class="form-input" id="catch-date" value="'+today+'" max="'+today+'" onchange="onDateChange()"></div><div class="form-group"><label class="form-label">時間</label><input type="time" class="form-input" id="catch-time" value="'+nowTime+'" onchange="onDateChange()"></div></div>'
-    + '<div id="astro-info" class="astro-card"></div>'
-    + '<div class="form-row"><div class="form-group"><label class="form-label">釣法</label><select class="form-select" id="catch-method" onchange="onMethodChange(this.value)">'+blankChoiceOptions(FISHING_METHODS, state.selectedMethod)+'</select><input type="text" class="form-input" id="custom-method" placeholder="輸入釣法名稱..." value="'+(state.customMethod||'')+'" oninput="state.customMethod=this.value" style="margin-top:8px;display:'+(state.selectedMethod==='其他'?'block':'none')+';"></div><div class="form-group"><label class="form-label">釣餌</label><select class="form-select" id="catch-bait" onchange="onBaitChange(this.value)">'+blankChoiceOptions(BAIT_TYPES, state.selectedBait)+'</select><input type="text" class="form-input" id="custom-bait" placeholder="輸入釣餌名稱..." value="'+(state.customBait||'')+'" oninput="state.customBait=this.value" style="margin-top:8px;display:'+(state.selectedBait==='其他'?'block':'none')+';"></div></div>'
-    + '<div class="form-group"><label class="form-label">備註</label><textarea class="form-textarea" id="catch-notes" placeholder="例如：黃昏流水好、風向、水溫等..."></textarea></div>'
-    + '<div class="form-group"><label class="form-label">魚獲照片</label><div class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><div class="upload-icon">上載魚獲照片（上榜必備條件）</div></div><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="login-link" id="catch-gallery-button" onclick="document.getElementById(\'catch-photo-gallery\').click()">從相簿揀（拍攝超過 30 分鐘就唔計排行榜）</button><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
-    + '<div class="form-group"><label class="form-label">重量照片</label><div class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><div class="upload-icon">上載顯示重量照片（重量王者必備條件）</div></div><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>'
+    + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-date">日期</label><input type="date" class="form-input" id="catch-date" value="'+today+'" max="'+today+'" onchange="onDateChange()"></div><div class="form-group"><label class="form-label" for="catch-time">時間</label><input type="time" class="form-input" id="catch-time" value="'+nowTime+'" onchange="onDateChange()"></div></div>'
+    + '<div id="astro-info" class="astro-card ui-glass-card ui-glass-dark"></div>'
+    + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-method">釣法</label><select class="form-select" id="catch-method" onchange="onMethodChange(this.value)">'+blankChoiceOptions(FISHING_METHODS, state.selectedMethod)+'</select><input type="text" class="form-input" id="custom-method" placeholder="輸入釣法名稱..." value="'+(state.customMethod||'')+'" oninput="state.customMethod=this.value" style="margin-top:8px;display:'+(state.selectedMethod==='其他'?'block':'none')+';"></div><div class="form-group"><label class="form-label" for="catch-bait">釣餌</label><select class="form-select" id="catch-bait" onchange="onBaitChange(this.value)">'+blankChoiceOptions(BAIT_TYPES, state.selectedBait)+'</select><input type="text" class="form-input" id="custom-bait" placeholder="輸入釣餌名稱..." value="'+(state.customBait||'')+'" oninput="state.customBait=this.value" style="margin-top:8px;display:'+(state.selectedBait==='其他'?'block':'none')+';"></div></div>'
+    + '<div class="form-group"><label class="form-label" for="catch-notes">備註</label><textarea class="form-textarea" id="catch-notes" placeholder="例如：黃昏流水好、風向、水溫等..."></textarea></div>'
+    + '</section><section class="record-section ui-glass-card"><div class="form-group"><label class="form-label">魚獲照片</label><button type="button" class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><span class="upload-icon">上載魚獲照片（上榜必備條件）</span></button><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="login-link" id="catch-gallery-button" onclick="document.getElementById(\'catch-photo-gallery\').click()">從相簿揀（拍攝超過 30 分鐘就唔計排行榜）</button><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
+    + '<div class="form-group"><label class="form-label">重量照片</label><button type="button" class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><span class="upload-icon">上載顯示重量照片（重量王者必備條件）</span></button><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>'
     + '<div id="test-mode-box"></div>'   // v160：管理員測試模式（普通用戶唔顯示）
     + '<div id="elig-box" class="elig-box"></div>'
-    + '<button class="btn btn-primary" onclick="submitCatch()">送出魚獲記錄</button></div>';
+    + '<button class="btn btn-primary" onclick="submitCatch()">送出魚獲記錄</button></section>';
   // Route L+: 表單打開時不直接觸發 (iOS 政策需用戶操作),但記錄狀態讓按鈕更醒目
   // 用戶點擊 [啟用自動定位] 後,後續 GPS 自動運行無需再操作
   setTimeout(() => { try { onDateChange(); } catch(e) { console.warn('astro init failed', e); } try { updateEligibilityHint(); } catch(e) {} try { renderTestModeToggle(); } catch(e) {} }, 0);
@@ -2410,8 +2195,8 @@ function renderSpeciesSelector() {
     const iconHtml = f.photo
       ? fishPhotoImg(f.photo, f.icon, 'sp-icon-img').replace('alt=""', 'alt="' + escapeHtml(f.name) + '"')
       : `<div class="sp-icon-emoji">🐟</div>`;
-    return `<div class="sp-card ${isSelected ? 'selected' : ''} ${isPinned ? 'pinned' : ''} ${isCustom ? 'custom-species' : ''}" onclick="${clickAction}" data-species="${escapeHtml(f.name)}">
-      <div class="sp-pin-toggle ${isPinned ? 'active' : ''}" onclick="event.stopPropagation();togglePinSpecies('${escapeHtml(f.name)}')" title="${isPinned ? '取消收藏' : '加入收藏'}">${isPinned ? '已收藏' : '收藏'}</div>
+    return `<div class="sp-card ui-glass-card ${isSelected ? 'selected' : ''} ${isPinned ? 'pinned' : ''} ${isCustom ? 'custom-species' : ''}" onclick="${clickAction}" data-species="${escapeHtml(f.name)}">
+      <button type="button" class="sp-pin-toggle ${isPinned ? 'active' : ''}" onclick="event.stopPropagation();togglePinSpecies('${escapeHtml(f.name)}')" title="${isPinned ? '取消收藏' : '加入收藏'}">${isPinned ? '已收藏' : '收藏'}</button>
       <div class="sp-icon">${iconHtml}</div>
       <div class="sp-name">${escapeHtml(f.name)}</div>
       ${countBadge}${pinBadge}
@@ -2470,7 +2255,7 @@ function renderSpeciesSelector() {
 
   // 自訂魚種輸入（始終保留「其他」選項 — 不加入圖鑑）
   if (state.selectedSpecies === FISH_SPECIES.length - 1) {
-    html += '<div style="background:#fff8e1;border:1.5px dashed #f5a623;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:12px;color:#8a5a1c;line-height:1.5;">'
+    html += '<div class="record-help ui-glass-card">'
       + '<b>自訂魚種</b> — 你輸入的名稱會跟這次魚獲一起保存，<br>'
       + '但 <b>不會加入「魚種圖鑑」</b>，也不會觸發解鎖慶祝。'
       + '</div>';
