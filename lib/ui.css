@@ -1266,7 +1266,7 @@ html.ui-no-blur .modal-overlay {
 #trip-gps-status .gps-denied-help button {
   min-height: var(--ui-target);
   min-width: var(--ui-target);
-  color: var(--ui-text);
+  color: var(--glass-strong-field-text);
 }
 
 .trip-help, .trip-meta, .trip-detail-meta, .trip-card-time, .trip-stat-label, .trip-catch-mini-meta,
