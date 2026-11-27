@@ -616,30 +616,6 @@ button { touch-action: manipulation; }
   .btn-outline { background: var(--white); border: 1.5px solid var(--teal); color: var(--teal-dark); }
   .btn-share { background: linear-gradient(135deg, #ff6b35, #ff8c5a); color: white; font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px rgba(255,107,53,0.3); }
   .btn-share:active { transform: scale(0.98); }
-  .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-  .stats-row .stat-card .stat-sub { font-size: 10px; color: var(--gray-4); margin-top: 1px; opacity: 0.75; }
-  .stat-card { background: var(--white); border-radius: var(--radius); padding: 14px 8px; text-align: center; box-shadow: var(--shadow); }
-  .stat-value { font-size: 24px; font-weight: 800; color: var(--teal-dark); }
-  .stat-label { font-size: 11px; color: var(--gray-4); margin-top: 2px; }
-  .catch-card { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 10px; }
-  .catch-card-top { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
-  .catch-fish-icon { width: 100px; aspect-ratio: 16/9; border-radius: 8px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; overflow: hidden; }
-  .catch-fish-icon .catch-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .catch-fish-icon > svg { display: block; }
-  .catch-info { flex: 1; min-width: 0; }
-  .catch-species { font-size: 16px; font-weight: 700; color: var(--dark); }
-  .catch-meta { font-size: 12px; color: var(--gray-4); margin-top: 2px; }
-  .catch-weight-badge { text-align: right; flex-shrink: 0; }
-  .catch-weight { font-size: 18px; font-weight: 800; color: var(--orange); }
-  .biggest-card { border-radius: var(--radius); margin-bottom: 16px; }
-  .biggest-card-header { margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-  .biggest-badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; }
-  .biggest-card-body { display: flex; align-items: center; gap: 12px; border-radius: 12px; padding: 11px; }
-  .biggest-info { flex: 1; min-width: 0; color: #fff; }
-  .biggest-species { font-size: 16px; font-weight: 700; }
-  .biggest-weight { font-size: 24px; font-weight: 800; margin: 2px 0; }
-  .biggest-weight span { font-size: 13px; font-weight: 500; }
-  .biggest-meta { font-size: 11px; opacity: 0.85; }
   .species-breakdown { background: var(--white); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); margin-bottom: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .breakdown-item { text-align: center; padding: 8px 4px; border-radius: 8px; background: var(--gray-1); }
   .breakdown-thumb-wrap { width: 100%; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; margin-bottom: 4px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 22px; }
@@ -647,25 +623,6 @@ button { touch-action: manipulation; }
   .breakdown-name { font-size: 11px; color: var(--gray-5); font-weight: 600; margin-bottom: 2px; }
   .breakdown-count { font-size: 16px; font-weight: 800; color: var(--teal-dark); line-height: 1; }
   .breakdown-count span { font-size: 10px; font-weight: 500; color: var(--gray-4); margin-left: 1px; }
-  .collapsible-header { display: flex; align-items: center; justify-content: space-between; background: var(--white); padding: 12px 14px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 8px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-  .collapsible-header:active { background: var(--gray-1); }
-  .collapsible-title { font-size: 15px; font-weight: 700; color: var(--dark); display: flex; align-items: center; gap: 6px; }
-  .collapsible-arrow { font-size: 12px; color: var(--gray-4); transition: transform 0.2s; }
-  .collapsible.expanded .collapsible-arrow { transform: rotate(90deg); }
-  .collapsible-content { display: none; margin-bottom: 16px; }
-  .collapsible.expanded .collapsible-content { display: block; }
-  .species-row { display: flex; align-items: center; gap: 10px; background: var(--white); padding: 10px 12px; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.05)); margin-bottom: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .species-row:active { background: var(--gray-1); }
-  .species-row-thumb { width: 50px; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-  .species-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .species-row-thumb > svg { display: block; }
-  .species-row-thumb .species-row-thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .species-row-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--dark); }
-  .species-row-count { font-size: 13px; color: var(--teal-dark); font-weight: 700; background: var(--teal-light); padding: 3px 10px; border-radius: 10px; flex-shrink: 0; }
-  .species-row-arrow { font-size: 11px; color: var(--gray-4); margin-left: 4px; }
-  .species-catches-list { background: var(--gray-1); border-radius: var(--radius-sm); padding: 8px; margin-bottom: 10px; }
-  .catch-weight-unit { font-size: 11px; color: var(--gray-4); }
-  .catch-card-bottom { padding: 8px 14px 10px; display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--gray-5); border-top: 1px solid var(--gray-1); }
   .catch-tag { background: var(--gray-1); padding: 2px 8px; border-radius: 6px; font-size: 11px; }
   .verified-badge { background: var(--teal-light); color: var(--teal-dark); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
   .share-btn { background: var(--orange-light); color: var(--orange); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -685,101 +642,13 @@ button { touch-action: manipulation; }
   .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
   .empty-state .empty-text { font-size: 14px; }
   /* ===== 魚種圖鑑 ===== */
-  .pokedex-progress-box { background: linear-gradient(135deg, var(--teal-dark), var(--teal)); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; color: white; box-shadow: 0 3px 12px rgba(10,110,122,0.3); }
-  .pokedex-progress-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-  .pokedex-progress-bar { height: 10px; background: rgba(255,255,255,0.25); border-radius: 5px; overflow: hidden; margin-bottom: 6px; }
-  .pokedex-progress-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #f97316); border-radius: 5px; transition: width 0.5s ease; }
-  .pokedex-progress-text { font-size: 12px; opacity: 0.9; }
-  .pokedex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .pokedex-card { background: var(--white); border-radius: var(--radius); padding: 14px 12px; text-align: center; box-shadow: var(--shadow); position: relative; overflow: hidden; }
-  .pokedex-card.locked { opacity: 0.55; filter: grayscale(1); }
-  .pokedex-card.unlocked { border: 2px solid var(--teal); }
-  .pokedex-card.unlocked::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--teal), var(--orange)); }
-  .pokedex-icon { font-size: 36px; margin-bottom: 6px; }
-  .pokedex-photo { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; background: var(--gray-1); overflow: hidden; }
-  .pokedex-photo > svg { display: block; }
-  .pokedex-photo .pokedex-photo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pokedex-card.locked .pokedex-photo { filter: brightness(0.4) grayscale(1); }
-  .pokedex-card.locked .pokedex-icon { filter: brightness(0.5); }
-  .pokedex-name { font-size: 14px; font-weight: 700; color: var(--dark); }
-  .pokedex-card.locked .pokedex-name { color: var(--gray-4); }
-  .pokedex-sci { font-size: 10px; color: var(--gray-4); font-style: italic; margin-bottom: 4px; }
-  .pokedex-desc { font-size: 11px; color: var(--gray-5); line-height: 1.4; margin-bottom: 6px; }
-  .pokedex-habitat { font-size: 10px; color: var(--teal-dark); background: var(--teal-light); padding: 2px 8px; border-radius: 6px; display: inline-block; margin-bottom: 6px; }
-  .pokedex-pb { font-size: 12px; font-weight: 700; color: var(--orange); }
-  .pokedex-pb .pb-label { font-size: 10px; color: var(--gray-4); font-weight: 400; }
-  .pokedex-meta-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 6px; }
-  .pokedex-recent { font-size: 10px; color: var(--gray-4); }
-  .pokedex-expand-btn { background: var(--teal-light); color: var(--teal-dark); border: 1px solid var(--teal); border-radius: 12px; padding: 3px 10px; font-size: 11px; cursor: pointer; font-family: inherit; font-weight: 600; transition: all 0.15s; }
-  .pokedex-expand-btn:hover { background: var(--teal); color: white; }
-  .pokedex-card.expanded { border: 1.5px solid var(--teal); box-shadow: 0 2px 12px rgba(13,138,153,0.18); }
-  .pokedex-catches-list { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--gray-2); display: flex; flex-direction: column; gap: 6px; text-align: left; }
-  .pokedex-catch-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--gray-1); border-radius: 8px; }
-  .pokedex-catch-thumb { width: 48px; height: 30px; border-radius: 4px; overflow: hidden; background: var(--teal-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .pokedex-catch-thumb img, .pokedex-catch-thumb svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pokedex-catch-thumb .pokedex-catch-thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pokedex-catch-info { flex: 1; min-width: 0; }
-  .pokedex-catch-weight { font-size: 15px; font-weight: 700; color: var(--teal-dark); line-height: 1.2; }
-  .pokedex-catch-weight span { font-size: 11px; color: var(--gray-4); margin-left: 2px; font-weight: 500; }
-  .pokedex-catch-length { margin-left: 6px; color: var(--gray-5); font-weight: 500; }
-  .pokedex-catch-meta { font-size: 11px; color: var(--gray-5); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pokedex-catch-date { font-size: 10px; color: var(--gray-4); margin-top: 2px; }
-  .pokedex-verified { color: var(--green); font-weight: 600; }
-  .pokedex-lock-icon { font-size: 28px; margin-bottom: 6px; opacity: 0.4; }
-  .pokedex-locked-text { font-size: 11px; color: var(--gray-4); }
-  .pokedex-rarity { position: absolute; top: 6px; right: 6px; font-size: 9px; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
   .rarity-common { background: #e0f2fe; color: #0369a1; }
   .rarity-uncommon { background: #fef3c7; color: #b45309; }
   .rarity-rare { background: #fce7f3; color: #be185d; }
-  .pokedex-custom-tag { font-size: 9px; background: var(--orange); color: white; padding: 1px 6px; border-radius: 4px; font-weight: 600; position: absolute; top: 6px; left: 6px; }
   .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(0,0,0,0.8); color: white; padding: 10px 24px; border-radius: 24px; font-size: 14px; z-index: 999; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-  .filter-chip { white-space: nowrap; padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--gray-2); background: var(--white); font-size: 13px; font-weight: 600; color: var(--gray-5); cursor: pointer; font-family: inherit; }
-  .filter-chip.active { border-color: var(--teal); color: var(--teal-dark); background: var(--teal-light); }
   /* Route F: 我的頁面頂部子 tab */
-  .my-sub-tabs { display: flex; gap: 6px; padding: 0 16px 14px; }
-  .my-sub-tab { flex: 1; padding: 10px 8px; border: 1.5px solid var(--gray-2); border-radius: var(--radius-sm); background: var(--white); color: var(--gray-5); cursor: pointer; font-size: 14px; font-weight: 600; font-family: inherit; transition: all 0.2s; }
-  .my-sub-tab.active { background: var(--teal-dark); color: white; border-color: var(--teal-dark); }
-  .my-sub-tab:not(.active):hover { border-color: var(--teal); color: var(--teal-dark); }
   /* v142：我的統計 */
-  .my-sub-tabs .my-sub-tab { padding: 10px 4px; font-size: 13.5px; }
-  .ms-wrap { padding: 0 16px 24px; }
-  .ms-hint { font-size: 12px; color: var(--gray-5); background: var(--gray-1); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 12px; line-height: 1.5; }
-  .ms-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 14px 12px; margin-bottom: 12px; border: 1px solid rgba(10,88,102,.07); }
-  .ms-card h3 { font-size: 15px; font-weight: 800; color: var(--dark); margin: 0 0 4px; }
-  .ms-card .ms-sub { font-size: 12px; color: var(--gray-5); margin: 0 0 12px; line-height: 1.45; }
-  .ms-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .ms-kpi { background: var(--teal-pale); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; }
-  .ms-kpi b { display: block; font-size: 22px; font-weight: 800; color: var(--teal-dark); line-height: 1.15; font-variant-numeric: tabular-nums; }
-  .ms-kpi b small { font-size: 12px; font-weight: 700; margin-left: 2px; }
-  .ms-kpi span { font-size: 12px; color: var(--gray-5); }
-  .ms-row { display: grid; grid-template-columns: minmax(70px, 34%) 1fr auto; align-items: center; gap: 10px; padding: 7px 0; }
-  .ms-row + .ms-row { border-top: 1px solid var(--gray-1); }
-  .ms-row .ms-name { font-size: 14px; color: var(--gray-6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ms-row .ms-name small { color: var(--gray-4); font-size: 11px; margin-left: 3px; }
-  .ms-row.best .ms-name { font-weight: 800; color: var(--dark); }
-  .ms-track { height: 10px; background: var(--gray-1); border-radius: 0 4px 4px 0; overflow: hidden; }
-  .ms-bar { display: block; height: 100%; background: #0e8495; border-radius: 0 4px 4px 0; }
-  .ms-val { font-size: 13px; color: var(--gray-6); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ms-val small { font-weight: 500; color: var(--gray-4); margin-left: 4px; }
-  .ms-cols { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; height: 128px; padding-top: 4px; }
-  .ms-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
-  .ms-col i { font-style: normal; font-size: 12px; font-weight: 700; color: var(--gray-6); font-variant-numeric: tabular-nums; min-height: 15px; }
-  .ms-col span.c { width: 70%; max-width: 34px; background: #0e8495; border-radius: 4px 4px 0 0; min-height: 0; }
-  .ms-col em { font-style: normal; font-size: 11px; color: var(--gray-5); border-top: 1px solid var(--gray-2); width: 100%; text-align: center; padding-top: 4px; }
-  .ms-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .ms-chip { font-size: 13px; padding: 5px 10px; border-radius: 16px; background: var(--gray-1); color: var(--gray-6); }
-  .ms-chip b { margin-left: 4px; color: var(--teal-dark); }
-  .ms-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .ms-two h4 { font-size: 12px; color: var(--gray-5); font-weight: 700; margin: 0 0 6px; }
-  .ms-pro { background: var(--ink-grad, linear-gradient(155deg,#07384a,#0a5866)); color: #fff; border: 0; }
-  .ms-pro h3 { color: #fff; }
-  .ms-pro ul { margin: 6px 0 14px; padding-left: 18px; font-size: 13px; line-height: 1.75; color: rgba(255,255,255,.92); }
-  .ms-pro .btn { width: 100%; background: #fff; color: var(--teal-dark); border: 0; font-weight: 800; }
-  .ms-pro .ms-done { text-align: center; font-size: 13px; font-weight: 700; padding: 8px 0 2px; }
-  .ms-empty { text-align: center; padding: 36px 16px; color: var(--gray-5); font-size: 14px; line-height: 1.6; }
-  .ms-empty .big { font-size: 40px; margin-bottom: 6px; }
   .int-opts { display: grid; gap: 8px; margin: 6px 0 14px; }
   .int-opt { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 10px 12px; border: 1.5px solid var(--gray-2); border-radius: var(--radius-sm); cursor: pointer; min-height: 44px; }
   .int-opt input { width: 18px; height: 18px; accent-color: var(--teal); margin: 0; }
@@ -1170,11 +1039,6 @@ button { touch-action: manipulation; }
   @keyframes flashNeed { 0%,100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); } 30%,70% { box-shadow: 0 0 0 4px rgba(249,115,22,.65); } }
   .flash-need { animation: flashNeed 1.2s ease 2; border-color: #f97316 !important; }
   .lb-tip { font-size: 12.5px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; margin: 0 0 12px; line-height: 1.5; }
-  .split-card { margin: 0 0 12px; background: var(--white); border: 1px solid rgba(10,88,102,.07); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
-  .split-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 800; margin-bottom: 8px; }
-  .split-dismiss { background: none; border: 0; color: var(--gray-4); font-size: 13px; font-family: inherit; cursor: pointer; padding: 4px 2px; }
-  .split-actions { display: flex; gap: 8px; }
-  .split-actions .btn { width: auto; flex: 1; min-height: 48px; padding: 8px 6px; font-size: 14px; line-height: 1.3; }
   .founder-banner { background: linear-gradient(135deg,#fef3c7,#fde68a); border: 1px solid #fcd34d; color: #92400e; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; line-height: 1.5; text-align: center; margin: 0 0 12px; }
   .founder-banner b { font-size: 15px; }
 
@@ -1189,45 +1053,16 @@ button { touch-action: manipulation; }
 
   /* --- 卡片／區塊 --- */
   .view { padding: 16px 14px 24px; }
-  .card, .stat-card, .catch-card, .collapsible-header, .trip-card { border: 1px solid rgba(10,88,102,.07); box-shadow: var(--shadow); }
+  .card, .trip-card { border: 1px solid rgba(10,88,102,.07); box-shadow: var(--shadow); }
   .section-title { font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
-  .stats-row { gap: 12px; }
-  .stat-card { padding: 16px 8px; background: linear-gradient(180deg, #fff 0%, var(--teal-pale) 160%); }
-  .stat-value { font-size: 28px; font-weight: 800; letter-spacing: -.5px; line-height: 1.15; }
-  .stat-label { font-size: 12px; font-weight: 600; color: var(--gray-5); margin-top: 4px; }
-  .stats-row .stat-card .stat-sub { font-size: 11px; color: var(--gray-4); opacity: 1; }
-  .catch-card { border-radius: var(--radius); }
-  .catch-species { font-size: 16px; font-weight: 800; }
-  .catch-meta { font-size: 12px; color: var(--gray-5); }
-  .catch-weight { font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
-  .collapsible-header { padding: 14px 16px; }
-  .collapsible-title { font-size: 15px; font-weight: 800; }
 
   /* --- 我的最重紀錄 --- */
-  .biggest-card { background: transparent; box-shadow: none; padding: 16px; position: relative; isolation: isolate; overflow: hidden; }
-  .biggest-card-header, .biggest-note { position: relative; z-index: 2; }
-  .biggest-badge { background: rgba(255,255,255,.72); color: #143f4b; border: 1px solid rgba(8,60,75,.16); font-weight: 800; }
-  .biggest-card-body { position: relative; }
-  .biggest-card-body::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: rgba(8,60,75,.72); border: 1px solid rgba(255,255,255,.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: -4px 8px 18px rgba(0,30,40,.28); pointer-events: none; }
   .biggest-fish { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .biggest-fish-over { z-index: 2; }
   .biggest-card-body > * { position: relative; z-index: 3; }
-  .biggest-info { text-align: left; overflow-wrap: anywhere; }
-  .biggest-species { font-weight: 800; }
-  .biggest-weight { color: #ffd166; font-size: 30px; letter-spacing: -.5px; line-height: 1.1; }
-  .biggest-weight span { color: #fff; }
-  .biggest-meta { opacity: 1; font-size: 12px; }
-  .biggest-note { margin-top: 8px; font-size: 12px; line-height: 1.4; color: #07161e; }
-  .biggest-card .catch-fish-icon { width: clamp(72px, 26vw, 100px); }
-  .biggest-card-empty { justify-content: center; min-height: 160px; }
-  .biggest-card .first-catch-cta { width: auto; padding: 8px 12px; font-size: 13px; }
 
   /* --- 分頁／篩選 --- */
-  .my-sub-tab, .filter-chip, .lb-tab, .lb-period { min-height: 40px; }
-  .my-sub-tab { border-radius: 12px; font-weight: 700; border-color: var(--gray-2); }
-  .my-sub-tab.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; box-shadow: 0 4px 12px rgba(10,88,102,.25); }
-  .filter-chip { padding: 7px 16px; border-radius: 999px; }
-  .filter-chip.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+  .lb-tab, .lb-period { min-height: 40px; }
 
   /* --- 按鈕／輸入 --- */
   .btn { min-height: 50px; border-radius: 14px; font-weight: 800; letter-spacing: .2px; }
@@ -1413,7 +1248,6 @@ button { touch-action: manipulation; }
   @media (max-height:700px) { .record-form-card { margin-top:-76px; } }
 
   .stats-row, .ms-fish-area { position: relative; isolation: isolate; }
-  .ms-fish-area { display: flow-root; }
   .stats-fish {
     position: absolute;
     inset: 0;
@@ -1422,13 +1256,7 @@ button { touch-action: manipulation; }
     z-index: -1;
     pointer-events: none;
   }
-  .stats-row .stat-card {
-    background:linear-gradient(180deg, rgba(255,255,255,.24), rgba(230,248,249,.18) 160%);
-  }
-  .stats-row :is(.stat-value, .stat-label, .stat-sub),
   .record-form-card > .form-group:first-child > .form-label { text-shadow:0 1px 2px rgba(255,255,255,.7); }
-  .ms-fish-area .ms-kpi { background: rgba(230,248,249,.14); }
-  .ms-fish-area > .ms-card { background: rgba(255,255,255,.74); }
   .tide-card { min-width:0; }
   .tide-explorer { margin:12px 0; min-width:0; }
   .tide-explorer button { font:inherit; border:1px solid var(--gray-3); border-radius:8px; background:#fff; color:var(--gray-6); padding:7px 8px; min-height:36px; }
@@ -2154,7 +1982,7 @@ function catchThumbHtml(c, opts) {
       : fallbackSvg;
     // fallback HTML 放入 data 屬性（escape 後），載入失敗時由 photoFallback 還原
     const zoomAttr = opts.zoom !== false && /^https:\/\//.test(c.photoUrl) ? ' data-zoom="' + escapeHtml(c.photoUrl) + '"' : '';   // v138：點相放大
-    return '<img class="' + klass + '"' + zoomAttr + ' src="' + escapeHtml(c.photoUrl) + '" alt="' + safeAlt + '" loading="lazy" '
+    return '<img class="' + klass + ' ui-catch-upload"' + zoomAttr + ' src="' + escapeHtml(c.photoUrl) + '" alt="' + safeAlt + '" loading="lazy" '
       + 'data-fallback="' + escapeHtml(fallback) + '" onerror="photoFallback(this)">';
   }
   // 2) 魚種真實照片
@@ -4808,7 +4636,7 @@ function chooseShore() { state.shoreMode = true; state.ashoreTip = false; switch
 function chooseTide() { state.shoreMode = false; state.ashoreTip = true; switchWeatherTab('tide'); }
 function splitPromptHtml() {
   if (splitDismissed()) return '';
-  return '<div class="split-card" id="split-card">'
+  return '<div class="split-card ui-glass-card" id="split-card">'
     + '<div class="split-head"><span>歡迎加入釣港</span><button type="button" class="split-dismiss" onclick="dismissSplit()">收埋</button></div>'
     + '<div class="split-actions">'
     + '<button type="button" class="btn btn-primary" onclick="startTutorial()">開始行程教學</button>'
@@ -4840,7 +4668,7 @@ function biggestRecordHtml(catchItem) {
       + '<div class="biggest-meta">' + details + '</div>'
       + '</div><div class="catch-fish-icon">' + thumb + '</div></div>';
   }
-  return '<div class="biggest-card">'
+  return '<div class="biggest-card ui-glass-card ui-glass-dark">'
     + '<canvas class="biggest-fish biggest-fish-over" aria-hidden="true"></canvas>'
     + '<div class="biggest-card-header"><span class="biggest-badge">我的最重紀錄</span></div>'
     + body
@@ -4855,10 +4683,10 @@ function renderMyView() {
   stopMyFish();
   const view = document.getElementById('view-my');
   // Route F: 子 tab 切換（魚獲記錄 / 魚種圖鑑）
-  const subTabsHtml = '<div class="my-sub-tabs">'
-    + '<button class="my-sub-tab '+(state.mySubTab==='log'?'active':'')+'" onclick="setMySubTab(\'log\')">魚獲記錄</button>'
-    + '<button class="my-sub-tab '+(state.mySubTab==='pokedex'?'active':'')+'" onclick="setMySubTab(\'pokedex\')">魚種圖鑑</button>'
-    + '<button class="my-sub-tab '+(state.mySubTab==='stats'?'active':'')+'" onclick="setMySubTab(\'stats\')">我的統計</button>'
+  const subTabsHtml = '<div class="my-sub-tabs ui-seg" role="group" aria-label="我的分頁">'
+    + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='log'?'active':'')+'" aria-pressed="'+(state.mySubTab==='log')+'" onclick="setMySubTab(\'log\')">魚獲記錄</button>'
+    + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='pokedex'?'active':'')+'" aria-pressed="'+(state.mySubTab==='pokedex')+'" onclick="setMySubTab(\'pokedex\')">魚種圖鑑</button>'
+    + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='stats'?'active':'')+'" aria-pressed="'+(state.mySubTab==='stats')+'" onclick="setMySubTab(\'stats\')">我的統計</button>'
     + '</div>';
   const myTripsLink = '<button type="button" class="ui-glass-card ui-view-link" onclick="openMyTrips()">'
     + '<span aria-hidden="true">◷</span> 我的行程 <span class="ui-link-chevron" aria-hidden="true">›</span></button>';
@@ -4922,10 +4750,10 @@ function renderMyView() {
       if (spExpanded) {
         catchesHtml = '<div class="species-catches-list">' + (catchesBySpecies[sp]||[]).map(c => renderCatchCard(c, myRankings)).join('') + '</div>';
       }
-      rows += '<div class="species-row" onclick="toggleSpecies(decodeURIComponent(\''+encodeURIComponent(spKey)+'\'))"><div class="species-row-thumb">'+thumb+'</div><div class="species-row-name">'+escapeHtml(sp)+'</div><div class="species-row-count">'+n+' 條</div><span class="species-row-arrow">'+(spExpanded?'▼':'▶')+'</span></div>' + catchesHtml;
+      rows += '<button type="button" class="species-row ui-glass-card" aria-expanded="'+spExpanded+'" onclick="toggleSpecies(decodeURIComponent(\''+encodeURIComponent(spKey)+'\'))"><span class="species-row-thumb">'+thumb+'</span><span class="species-row-name">'+escapeHtml(sp)+'</span><span class="species-row-count">'+n+' 條</span><span class="species-row-arrow" aria-hidden="true">'+(spExpanded?'▼':'▶')+'</span></button>' + catchesHtml;
     });
     speciesGroupHtml = '<div class="collapsible '+(isExpanded?'expanded':'')+'">'
-      + '<div class="collapsible-header" onclick="toggleSection(\''+secKey+'\')"><span class="collapsible-title">各魚種數量（'+allBreakdown.length+' 種 · '+totalCatches+' 條）</span><span class="collapsible-arrow">▶</span></div>'
+      + '<button type="button" class="collapsible-header ui-glass-card" aria-expanded="'+isExpanded+'" onclick="toggleSection(\''+secKey+'\')"><span class="collapsible-title">各魚種數量（'+allBreakdown.length+' 種 · '+totalCatches+' 條）</span><span class="collapsible-arrow" aria-hidden="true">▶</span></button>'
       + '<div class="collapsible-content">' + rows + '</div>'
       + '</div>';
   }
@@ -4940,16 +4768,16 @@ function renderMyView() {
     listHtml = filtered.map(c => renderCatchCard(c, myRankings)).join('');
   }
   allRecordsHtml = '<div class="collapsible '+(recExpanded?'expanded':'')+'">'
-    + '<div class="collapsible-header" onclick="toggleSection(\''+recKey+'\')"><span class="collapsible-title">全部記錄（'+filtered.length+' 條）</span><span class="collapsible-arrow">▶</span></div>'
+    + '<button type="button" class="collapsible-header ui-glass-card" aria-expanded="'+recExpanded+'" onclick="toggleSection(\''+recKey+'\')"><span class="collapsible-title">全部記錄（'+filtered.length+' 條）</span><span class="collapsible-arrow" aria-hidden="true">▶</span></button>'
     + '<div class="collapsible-content">' + listHtml + '</div>'
     + '</div>';
   view.innerHTML = subTabsHtml + myTripsLink + splitPromptHtml()
-    + '<div style="padding:0 16px"><div class="my-founder-slot"></div><div class="founder-banner-slot"></div></div>'
+    + '<div><div class="my-founder-slot"></div><div class="founder-banner-slot"></div></div>'
     + '<div class="stats-row">' + statsFishHTML()
-    + '<div class="stat-card"><div class="stat-value">'+totalCatches+'</div><div class="stat-label">總魚獲</div></div>'
-    + '<div class="stat-card"><div class="stat-value">'+weightDisplay({weight: totalWeightKg}).value+'<span style="font-size:13px">'+weightDisplay({weight: totalWeightKg}).unit+'</span></div><div class="stat-label">總重量</div></div>'
-    + '<div class="stat-card"><div class="stat-value">'+speciesCount+'</div><div class="stat-label">魚種數</div></div>'
-    + '<div class="stat-card" id="stat-total-time"><div class="stat-value">'+totalTripValue+'<span style="font-size:13px">'+totalTripSub+'</span></div><div class="stat-label">總釣魚時間</div>'+(state.activeTrip?'<div class="stat-sub">行程進行中</div>':'')+(tt.orphans?'<div class="stat-sub">另有 '+tt.orphans+' 個未結束行程未計入</div>':'')+'</div>'
+    + '<div class="stat-card ui-glass-card"><div class="stat-value">'+totalCatches+'</div><div class="stat-label">總魚獲</div></div>'
+    + '<div class="stat-card ui-glass-card"><div class="stat-value">'+weightDisplay({weight: totalWeightKg}).value+'<span class="stat-unit">'+weightDisplay({weight: totalWeightKg}).unit+'</span></div><div class="stat-label">總重量</div></div>'
+    + '<div class="stat-card ui-glass-card"><div class="stat-value">'+speciesCount+'</div><div class="stat-label">魚種數</div></div>'
+    + '<div class="stat-card ui-glass-card" id="stat-total-time"><div class="stat-value">'+totalTripValue+'<span class="stat-unit">'+totalTripSub+'</span></div><div class="stat-label">總釣魚時間</div>'+(state.activeTrip?'<div class="stat-sub">行程進行中</div>':'')+(tt.orphans?'<div class="stat-sub">另有 '+tt.orphans+' 個未結束行程未計入</div>':'')+'</div>'
     + '</div>'
     + biggestRecordHtml(biggest)
     + '<div class="filter-row"><button class="filter-chip '+(state.myFilter==='all'?'active':'')+'" onclick="setMyFilter(\'all\')">全部</button><button class="filter-chip '+(state.myFilter==='month'?'active':'')+'" onclick="setMyFilter(\'month\')">本月</button><button class="filter-chip '+(state.myFilter==='quarter'?'active':'')+'" onclick="setMyFilter(\'quarter\')">本季</button></div>'
@@ -4979,7 +4807,7 @@ function renderMyView() {
       if (sec < 60) { v = '0'; u = '分鐘'; }
       else if (sec < 3600) { v = String(Math.floor(sec / 60)); u = '分鐘'; }
       else { v = (Math.round(sec / 360) / 10).toFixed(1); u = '小時'; }
-      el.innerHTML = '<div class="stat-value">'+v+'<span style="font-size:13px">'+u+'</span></div><div class="stat-label">總釣魚時間</div><div class="stat-sub">行程進行中</div>'+(t2.orphans?'<div class="stat-sub">另有 '+t2.orphans+' 個未結束行程未計入</div>':'');
+      el.innerHTML = '<div class="stat-value">'+v+'<span class="stat-unit">'+u+'</span></div><div class="stat-label">總釣魚時間</div><div class="stat-sub">行程進行中</div>'+(t2.orphans?'<div class="stat-sub">另有 '+t2.orphans+' 個未結束行程未計入</div>':'');
     }, 60000);  // 每分鐘更新一次
   } else {
     state._myTimeTick = null;
@@ -5008,7 +4836,7 @@ function getMyStatsHTML() {
   const r = window.myStatsLib.compute(state.catches || [], state.trips || [], { periodDays: period === '90' ? 90 : null });
   const kg = v => { const d = weightDisplay({ weight: v }); return d.value + d.unit; };
   let h = '<div class="ms-wrap">'
-    + '<div class="filter-row" style="padding:0;margin-bottom:12px;">'
+    + '<div class="filter-row">'
     + '<button class="filter-chip ' + (period === 'all' ? 'active' : '') + '" onclick="setStatsPeriod(\'all\')">全部</button>'
     + '<button class="filter-chip ' + (period === '90' ? 'active' : '') + '" onclick="setStatsPeriod(\'90\')">近 90 日</button></div>';
 
@@ -5016,19 +4844,19 @@ function getMyStatsHTML() {
     return h + '<div class="ms-empty">' + (period === '90' ? '近 90 日未有記錄。' : '未有記錄。')
       + '<br>開始行程或者記錄魚獲之後，呢度會顯示你嘅釣魚統計。</div>' + msProCard() + '</div>';
   }
-  if (r.catchCount < 5) h += '<div class="ms-hint">記錄少過 5 條，統計只供參考。記得越多，越睇得出你嘅規律。</div>';
+  if (r.catchCount < 5) h += '<div class="ms-hint ui-glass-card">記錄少過 5 條，統計只供參考。記得越多，越睇得出你嘅規律。</div>';
 
   // 出釣表現
   const t = r.trips;
   h += '<div class="ms-fish-area">' + statsFishHTML()
-    + '<section class="ms-card"><h3>出釣表現</h3>';
+    + '<section class="ms-card ui-glass-card"><h3>出釣表現</h3>';
   if (t.count) {
     h += '<p class="ms-sub">計已結束嘅行程' + (t.active ? '（另有 ' + t.active + ' 個進行中）' : '') + '，快速計數都計埋。</p>'
       + '<div class="ms-kpis">'
-      + '<div class="ms-kpi"><b>' + t.count + '<small>次</small></b><span>出釣次數</span></div>'
-      + '<div class="ms-kpi"><b>' + t.rate + '<small>%</small></b><span>有魚率（' + t.withFish + '/' + t.count + '）</span></div>'
-      + '<div class="ms-kpi"><b>' + t.avgCatch + '<small>條</small></b><span>平均每次</span></div>'
-      + '<div class="ms-kpi"><b style="font-size:18px">' + window.tripsLib.formatDuration(t.avgSec) + '</b><span>平均時長</span></div></div>';
+      + '<div class="ms-kpi ui-glass-card"><b>' + t.count + '<small>次</small></b><span>出釣次數</span></div>'
+      + '<div class="ms-kpi ui-glass-card"><b>' + t.rate + '<small>%</small></b><span>有魚率（' + t.withFish + '/' + t.count + '）</span></div>'
+      + '<div class="ms-kpi ui-glass-card"><b>' + t.avgCatch + '<small>條</small></b><span>平均每次</span></div>'
+      + '<div class="ms-kpi ui-glass-card"><b>' + window.tripsLib.formatDuration(t.avgSec) + '</b><span>平均時長</span></div></div>';
   } else {
     h += '<p class="ms-sub" style="margin:0">未有已結束嘅行程。出釣時撳「開始行程」，冇魚都照樣結束，就計到你嘅有魚率。</p>';
   }
@@ -5036,7 +4864,7 @@ function getMyStatsHTML() {
 
   // 每月
   const mMax = Math.max(1, ...r.monthly.map(m => m.n));
-  h += '<section class="ms-card"><h3>每月魚獲</h3><p class="ms-sub">最近 6 個月</p>'
+  h += '<section class="ms-card ui-glass-card"><h3>每月魚獲</h3><p class="ms-sub">最近 6 個月</p>'
     + '<div class="ms-cols" role="img" aria-label="' + r.monthly.map(m => m.label + ' ' + m.n + ' 條').join('，') + '">'
     + r.monthly.map(m => '<div class="ms-col" title="' + m.label + '：' + m.n + ' 條"><i>' + (m.n || '') + '</i>'
       + '<span class="c" style="height:' + (m.n ? Math.max(4, Math.round(m.n / mMax * 88)) : 0) + 'px"></span><em>' + m.label + '</em></div>').join('')
@@ -5044,23 +4872,23 @@ function getMyStatsHTML() {
 
   // 時段
   if (r.timedCount) {
-    h += '<section class="ms-card"><h3>你最常中魚嘅時段</h3><p class="ms-sub">按魚獲時間計（' + r.timedCount + ' 條有填時間）</p>'
+    h += '<section class="ms-card ui-glass-card"><h3>你最常中魚嘅時段</h3><p class="ms-sub">按魚獲時間計（' + r.timedCount + ' 條有填時間）</p>'
       + msBarRows(r.slots, { markBest: true }) + '</section>';
   }
   // 釣點
   if (r.spots.length) {
-    h += '<section class="ms-card"><h3>收穫最多嘅釣點</h3><p class="ms-sub">頭 ' + r.spots.length + ' 位 · 灰色係最大一條</p>'
+    h += '<section class="ms-card ui-glass-card"><h3>收穫最多嘅釣點</h3><p class="ms-sub">頭 ' + r.spots.length + ' 位 · 灰色係最大一條</p>'
       + msBarRows(r.spots, { markBest: true, extra: x => kg(x.maxKg) }) + '</section>';
   }
   // 魚種
   if (r.species.length) {
-    h += '<section class="ms-card"><h3>最常釣到嘅魚種</h3><p class="ms-sub">共 ' + r.speciesCount + ' 種 · 灰色係最大一條</p>'
+    h += '<section class="ms-card ui-glass-card"><h3>最常釣到嘅魚種</h3><p class="ms-sub">共 ' + r.speciesCount + ' 種 · 灰色係最大一條</p>'
       + msBarRows(r.species, { markBest: true, extra: x => kg(x.maxKg) }) + '</section>';
   }
   // 釣法同魚餌
   if (r.methods.length || r.baits.length) {
     const chips = arr => arr.length ? '<div class="ms-chips">' + arr.map(x => '<span class="ms-chip">' + escapeHtml(x.name) + '<b>' + x.n + '</b></span>').join('') + '</div>' : '<span class="ms-sub">—</span>';
-    h += '<section class="ms-card"><h3>最多收穫嘅釣法同魚餌</h3><p class="ms-sub">數字係魚獲條數</p>'
+    h += '<section class="ms-card ui-glass-card"><h3>最多收穫嘅釣法同魚餌</h3><p class="ms-sub">數字係魚獲條數</p>'
       + '<div class="ms-two"><div><h4>釣法</h4>' + chips(r.methods) + '</div><div><h4>魚餌</h4>' + chips(r.baits) + '</div></div></section>';
   }
   return h + msProCard() + '</div>';
@@ -5070,7 +4898,7 @@ function getMyStatsHTML() {
 const INTEREST_KEY = 'hk_interest_adv_v1';
 function msProCard() {
   let done = false; try { done = !!localStorage.getItem(INTEREST_KEY); } catch (e) {}
-  return '<section class="ms-card ms-pro"><h3>進階分析（開發緊）</h3>'
+  return '<section class="ms-card ms-pro ui-glass-card ui-glass-dark"><h3>進階分析（開發緊）</h3>'
     + '<ul><li>潮汐、天氣、月相同你中魚嘅關係</li><li>你專屬嘅最佳出釣時間同釣點</li><li>出釣前預測今日適唔適合</li><li>每月個人釣魚報告</li></ul>'
     + (done ? '<div class="ms-done">已登記，多謝你嘅意見！</div>'
             : '<button type="button" class="btn" onclick="openInterest()">我有興趣</button>')
@@ -5146,9 +4974,9 @@ function renderCatchCard(c, rankings) {
   }
   // Route Real-photo: 用戶上傳照片 → 魚種真實照片 → SVG fallback
   const iconHtml = catchThumbHtml(c, { klass: 'catch-thumb' });
-  const unsyncedTag = c.unsynced ? '<span class="catch-tag" style="background:#fff4e8;color:#b06820;border:1px solid #f5a623;" title="未同步到雲端,將在網絡恢復時自動補傳">未同步</span>' : '';
+  const unsyncedTag = c.unsynced ? '<span class="catch-tag catch-unsynced" title="未同步到雲端,將在網絡恢復時自動補傳">未同步</span>' : '';
   const wd = weightDisplay(c);
-  return '<div class="catch-card"><div class="catch-card-top"><div class="catch-fish-icon">'+iconHtml+'</div><div class="catch-info"><div class="catch-species">'+escapeHtml(c.species)+'</div><div class="catch-meta">'+escapeHtml(c.spot)+' · '+formatDate(c.date)+' '+escapeHtml(c.time||'')+'</div></div><div class="catch-weight-badge"><div class="catch-weight">'+wd.value+'</div><div class="catch-weight-unit">'+wd.unit+'</div>'+((c.weightUnit && c.weightInput!=null && weightLib.isUnit(c.weightUnit) && c.weightUnit!==weightLib.getPref())?'<div class="catch-weight-unit" style="opacity:.7">（輸入 '+weightLib.format(c.weight,c.weightUnit).text+'）</div>':'')+'</div></div><div class="catch-card-bottom">'+rankBadges+unsyncedTag+(c.length?'<span class="catch-tag">'+c.length+'cm</span>':'')+'<span class="catch-tag">'+escapeHtml(c.method)+'</span><span class="catch-tag">'+escapeHtml(c.bait)+'</span>'+eligBadge(c)+'<span class="catch-tag share-btn" data-share-id="'+escapeHtml(c.id)+'">分享</span>'+(c.isMine && !c.imported?'<span class="catch-tag" style="color:#dc2626;" data-del-id="'+escapeHtml(c.id)+'">刪除</span>':'')+'</div>'+(c.notes?'<div style="padding:6px 14px 10px;font-size:13px;color:var(--gray-5);border-top:1px solid var(--gray-1);">'+escapeHtml(c.notes)+'</div>':'')+'</div>';
+  return '<div class="catch-card ui-glass-card"><div class="catch-card-top"><div class="catch-fish-icon">'+iconHtml+'</div><div class="catch-info"><div class="catch-species">'+escapeHtml(c.species)+'</div><div class="catch-meta">'+escapeHtml(c.spot)+' · '+formatDate(c.date)+' '+escapeHtml(c.time||'')+'</div></div><div class="catch-weight-badge"><div class="catch-weight">'+wd.value+'</div><div class="catch-weight-unit">'+wd.unit+'</div>'+((c.weightUnit && c.weightInput!=null && weightLib.isUnit(c.weightUnit) && c.weightUnit!==weightLib.getPref())?'<div class="catch-weight-unit" style="opacity:.7">（輸入 '+weightLib.format(c.weight,c.weightUnit).text+'）</div>':'')+'</div></div><div class="catch-card-bottom">'+rankBadges+unsyncedTag+(c.length?'<span class="catch-tag">'+c.length+'cm</span>':'')+'<span class="catch-tag">'+escapeHtml(c.method)+'</span><span class="catch-tag">'+escapeHtml(c.bait)+'</span>'+eligBadge(c)+'<button type="button" class="catch-tag share-btn" data-share-id="'+escapeHtml(c.id)+'">分享</button>'+(c.isMine && !c.imported?'<button type="button" class="catch-tag" data-del-id="'+escapeHtml(c.id)+'">刪除</button>':'')+'</div>'+(c.notes?'<div class="catch-notes">'+escapeHtml(c.notes)+'</div>':'')+'</div>';
 }
 /* ===== 名稱管理 ===== */
 let settingsBackPending = false;
@@ -7055,7 +6883,7 @@ function getPokedexHTML() {
   const total = allSpecies.length;
   const pct = total > 0 ? Math.round(caughtCount / total * 100) : 0;
   const rarityLabels = { common: '常見', uncommon: '少見', rare: '稀有' };
-  let html = '<div class="pokedex-progress-box">'
+  let html = '<div class="pokedex-progress-box ui-glass-card ui-glass-dark">'
     + '<div class="pokedex-progress-title">魚種圖鑑</div>'
     + '<div class="pokedex-progress-bar"><div class="pokedex-progress-fill" style="width:'+pct+'%"></div></div>'
     + '<div class="pokedex-progress-text">已收集 <b>'+caughtCount+'</b> / '+total+' 種 · '+pct+'%</div>'
@@ -7079,7 +6907,7 @@ function getPokedexHTML() {
           + sortedCatches.map(c => renderPokedexCatchCard(c)).join('')
           + '</div>';
       }
-      return '<div class="pokedex-card unlocked' + (isExpanded ? ' expanded' : '') + '">'
+      return '<div class="pokedex-card unlocked ui-glass-card' + (isExpanded ? ' expanded' : '') + '">'
         + (f.custom ? '<span class="pokedex-custom-tag">自訂</span>' : '')
         + '<span class="pokedex-rarity ' + rarityClass + '">' + rarityLabels[f.rarity||'common'] + '</span>'
         + '<div class="pokedex-photo">' + speciesPhotoHtml(f.name, { klass: 'pokedex-photo-img', size: 96 }) + '</div>'
@@ -7097,7 +6925,7 @@ function getPokedexHTML() {
         + catchesHtml
         + '</div>';
     } else {
-      return '<div class="pokedex-card locked">'
+      return '<div class="pokedex-card locked ui-glass-card">'
         + '<span class="pokedex-rarity '+rarityClass+'">'+rarityLabels[f.rarity||'common']+'</span>'
         + '<div class="pokedex-name">'+f.name+'</div>'
         + '<div class="pokedex-locked-text">未解鎖</div>'
@@ -7114,7 +6942,7 @@ function renderPokedexCatchCard(c) {
   // Route Real-photo: 用戶上傳照片 → 魚種真實照片 → SVG fallback
   const thumb = catchThumbHtml(c, { klass: 'pokedex-catch-thumb-img' });
   const pkWd = weightDisplay(c);
-  return '<div class="pokedex-catch-row">'
+  return '<div class="pokedex-catch-row ui-glass-card">'
     + '<div class="pokedex-catch-thumb">' + thumb + '</div>'
     + '<div class="pokedex-catch-info">'
     +   '<div class="pokedex-catch-weight">' + pkWd.value + '<span>' + pkWd.unit + '</span>'

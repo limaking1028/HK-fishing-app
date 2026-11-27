@@ -38,6 +38,9 @@
   --ui-home-hero-shade: linear-gradient(to top, var(--glass-dark-bg-strong), var(--glass-dark-bg) 33%, transparent 70%);
   --ui-hero-image: url('../assets/lau-fau-shan.webp');
   --ui-hero-alternate: url('../assets/record-hero.webp');
+  --ui-stats-glass: linear-gradient(180deg, rgb(255 255 255 / .24), rgb(230 248 249 / .18) 160%);
+  --ui-stats-inset: rgb(230 248 249 / .14);
+  --ui-medal-gold-text: #ffd166;
   --ui-medal-gold: linear-gradient(155deg, #fff7d4, #f6c45c);
   --ui-medal-silver: linear-gradient(155deg, #fafdff, #c3dce8);
   --ui-medal-bronze: linear-gradient(155deg, #fff2e8, #e5b49b);
@@ -483,13 +486,12 @@
 /* Keep route dialogs within the same blur budget as their underlying view. */
 body:has(#view-leaderboard.active) .modal-overlay,
 .settings-small-dialog,
-html.ui-no-blur .modal-overlay,
-html.ui-no-blur .biggest-card-body::before {
+html.ui-no-blur .modal-overlay {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .modal-overlay, .biggest-card-body::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .modal-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 .ui-tide-list { background: var(--ui-ocean); }
@@ -806,3 +808,212 @@ html.ui-no-blur .biggest-card-body::before {
 .ui-weather-samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ui-p2-specimens .ui-view-back { justify-self: start; }
 .ui-p2-specimens [data-component="navigation"] { margin-top: var(--ui-space-3); }
+
+/* Catch log, species guide and personal statistics */
+#main:has(> #view-my.active) { background: var(--ui-ocean); }
+#view-my { color: var(--ui-text); font-size: var(--ui-body); }
+#view-my .founder-badge { font-size: var(--ui-small); }
+#view-my .founder-banner { background: var(--ui-medal-gold); color: var(--ui-text); border-color: var(--glass-border); border-radius: var(--glass-radius-md); }
+.my-sub-tabs { margin-block-end: var(--ui-space-2); }
+.stats-row, .ms-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+.stats-row { margin-block-end: var(--ui-space-3); }
+.stats-row .stat-card {
+  background: var(--ui-stats-glass);
+  text-align: center;
+  padding: var(--ui-space-3) var(--ui-space-2);
+}
+.stat-value, .ms-kpi b {
+  color: var(--ui-teal);
+  font-size: var(--ui-number);
+  font-weight: 850;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.stat-unit, .stat-sub, .ms-kpi b small { font-size: var(--ui-small); }
+.stat-label, .stat-sub, .ms-kpi span { color: var(--ui-muted); }
+.stat-unit, .ms-kpi b small { margin-inline-start: var(--ui-space-1); }
+.split-card, .biggest-card, .filter-row, .catch-card, .collapsible, .pokedex-progress-box, .ms-card, .ms-hint {
+  margin-block-end: var(--ui-space-3);
+}
+.split-head, .split-actions, .catch-card-top, .biggest-card-body, .species-row, .pokedex-catch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.split-head { justify-content: space-between; font-weight: 800; margin-block-end: var(--ui-space-2); }
+.split-actions .btn { flex: 1; min-width: 0; min-height: var(--ui-target); padding: var(--ui-space-2); font-size: var(--ui-body); }
+.split-dismiss, .pokedex-expand-btn, .filter-chip, .catch-card button {
+  min-width: var(--ui-target);
+  min-height: var(--ui-target);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg-strong);
+  color: var(--ui-teal);
+  padding: var(--ui-space-1) var(--ui-space-3);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.split-dismiss { font-size: var(--ui-small); }
+.filter-row { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.filter-chip.active { background: var(--ui-teal); color: var(--ui-on-dark); }
+.biggest-card { position: relative; isolation: isolate; overflow: hidden; }
+.biggest-card-header { position: relative; z-index: 2; font-size: var(--ui-heading); font-weight: 800; }
+.biggest-card-body { min-height: 94px; }
+.biggest-card-body > * { position: relative; z-index: 3; }
+.biggest-card-empty { justify-content: center; }
+.biggest-card .first-catch-cta { width: auto; }
+.biggest-info, .catch-info, .pokedex-catch-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.biggest-species, .catch-species, .pokedex-name { font-size: var(--ui-body); font-weight: 800; }
+.biggest-weight { color: var(--ui-medal-gold-text); font-size: var(--ui-number); font-weight: 850; }
+.biggest-weight span, .biggest-meta, .biggest-note, .catch-meta, .catch-weight-unit { font-size: var(--ui-small); }
+.biggest-weight span { color: var(--ui-on-dark); }
+.biggest-note { position: relative; z-index: 2; margin-block-start: var(--ui-space-2); }
+.catch-card { padding: var(--ui-space-3); }
+.catch-card-top { align-items: start; }
+.catch-weight-badge { text-align: end; max-width: 35%; overflow-wrap: anywhere; }
+.catch-weight { color: var(--ui-teal); font-size: var(--ui-heading); font-weight: 850; }
+.catch-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin-block-start: var(--ui-space-2);
+  padding-block-start: var(--ui-space-2);
+  border-block-start: 1px solid var(--glass-line);
+}
+.catch-card-bottom :is(.catch-tag, .verified-badge, .rank-badge) {
+  font-size: var(--ui-small);
+  border-radius: var(--glass-radius-pill);
+}
+.catch-card-bottom .rank-badge { background: var(--ui-medal-gold); color: var(--ui-text); }
+.catch-card :is([data-del-id], .catch-unsynced) { color: var(--ui-orange); }
+.catch-notes { font-size: var(--ui-body); overflow-wrap: anywhere; margin-block-start: var(--ui-space-2); }
+.collapsible-header, .species-row {
+  width: 100%;
+  min-height: var(--ui-target);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  text-align: start;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.collapsible-header { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.collapsible-arrow, .species-row-arrow { color: var(--ui-muted); font-size: var(--ui-small); }
+.collapsible.expanded > .collapsible-header .collapsible-arrow { transform: rotate(90deg); }
+.collapsible-content { display: none; padding-block-start: var(--ui-space-2); }
+.collapsible.expanded > .collapsible-content { display: block; }
+.species-row { margin-block-end: var(--ui-space-2); }
+.species-row-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.species-row-count { color: var(--ui-teal); white-space: nowrap; }
+.species-catches-list { padding-inline-start: var(--ui-space-2); }
+#view-my .empty-text { font-size: var(--ui-body); color: var(--ui-muted); }
+
+/* Keep uploaded crops centered and reference fish entirely within their frames. */
+:is(.catch-fish-icon, .species-row-thumb, .pokedex-photo, .pokedex-catch-thumb, .trip-catch-thumb) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--glass-radius-sm);
+  overflow: hidden;
+  background: var(--glass-bg-strong);
+}
+.catch-fish-icon { width: clamp(60px, 22vw, 110px); }
+.biggest-card .catch-fish-icon { width: min(41%, 160px); }
+.species-row-thumb { width: 48px; }
+.pokedex-catch-thumb { width: 60px; }
+:is(.catch-fish-icon, .species-row-thumb, .pokedex-photo, .pokedex-catch-thumb, .trip-catch-thumb) > :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+:is(.catch-fish-icon, .pokedex-catch-thumb, .trip-catch-thumb) > .ui-catch-upload { object-fit: cover; }
+
+.pokedex-progress-title { font-size: var(--ui-heading); font-weight: 800; }
+.pokedex-progress-text { font-size: var(--ui-small); }
+.pokedex-progress-bar, .ms-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-line);
+}
+.pokedex-progress-bar { margin-block: var(--ui-space-2); }
+.pokedex-progress-fill { height: 100%; background: var(--ui-gold); }
+.pokedex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
+.pokedex-card {
+  position: relative;
+  min-width: 0;
+  padding: var(--ui-space-3);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pokedex-card.locked { filter: grayscale(1); background-color: var(--glass-bg); color: var(--ui-muted); }
+.pokedex-card.unlocked { border-color: var(--glass-line); }
+.pokedex-card.expanded { grid-column: 1 / -1; }
+.pokedex-card.expanded .pokedex-photo { max-width: 180px; margin-inline: auto; }
+.pokedex-photo { margin-block: var(--ui-space-2); }
+.pokedex-sci { font-style: italic; }
+.pokedex-card :is(.pokedex-sci, .pokedex-habitat, .pokedex-recent, .pb-label, .pokedex-locked-text) {
+  font-size: var(--ui-small);
+  color: var(--ui-muted);
+}
+.pokedex-card :is(.pokedex-desc, .pokedex-pb) { margin-block: var(--ui-space-1); }
+.pokedex-rarity, .pokedex-custom-tag {
+  display: inline-block;
+  background: var(--glass-bg-strong);
+  color: var(--ui-teal);
+  border-radius: var(--glass-radius-pill);
+  padding-inline: var(--ui-space-2);
+  font-size: var(--ui-small);
+  font-weight: 750;
+}
+.pokedex-meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--ui-space-1); }
+.pokedex-expand-btn { width: 100%; margin-block-start: var(--ui-space-1); }
+.pokedex-catches-list { display: grid; gap: var(--ui-space-2); margin-block-start: var(--ui-space-2); text-align: start; }
+.pokedex-catch-row { padding: var(--ui-space-2); }
+.pokedex-catch-weight { font-weight: 800; color: var(--ui-teal); }
+.pokedex-catch-date, .pokedex-catch-weight span { font-size: var(--ui-small); }
+
+.ms-card h3 { font-size: var(--ui-heading); margin: 0 0 var(--ui-space-1); }
+.ms-card :is(.ms-sub, .ms-name small, .ms-val small, .ms-col em) { color: var(--ui-muted); font-size: var(--ui-small); }
+.ms-card .ms-sub { margin-block-end: var(--ui-space-3); }
+.ms-kpi { text-align: center; padding: var(--ui-space-3) var(--ui-space-2); }
+.ms-fish-area .ms-kpi { background-color: var(--ui-stats-inset); box-shadow: none; }
+.ms-fish-area > .ms-card { background-color: var(--glass-bg); }
+.ms-kpi b { display: block; }
+.ms-row {
+  display: grid;
+  grid-template-columns: minmax(0, 37%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding-block: var(--ui-space-2);
+}
+.ms-row + .ms-row { border-block-start: 1px solid var(--glass-line); }
+.ms-name { overflow-wrap: anywhere; }
+.ms-name small, .ms-val small { display: block; }
+.ms-row.best .ms-name, .ms-val { font-weight: 800; }
+.ms-val { text-align: end; }
+.ms-bar, .ms-col span.c { display: block; background: var(--ui-teal); }
+.ms-bar { height: 100%; border-radius: inherit; }
+.ms-cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ui-space-1); min-height: 130px; }
+.ms-col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: var(--ui-space-1); }
+.ms-col i, .ms-col em { font-style: normal; }
+.ms-col i { font-weight: 800; color: var(--ui-teal); }
+.ms-col span.c { width: 70%; border-radius: var(--glass-radius-sm) var(--glass-radius-sm) 0 0; }
+.ms-col em { width: 100%; text-align: center; border-block-start: 1px solid var(--glass-line); }
+.ms-chips, .ms-two { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.ms-chip { background: var(--glass-bg-strong); padding: var(--ui-space-1) var(--ui-space-2); border-radius: var(--glass-radius-pill); }
+.ms-chip b { margin-inline-start: var(--ui-space-1); color: var(--ui-teal); }
+.ms-two > div { flex: 1; min-width: min(100%, 110px); }
+.ms-two h4 { margin: 0 0 var(--ui-space-2); }
+.ms-pro ul { padding-inline-start: var(--ui-space-6); }
+.ms-pro .btn { background: var(--glass-bg-strong); color: var(--ui-teal); }
+.ms-empty { text-align: center; padding: var(--ui-space-6) var(--ui-space-3); color: var(--ui-muted); }
+.ms-fish-area { display: flow-root; }
