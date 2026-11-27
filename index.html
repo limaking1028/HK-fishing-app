@@ -264,96 +264,6 @@ button { touch-action: manipulation; }
   .modal-close { position: absolute; top: 10px; right: 12px; z-index: 2; font-size: 14px; font-weight: 800; line-height: 1.2; color: var(--gray-5); cursor: pointer; padding: 4px 6px; white-space: nowrap; }
   #main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(84px + var(--safe-bottom)); }  /* v179: tab bar 高度 + safe-area，捲到底唔會遮掣 */
   /* ===== Route H: 進行中行程 banner ===== */
-  .active-trip-banner {
-    background: linear-gradient(135deg, var(--orange), #ff8c5a);
-    color: white;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 8px rgba(255,107,53,0.3);
-    cursor: pointer;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-  }
-  .active-trip-banner:hover { filter: brightness(1.05); }
-  .atb-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: white; box-shadow: 0 0 0 0 rgba(255,255,255,0.7);
-    animation: atb-pulse 1.6s infinite; flex-shrink: 0;
-  }
-  @keyframes atb-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(255,255,255,0.7); }
-    70%  { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
-    100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
-  }
-  .atb-info { flex: 1; min-width: 0; }
-  .atb-title { font-size: 13px; font-weight: 700; line-height: 1.2; }
-  .atb-timer { font-size: 18px; font-weight: 700; font-family: 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.5px; line-height: 1.1; }
-  .atb-meta { font-size: 11px; opacity: 0.9; line-height: 1.2; }
-  .atb-tide { font-size: 11px; opacity: 0.95; line-height: 1.3; margin-top: 2px; background: rgba(255,255,255,0.15); padding: 3px 6px; border-radius: 4px; display: inline-block; }
-  .atb-btn {
-    background: white; color: var(--orange); border: none; border-radius: 8px;
-    padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    flex-shrink: 0;
-  }
-  .atb-btn:active { transform: scale(0.95); }
-  .atb-end {
-    background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4);
-    border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 600;
-    cursor: pointer; flex-shrink: 0;
-  }
-  .trip-tag {
-    display: inline-block; background: var(--gray-2); color: var(--gray-6);
-    padding: 4px 10px; border-radius: 12px; font-size: 12px;
-  }
-  /* ===== 行程列表/詳情 ===== */
-  .trip-card {
-    background: white; border-radius: var(--radius); padding: 14px;
-    box-shadow: var(--shadow); margin-bottom: 10px; cursor: pointer;
-    border-left: 4px solid var(--orange);
-    transition: transform 0.1s;
-  }
-  .trip-card:active { transform: scale(0.98); }
-  .trip-card.ended { border-left-color: var(--gray-3); opacity: 0.85; }
-  .trip-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-  .trip-card-title { font-size: 15px; font-weight: 700; color: var(--dark); }
-  .trip-card-time { font-size: 11px; color: var(--gray-4); }
-  .trip-empty {
-    text-align: center; padding: 60px 20px; color: var(--gray-4);
-  }
-  .trip-empty-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
-  .trip-empty-text { font-size: 15px; margin-bottom: 24px; }
-  .start-trip-btn {
-    background: var(--orange); color: white; border: none;
-    border-radius: 12px; padding: 16px 32px; font-size: 16px;
-    font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(255,107,53,0.3);
-    display: inline-flex; align-items: center; gap: 8px;
-  }
-  .start-trip-btn:active { transform: scale(0.97); }
-  .trip-detail-header { background: white; padding: 18px 16px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 12px; }
-  .trip-detail-title { font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
-  .trip-detail-meta { font-size: 12px; color: var(--gray-5); margin-bottom: 12px; }
-  .trip-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .trip-stat-box {
-    background: var(--gray-1); border-radius: 10px; padding: 10px 6px; text-align: center;
-  }
-  .trip-stat-num { font-size: 22px; font-weight: 700; color: var(--teal-dark); line-height: 1.1; }
-  .trip-stat-label { font-size: 11px; color: var(--gray-5); margin-top: 4px; }
-  .trip-catch-mini {
-    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-    background: white; border-radius: 10px; margin-bottom: 6px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
-  .trip-catch-mini-icon { width: 56px; aspect-ratio: 16/9; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--teal-light); }
-  .trip-catch-mini-icon img, .trip-catch-mini-icon svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .trip-catch-mini-info { flex: 1; min-width: 0; }
-  .trip-catch-mini-species { font-size: 14px; font-weight: 600; color: var(--dark); }
-  .trip-catch-mini-meta { font-size: 11px; color: var(--gray-5); }
-  .trip-catch-mini-weight { font-size: 14px; font-weight: 700; color: var(--orange); }
-  .trip-actions { display: flex; gap: 8px; margin-top: 14px; }
-  .trip-actions .btn { flex: 1; }
   .view { display: none; padding: 16px 14px 20px; }
   .view.active { display: block; }
   .view.fade-in { animation: fadeIn 0.25s ease; }
@@ -855,7 +765,7 @@ button { touch-action: manipulation; }
 
   /* --- 卡片／區塊 --- */
   .view { padding: 16px 14px 24px; }
-  .card, .trip-card { border: 1px solid rgba(10,88,102,.07); box-shadow: var(--shadow); }
+  .card { border: 1px solid rgba(10,88,102,.07); box-shadow: var(--shadow); }
   .section-title { font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
 
   /* --- 我的最重紀錄 --- */
@@ -879,11 +789,6 @@ button { touch-action: manipulation; }
   .species-chip.selected { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(14,132,149,.25); }
 
   /* --- 行程 --- */
-  .trip-card { border-radius: var(--radius); padding: 14px 16px; }
-  .trip-card-title { font-size: 16px; font-weight: 800; }
-  .trip-card-time { font-size: 12px; color: var(--gray-5); }
-  .start-trip-btn { box-shadow: 0 8px 20px rgba(232,86,31,.32); border-radius: 14px; }
-  .active-trip-banner { border-radius: 0 0 18px 18px; box-shadow: 0 8px 22px rgba(232,86,31,.28); }
 
   /* --- 彈窗／提示 --- */
   .modal-overlay { background: rgba(7,24,34,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
@@ -1007,31 +912,6 @@ button { touch-action: manipulation; }
   }
 
   #lb-rules-modal .modal-sheet { max-height: 85vh; overflow-y: auto; }
-
-  .trip-start-card { text-align: center; padding: 0 0 16px; overflow: hidden; background: var(--gray-1); }
-  .trip-start-photo {
-    display: block;
-    width: 100%;
-    height: clamp(220px, 64vw, 310px);
-    object-fit: cover;
-    object-position: center bottom;
-  }
-  .trip-start-hero { position: relative; }
-  .trip-start-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 76%, var(--gray-1));
-    pointer-events: none;
-  }
-  .trip-start-content {
-    position: relative;
-    margin: -32px 12px 0;
-    padding: 12px;
-    border-radius: var(--radius);
-    background: rgba(255,255,255,.92);
-  }
-  .trip-start-heading { font-size: 22px; color: var(--gray-6); margin-bottom: 12px; font-weight: 700; }
 
   .stats-row, .ms-fish-area { position: relative; isolation: isolate; }
   .stats-fish {
@@ -3243,7 +3123,7 @@ function renderActiveTripBanner() {
   }
   el.style.display = 'block';
   el.innerHTML =
-    '<div class="active-trip-banner" onclick="goToView(\'trips\');">'
+    '<div class="active-trip-banner ui-glass-card ui-glass-dark" onclick="goToView(\'trips\');">'
       + '<span class="atb-dot"></span>'
       + '<div class="atb-info">'
         + '<div class="atb-title">行程進行中' + (t.spot ? '<span class="atb-spot"> · ' + escapeHtml(t.spot) + '</span>' : '') + '</div>'
@@ -3251,10 +3131,10 @@ function renderActiveTripBanner() {
         + '<div class="atb-meta">' + summary.count + ' 條魚 · ' + fmtWeight(summary.totalWeight) + (tallyTotal(t.id) ? ' · <span class="tally-chip">計數 ' + tallyTotal(t.id) + ' 條</span>' : '') + '</div>'
         + tideChip
       + '</div>'
-      + '<button class="atb-btn" onclick="event.stopPropagation();addCatchInTrip();">加魚</button>'
+      + '<div class="atb-actions"><button class="atb-btn" onclick="event.stopPropagation();addCatchInTrip();">加魚</button>'
       + '<button class="atb-btn" aria-label="快速計數" onclick="event.stopPropagation();openTallySheet();">計數</button>'
-      + '<button class="atb-btn" style="font-size:14px;padding:6px 10px;" onclick="event.stopPropagation();editActiveTrip();">編輯</button>'
-      + '<button class="atb-end" onclick="event.stopPropagation();endTrip(false);">結束</button>'
+      + '<button class="atb-btn" onclick="event.stopPropagation();editActiveTrip();">編輯</button>'
+      + '<button class="atb-end" onclick="event.stopPropagation();endTrip(false);">結束</button></div>'
     + '</div>';
 }
 
@@ -3818,8 +3698,8 @@ function renderTripsView() {
     const tags = [];
     if (active.method) tags.push('' + escapeHtml(active.method));
     if (active.bait) tags.push('' + escapeHtml(active.bait));
-    html += '<div class="card" style="background:var(--orange-light);border:1px solid var(--orange);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--gray-6);line-height:1.5;">'
-      + '<b style="color:var(--orange);">行程進行中</b> · 計時和操作按鈕在頂部橫幅' + (tags.length ? '<br>' + tags.join(' · ') : '')
+    html += '<div class="trip-section ui-glass-card">'
+      + '<b>行程進行中</b> · 計時和操作按鈕在頂部橫幅' + (tags.length ? '<br>' + tags.join(' · ') : '')
     + '</div>';
   } else if (!state.tripsHistoryOnly && state.tripPicking) {
     // 進入 picker（開始新行程 或 編輯進行中行程）
@@ -3832,10 +3712,10 @@ function renderTripsView() {
     const spotHtml = detectedSpot
       ? '<div class="gps-detected-spot">已識別：<b>' + escapeHtml(detectedSpot) + '</b></div>'
       : (state.tripPickingLat ? '<div class="gps-detected-spot warn">座標已記錄但未識別到釣點</div>' : '');
-    html += '<div class="card" style="padding:20px 16px;">'
-      + '<div style="text-align:center;">'
-      + '<div style="font-size:15px;color:var(--gray-6);font-weight:600;margin-bottom:4px;">' + titleText + '</div>'
-      + '<div style="font-size:12px;color:var(--gray-4);margin-bottom:14px;">' + subtitleText + '</div></div>'
+    html += '<div class="trip-picker trip-section ui-glass-card">'
+      + '<div class="trip-picker-heading">'
+      + '<h2>' + titleText + '</h2>'
+      + '<div class="trip-help">' + subtitleText + '</div></div>'
       // GPS 自動定位（取代下拉選擇器）
       + '<div class="gps-section"><button type="button" id="trip-gps-btn" class="gps-btn" onclick="tripGetGPS()">' + (state.tripPickingLat ? '重新定位' : '啟用 GPS 自動識別') + '</button>'
       + '<div class="gps-status" id="trip-gps-status">' + (state.tripPickingLat ? '已記錄（精度 ±' + (state.tripPickingAccuracy || '?') + 'm）' + spotHtml : '未取得位置') + '</div></div>'
@@ -3843,24 +3723,24 @@ function renderTripsView() {
       // 自訂備註（GPS 識別失敗或需要更精確位置時使用）
       + '<input type="text" class="form-input" id="trip-spot-custom" placeholder="具體位置備註（可選，例如：西防波堤第 3 支竿位）..." value="'+(state.tripPickingCustom||'')+'" oninput="state.tripPickingCustom=this.value" style="margin-top:8px;">'
       // Route I: 潮汐預覽（GPS 識別成功才顯示）
-      + '<div id="trip-tide-preview" style="margin-top:8px;font-size:12px;color:var(--gray-5);"></div>'
+      + '<div id="trip-tide-preview" class="trip-help"></div>'
       // 釣法
-      + '<div class="form-group" style="margin-top:12px;"><label class="form-label">釣法</label><select class="form-select" id="trip-method-select" onchange="onTripMethodChange(this.value)"><option value="">不指定</option>'
+      + '<div class="form-group" style="margin-top:12px;"><label for="trip-method-select" class="form-label">釣法</label><select class="form-select" id="trip-method-select" onchange="onTripMethodChange(this.value)"><option value="">不指定</option>'
       + FISHING_METHODS.map(m => '<option value="'+m+'"'+(state.tripPickingMethod===m?' selected':'')+'>'+m+'</option>').join('')
       + '</select></div>'
       // 釣餌
-      + '<div class="form-group" style="margin-top:12px;"><label class="form-label">釣餌</label><select class="form-select" id="trip-bait-select" onchange="onTripBaitChange(this.value)"><option value="">不指定</option>'
+      + '<div class="form-group" style="margin-top:12px;"><label for="trip-bait-select" class="form-label">釣餌</label><select class="form-select" id="trip-bait-select" onchange="onTripBaitChange(this.value)"><option value="">不指定</option>'
       + BAIT_TYPES.map(b => '<option value="'+b+'"'+(state.tripPickingBait===b?' selected':'')+'>'+b+'</option>').join('')
       + '</select></div>'
-      + '<div style="display:flex;gap:8px;margin-top:16px;">'
-        + '<button class="btn" style="flex:1;background:var(--gray-2);color:var(--gray-6);" onclick="cancelTripPick();">取消</button>'
-        + '<button class="btn btn-primary" style="flex:2;" onclick="confirmStartTrip();" ' + (!detectedSpot ? 'disabled style="opacity:0.5;flex:2;"' : 'style="flex:2;"') + '>' + (isEditing ? '儲存變更' : '▶ 開始行程') + '</button>'
+      + '<div class="trip-actions trip-picker-actions">'
+        + '<button class="btn btn-outline" onclick="cancelTripPick();">取消</button>'
+        + '<button class="btn btn-primary" onclick="confirmStartTrip();" ' + (!detectedSpot ? 'disabled' : '') + '>' + (isEditing ? '儲存變更' : '▶ 開始行程') + '</button>'
       + '</div></div>';
   } else if (!state.tripsHistoryOnly) {
-    html += '<div class="card trip-start-card">'
+    html += '<div class="trip-start-card ui-glass-card">'
       + '<div class="trip-start-hero"><img class="trip-start-photo" src="./assets/lau-fau-shan.webp" width="960" height="640" alt=""></div>'
-      + '<div class="trip-start-content"><div class="trip-start-heading">準備好去釣魚？</div>'
-      + '<button class="start-trip-btn" onclick="startTrip();">▶ 開始行程</button></div>'
+      + '<div class="trip-start-content ui-glass-card"><div class="trip-start-heading">準備好去釣魚？</div>'
+      + '<button class="start-trip-btn btn btn-primary" onclick="startTrip();">▶ 開始行程</button></div>'
       + '</div>';
   }
   // 歷史行程
@@ -3870,7 +3750,7 @@ function renderTripsView() {
       html += renderTripCard(t);
     });
   } else if (!active || state.tripsHistoryOnly) {
-    html += '<div style="text-align:center;color:var(--gray-4);font-size:13px;padding:20px 0;">還沒有歷史行程</div>';
+    html += '<div class="trip-empty ui-glass-card">還沒有歷史行程</div>';
   }
   view.innerHTML = html;
   if (state.view === 'trips') view.classList.add('active');
@@ -3886,13 +3766,13 @@ function renderTripCard(trip) {
   const dateStr = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
   const timeStr = d.toTimeString().slice(0,5);
   const statusText = window.tripsLib.tripStatusText(trip);
-  return '<div class="trip-card ' + (trip.endedAt ? 'ended' : '') + '" onclick="openTripDetail(\'' + trip.id + '\')">'
-    + '<div class="trip-card-header">'
-      + '<div class="trip-card-title">' + (trip.spot ? escapeHtml(trip.spot) : '未命名行程') + '</div>'
-      + '<div class="trip-card-time" style="flex-shrink:0;margin-left:8px;">' + statusText + '</div>'
-    + '</div>'
-    + '<div style="font-size:11px;color:var(--gray-4);">' + dateStr + ' ' + timeStr + '</div>'
-  + '</div>';
+  return '<button type="button" class="trip-card ui-glass-card ' + (trip.endedAt ? 'ended' : '') + '" onclick="openTripDetail(\'' + trip.id + '\')">'
+    + '<span class="trip-card-header">'
+      + '<span class="trip-card-title">' + (trip.spot ? escapeHtml(trip.spot) : '未命名行程') + '</span>'
+      + '<span class="trip-card-time">' + statusText + '</span>'
+    + '</span>'
+    + '<span class="trip-card-time">' + dateStr + ' ' + timeStr + '</span>'
+  + '</button>';
 }
 
 function openTripDetail(id) {
@@ -3916,10 +3796,10 @@ function renderTripDetailView(id) {
   const summary = window.tripsLib.summarizeTripCatches(trip, state.catches);
   const isActive = !trip.endedAt;
   const justEnded = !isActive && state.justEndedTripId === id;
-  let html = '<button class="btn btn-outline" style="margin-bottom:12px;" onclick="closeTripDetail();">← 返回行程列表</button>';
-  if (justEnded) html += '<div style="text-align:center;padding:4px 0 10px;"><div style="font-size:18px;font-weight:700;">行程已結束</div></div>';
-  html += '<div class="trip-detail-header">'
-    + '<div class="trip-detail-title">' + (trip.spot ? escapeHtml(trip.spot) : '未命名行程') + (isActive ? ' <span style="font-size:12px;color:var(--orange);">（進行中）</span>' : '') + '</div>'
+  let html = '<button class="ui-view-back" onclick="closeTripDetail();">← 返回行程列表</button>';
+  if (justEnded) html += '<h2 class="trip-ended-title">行程已結束</h2>';
+  html += '<div class="trip-detail-header ui-glass-card">'
+    + '<div class="trip-detail-title">' + (trip.spot ? escapeHtml(trip.spot) : '未命名行程') + (isActive ? ' <span class="trip-help">（進行中）</span>' : '') + '</div>'
     + '<div class="trip-detail-meta">' + dateStr + ' ' + timeStr + (trip.endedAt ? ' · 結束 ' + new Date(trip.endedAt).toTimeString().slice(0,5) : '') + '</div>';
   // 行程條件 tags — GPS 自動檢測釣點
   const tags = [];
@@ -3929,22 +3809,22 @@ function renderTripDetailView(id) {
     const acc = trip.accuracy ? '（±' + trip.accuracy + 'm）' : '';
     tags.push('<span class="trip-tag" title="GPS 自動定位' + acc + '">' + trip.latitude.toFixed(3) + ', ' + trip.longitude.toFixed(3) + acc + '</span>');
   } else {
-    tags.push('<span class="trip-tag" style="background:var(--orange-light);color:var(--orange);">未啟用 GPS</span>');
+    tags.push('<span class="trip-tag">未啟用 GPS</span>');
   }
-  if (tags.length) html += '<div style="margin-top:10px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px;">' + tags.join('') + '</div>';
+  if (tags.length) html += '<div class="trip-tags">' + tags.join('') + '</div>';
   html += '<div class="trip-stats-grid">'
-      + '<div class="trip-stat-box"><div class="trip-stat-num">' + window.tripsLib.formatDuration(durationSec) + '</div><div class="trip-stat-label">總時長</div></div>'
-      + '<div class="trip-stat-box"><div class="trip-stat-num">' + (summary.count + tallyTotal(trip.id)) + '</div><div class="trip-stat-label">總魚獲</div></div>'
-      + '<div class="trip-stat-box"><div class="trip-stat-num">' + weightDisplay({weight: summary.totalWeight}).value + '</div><div class="trip-stat-label">總重量（' + weightDisplay({weight: 0}).unit + '）</div></div>'
+      + '<div class="trip-stat-box ui-glass-card"><div class="trip-stat-num">' + window.tripsLib.formatDuration(durationSec) + '</div><div class="trip-stat-label">總時長</div></div>'
+      + '<div class="trip-stat-box ui-glass-card"><div class="trip-stat-num">' + (summary.count + tallyTotal(trip.id)) + '</div><div class="trip-stat-label">總魚獲</div></div>'
+      + '<div class="trip-stat-box ui-glass-card"><div class="trip-stat-num">' + weightDisplay({weight: summary.totalWeight}).value + '</div><div class="trip-stat-label">總重量（' + weightDisplay({weight: 0}).unit + '）</div></div>'
     + '</div>'
-    + (summary.speciesCount ? '<div style="font-size:12px;color:var(--gray-5);margin-top:10px;text-align:center;">共 ' + summary.speciesCount + ' 個魚種</div>' : '')
+    + (summary.speciesCount ? '<div class="trip-help trip-count-caption">共 ' + summary.speciesCount + ' 個魚種</div>' : '')
   + '</div>';
   if (isActive) {
     html += '<div class="trip-actions">'
-      + '<button class="btn" style="background:var(--gray-2);color:var(--gray-6);" onclick="retripActiveGPS();">重新定位</button>'
-      + '<button class="btn" style="background:var(--gray-2);color:var(--gray-6);" onclick="closeTripDetail();editActiveTrip();">編輯行程</button>'
+      + '<button class="btn btn-outline" onclick="retripActiveGPS();">重新定位</button>'
+      + '<button class="btn btn-outline" onclick="closeTripDetail();editActiveTrip();">編輯行程</button>'
       + '<button class="btn btn-primary" onclick="addCatchInTrip();">加魚獲</button>'
-      + '<button class="btn btn-outline" style="color:var(--orange);border-color:var(--orange);" onclick="endTrip(false);">結束行程</button>'
+      + '<button class="btn btn-outline trip-end-action" onclick="endTrip(false);">結束行程</button>'
     + '</div>';
   }
   // v124：快速計數
@@ -3952,7 +3832,7 @@ function renderTripDetailView(id) {
     const tl = tallyGet(trip.id), names = Object.keys(tl);
     const hp = (trip.haulPhotos || []).map(tallySafePhoto).filter(Boolean);
     if (!(justEnded && !names.length && !hp.length)) html += '<div class="section-title" style="margin-top:16px;">快速計數</div>'
-      + (names.length ? names.map(n => '<div class="tally-list-row"><span>' + escapeHtml(n) + '</span><b>' + tl[n] + ' 條</b></div>' + (tallySpPhotos(trip.id, n).length ? '<div class="tally-ph-row" style="margin:6px 0 4px;">' + tallySpPhotos(trip.id, n).map(u => '<img class="tally-ph" src="' + escapeHtml(u) + '" alt="' + escapeHtml(n) + '" loading="lazy">').join('') + '</div>' : '')).join('') : '<div style="font-size:13px;color:var(--gray-4);padding:6px 0;">未有計數</div>')
+      + (names.length ? names.map(n => '<div class="tally-list-row"><span>' + escapeHtml(n) + '</span><b>' + tl[n] + ' 條</b></div>' + (tallySpPhotos(trip.id, n).length ? '<div class="tally-ph-row" style="margin:6px 0 4px;">' + tallySpPhotos(trip.id, n).map(u => '<img class="tally-ph" src="' + escapeHtml(u) + '" alt="' + escapeHtml(n) + '" loading="lazy">').join('') + '</div>' : '')).join('') : '<div class="trip-help">未有計數</div>')
       + (hp.length ? '<div class="tally-ph-row" style="margin-top:8px;">' + hp.map(u => '<img class="tally-ph" src="' + escapeHtml(u) + '" alt="收成相" loading="lazy">').join('') + '</div>' : '')
       + (justEnded ? '' : '<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="openTallySheet(\'' + trip.id + '\')">' + (names.length ? '修改計數／收成相' : '快速計數') + '</button>');
   }
@@ -3964,8 +3844,8 @@ function renderTripDetailView(id) {
       // Route Real-photo: 用戶上傳照片 → 魚種真實照片 → SVG fallback
       const iconHtml = catchThumbHtml(c, { klass: 'catch-thumb-mini' });
       const tcWd = weightDisplay(c);
-      html += '<div class="trip-catch-mini">'
-        + '<div class="trip-catch-mini-icon">' + iconHtml + '</div>'
+      html += '<div class="trip-catch-mini ui-glass-card">'
+        + '<div class="trip-catch-mini-icon trip-catch-thumb">' + iconHtml + '</div>'
         + '<div class="trip-catch-mini-info">'
           + '<div class="trip-catch-mini-species">' + escapeHtml(c.species) + '</div>'
           + '<div class="trip-catch-mini-meta">' + (c.time || c.date) + (c.spot ? ' · ' + escapeHtml(c.spot) : '') + '</div>'
@@ -3974,9 +3854,9 @@ function renderTripDetailView(id) {
       + '</div>';
     });
   } else if (!(justEnded && tallyTotal(trip.id))) {
-    html += '<div style="text-align:center;color:var(--gray-4);font-size:13px;padding:24px 0;">這次行程還沒有魚獲</div>';
+    html += '<div class="trip-empty ui-glass-card">這次行程還沒有魚獲</div>';
   }
-  if (justEnded) html += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">'
+  if (justEnded) html += '<div class="trip-actions trip-ended-actions">'
     + '<button class="btn btn-outline" onclick="switchView(\'my\');">查看我的魚獲</button>'
     + '<button class="btn btn-primary" onclick="closeTripDetail();startTrip();">▶ 開始新行程</button></div>';
   view.innerHTML = html;

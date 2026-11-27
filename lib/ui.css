@@ -1129,3 +1129,97 @@ html.ui-no-blur .modal-overlay {
 #record-trip-dialog-title { margin-block-end: var(--ui-space-4); font-size: var(--ui-body); font-weight: 800; text-align: center; }
 #photo-zoom :is(img, .pz-close) { border-radius: var(--glass-radius-sm); }
 #photo-zoom .pz-close { min-width: var(--ui-target); min-height: var(--ui-target); }
+
+/* Trip overview, picker, history and active trip */
+#main:has(> #view-trips.active) { background: var(--ui-ocean); }
+#view-trips { font-size: var(--ui-body); color: var(--ui-text); }
+.trip-start-card { padding: 0 0 var(--ui-space-3); overflow: hidden; text-align: center; }
+.trip-start-photo {
+  display: block;
+  width: 100%;
+  height: clamp(200px, 58vw, 282px);
+  object-fit: cover;
+  object-position: center bottom;
+}
+.trip-start-content {
+  position: relative;
+  margin: calc(-2 * var(--ui-space-4)) var(--ui-space-3) 0;
+  padding: var(--ui-space-3);
+}
+.trip-start-heading, .trip-picker-heading h2, .trip-detail-title, .trip-ended-title {
+  font-size: var(--ui-heading);
+  font-weight: 800;
+  margin: 0 0 var(--ui-space-2);
+  overflow-wrap: anywhere;
+}
+.start-trip-btn { width: auto; min-height: var(--ui-target); padding-inline: var(--ui-space-6); }
+.trip-section, .trip-detail-header, .trip-card, .trip-catch-mini { margin-block-end: var(--ui-space-3); }
+.trip-picker .gps-section { background: var(--glass-bg); border-radius: var(--glass-radius-md); }
+.trip-picker .gps-btn { min-height: var(--ui-target); font-size: var(--ui-body); line-height: 1.3; }
+.trip-picker .form-label { font-size: var(--ui-body); color: var(--ui-text); }
+.trip-picker .form-select { padding-inline: var(--ui-space-2); }
+.trip-help, .trip-meta, .trip-detail-meta, .trip-card-time, .trip-stat-label, .trip-catch-mini-meta,
+.trip-picker :is(.gps-status, .gps-detected-spot, .tide-preview) {
+  font-size: var(--ui-small);
+  color: var(--ui-muted);
+}
+.trip-empty { text-align: center; margin-block-start: var(--ui-space-3); }
+.trip-ended-title { color: var(--ui-teal); }
+.trip-card { width: 100%; min-height: var(--ui-target); text-align: start; font: inherit; cursor: pointer; }
+.trip-card-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ui-space-1) var(--ui-space-2); }
+.trip-card-title, .trip-catch-mini-species, .trip-catch-mini-weight { font-weight: 800; overflow-wrap: anywhere; }
+.trip-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-block-start: var(--ui-space-3); }
+.trip-actions .btn { width: auto; flex: 1 1 40%; min-height: var(--ui-target); }
+.trip-picker-actions .btn-primary { flex-grow: 2; }
+.trip-picker-actions .btn:disabled { opacity: .55; }
+.trip-ended-actions { flex-direction: column; }
+.trip-ended-actions .btn { flex-basis: auto; }
+.trip-end-action { color: var(--ui-orange); border-color: var(--ui-orange); }
+.trip-tags { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); margin-block: var(--ui-space-2); }
+.trip-tag {
+  color: var(--ui-muted);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-pill);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  font-size: var(--ui-small);
+}
+.trip-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-1); }
+.trip-stat-box { text-align: center; padding: var(--ui-space-2) var(--ui-space-1); box-shadow: none; }
+.trip-stat-num { color: var(--ui-teal); font-size: var(--ui-number); font-weight: 850; line-height: 1.2; overflow-wrap: anywhere; }
+.trip-count-caption { text-align: center; margin-block-start: var(--ui-space-2); }
+.trip-catch-mini { display: flex; align-items: center; gap: var(--ui-space-2); padding: var(--ui-space-2); }
+.trip-catch-thumb { width: 64px; }
+.trip-catch-mini-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.trip-catch-mini-weight { color: var(--ui-teal); }
+.active-trip-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: 0 0 var(--glass-radius-md) var(--glass-radius-md);
+  cursor: pointer;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+}
+.atb-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-gold); }
+.atb-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.atb-title { font-size: var(--ui-body); font-weight: 750; }
+.atb-timer { font-size: var(--ui-heading); font-weight: 850; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.atb-meta, .atb-tide, .active-trip-banner .tally-chip { font-size: var(--ui-small); }
+.atb-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--ui-space-1); }
+.atb-actions button {
+  min-width: var(--ui-target);
+  min-height: var(--ui-target);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  background: var(--glass-bg-strong);
+  color: var(--ui-teal);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-sm);
+  font: inherit;
+  font-size: var(--ui-small);
+  font-weight: 750;
+  cursor: pointer;
+}
+.atb-actions .atb-end { color: var(--ui-orange); }
