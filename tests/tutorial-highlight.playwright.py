@@ -153,7 +153,7 @@ def clean(pg):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(**({'executable_path':os.environ['CHROMIUM']} if os.environ.get('CHROMIUM') else {}))
-    for width, height, touch in [(375, 667, False), (390, 844, True)]:
+    for width, height, touch in [(375, 667, False), (360, 740, True), (390, 844, True)]:
         ctx = browser.new_context(viewport={'width':width,'height':height}, is_mobile=touch, has_touch=touch, service_workers='block')
         action = 'tap' if touch else 'click'
         pg = ctx.new_page()

@@ -1,4 +1,4 @@
-# 揀完魚種自動捲去「重量」欄（普通記錄 + 行程「記錄下一條」）；390x844，Supabase 全部 block
+# 揀完魚種自動捲去「重量／長度」摘要（普通記錄 + 行程「記錄下一條」）；390x844，Supabase 全部 block
 # SHOT_DIR=目錄 SHOT_TAG=前綴 會出截圖；BEFORE=1 只截圖唔 check（用嚟影修改前）
 import http.server, threading, functools, os, sys
 from playwright.sync_api import sync_playwright
@@ -13,7 +13,7 @@ def check(c, n):
     if not c: fails.append(n)
 def shot(pg, n):
     if shots: os.makedirs(shots, exist_ok=True); pg.screenshot(path=f'{shots}/{tag}-{n}-390x844.png')
-WIN = "(()=>{const r=document.getElementById('catch-weight').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"
+WIN = "(()=>{const r=document.querySelector('.catch-weight-later > summary').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"
 def run(p, flow, species):
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block', is_mobile=True, has_touch=True)
     pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -43,7 +43,7 @@ def run(p, flow, species):
             check(abs(y1 - min(y0, max(0, ymax))) <= 1, name + f': 揀「其他」唔會捲去重量（scrollY {y0}→{y1}，最大 {ymax}）')
             check(pg.locator('#custom-species').is_visible(), name + ': #custom-species 有顯示')
         else:
-            check(pg.evaluate(WIN), name + ': 揀完魚種 #catch-weight 喺畫面內')
+            check(pg.evaluate(WIN) and pg.locator("#catch-weight").is_hidden(), name + ': 揀完魚種可見重量摘要')
         notes = pg.evaluate("(document.getElementById('catch-notes')||{}).value")
         check(notes == '測試備註', name + ': 已填嘅備註保留')
         check(pg.evaluate("(document.getElementById('catch-method')||{}).value||null") == method, name + ': 釣法保留 (' + str(method) + ')')
