@@ -66,7 +66,7 @@
   --glass-strong-scene: linear-gradient(180deg, rgb(7 32 52 / .62), rgb(3 33 51 / .69) 30%, rgb(4 38 52 / .69) 58%, rgb(3 24 40 / .79));
   --glass-strong-glaze: linear-gradient(155deg, rgb(233 254 255 / .10), transparent 43%, rgb(96 199 227 / .07));
   --glass-strong-active: linear-gradient(150deg, #115b6f, #053247);
-  --glass-strong-hero-glaze: radial-gradient(ellipse at 12% 0%, rgb(67 214 228 / .41), transparent 72%), linear-gradient(130deg, rgb(13 112 126 / .64), rgb(0 41 60 / .75));
+  --glass-strong-hero-glaze: radial-gradient(ellipse at 12% 0%, rgb(57 189 203 / .29), transparent 72%), linear-gradient(130deg, rgb(13 112 126 / .64), rgb(0 41 60 / .75));
   --glass-strong-metric: var(--ui-stats-glass);
   --glass-strong-kpi: var(--ui-stats-inset);
 }
@@ -1671,14 +1671,16 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))) #bottom-nav :is
   color: var(--glass-strong-text);
 }
 
+html.ui-glass-strong :is(#view-home, #view-my).active { padding-block-start: var(--ui-space-6); }
+
 html.ui-glass-strong #view-home .ui-home-hero {
   position: relative;
   isolation: isolate;
-  min-height: clamp(151px, 44vw, 212px);
-  align-items: flex-end;
+  min-height: 66px;
+  align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 0 var(--ui-space-4) 17px;
+  padding: 0 var(--ui-space-4);
   font-size: clamp(var(--ui-number), 7.15vw, 34px);
   background: none;
   color: var(--glass-strong-text);
@@ -1687,8 +1689,7 @@ html.ui-glass-strong #view-home .ui-home-hero {
 html.ui-glass-strong #view-home .ui-home-hero::before {
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  block-size: 66px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
   background-color: var(--glass-strong-dark-bg);
@@ -1706,14 +1707,27 @@ html.ui-glass-strong :is(#view-home, .ui-strong-stage) .ui-entry-tile {
   padding-inline: var(--ui-space-1);
   border-radius: var(--glass-radius-md);
   line-height: 1.3;
-  text-wrap: balance;
+  white-space: nowrap;
 }
+html.ui-glass-strong .ui-entry-label > span { display: block; }
+html.ui-glass-strong .ui-entry-label > .ui-entry-separator { display: none; }
 html.ui-glass-strong :is(#view-home, .ui-strong-stage) .ui-entry-tile .ui-home-icon {
   width: 26px;
   height: 26px;
 }
+html.ui-glass-strong :is(#view-home .ui-entry-tile, #view-home .ui-home-summary,
+                         #view-my .my-sub-tabs, #view-my .pokedex-progress-box) {
+  background-image: var(--glass-strong-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
+}
 html.ui-glass-strong #view-home .ui-weather-symbol[data-weather="moon"] { color: var(--glass-strong-muted); }
 html.ui-glass-strong #view-home .ui-weather-symbol[data-weather="rain"] { color: var(--glass-strong-accent); }
+html.ui-glass-strong #view-home .ui-summary-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(75px, 1fr) repeat(2, minmax(0, 1fr));
+}
+html.ui-glass-strong #view-home .ui-summary-grid:has(.ui-home-condition > [data-weather="moon"]) {
+  grid-template-columns: minmax(88px, 1.16fr) minmax(75px, 1fr) repeat(2, minmax(0, 1fr));
+}
+html.ui-glass-strong #view-home .ui-home-wind-speed { white-space: nowrap; }
 html.ui-glass-strong #view-home .ui-home-tide-chart rect[fill="#f0fafa"] { fill: var(--glass-strong-dark-bg); }
 html.ui-glass-strong #view-home .ui-home-tide-chart path[fill-opacity] { fill: var(--glass-strong-accent); }
 html.ui-glass-strong #view-home .ui-home-tide-chart path[fill="none"] { stroke: var(--glass-strong-accent); }
@@ -1726,18 +1740,21 @@ html.ui-glass-strong #view-home .ui-home-catch > span:not(.ui-home-catch-photo) 
 html.ui-glass-strong #view-my.active {
   display: flex;
   flex-direction: column;
-  padding-block-start: clamp(52px, 17vw, 88px);
 }
 html.ui-glass-strong #view-my > .stats-row { order: 1; }
 html.ui-glass-strong #view-my > :is(.filter-row, .collapsible) { order: 2; }
 html.ui-glass-strong :is(#view-my, .ui-strong-stage) .biggest-card {
   background-color: var(--glass-strong-dark-bg);
-  background-image: var(--glass-strong-hero-glaze);
+  background-image: var(--glass-strong-hero-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
   border-color: var(--glass-strong-highlight);
 }
 html.ui-glass-strong #view-my .biggest-card-body { gap: var(--ui-space-3); }
 html.ui-glass-strong #view-my .biggest-card .catch-fish-icon { width: min(47%, 175px); }
-html.ui-glass-strong #view-my .biggest-weight { font-size: clamp(32px, 9vw, 44px); line-height: 1.1; }
+html.ui-glass-strong #view-my .biggest-weight {
+  color: #ffeba9;
+  font-size: clamp(32px, 9vw, 44px);
+  line-height: 1.1;
+}
 html.ui-glass-strong #view-my .stats-row .stat-card {
   padding-block: var(--ui-space-3);
   text-align: center;

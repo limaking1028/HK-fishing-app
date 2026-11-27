@@ -6375,11 +6375,17 @@ function homeHeroHtml(interactive = true) {
 }
 
 function homeShortcutsHtml(interactive = true) {
-  return homeShortcuts.map(([label, action, icon]) =>
-    '<button type="button" class="ui-glass-card ui-entry-tile"'
-    + (interactive ? ' onclick="' + action + '"' : '')
-    + '><svg class="ui-home-icon" viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>'
-    + label + '</button>').join('');
+  return homeShortcuts.map(([label, action, icon]) => {
+    const shops = label === '漁具店・船家';
+    const title = shops
+      ? '<span class="ui-entry-label" aria-hidden="true"><span>漁具店</span><span class="ui-entry-separator">・</span><span>船家</span></span>'
+      : '<span class="ui-entry-label">' + label + '</span>';
+    return '<button type="button" class="ui-glass-card ui-entry-tile"'
+      + (shops ? ' aria-label="' + label + '"' : '')
+      + (interactive ? ' onclick="' + action + '"' : '')
+      + '><svg class="ui-home-icon" viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>'
+      + title + '</button>';
+  }).join('');
 }
 
 const homeWeatherSymbols = {
