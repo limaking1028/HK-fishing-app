@@ -1874,3 +1874,59 @@ html.ui-glass-strong #view-my .ms-pro .btn {
 html.ui-glass-strong #view-my .guest-login-prompt { padding: var(--ui-space-4); border-radius: var(--glass-radius-lg); }
 html.ui-glass-strong #view-my .guest-login-prompt > div { color: var(--glass-strong-text) !important; }
 html.ui-glass-strong #view-my .guest-login-prompt :is(.share-login-link, .app-download-link) { color: var(--glass-strong-text); }
+
+/* Leaderboard */
+html.ui-glass-strong #view-leaderboard :is(.lb-tabs, .lb-period-row, .lb-date-picker,
+                                         #leaderboard-promo .lb-promo-card, #lb-my-rank) {
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+}
+html.ui-glass-strong #leaderboard-promo .lb-promo-card {
+  background-image: var(--glass-strong-hero-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
+  border-color: var(--glass-strong-highlight);
+}
+html.ui-glass-strong #view-leaderboard .lb-date-picker button:disabled {
+  color: var(--glass-strong-muted);
+  opacity: 1;
+}
+html.ui-glass-strong #view-leaderboard :is(#lb-my-rank, .lb-item.mine) {
+  border-inline-start: 4px solid var(--glass-strong-accent);
+}
+html.ui-glass-strong #view-leaderboard .lb-list .lb-item.mine {
+  background-image: var(--glass-strong-hero-glaze);
+}
+html.ui-glass-strong #view-leaderboard .lb-list .lb-detail span[title] { color: var(--ui-medal-gold-text) !important; }
+html.ui-glass-strong #view-leaderboard .lb-list :is(.lb-rank, .lb-like-pill) {
+  background: var(--glass-strong-dark-bg);
+  border: 1px solid var(--glass-strong-border);
+}
+html.ui-glass-strong #view-leaderboard .lb-list .lb-like.on .lb-like-pill {
+  background: var(--glass-strong-active);
+  border-color: currentColor;
+}
+html.ui-glass-strong #view-leaderboard .lb-podium .lb-item {
+  --ui-text: var(--glass-strong-field-text);
+  --ui-muted: #244758;
+  --ui-teal: var(--ui-deep);
+  --glass-line: #547987;
+  background-image: var(--glass-strong-glaze), var(--medal);
+  border-color: var(--glass-strong-highlight);
+  color: var(--ui-text);
+  text-shadow: none;
+}
+html.ui-glass-strong #view-leaderboard .lb-podium [data-rank="1"] { --medal: var(--ui-medal-gold); }
+html.ui-glass-strong #view-leaderboard .lb-podium [data-rank="2"] { --medal: var(--ui-medal-silver); }
+html.ui-glass-strong #view-leaderboard .lb-podium [data-rank="3"] { --medal: var(--ui-medal-bronze); }
+html.ui-glass-strong #view-leaderboard .lb-username .founder-badge { text-shadow: none; }
+html.ui-glass-strong #lb-rules-modal .lb-rules {
+  background: var(--glass-strong-dark-bg);
+  border: 1px solid var(--glass-strong-border);
+}
+html.ui-glass-strong #rep-picker > div {
+  background: var(--glass-strong-glaze) var(--glass-strong-sheet) !important;
+  color: var(--glass-strong-text);
+  box-shadow: var(--glass-strong-shadow);
+  border: 1px solid var(--glass-strong-border);
+}
+html.ui-glass-strong #rep-picker > div > div[style*="color:#888"] { color: var(--glass-strong-muted) !important; }
+html.ui-glass-strong #rep-picker .login-link { min-height: var(--ui-target); color: var(--glass-strong-accent); }
