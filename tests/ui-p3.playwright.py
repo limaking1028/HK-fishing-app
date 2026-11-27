@@ -185,6 +185,19 @@ def test_trips_and_record(page):
         record.locator('#catch-upload').evaluate("el => el.scrollIntoView({block:'center'})")
     screenshot(page, 'record-photos')
 
+    page.evaluate("""() => {
+      state.activeTrip = {id:'record-gps-fixture', startedAt:new Date().toISOString(), spot:'示範行程'};
+      renderRecordView();
+      renderActiveTripBanner();
+    }""")
+    gps = record.locator('#gps-btn')
+    expect(gps).to_have_class('gps-btn gps-btn-secondary')
+    expect(gps).to_have_text('啟用 GPS 定位（選填）')
+    expect(gps).to_have_css('font-size', '15px')
+    assert page.evaluate('state.activeTrip.latitude == null && geoCalls === 0')
+    audit_view(page, record, 'record with active trip', primary='#gps-btn, .form-label, .gps-auto-title')
+    page.evaluate('state.activeTrip = null; renderActiveTripBanner()')
+
 
 def test_map(page):
     page.evaluate("""() => {
@@ -248,6 +261,18 @@ def test_weather(page, check):
     expect(home.locator('.ui-home-condition')).to_have_text('天晴（夜間）')
     expect(home.locator('[data-weather=moon]')).to_be_visible()
     expect(home.locator('.ui-home-condition')).not_to_contain_text('☀️')
+    night_label = home.locator('.ui-home-condition > span')
+    assert night_label.evaluate("""el => {
+      const label = el.firstChild, range = document.createRange();
+      const lines = [...label.textContent].map((_, i) => {
+        range.setStart(label, i);
+        range.setEnd(label, i + 1);
+        return range.getBoundingClientRect().top;
+      });
+      const maxLines = innerWidth >= 390 ? 1 : 2;
+      return parseFloat(getComputedStyle(el).fontSize) >= 13 &&
+        new Set(lines).size <= maxLines && new Set(lines.slice(-4)).size === 1;
+    }""")
     screenshot(page, 'home-night')
     home.locator('.ui-summary-link').click()
     tab.click()

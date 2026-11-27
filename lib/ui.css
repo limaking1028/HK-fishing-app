@@ -702,6 +702,11 @@ html.ui-no-blur .modal-overlay {
   gap: var(--ui-space-1);
   font-size: var(--ui-small);
 }
+.ui-summary-grid:has(.ui-home-condition > [data-weather="moon"]) {
+  grid-template-columns: minmax(88px, 1.16fr) repeat(3, minmax(0, 1fr));
+}
+.ui-home-condition:has(> [data-weather="moon"]) { flex-direction: column; gap: 0; }
+.ui-home-condition:has(> [data-weather="moon"]) > span { white-space: nowrap; }
 .ui-weather-symbol {
   flex: none;
   width: 26px;
@@ -1066,6 +1071,7 @@ html.ui-no-blur .modal-overlay {
 #view-record .input-suffix { border-color: var(--glass-line); border-radius: var(--glass-radius-sm); }
 #view-record :is(.input-suffix .suffix, .record-help, .login-hint) { color: var(--ui-muted); font-size: var(--ui-small); }
 #view-record :is(.gps-btn, .login-link, .btn, .photo-upload) { min-height: var(--ui-target); }
+#view-record .gps-btn { font-size: var(--ui-body); }
 #view-record :is(.auto-gps-badge, .trip-inherit-badge, .gps-auto-status, .astro-tip, .astro-tide, .elig-box) {
   font-size: var(--ui-small);
 }
