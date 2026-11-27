@@ -32,7 +32,7 @@ if TILES:
     os.environ['UI_P2_MAP_TILES'] = TILES
 
 CHROME = '#header-title, #header .header-settings, #bottom-nav .nav-label'
-HOME_TEXT = CHROME + ', #view-home .ui-home-hero, #view-home .ui-glass-card, #view-home .ui-home-heading'
+HOME_TEXT = CHROME + ', #view-home .ui-quick-action, #view-home .ui-glass-card, #view-home .ui-home-heading'
 MY_TEXT = CHROME + ', #view-my :is(.ui-glass-card, .guest-login-prompt, .ui-seg, .filter-row, .founder-banner, .founder-badge, .ms-hint, .ms-empty)'
 THEME = re.compile(r'\bui-glass-strong\b')
 
@@ -154,8 +154,8 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴'):
-    home = active_view(page, 'home')
+def wait_home(page, *, reading='晴', version='v217'):
+    home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
     page.evaluate('tidesLib.ready')
@@ -185,7 +185,14 @@ def check_home_layout(page, home):
       return wind.textContent === '13.5 km/h' && windLines.length === 1 &&
         windLines[0].left >= rect(wind).left && windLines[0].right <= rect(wind).right;
     }""")
-    return top_gap(home.locator('.ui-home-hero'), '::before')
+    hero = home.locator('.ui-home-hero')
+    quick = hero.locator('.ui-quick-action')
+    settings = page.locator('#header .header-settings')
+    photo_box, quick_box, settings_box = [item.bounding_box() for item in (hero, quick, settings)]
+    assert photo_box['y'] <= settings_box['y'] < quick_box['y']
+    assert settings_box['y'] + settings_box['height'] < quick_box['y']
+    assert photo_box['y'] + photo_box['height'] >= quick_box['y'] + quick_box['height']
+    return photo_box['height']
 
 
 def top_gap(element, pseudo=None):
@@ -198,14 +205,23 @@ def top_gap(element, pseudo=None):
     return gap
 
 
+def check_home_photo(home):
+    hero = home.locator('.ui-home-hero')
+    expect(hero).to_have_css('background-image', re.compile('record-hero.webp'))
+    expect(hero).to_have_css('background-color', 'rgb(10, 61, 83)')
+    expect(hero).to_have_css('background-size', 'cover, cover')
+    expect(hero).to_have_css('backdrop-filter', 'none')
+    expect(hero.locator('.ui-quick-action')).to_have_css('backdrop-filter', 'none')
+
+
 def home_and_my(browser, origin, size):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     home = wait_home(page)
     verify_theme(page, home)
     verify_home_size(home)
-    home_gap = check_home_layout(page, home)
-    frosted_surface(home.locator('.ui-home-hero'), pseudo='::before')
+    home_photo_height = check_home_layout(page, home)
+    check_home_photo(home)
     for selector in ('#header', '#bottom-nav', '#home-summary', '.ui-entry-tile'):
         frosted_surface(page.locator(selector).first)
     check_blur_budget(page, 'home', size)
@@ -214,7 +230,7 @@ def home_and_my(browser, origin, size):
 
     page.clock.set_fixed_time(datetime.fromisoformat('2026-11-15T21:30:00+08:00'))
     page.evaluate('renderHomeView()')
-    assert check_home_layout(page, wait_home(page, reading='天晴（夜間）')) == home_gap
+    assert check_home_layout(page, wait_home(page, reading='天晴（夜間）')) == home_photo_height
     check_blur_budget(page, 'home-night', size)
     check_contrast(page, size, 'home-night', HOME_TEXT)
     screenshot(page, 'home-night')
@@ -233,7 +249,7 @@ def home_and_my(browser, origin, size):
     tabs = my.locator('.my-sub-tabs [type="button"]')
     expect(my.locator('.my-founder-slot .founder-badge')).to_be_visible()
     verify_theme(page, my)
-    assert top_gap(my.locator('.my-sub-tabs')) == home_gap
+    assert top_gap(my.locator('.my-sub-tabs')) == 24
     frosted_surface(my.locator('.my-sub-tabs'))
     frosted_surface(my.locator('.biggest-card'))
     frosted_surface(my.locator('.stat-card').first)
@@ -284,7 +300,7 @@ def check_fallback(page, size, reason, *, screenshot_variants=False):
     assert not viewport_blurs(page), viewport_blurs(page)
     for selector in ('#header', '#bottom-nav', '#home-summary', '.ui-entry-tile', '.ui-home-catch'):
         frosted_surface(page.locator(selector).first, fallback=True)
-    frosted_surface(home.locator('.ui-home-hero'), pseudo='::before', fallback=True)
+    check_home_photo(home)
     check_contrast(page, size, f'home-{reason}', HOME_TEXT)
     if screenshot_variants:
         screenshot(page, 'home-no-blur')
@@ -487,6 +503,10 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
+    version = 'v216' if baseline else 'v217'
+
+    def route_view(name):
+        return active_view(page, name, version=version)
 
     def capture(name):
         if SHOTS:
@@ -498,7 +518,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
         else:
             check_route(page, view, size, name, **options)
 
-    home = wait_home(page)
+    home = wait_home(page, version=version)
     page.wait_for_function('state.catches.some(c => c.id === "newest")')
     capture('home-day')
     page.evaluate("""() => {
@@ -508,14 +528,14 @@ def capture_routes(browser, origin, size, *, baseline=False):
     }""")
     nav = page.locator('#bottom-nav')
     nav.locator('[data-view="my"]').click()
-    my = active_view(page, 'my')
+    my = route_view('my')
     capture('my-log')
     my.get_by_role('button', name='魚種圖鑑').click()
     capture('my-pokedex')
     my.get_by_role('button', name='我的統計').click()
     capture('my-stats')
     nav.locator('[data-view="home"]').click()
-    home = wait_home(page)
+    home = wait_home(page, version=version)
 
     page.locator('.header-settings').click()
     settings = page.locator('#name-modal')
@@ -553,7 +573,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     expect(page.locator('html')).to_have_class(THEME)
 
     home.get_by_role('button', name='漁具店・船家', exact=True).click()
-    shops = active_view(page, 'shops')
+    shops = route_view('shops')
     expect(shops.get_by_role('link', name='商戶登記')).to_have_attribute('href', 'https://m.me/61595029872121')
     expect(shops.locator('ul, ol, img')).to_have_count(0)
     audit(shops, 'shops', fallback=True)
@@ -562,7 +582,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
 
     seed_leaderboard(page)
     nav.locator('[data-view="leaderboard"]').click()
-    leaderboard = active_view(page, 'leaderboard')
+    leaderboard = route_view('leaderboard')
     expect(leaderboard.locator('.lb-podium .lb-item')).to_have_count(3)
     expect(leaderboard.locator('.lb-list .lb-item')).to_have_count(3)
     expect(leaderboard.locator('#lb-my-rank')).to_contain_text('第 4 名')
@@ -580,8 +600,8 @@ def capture_routes(browser, origin, size, *, baseline=False):
         page.keyboard.press('Escape')
 
     nav.locator('[data-view="home"]').click()
-    wait_home(page).locator('.ui-summary-link').click()
-    weather = active_view(page, 'weather')
+    wait_home(page, version=version).locator('.ui-summary-link').click()
+    weather = route_view('weather')
     expect(weather.locator('.tide-explorer[data-source="hourly"]')).to_have_count(12)
     if not baseline:
         marks = weather.locator('svg .tide-event-symbol')
@@ -608,7 +628,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
 
     seed_map(page)
     nav.locator('[data-view="map"]').click()
-    view_map = active_view(page, 'map')
+    view_map = route_view('map')
     page.wait_for_function('mapMarkers.length === 1 && state.geoStatus === "denied"')
     if TILES:
         page.wait_for_function("""() => [...document.querySelectorAll('#map-canvas img.leaflet-tile-loaded')]
@@ -642,21 +662,25 @@ def capture_routes(browser, origin, size, *, baseline=False):
         audit_dialog(page, size, 'map-tide-popup', '.leaflet-popup-content-wrapper', svg=True)
         capture('map-tide-popup')
         view_map.get_by_role('button', name='睇 3 日潮汐').click()
-        weather = active_view(page, 'weather')
+        weather = route_view('weather')
         expect(weather.locator('.tide-card[data-station="QUB"]')).to_be_in_viewport()
 
     nav.locator('[data-view="record"]').click()
-    record = active_view(page, 'record')
+    record = route_view('record')
     if not baseline:
         audit_dialog(page, size, 'record-trip-dialog', '#record-trip-dialog')
     page.locator('#record-trip-dialog').get_by_role('button', name='取消').click()
     expect(record.locator('#species-selector .sp-card').first).to_be_visible()
     if not baseline:
+        date_control = record.locator('.catch-datetime summary')
+        date_control.click()
         verify_fields(record)
+        date_control.click()
+        page.evaluate('window.scrollTo(0, 0)')
         verify_tutorial_record(record)
-        expect(record.locator('.record-hero img')).to_be_hidden()
+        expect(record.locator('.record-hero, .sp-pin-toggle')).to_have_count(0)
         expect(record.locator('#gps-btn')).to_have_css('font-size', '15px')
-        verify_controls(record, '.sp-card, .sp-pin-toggle, #gps-btn, #catch-upload, #proof-upload, #catch-gallery-button, .btn')
+        verify_controls(record, '.sp-card, .catch-datetime summary, #gps-btn, #catch-upload, #proof-upload, #catch-gallery-button, .btn')
     audit(record, 'record', repeats='.sp-card', fallback=True)
     capture('record')
     focus_section(record.locator('.record-section').first)
@@ -665,17 +689,14 @@ def capture_routes(browser, origin, size, *, baseline=False):
     capture('record-photos-submit')
 
     nav.locator('[data-view="home"]').click()
-    wait_home(page).locator('.ui-home-hero').click()
-    trips = active_view(page, 'trips')
-    expect(trips.locator('.start-trip-btn')).to_be_visible()
-    expect(trips.locator('.start-trip-btn')).to_have_count(1)
-    audit(trips, 'trips-start', repeats='.trip-card', fallback=True)
-    capture('trips-start')
+    home = wait_home(page, version=version)
+    home.locator('.ui-home-hero' if baseline else '.ui-quick-action').click()
+    trips = route_view('trips')
     if not baseline:
-        verify_controls(trips, 'button')
-        trips.locator('.start-trip-btn').click()
+        expect(trips.locator('#trip-gps-status')).to_contain_text('已拒絕位置權限')
         verify_fields(trips)
         verify_tutorial_trips(trips)
+        expect(trips.locator('.trip-card, .trip-empty')).to_have_count(0)
         start = trips.locator('button[onclick="confirmStartTrip();"]')
         expect(start).to_be_disabled()
         expect(start).to_have_css('border-style', 'dashed')
@@ -683,6 +704,14 @@ def capture_routes(browser, origin, size, *, baseline=False):
         audit(trips, 'trips-picker')
         capture('trips-picker')
         trips.get_by_role('button', name='取消').click()
+    expect(trips.locator('.start-trip-btn')).to_be_visible()
+    expect(trips.locator('.start-trip-btn')).to_have_count(1)
+    audit(trips, 'trips-start', fallback=True)
+    capture('trips-start')
+    if not baseline:
+        expect(trips.locator('.trip-card, .trip-empty')).to_have_count(0)
+        verify_controls(trips, 'button')
+        page.evaluate('openMyTrips()')
         focus_section(trips.locator('.trip-card').first)
         capture('trips-history')
         trips.locator('.trip-card').first.click()
@@ -696,14 +725,14 @@ def capture_routes(browser, origin, size, *, baseline=False):
         trips.get_by_role('button', name='← 返回行程列表').click()
 
     nav.locator('[data-view="home"]').click()
-    wait_home(page).get_by_role('button', name='我的行程').click()
-    trips = active_view(page, 'trips')
+    wait_home(page, version=version).get_by_role('button', name='我的行程').click()
+    trips = route_view('trips')
     expect(trips.locator('.start-trip-btn')).to_have_count(0)
     audit(trips, 'my-trips', repeats='.trip-card')
     capture('my-trips')
     if not baseline:
         trips.get_by_role('button', name='‹ 返回').click()
-        active_view(page, 'my')
+        route_view('my')
         exercise_active_banner(page, size, capture)
         score_card = exercise_dialogs(page, size, capture)
         verify_route_fallbacks(page, size)

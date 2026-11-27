@@ -3,13 +3,17 @@ import functools, http.server, pathlib, threading, subprocess
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parents[1]
 ios = (root/'ios').is_dir()
-base = subprocess.check_output(['git', 'show', ('origin/ios-capacitor' if ios else 'origin/main') + ':sw.js'], cwd=root).decode()
+base = subprocess.check_output(['git', 'show', ('b684600' if ios else 'origin/main') + ':sw.js'], cwd=root).decode()
 current = (root/'sw.js').read_text()
 if ios:
-    assert current.startswith("const CACHE = 'hk-fishing-v207';")
-    assert current.split('\n', 1)[1].startswith(base.split('\n', 1)[1]), 'Existing photo cache logic must be unchanged'
+    assert base.startswith("const CACHE = 'hk-fishing-v216';")
+    assert current == base.replace("const CACHE = 'hk-fishing-v216';", "const CACHE = 'hk-fishing-v217';", 1)
 else:
     assert current.startswith(base), 'Existing SW must be byte-for-byte unchanged'
+
+# v216 synced the photo-only web worker. Keep exercising the previous push
+# worker's routing against its last iOS revision as well as the current worker.
+legacy_push_worker = subprocess.check_output(['git', 'show', 'ad1f4bd:sw.js'], cwd=root).decode() if ios else current
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_): pass
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=str(root)))
@@ -56,15 +60,32 @@ with sync_playwright() as p:
     page.wait_for_timeout(100)
     assert page.evaluate('permissionCalls') == 1
     assert page.evaluate('nativeRegistrations') == 1
-    page.evaluate("nativeListeners.registration({value:'fixture-only-apns-token'}); nativeListeners.pushNotificationActionPerformed({notification:{data:{lbType:'quantity'}}})")
+    page.evaluate("nativeListeners.registration({value:'fixture-only-apns-token'}); nativeListeners.pushNotificationActionPerformed({notification:{data:{lbType:'quantity',latitude:123}}})")
     page.wait_for_timeout(80)
     assert page.evaluate("calls.some(c=>c.name==='push_register_device')")
-    assert page.evaluate("calls.includes('quantity')")
+    assert page.evaluate("calls.filter(call => call.view)") == [{ 'view': 'leaderboard', 'lbType': 'quantity', 'lbPeriod': 'all' }]
     page.evaluate("pushLib.change('overtaken',false)")
     page.wait_for_timeout(80)
     assert page.evaluate('fakePrefs.overtaken') is False
     print('PASS native granted startup registers without asking; APNs listener stores token; notification routes; preference persists')
-    # Evaluate SW with mocked globals: exercise actual fetch handlers and notification routing.
+    if ios:
+        active_worker = page.evaluate('''source => {
+          const handlers = {};
+          const scope = {location:{origin:'https://fixture.invalid'},addEventListener:(name,fn)=>{handlers[name]=fn}};
+          new Function('self','caches','fetch',source)(scope,{match:async()=>({ok:true})},()=>{});
+          const handled = (path, method = 'GET') => {
+            let used = false;
+            handlers.fetch({request:{url:'https://fixture.invalid'+path,method},respondWith(){ used = true; }});
+            return used;
+          };
+          return {events:Object.keys(handlers).sort(),
+            checks:[!handled('/app/index.html'),!handled('/lib/push.js'),
+              !handled('/photos/fish.webp','POST'),handled('/photos/fish.webp')]};
+        }''', current)
+        assert active_worker['events'] == ['activate', 'fetch', 'install']
+        assert all(active_worker['checks'])
+        print('PASS current iOS web worker retains photo-only fetch and registers no web push handlers')
+    # Evaluate the previous push-capable worker with mocked globals.
     outcome = page.evaluate('''async source => {
       const handlers={}, cacheTouches=[]; let shown, opened;
       const scope={location:{origin:'https://fixture.invalid'},registration:{scope:'https://fixture.invalid/app/',showNotification:async(t,o)=>{shown={t,o}}},
@@ -76,7 +97,7 @@ with sync_playwright() as p:
       let promise;handlers.push({data:{json:()=>({title:'釣港',body:'測試',data:{lbType:'quantity',latitude:123}})},waitUntil:p=>promise=p});await promise;
       handlers.notificationclick({notification:{data:{lbType:'quantity'},close(){}},waitUntil:p=>promise=p});await promise;
       return {checks,shown,opened};
-    }''', current)
+    }''', legacy_push_worker)
     assert all(outcome['checks'])
     assert outcome['shown']['o']['data'] == {'view':'leaderboard','lbType':'quantity','lbPeriod':'all'}
     assert outcome['opened'] == 'https://fixture.invalid/app/?view=leaderboard&lbType=quantity&lbPeriod=all'
@@ -131,7 +152,7 @@ with sync_playwright() as p:
           const scope={location:{origin:'https://fixture.invalid'},registration:{scope:'https://fixture.invalid/app/'},clients:{matchAll:async()=>[app],openWindow:async()=>events.push('open')},addEventListener:(n,f)=>handlers[n]=f};
           new Function('self','caches','fetch',source)(scope,{},()=>{});
           let p;handlers.notificationclick({notification:{data:{lbType:'quantity'},close(){}},waitUntil:x=>p=x});await p;return events;
-        }""", {'source':current,'failFocus':fail_focus})
+        }""", {'source':legacy_push_worker,'failFocus':fail_focus})
         assert result == (['navigate','focus','open'] if fail_focus else ['navigate','focus'])
     print('PASS SW navigate failure focuses existing window; if focus also fails opens a new window')
     browser.close()

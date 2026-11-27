@@ -1,4 +1,4 @@
-"""Offline iOS and browser rendering of the v216 login and guest share pages."""
+"""Offline iOS and browser rendering of the v217 login and guest share pages."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os

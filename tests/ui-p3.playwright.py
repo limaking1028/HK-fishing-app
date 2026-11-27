@@ -146,14 +146,17 @@ def test_trips_and_record(page):
     trips.get_by_role('button', name='← 返回行程列表').click()
     trips.get_by_role('button', name='‹ 返回').click()
     active_view(page, 'my')
-    page.locator('#bottom-nav [data-view=home]').click()
-    page.locator('.ui-home-hero').click()
+    page.evaluate('goToTripsHome()')
     expect(trips.locator('.start-trip-btn')).to_have_count(1)
-    expect(trips.locator('#trip-gps-btn')).to_have_count(0)
+    expect(trips.locator('#trip-gps-btn, .trip-card, .trip-empty')).to_have_count(0)
     assert page.evaluate('geoCalls === 0 && !state.activeTrip')
     screenshot(page, 'trip-normal')
-    audit_view(page, trips, 'trip-normal', primary='.trip-start-heading, .trip-card-title')
-    trips.locator('.start-trip-btn').click()
+    audit_view(page, trips, 'trip-normal', primary='.trip-start-heading')
+    page.locator('#bottom-nav [data-view=home]').click()
+    page.locator('.ui-quick-action').click()
+    expect(trips.locator('#trip-gps-status')).to_contain_text('已拒絕位置權限')
+    expect(trips.locator('.start-trip-btn, .trip-card, .trip-empty')).to_have_count(0)
+    assert page.evaluate('geoCalls === 1 && !state.activeTrip')
     for selector in ('#trip-gps-btn', '#trip-method-select', '#trip-bait-select', 'button[onclick="confirmStartTrip();"]'):
         expect(trips.locator(selector)).to_have_count(1)
     audit_view(page, trips, 'trip-picker', primary='.trip-picker h2, .trip-picker label')
@@ -189,7 +192,7 @@ def test_trips_and_record(page):
     expect(gps).to_have_class('gps-btn gps-btn-secondary')
     expect(gps).to_have_text('啟用 GPS 定位（選填）')
     expect(gps).to_have_css('font-size', '15px')
-    assert page.evaluate('state.activeTrip.latitude == null && geoCalls === 0')
+    assert page.evaluate('state.activeTrip.latitude == null && geoCalls === 1')
     audit_view(page, record, 'record with active trip', primary='#gps-btn, .form-label, .gps-auto-title')
     page.evaluate('state.activeTrip = null; renderActiveTripBanner()')
 
@@ -291,7 +294,7 @@ def test_weather(page, check):
 def exercise(browser, origin, size):
     page, check = make_page(browser, origin, size)
     active_view(page, 'home')
-    assert page.title() == '釣港 v216'
+    assert page.title() == '釣港 v217'
     page.emulate_media(reduced_motion='reduce')
     page.route(UPLOAD, lambda route: route.fulfill(path=ROOT / 'photos/黑鱲.webp'))
     page.evaluate("""tileFixture => {
@@ -321,7 +324,7 @@ def exercise(browser, origin, size):
 
 
 if __name__ == '__main__':
-    assert (ROOT / 'sw.js').read_text().startswith("const CACHE = 'hk-fishing-v216'")
+    assert (ROOT / 'sw.js').read_text().startswith("const CACHE = 'hk-fishing-v217'")
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=ROOT)) as server, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
