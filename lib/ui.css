@@ -49,6 +49,26 @@
   --ui-medal-gold: linear-gradient(155deg, #fff7d4, #f6c45c);
   --ui-medal-silver: linear-gradient(155deg, #fafdff, #c3dce8);
   --ui-medal-bronze: linear-gradient(155deg, #fff2e8, #e5b49b);
+
+  --glass-strong-bg: rgb(218 247 255 / .17);
+  --glass-strong-dark-bg: rgb(3 24 40 / .48);
+  --glass-strong-solid: #082638;
+  --glass-strong-blur: 18px;
+  --glass-strong-saturation: 164%;
+  --glass-strong-filter: blur(var(--glass-strong-blur)) saturate(var(--glass-strong-saturation));
+  --glass-strong-border: rgb(221 250 255 / .35);
+  --glass-strong-highlight: rgb(237 255 255 / .72);
+  --glass-strong-shadow: inset 0 1px 0 rgb(245 254 255 / .33), inset 0 -1px 0 rgb(92 192 216 / .12), 0 8px 18px rgb(1 15 36 / .30);
+  --glass-strong-text: #fff;
+  --glass-strong-muted: #e2f3fa;
+  --glass-strong-accent: #b6f4f8;
+  --glass-strong-text-shadow: 0 1px 3px rgb(1 19 31 / .52);
+  --glass-strong-scene: linear-gradient(180deg, rgb(7 32 52 / .62), rgb(3 33 51 / .69) 30%, rgb(4 38 52 / .69) 58%, rgb(3 24 40 / .79));
+  --glass-strong-glaze: linear-gradient(155deg, rgb(233 254 255 / .10), transparent 43%, rgb(96 199 227 / .07));
+  --glass-strong-active: linear-gradient(150deg, #115b6f, #053247);
+  --glass-strong-hero-glaze: radial-gradient(ellipse at 12% 0%, rgb(67 214 228 / .41), transparent 72%), linear-gradient(130deg, rgb(13 112 126 / .64), rgb(0 41 60 / .75));
+  --glass-strong-metric: var(--ui-stats-glass);
+  --glass-strong-kpi: var(--ui-stats-inset);
 }
 
 .ui-glass-card,
@@ -1463,3 +1483,114 @@ html.ui-no-blur .modal-overlay {
 .ui-p3-specimens { display: grid; gap: var(--ui-space-2); }
 .ui-p3-specimens > :is(.stats-row, .record-section, .trip-detail-header) { margin-block-end: 0; }
 #ui-styleguide .record-section .form-label { font-size: var(--ui-body); color: var(--ui-text); }
+
+/* Strong glass pilot: Home, My Catch, and the design-system specimens. */
+html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage) {
+  --ui-text: var(--glass-strong-text);
+  --ui-muted: var(--glass-strong-muted);
+  --ui-teal: var(--glass-strong-accent);
+  --ui-orange: var(--ui-medal-gold-text);
+  --ui-focus: var(--glass-strong-accent);
+  --glass-line: var(--glass-strong-border);
+  color: var(--glass-strong-text);
+  text-shadow: var(--glass-strong-text-shadow);
+}
+
+html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
+  :is(.ui-glass-card, .ui-seg, .filter-chip, .pokedex-expand-btn, .split-dismiss, .catch-card button,
+      .ui-home-retry, .btn-outline, .guest-login-prompt) {
+  background-color: var(--glass-strong-dark-bg);
+  background-image: var(--glass-strong-glaze);
+  border: 1px solid var(--glass-strong-border);
+  box-shadow: var(--glass-strong-shadow);
+  color: var(--glass-strong-text);
+  text-shadow: var(--glass-strong-text-shadow);
+}
+
+html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
+  :is(.ui-glass-strong-card, .ui-entry-tile, .ui-home-summary, .my-sub-tabs, .pokedex-progress-box) {
+  background-color: var(--glass-strong-bg);
+}
+
+html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
+  :is(.ui-glass-strong-card, .ui-entry-tile, .ui-home-summary, .my-sub-tabs, .biggest-card, .stat-card,
+      .pokedex-progress-box, .ms-fish-area > .ms-card, .guest-login-prompt) {
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+}
+
+html.ui-glass-strong :is(#view-my, .ui-strong-stage) .stats-row .stat-card { background: var(--glass-strong-metric); }
+html.ui-glass-strong #view-my .ms-fish-area .ms-kpi {
+  background-color: var(--glass-strong-kpi);
+  box-shadow: none;
+}
+
+html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
+  :is(.ui-seg .ui-seg-btn[aria-pressed="true"], .filter-chip.active, .btn-primary) {
+  background: var(--glass-strong-active);
+  color: var(--glass-strong-text);
+  box-shadow: var(--glass-strong-shadow);
+  border: 1px solid var(--glass-strong-border);
+  border-radius: var(--glass-radius-pill);
+  text-shadow: var(--glass-strong-text-shadow);
+}
+
+html.ui-glass-strong :is(.ui-strong-stage .ui-seg-btn, #view-my .ui-seg-btn, #view-home .ui-home-empty .btn) {
+  min-height: var(--ui-target);
+}
+
+html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
+  :is(button, a[href]):focus-visible {
+  outline-color: var(--glass-strong-accent);
+}
+
+html.ui-glass-strong .ui-strong-section { margin-block: var(--ui-space-6); }
+html.ui-glass-strong .ui-strong-section summary {
+  min-height: var(--ui-target);
+  display: list-item;
+  padding: var(--ui-space-3);
+  font-weight: 800;
+  cursor: pointer;
+}
+html.ui-glass-strong .ui-strong-stage {
+  background: var(--glass-strong-scene), var(--ui-hero-alternate) 76% center / cover no-repeat, var(--glass-strong-solid);
+  margin-block: var(--ui-space-3);
+  border-radius: var(--glass-radius-lg);
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+}
+html.ui-glass-strong .ui-strong-stage :is(.stats-row, .catch-card) { margin-block-end: 0; }
+html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display: none; }
+
+:is(html.ui-glass-strong.ui-no-blur, html.ui-glass-strong .ui-strong-stage.ui-no-blur) {
+  --glass-strong-bg: var(--glass-strong-solid);
+  --glass-strong-dark-bg: var(--glass-strong-solid);
+  --glass-strong-filter: none;
+  --glass-strong-glaze: none;
+  --glass-strong-hero-glaze: none;
+  --glass-strong-metric: var(--glass-strong-solid);
+  --glass-strong-kpi: var(--glass-strong-solid);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html.ui-glass-strong {
+    --glass-strong-bg: var(--glass-strong-solid);
+    --glass-strong-dark-bg: var(--glass-strong-solid);
+    --glass-strong-filter: none;
+    --glass-strong-glaze: none;
+    --glass-strong-hero-glaze: none;
+    --glass-strong-metric: var(--glass-strong-solid);
+    --glass-strong-kpi: var(--glass-strong-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html.ui-glass-strong {
+    --glass-strong-bg: var(--glass-strong-solid);
+    --glass-strong-dark-bg: var(--glass-strong-solid);
+    --glass-strong-filter: none;
+    --glass-strong-glaze: none;
+    --glass-strong-hero-glaze: none;
+    --glass-strong-metric: var(--glass-strong-solid);
+    --glass-strong-kpi: var(--glass-strong-solid);
+  }
+}
