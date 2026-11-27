@@ -66,6 +66,8 @@ def ratio_at_background(foreground, background):
 
 def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, scroller=None, svg=False):
     """Hide glyphs and shadows while preserving backdrop filters, gradients and currentColor borders."""
+    # A toast can cover the sampled pixels while the underlying text still has a layout rectangle.
+    page.locator('#toast.show').wait_for(state='hidden')
     page.evaluate('document.fonts.ready.then(() => true)')
     scroll = page.locator(scroller) if scroller else None
     original_scroll = scroll.evaluate('el => el.scrollTop') if scroll else page.evaluate('scrollY')
