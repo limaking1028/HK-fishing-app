@@ -1250,7 +1250,19 @@ html.ui-no-blur .modal-overlay {
 }
 .start-trip-btn { width: auto; min-height: var(--ui-target); padding-inline: var(--ui-space-6); }
 .trip-section, .trip-detail-header, .trip-card, .trip-catch-mini { margin-block-end: var(--ui-space-3); }
-.trip-picker .gps-section { background: var(--glass-bg); border-radius: var(--glass-radius-md); }
+.trip-picker .gps-section {
+  display: grid;
+  gap: var(--ui-space-1);
+  background: var(--glass-bg);
+  border-radius: var(--glass-radius-md);
+}
+.trip-picker .gps-section .gps-btn { justify-self: start; }
+.trip-picker .gps-status {
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
 .trip-picker .gps-btn { min-height: var(--ui-target); font-size: var(--ui-body); line-height: 1.3; }
 .trip-picker .form-label { font-size: var(--ui-body); color: var(--ui-text); }
 .trip-picker .form-select { padding-inline: var(--ui-space-2); }
