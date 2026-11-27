@@ -14,6 +14,8 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
+from ui_glass import measure_glass_contrast, viewport_blurs
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = {'id': 'ui-p2-fixture', 'display_name': '示範釣友'}
@@ -192,26 +194,8 @@ def check_home_controls(page, home):
     for button in home.locator('.ui-entry-tile, .ui-home-hero, .ui-summary-link').all():
         box = button.bounding_box()
         assert min(box['height'], box['width']) >= 44, box
-    assert visible_blurs(page) == 1  # Bottom bar only.
-    # Check both bounds for the background underneath translucent cards.
-    ratios = home.locator('.ui-entry-tile, .ui-home-summary, .ui-home-catch').evaluate_all(r"""
-      cards => cards.map(card => {
-        const style = getComputedStyle(card);
-        const rgb = value => (value.match(/[\d.]+/g) || []).map(Number);
-        const luma = values => values.slice(0, 3).map(v => {
-          const s = v / 255;
-          return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
-        }).reduce((total, v, i) => total + v * [.2126,.7152,.0722][i], 0);
-        const fill = rgb(style.backgroundColor);
-        const alpha = fill[3] ?? 1;
-        const fg = luma(rgb(style.color));
-        return Math.min(...[0, 255].map(bound => {
-          const bg = luma(fill.slice(0, 3).map(c => c * alpha + bound * (1 - alpha)));
-          return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05);
-        }));
-      })
-    """)
-    assert min(ratios) >= 4.5, ratios
+    blurs = viewport_blurs(page)
+    assert len(blurs) <= 8, blurs
 
     page.keyboard.press('Tab')
     hero.focus()
@@ -219,23 +203,9 @@ def check_home_controls(page, home):
     expect(hero).to_have_css('outline-width', '3px')
     expect(hero).to_have_css('color', 'rgb(255, 255, 255)')
     hero.blur()
-    text_box = hero.evaluate("""el => {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      return range.getBoundingClientRect().toJSON();
-    }""")
-    hero.evaluate("el => el.style.color = 'transparent'")
-    try:
-        clip = {key: text_box[key] for key in ('x', 'y', 'width', 'height')}
-        with Image.open(BytesIO(page.screenshot(clip=clip))) as captured:
-            colors = captured.convert('RGB').getcolors(captured.width * captured.height)
-            def linear(channel):
-                value = channel / 255
-                return value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
-            brightest = max(sum(linear(c) * w for c, w in zip(color, (.2126, .7152, .0722))) for _, color in colors)
-            assert 1.05 / (brightest + .05) >= 4.5, brightest
-    finally:
-        hero.evaluate("el => el.style.removeProperty('color')")
+    lowest = measure_glass_contrast(page, '#view-home :is(.ui-home-hero, .ui-entry-tile, .ui-home-summary, .ui-home-catch)',
+                                   whole_view=True)
+    assert lowest[0] >= 4.5, lowest
 
 
 def check_home_weather(page, home, requests):

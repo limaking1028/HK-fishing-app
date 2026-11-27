@@ -6580,6 +6580,7 @@ function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'record') document.getElementById('record-trip-dialog').close();
   if (name !== 'trips' && state.justEndedTripId) { state.justEndedTripId = null; state.tripDetailId = null; }
   state.view = name;
+  document.documentElement.classList.toggle('ui-glass-strong', name === 'home' || name === 'my');
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const viewEl = document.getElementById('view-'+name);
   if (!viewEl) throw new Error('找不到 view 元素: view-' + name);

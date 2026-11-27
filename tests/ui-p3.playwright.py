@@ -9,6 +9,8 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
+from ui_glass import measure_glass_contrast, viewport_blurs
+
 ROOT = Path(__file__).resolve().parents[1]
 P2 = runpy.run_path(str(Path(__file__).with_name('ui-p2.playwright.py')))
 make_page = P2['make_page']
@@ -32,9 +34,15 @@ def screenshot(page, name):
 
 
 def audit_view(page, view, name, *, primary):
-    assert P2['visible_blurs'](page) <= 3, name
+    view_id = view.get_attribute('id')
+    strong = view_id in ('view-home', 'view-my')
+    if strong:
+        blurs = viewport_blurs(page)
+        assert len(blurs) <= 8, (name, blurs)
+    else:
+        assert P2['visible_blurs'](page) <= 3, name
     assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), name
-    problems = view.evaluate("""(view, primary) => {
+    problems = view.evaluate("""(view, {primary, strong}) => {
       const shown = el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible';
       const issue = (el, actual) => [el.className || el.id || el.tagName, el.textContent.trim().slice(0, 40), actual];
       const problems = [];
@@ -68,6 +76,7 @@ def audit_view(page, view, name, *, primary):
         if (!shown(el)) continue;
         const style = getComputedStyle(el);
         if (parseFloat(style.fontSize) < 15) problems.push(issue(el, style.fontSize));
+        if (strong) continue;
         const surfaces = [];
         for (let ancestor = el; ancestor && ancestor !== view; ancestor = ancestor.parentElement) {
           const surface = channels(getComputedStyle(ancestor).backgroundColor);
@@ -79,7 +88,12 @@ def audit_view(page, view, name, *, primary):
         if (ratio < 4.5) problems.push(issue(el, ratio.toFixed(2)));
       }
       return problems;
-    }""", primary)
+    }""", {'primary': primary, 'strong': strong})
+    if strong:
+        selectors = ', '.join(f'#{view_id} {part.strip()}' for part in primary.split(','))
+        ratio, element, label = measure_glass_contrast(page, selectors, whole_view=True)
+        if ratio < 4.5:
+            problems.append([element, label, f'{ratio:.2f}:1'])
     if problems:
         AUDIT_FAILURES.append((name, problems[:18]))
 
