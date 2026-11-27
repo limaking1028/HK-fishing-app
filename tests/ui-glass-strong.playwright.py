@@ -551,7 +551,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
         check_blur_budget(page, 'settings', size)
         check_contrast(page, size, 'settings', '#name-modal', overlay='#name-modal', scroller='#settings-content')
         toggle = settings.locator('#analytics-toggle-btn')
-        track = settings.locator('.settings-switch-track')
+        track = settings.locator('#analytics-toggle-btn + .settings-switch-track')
         knob = track.evaluate("el => getComputedStyle(el, '::after').transform")
         toggle.check()
         assert track.evaluate("el => getComputedStyle(el, '::after').transform") != knob
