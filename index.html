@@ -814,7 +814,7 @@ if (!UI_STYLEGUIDE && SB_ENABLED && window.supabase) {
   try {
     if (typeof window.supabase.createClient === 'function') {
       sb = window.supabase.createClient(SB_URL, SB_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
+        auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage, flowType: (window.authLib && authLib.authFlowType) ? authLib.authFlowType() : 'implicit' }
       });
     } else {
       console.warn('[init] window.supabase 未就緒，將在 init() 時重試');
@@ -4741,10 +4741,46 @@ function shareScoreCardWhatsApp() {
     window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   }
 }
-function saveScoreCard() {
+async function saveScoreCard() {
   if (!scoreCardReady()) return; const sc = state.scoreCard;
+  if (window.authLib && authLib.isNativeIOS && authLib.isNativeIOS()) {
+    if (saveScoreCard.busy) return;
+    saveScoreCard.busy = true;
+    const plugins = window.Capacitor && window.Capacitor.Plugins;
+    const filesystem = plugins && plugins.Filesystem;
+    const share = plugins && plugins.Share;
+    let path;
+    try {
+      if (!filesystem || !share || !/^data:image\/png;base64,/.test(sc.dataUrl)) throw new Error('Native image sharing unavailable');
+      path = 'diaogang-score-' + Date.now() + '.png';
+      const saved = await filesystem.writeFile({path, directory: 'CACHE', data: sc.dataUrl.split(',')[1]});
+      await share.share({title: '釣港 成績卡', files: [saved.uri]});
+    } catch (e) {
+      if (String((e && e.message) || e).trim().toLowerCase() !== 'share canceled') showScoreCardSaveFallback(sc.dataUrl);
+    } finally {
+      // Share resolves when the sheet closes; the temporary file is no longer needed.
+      if (path && filesystem) { try { await filesystem.deleteFile({path, directory: 'CACHE'}); } catch (e) {} }
+      saveScoreCard.busy = false;
+    }
+    return;
+  }
   const a = document.createElement('a'); a.href = sc.dataUrl; a.download = 'diaogang-score.png';
   document.body.appendChild(a); a.click(); a.remove();
+}
+function showScoreCardSaveFallback(dataUrl) {
+  const previous = document.getElementById('score-card-save-fallback');
+  if (previous) previous.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'score-card-save-fallback'; overlay.className = 'modal-overlay show';
+  overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', '儲存成績卡圖片');
+  const sheet = document.createElement('div'); sheet.className = 'modal-sheet';
+  const hint = document.createElement('p'); hint.textContent = '未能開啟分享表，請長按下面張圖片，選擇「儲存圖片」。';
+  const image = document.createElement('img'); image.src = dataUrl; image.alt = '釣港成績卡，長按可儲存圖片';
+  image.style.cssText = 'display:block;width:100%;height:auto;margin:12px 0;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;';
+  const close = document.createElement('button'); close.type = 'button'; close.className = 'btn btn-outline'; close.textContent = '關閉';
+  close.addEventListener('click', () => overlay.remove());
+  sheet.append(hint, image, close); overlay.appendChild(sheet); document.body.appendChild(overlay); close.focus();
 }
 function closeShareModal() { document.getElementById('share-modal').classList.remove('show'); }
 
@@ -6702,6 +6738,13 @@ let authCooldownTimer = null;
 const PRIVACY_POLICY_URL = 'https://limaking1028.github.io/HK-fishing-app/privacy.html';
 
 function openPrivacyPolicy(event) {
+  const capacitor = window.Capacitor;
+  const browser = capacitor?.Plugins?.Browser;
+  if (capacitor?.isNativePlatform?.() && capacitor.getPlatform?.() === 'ios' && browser?.open) {
+    event.preventDefault();
+    browser.open({ url: PRIVACY_POLICY_URL }).catch(error => console.warn('Privacy policy browser failed', error));
+    return;
+  }
   try {
     window.open(PRIVACY_POLICY_URL, '_blank', 'noopener');
     // A successful noopener open can also return null. Avoid opening a duplicate tab.
@@ -7134,7 +7177,7 @@ async function init() {
       if (!sb && window.supabase && typeof window.supabase.createClient === 'function') {
         try {
           sb = window.supabase.createClient(SB_URL, SB_KEY, {
-            auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
+            auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage, flowType: (window.authLib && authLib.authFlowType) ? authLib.authFlowType() : 'implicit' }
           });
           console.log('[init] Supabase client 延遲初始化成功');
         } catch (e) {
