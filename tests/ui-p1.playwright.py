@@ -23,7 +23,7 @@ window.supabase = {createClient: () => ({
 })};
 """
 COMPONENTS = {'card', 'segmented', 'navigation', 'hero', 'podium', 'rank', 'contest', 'setting', 'switch', 'quick-action',
-              'entry-tile', 'view-link', 'view-back'}
+              'entry-tile', 'weather-summary', 'view-link', 'view-back'}
 BOARD_LABELS = {'weight': '重量王者', 'quantity': '數量王者', 'species': '品種王者'}
 PERIOD_LABELS = {'month': '月度', 'year': '年度', 'all': '總榜'}
 IMAGE_NAMES = {'yellow': '黃腳鱲', 'silver': '連尖', 'brown': '泥鯭'}
@@ -377,7 +377,7 @@ def exercise_leaderboard(browser, origin):
 def exercise_tide(browser, origin):
     page, requests, errors = make_page(browser, origin)
     page.get_by_text('唔登入，先睇潮汐同天氣').click()
-    page.locator('#view-home').get_by_role('button', name='天氣潮汐', exact=True).click()
+    page.locator('#view-home .ui-summary-link').click()
     page.evaluate('tidesLib.ready')
     card = page.locator('.tide-card[data-station="QUB"]')
     expect(card.locator('.tide-explorer')).to_have_attribute('data-source', 'hourly')

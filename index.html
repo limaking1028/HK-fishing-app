@@ -4197,7 +4197,7 @@ function renderTripsView() {
   const active = state.activeTrip;
   const trips = (state.trips || []).filter(t => !t.isDemo && t.endedAt);  // 歷史 = 已結束的
   let html = state.tripsHistoryOnly
-    ? viewBackButton() + '<h2 class="section-title">我的行程</h2>'
+    ? viewBackButton()
     : '<div class="section-title">釣魚行程</div>';
   // 進行中行程的詳情由頂部 sticky banner 統一顯示（含加魚/編輯/結束按鈕）
   // 此處只顯示一個小提示引導用戶看頂部；如果是編輯模式，則顯示 picker
@@ -7134,14 +7134,59 @@ function togglePokedexSpecies(name) {
 
 /* ===== 首頁 ===== */
 const homeShortcuts = [
-  ['釣點地圖', 'map', '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'],
-  ['天氣潮汐', 'weather', '<path d="M2 8c2 0 2-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2M2 13c2 0 2-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2M2 18c2 0 2-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"/>'],
-  ['排行榜', 'leaderboard', '<path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0zm10 1h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'],
-  ['漁具店・船家', 'shops', '<path d="M3 14h18l-3 5H6zM7 14V8h8l2 6M12 8V4m-9 18h18"/>']
+  ['魚種圖鑑', "state.mySubTab='pokedex';switchView('my')", '<path d="M4 3h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 2 3 3 0 0 0-2-2H4zM12 4v16M7 8h2m6 0h2M7 12h2m6 0h2"/>'],
+  ['我的行程', 'openMyTrips()', '<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-12 5h3"/>'],
+  ['我的統計', "state.mySubTab='stats';switchView('my')", '<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'],
+  ['漁具店・船家', "switchView('shops')", '<path d="M3 14h18l-3 5H6zM7 14V8h8l2 6M12 8V4m-9 18h18"/>']
 ];
 
-function homeIcon(path) {
-  return '<svg class="ui-home-icon" viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg>';
+function homeHeroHtml(interactive = true) {
+  const label = state.activeTrip ? '繼續行程' : '快速釣魚';
+  return '<button type="button" class="ui-hero ui-hero-alt ui-home-hero" aria-label="' + label + '，去行程頁"'
+    + (interactive ? ' onclick="goToTripsHome()"' : '') + '>' + label + '</button>';
+}
+
+function homeShortcutsHtml(interactive = true) {
+  return homeShortcuts.map(([label, action, icon]) =>
+    '<button type="button" class="ui-glass-card ui-entry-tile"'
+    + (interactive ? ' onclick="' + action + '"' : '')
+    + '><svg class="ui-home-icon" viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>'
+    + label + '</button>').join('');
+}
+
+const homeWeatherSymbols = {
+  sun: '<circle cx="14" cy="14" r="4"/><path class="ui-weather-motion" d="M14 3v3m0 16v3M3 14h3m16 0h3M6.2 6.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M8.3 19.7l-2.1 2.1"/>',
+  cloud: '<path class="ui-weather-motion" d="M7 20a4 4 0 0 1-.4-8 6 6 0 0 1 11.5.7 3.7 3.7 0 1 1 2.1 7.3z"/>',
+  rain: '<path d="M8 15a3.5 3.5 0 1 1 0-7 5 5 0 0 1 9.5 1A3.3 3.3 0 1 1 19 15z"/><path class="ui-weather-motion" d="m10 18-1.5 3m6-3-1.5 3m6-3-1.5 3"/>',
+  moon: '<path d="M22 17.2A8.6 8.6 0 0 1 10.8 6 8.8 8.8 0 1 0 22 17.2z"/><path d="M19 7v4m-2-2h4"/>'
+};
+
+function homeWeatherIcon(kind) {
+  return '<svg class="ui-weather-symbol" data-weather="' + kind + '" viewBox="0 0 28 28" aria-hidden="true">'
+    + homeWeatherSymbols[kind] + '</svg>';
+}
+
+const homeHkClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Hong_Kong', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit'
+});
+
+function homeWeatherCondition(now, station) {
+  const code = now?.weatherCode;
+  if (now?.weatherCodeAvailable === false || !Number.isFinite(code)) return '';
+  const rain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99);
+  const cloud = (code >= 1 && code <= 3) || code === 45 || code === 48
+    || (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
+  if (!rain && !cloud && code !== 0) return '';
+
+  let kind = rain ? 'rain' : cloud ? 'cloud' : 'sun';
+  if (!rain && window.tidesLib && window.Astro) {
+    const todayMs = window.tidesLib.now();
+    const {year, month, day} = lbHongKongDate(new Date(todayMs));
+    const sun = window.Astro.getSunTimes(new Date(year, month - 1, day, 12), station.lat, station.lng);
+    const time = homeHkClock.format(todayMs).slice(0, 5);
+    if (sun && (time < sun.sunrise || time >= sun.sunset)) kind = 'moon';
+  }
+  return homeWeatherIcon(kind) + '<span>' + escapeHtml(window.weatherLib.weatherCodeInfo(code).label) + '</span>';
 }
 
 function homeCatchListHtml() {
@@ -7165,21 +7210,22 @@ function renderHomeView() {
   const view = document.getElementById('view-home');
   const station = window.tidesLib?.getStationMeta(state.nearestStations?.[0]?.code)
     || window.tidesLib?.getStationMeta('QUB');
-  view.innerHTML = '<div class="ui-hero ui-hero-alt ui-home-hero">'
-    + '<button type="button" class="ui-glass-card ui-glass-dark ui-glass-blur ui-quick-action" onclick="goToTripsHome()">'
-    + homeIcon('<circle cx="16" cy="5" r="2"/><path d="M16 7v8a5 5 0 0 1-10 0v-2l3 2"/>')
-    + (state.activeTrip ? '繼續行程' : '快速釣魚') + '<span class="ui-link-chevron" aria-hidden="true">›</span></button></div>'
-    + '<div class="ui-home-shortcuts">' + homeShortcuts.map(([label, viewName, icon]) =>
-      '<button type="button" class="ui-glass-card ui-entry-tile" onclick="switchView(\'' + viewName + '\')">'
-        + homeIcon(icon) + label + '</button>').join('') + '</div>'
+  const stationName = escapeHtml(station?.name_zh || '—');
+  view.innerHTML = homeHeroHtml()
+    + '<div class="ui-home-shortcuts">' + homeShortcutsHtml() + '</div>'
     + '<section id="home-summary" class="ui-glass-card ui-home-summary">'
-    + '<button type="button" class="ui-summary-link" onclick="switchView(\'weather\')">'
-    + '<span class="ui-summary-heading"><strong>今日天氣潮汐</strong><span>'
-      + escapeHtml(station?.name_zh || '—') + ' <span aria-hidden="true">›</span></span></span>'
-    + '<span class="ui-summary-grid">'
-    + '<span>氣溫<strong data-reading="temp">—</strong></span><span>風速<strong data-reading="wind">—</strong></span>'
-    + '<span>下次高潮<strong data-reading="high">—</strong></span><span>下次低潮<strong data-reading="low">—</strong></span>'
-    + '</span></button><p id="home-weather-status" role="status"></p>'
+    + '<button type="button" class="ui-summary-link" aria-label="今日天氣潮汐，' + stationName
+      + '，睇詳情" onclick="switchView(\'weather\')"></button>'
+    + '<h2 class="ui-summary-heading"><strong>今日天氣潮汐</strong><span>'
+      + stationName + ' <span aria-hidden="true">›</span></span></h2>'
+    + '<div class="ui-summary-grid">'
+    + '<div>氣溫<strong data-reading="temp">—</strong><span class="ui-home-condition"></span></div>'
+    + '<div>風速<strong data-reading="wind">—</strong><span class="ui-home-wind-speed"></span></div>'
+    + '<div>下次高潮<strong data-reading="high">—</strong></div>'
+    + '<div>下次低潮<strong data-reading="low">—</strong></div></div>'
+    + '<div class="ui-home-tide"><span class="ui-home-tide-trend" hidden></span>'
+    + '<div class="ui-home-tide-chart" aria-hidden="true"></div></div>'
+    + '<p id="home-weather-status" role="status"></p>'
     + '<button type="button" class="ui-view-back ui-home-retry" hidden>重新嘗試</button></section>'
     + '<section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section>';
   const summary = view.querySelector('#home-summary');
@@ -7193,11 +7239,29 @@ function updateHomeTides() {
   const summary = document.getElementById('home-summary');
   const station = summary?.dataset.station;
   if (!station || !window.tidesLib) return;
-  const tide = window.tidesLib.getCurrentTide(station, window.tidesLib.now());
+  const lib = window.tidesLib;
+  const nowMs = lib.now();
+  const {year, month, day} = lbHongKongDate(new Date(nowMs));
+  const today = new Date(year, month - 1, day).getTime();
+  const tomorrow = new Date(year, month - 1, day + 1).getTime();
+  const afterTomorrow = new Date(year, month - 1, day + 2).getTime();
+  const [hour, minute, second] = homeHkClock.format(nowMs).split(':').map(Number);
+  // The existing tide library expects device-local wall time. Pass the HK clock on that same basis.
+  const tideNow = new Date(year, month - 1, day, hour, minute, second).getTime();
+  const tide = lib.getCurrentTide(station, tideNow);
   for (const [field, event] of [['high', tide.nextHigh], ['low', tide.nextLow]]) {
+    const prefix = event && event.ms >= tomorrow && event.ms < afterTomorrow ? '明日 ' : '';
     summary.querySelector('[data-reading="' + field + '"]').textContent = event
-      ? window.tidesLib.formatTime(event.ms) : '—';
+      ? prefix + lib.formatTime(event.ms) : '—';
   }
+  const trend = summary.querySelector('.ui-home-tide-trend');
+  trend.textContent = tide.trend === 'rising' ? '↗ 漲潮' : tide.trend === 'falling' ? '↘ 退潮' : '';
+  trend.hidden = !trend.textContent;
+
+  const points = lib.getTideCurve(station, today, tomorrow, 30);
+  const events = lib.getForecastDays(station, today, 1)[0]?.events.filter(event => event.type !== 'unknown');
+  summary.querySelector('.ui-home-tide-chart').innerHTML = points.length > 1
+    ? lib.curveSvg(points, 304, 76, {hideAxisLabels:true, events, nowMs:tideNow, hideNowChip:true}) : '';
 }
 
 const homeWeatherRequests = new Map();
@@ -7206,22 +7270,27 @@ async function loadHomeWeather(summary, station) {
   const retry = summary.querySelector('.ui-home-retry');
   status.textContent = '天氣載入中…';
   retry.hidden = true;
-  let now;
+  let weather;
   if (station && window.weatherLib) {
     if (!homeWeatherRequests.has(station.code)) {
       const request = window.weatherLib.fetchWeather(station.lat, station.lng)
         .catch(() => null).finally(() => homeWeatherRequests.delete(station.code));
       homeWeatherRequests.set(station.code, request);
     }
-    now = (await homeWeatherRequests.get(station.code))?.now;
+    weather = await homeWeatherRequests.get(station.code);
   }
   if (!summary.isConnected || state.view !== 'home') return;
+  const {now, stale} = weather || {};
   const hasTemp = Number.isFinite(now?.temp);
   const hasWind = now?.windSpeedAvailable !== false && Number.isFinite(now?.windSpeed);
   summary.querySelector('[data-reading="temp"]').textContent = hasTemp ? now.temp.toFixed(1) + ' °C' : '—';
-  summary.querySelector('[data-reading="wind"]').textContent = hasWind ? now.windSpeed.toFixed(1) + ' km/h' : '—';
-  status.textContent = hasTemp || hasWind ? '' : '暫時未有天氣資料';
-  retry.hidden = hasTemp || hasWind;
+  const wind = hasWind ? window.weatherLib.beaufortLevel(now.windSpeed) : null;
+  summary.querySelector('[data-reading="wind"]').textContent = wind ? wind.level + '級 ' + wind.name : '—';
+  summary.querySelector('.ui-home-wind-speed').textContent = wind ? now.windSpeed.toFixed(1) + ' km/h' : '';
+  summary.querySelector('.ui-home-condition').innerHTML = stale ? '' : homeWeatherCondition(now, station);
+  const hasReadings = hasTemp || hasWind;
+  status.textContent = !hasReadings ? '暫時未有天氣資料' : stale ? '未能更新天氣，顯示上次讀數' : '';
+  retry.hidden = hasReadings && !stale;
 }
 
 function renderShopsView() {
@@ -8154,7 +8223,10 @@ document.addEventListener('DOMContentLoaded', () => {
       renderStyleguide({
         boards: LB_BOARDS,
         nav: document.getElementById('bottom-nav'),
-        entryHtml: lbEntryHtml
+        entryHtml: lbEntryHtml,
+        heroHtml: homeHeroHtml(false),
+        shortcutsHtml: homeShortcutsHtml(false),
+        weatherIcon: homeWeatherIcon
       });
     });
     return;

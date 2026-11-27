@@ -31,7 +31,7 @@ with sync_playwright() as p:
     check(pg.locator('text=唔登入，先睇潮汐同天氣').count() == 1, 'login screen shows guest button')
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(1500)
     check(pg.locator('#view-home.active').count() == 1, 'guest lands on home')
-    pg.locator('#view-home .ui-entry-tile').get_by_text('天氣潮汐', exact=True).click()
+    pg.locator('#view-home .ui-summary-link').click()
     check(pg.evaluate("document.querySelector('#view-weather').innerText.includes('潮')") and pg.locator('#view-weather .guest-login-prompt').count() == 0, 'tide renders')
     pg.evaluate("switchWeatherTab('weather')"); pg.wait_for_selector('.weather-card')
     check(pg.locator('#view-weather .guest-login-prompt').count() == 0 and len(pg.evaluate("document.querySelector('#view-weather').innerText")) > 50, 'weather renders')

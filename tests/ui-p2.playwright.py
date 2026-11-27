@@ -1,7 +1,9 @@
 """Phase 2 mobile UI, with local tides and mocked account and weather data."""
 from datetime import datetime
 from functools import partial
+from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -9,6 +11,7 @@ import re
 from threading import Thread
 from urllib.parse import parse_qs, urlsplit
 
+from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -16,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILE = {'id': 'ui-p2-fixture', 'display_name': '示範釣友'}
 TOKEN = 'DemoFish0001'
 PRIVATE_SPOT = '只限自己嘅釣點'
+HOME_SHORTCUTS = ['魚種圖鑑', '我的行程', '我的統計', '漁具店・船家']
+QUICK_FISHING = '快速釣魚，去行程頁'
+TIDE_TIME = re.compile(r'^(明日 )?\d{2}:\d{2}$')
 CATCHES = [
     {'id': 'early-time', 'user_id': PROFILE['id'], 'species': '泥鯭', 'weight_kg': 0.6,
      'date': '2026-11-15', 'time': '07:20', 'spot': PRIVATE_SPOT, 'spot_area': '私密區',
@@ -83,10 +89,12 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def weather_body(temperatures, *, has_wind=True):
+def weather_body(temperatures, *, has_wind=True, code=0):
     def station(temp):
         current = dict(time='2026-11-15T11:30', temperature_2m=temp, relative_humidity_2m=72,
-                       precipitation=0, weather_code=1, wind_direction_10m=45, pressure_msl=1015, cloud_cover=20)
+                       precipitation=1 if code == 61 else 0, wind_direction_10m=45, pressure_msl=1015, cloud_cover=20)
+        if code is not None:
+            current['weather_code'] = code
         if has_wind:
             current['wind_speed_10m'] = 13.5
         return {'current': current, 'hourly': {'time': [f'2026-11-15T{hour:02d}:00' for hour in range(24)],
@@ -95,12 +103,12 @@ def weather_body(temperatures, *, has_wind=True):
     return results[0] if len(results) == 1 else results
 
 
-def make_page(browser, origin, size, *, logged_in=True, path='', with_fish=True):
+def make_page(browser, origin, size, *, logged_in=True, path='', with_fish=True, timezone='Asia/Hong_Kong'):
     width, height = size
     page = browser.new_page(viewport={'width': width, 'height': height},
                             is_mobile=True, has_touch=True, locale='zh-HK',
-                            timezone_id='Asia/Hong_Kong', service_workers='block')
-    check = {'requests': [], 'weather': [], 'errors': [], 'mode': 'ok', 'supabase': []}
+                            timezone_id=timezone, service_workers='block')
+    check = {'requests': [], 'weather': [], 'errors': [], 'mode': 'ok', 'weather_code': 0, 'supabase': []}
     page.on('pageerror', lambda error: check['errors'].append(str(error)))
 
     def route(request):
@@ -116,7 +124,7 @@ def make_page(browser, origin, size, *, logged_in=True, path='', with_fish=True)
             if check['mode'] == 'unavailable':
                 return request.fulfill(json={'error': True}, status=429)
             return request.fulfill(json=weather_body([24.2 + i / 10 for i in range(len(lats))],
-                                                   has_wind=check['mode'] != 'missing-wind'))
+                                                   has_wind=check['mode'] != 'missing-wind', code=check['weather_code']))
         if url.hostname == 'unpkg.com' and url.path in (
             '/leaflet@1.9.4/dist/leaflet.js', '/leaflet@1.9.4/dist/leaflet.css'
         ):
@@ -171,12 +179,18 @@ def check_home_controls(page, home):
     record = nav.get_by_role('button', name='記錄魚獲')
     assert record.bounding_box()['height'] >= 56 and record.bounding_box()['width'] >= 56
     expect(record.locator('.nav-icon')).to_have_css('border-radius', '999px')
-    for button in home.locator('.ui-entry-tile, .ui-quick-action').all():
+    hero = home.get_by_role('button', name=QUICK_FISHING, exact=True)
+    expect(hero).to_have_attribute('type', 'button')
+    expect(hero.locator('svg, button')).to_have_count(0)
+    expect(home.locator('.ui-quick-action')).to_have_count(0)
+    expect(home.locator('button button')).to_have_count(0)
+    expect(home.locator('.ui-entry-tile')).to_have_text(HOME_SHORTCUTS)
+    for button in home.locator('.ui-entry-tile, .ui-home-hero, .ui-summary-link').all():
         box = button.bounding_box()
         assert min(box['height'], box['width']) >= 44, box
-    assert visible_blurs(page) <= 3
+    assert visible_blurs(page) == 1  # Bottom bar only.
     # Check both bounds for the background underneath translucent cards.
-    ratios = home.locator('.ui-quick-action, .ui-entry-tile, .ui-home-summary, .ui-home-catch').evaluate_all(r"""
+    ratios = home.locator('.ui-entry-tile, .ui-home-summary, .ui-home-catch').evaluate_all(r"""
       cards => cards.map(card => {
         const style = getComputedStyle(card);
         const rgb = value => (value.match(/[\d.]+/g) || []).map(Number);
@@ -195,15 +209,52 @@ def check_home_controls(page, home):
     """)
     assert min(ratios) >= 4.5, ratios
 
+    page.keyboard.press('Tab')
+    hero.focus()
+    expect(hero).to_have_css('outline-style', 'solid')
+    expect(hero).to_have_css('outline-width', '3px')
+    expect(hero).to_have_css('color', 'rgb(255, 255, 255)')
+    hero.blur()
+    text_box = hero.evaluate("""el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().toJSON();
+    }""")
+    hero.evaluate("el => el.style.color = 'transparent'")
+    try:
+        clip = {key: text_box[key] for key in ('x', 'y', 'width', 'height')}
+        with Image.open(BytesIO(page.screenshot(clip=clip))) as captured:
+            colors = captured.convert('RGB').getcolors(captured.width * captured.height)
+            def linear(channel):
+                value = channel / 255
+                return value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
+            brightest = max(sum(linear(c) * w for c, w in zip(color, (.2126, .7152, .0722))) for _, color in colors)
+            assert 1.05 / (brightest + .05) >= 4.5, brightest
+    finally:
+        hero.evaluate("el => el.style.removeProperty('color')")
 
-def check_home_weather(home, requests):
+
+def check_home_weather(page, home, requests):
     summary = home.locator('#home-summary')
     expect(summary).to_have_attribute('data-station', 'QUB')
     expect(summary).to_contain_text('鰂魚涌')
     expect(summary.locator('[data-reading="temp"]')).to_have_text('24.2 °C')
-    expect(summary.locator('[data-reading="wind"]')).to_have_text('13.5 km/h')
-    for tide in ('high', 'low'):
-        expect(summary.locator(f'[data-reading="{tide}"]')).to_have_text(re.compile(r'^\d{2}:\d{2}$'))
+    expect(summary.locator('[data-reading="wind"]')).to_have_text('3級 和緩')
+    expect(summary.locator('.ui-home-wind-speed')).to_have_text('13.5 km/h')
+    expect(summary.locator('[data-reading="high"]')).to_have_text('23:24')
+    expect(summary.locator('[data-reading="low"]')).to_have_text('明日 08:30')
+    directions = {'rising': '↗ 漲潮', 'falling': '↘ 退潮'}
+    direction = page.evaluate("tidesLib.getCurrentTide('QUB', tidesLib.now()).trend")
+    expect(summary.locator('.ui-home-tide-trend')).to_have_text(directions[direction])
+    chart = summary.locator('.ui-home-tide-chart')
+    expect(chart).to_have_attribute('aria-hidden', 'true')
+    expect(chart.locator('svg path').first).to_be_visible()
+    expect(chart.locator('.tide-event-symbol').first).to_be_visible()
+    expect(chart.locator('.tide-event-label').first).to_be_hidden()
+    expect(chart.locator('svg line[stroke-dasharray]')).to_have_count(1)
+    expect(chart.locator('svg circle')).to_have_count(1)
+    expect(summary.locator('[data-weather="sun"]')).to_be_visible()
+    expect(summary.locator('.ui-home-condition')).to_have_text('晴')
     assert requests == [(['22.2885'], ['114.213'])], requests
     for excluded in ('浪高', '釣況指數'):
         expect(home).not_to_contain_text(excluded)
@@ -214,7 +265,8 @@ def exercise_signed_in(browser, origin, size):
     home = active_view(page, 'home')
     nav = page.locator('#bottom-nav')
     expect(nav.locator('.active')).to_have_attribute('data-view', 'home')
-    check_home_weather(home, check['weather'])
+    page.evaluate('tidesLib.ready')
+    check_home_weather(page, home, check['weather'])
     check_home_controls(page, home)
     cards = home.locator('.ui-home-catch')
     expect(cards.locator('strong')).to_have_text(['黑鱲', '泥鯭', '黃腳鱲'])
@@ -245,6 +297,8 @@ def exercise_signed_in(browser, origin, size):
     trips = active_view(page, 'trips')
     expect(trips.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
     expect(trips.get_by_text('示範已結束行程')).to_be_visible()
+    expect(trips.get_by_role('heading', name='我的行程', exact=True)).to_have_count(0)
+    expect(page.locator('#header-title')).to_contain_text('我的行程')
     screenshot(page, 'trip-history')
     trips.get_by_text('示範已結束行程').click()
     expect(trips.get_by_text('總時長')).to_be_visible()
@@ -257,15 +311,31 @@ def exercise_signed_in(browser, origin, size):
     page.evaluate('history.back()')
     active_view(page, 'my')
 
-    nav.get_by_role('button', name='首頁').click()
-    active_view(page, 'home').get_by_role('button', name='快速釣魚').click()
-    trips = active_view(page, 'trips')
-    expect(trips.locator('.start-trip-btn')).to_be_visible()
-    expect(trips.locator('#trip-gps-btn')).to_have_count(0)
-    assert page.evaluate('!state.activeTrip && !state.tripPicking && geoCalls === 0 && tripQueries.length === 0')
+    for position in ('middle', 'lower-left'):
+        nav.get_by_role('button', name='首頁').click()
+        hero = active_view(page, 'home').get_by_role('button', name=QUICK_FISHING, exact=True)
+        box = hero.bounding_box()
+        hit = {'x': box['width'] / 2, 'y': box['height'] / 2} if position == 'middle' else {'x': 20, 'y': box['height'] - 16}
+        hero.click(position=hit)
+        trips = active_view(page, 'trips')
+        expect(trips.locator('.start-trip-btn')).to_be_visible()
+        expect(trips.locator('#trip-gps-btn')).to_have_count(0)
+        assert page.evaluate('!state.activeTrip && !state.tripPicking && geoCalls === 0 && tripQueries.length === 0')
 
+    for label, tab, shot in [('魚種圖鑑', '魚種圖鑑', 'home-pokedex'), ('我的統計', '我的統計', 'home-stats')]:
+        nav.get_by_role('button', name='首頁').click()
+        home.get_by_role('button', name=label, exact=True).click()
+        my = active_view(page, 'my')
+        expect(my.locator('.my-sub-tab.active')).to_have_text(tab)
+        screenshot(page, shot)
     nav.get_by_role('button', name='首頁').click()
-    home.get_by_role('button', name='排行榜').click()
+    home.get_by_role('button', name='我的行程', exact=True).click()
+    trips = active_view(page, 'trips')
+    expect(trips.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
+    expect(trips.get_by_text('示範已結束行程')).to_be_visible()
+    trips.get_by_role('button', name='‹ 返回').click()
+    active_view(page, 'my')
+    nav.get_by_role('button', name='排行', exact=True).click()
     active_view(page, 'leaderboard')
     screenshot(page, 'nav-leaderboard')
     nav.get_by_role('button', name='首頁').click()
@@ -277,11 +347,23 @@ def exercise_signed_in(browser, origin, size):
     expect(merchant).to_have_attribute('target', '_blank')
     expect(merchant).to_have_attribute('rel', 'noopener')
     expect(shops.locator('ul, ol, img')).to_have_count(0)
+    if size == (360, 740):
+        assert page.locator('#main').evaluate("""el => {
+          const rect = el.getBoundingClientRect();
+          return getComputedStyle(el).backgroundImage.startsWith('linear-gradient') &&
+            [150, 600].every(y => rect.top <= y && rect.bottom > y &&
+              el.contains(document.elementFromPoint(5, y)));
+        }""")
+        with Image.open(BytesIO(page.screenshot(scale='css'))) as captured:
+            ocean = captured.convert('RGB')
+            app = page.locator('#app').evaluate("el => getComputedStyle(el).backgroundColor")
+            grey = tuple(map(int, re.findall(r'\d+', app)[:3]))
+            assert all(ocean.getpixel((5, y)) != grey for y in (150, 600))
     screenshot(page, 'shops')
     page.evaluate('history.back()')
     active_view(page, 'home')
 
-    home.get_by_role('button', name='天氣潮汐', exact=True).click()
+    home.locator('.ui-summary-link').click(position={'x': 5, 'y': 5})
     weather = active_view(page, 'weather')
     expect(weather.get_by_role('button', name='潮汐')).to_have_attribute('aria-pressed', 'true')
     expect(weather.locator('.tide-card[data-station="QUB"]')).to_be_visible()
@@ -290,6 +372,27 @@ def exercise_signed_in(browser, origin, size):
     weather.get_by_role('button', name='天氣', exact=True).click()
     expect(weather.locator('.weather-card')).to_have_count(12)
     expect(weather.locator('.weather-card-temp').first).to_contain_text('24.2')
+    first_card = weather.locator('.weather-card').first
+    expect(first_card.locator('.weather-card-wind-lvl')).to_have_text('3 級')
+    expect(first_card.locator('.weather-card-wind-name')).to_have_text('和緩')
+    expect(first_card.locator('.weather-card-score-val')).to_have_text('95')
+    expect(first_card.locator('.weather-card-score-lbl')).to_have_text('極佳')
+    assert first_card.evaluate("""card => {
+      const bounds = card.getBoundingClientRect();
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      const overflow = [];
+      while (walker.nextNode()) {
+        if (!walker.currentNode.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        const rect = range.getBoundingClientRect();
+        if (rect.width && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1)) {
+          overflow.push(walker.currentNode.textContent);
+        }
+      }
+      return parseFloat(getComputedStyle(card).paddingLeft) >= 12 && !overflow.length;
+    }""")
+    expect(first_card.locator('.weather-card-sparkline svg')).to_have_css('overflow', 'visible')
     assert visible_blurs(page) <= 3
     screenshot(page, 'weather-dashboard')
     page.locator('.header-settings').click()
@@ -299,7 +402,9 @@ def exercise_signed_in(browser, origin, size):
     active_view(page, 'weather')
     page.evaluate('history.back()')
     active_view(page, 'home')
-    home.locator('.ui-summary-link').click()
+    summary_link = home.locator('.ui-summary-link')
+    box = summary_link.bounding_box()
+    summary_link.click(position={'x': box['width'] - 5, 'y': box['height'] - 5})
     active_view(page, 'weather').get_by_role('button', name='‹ 返回').click()
     active_view(page, 'home')
 
@@ -310,7 +415,7 @@ def exercise_signed_in(browser, origin, size):
           L.tileLayer = (_, options) => tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             {...options, attribution:'© OpenStreetMap contributors'});
         }""")
-    home.get_by_role('button', name='釣點地圖').click()
+    nav.get_by_role('button', name='釣點', exact=True).click()
     fishing_map = active_view(page, 'map')
     expect(fishing_map.locator('.ui-seg, .tide-card, .weather-card')).to_have_count(0)
     expect(fishing_map.locator('#location-card')).to_be_visible()
@@ -364,7 +469,9 @@ def exercise_empty_and_guest(browser, origin, size):
     page, check = make_page(browser, origin, size, with_fish=False)
     home = active_view(page, 'home')
     expect(home).to_contain_text('仲未有魚獲，撳快速釣魚開始啦')
-    check_home_weather(home, check['weather'])
+    check_home_weather(page, home, check['weather'])
+    if os.getenv('UI_P2_SHOTS'):
+        home.locator('.ui-home-empty').evaluate("el => el.scrollIntoView({block:'center'})")
     screenshot(page, 'home-empty')
     page.close()
 
@@ -375,15 +482,21 @@ def exercise_empty_and_guest(browser, origin, size):
     home = active_view(page, 'home')
     expect(home).to_contain_text('登入後就會見到你自己嘅魚獲')
     expect(home.get_by_role('button', name='登入', exact=True)).to_be_visible()
-    check_home_weather(home, check['weather'])
+    check_home_weather(page, home, check['weather'])
+    if os.getenv('UI_P2_SHOTS'):
+        home.locator('.ui-home-empty').evaluate("el => el.scrollIntoView({block:'center'})")
     screenshot(page, 'home-guest')
     home.get_by_role('button', name='快速釣魚').click()
     expect(active_view(page, 'trips').locator('.guest-login-prompt')).to_be_visible()
     page.locator('#bottom-nav [data-view="home"]').click()
+    for label, destination in [('魚種圖鑑', 'my'), ('我的行程', 'trips'), ('我的統計', 'my')]:
+        active_view(page, 'home').get_by_role('button', name=label, exact=True).click()
+        expect(active_view(page, destination).locator('.guest-login-prompt')).to_be_visible()
+        page.locator('#bottom-nav [data-view="home"]').click()
     active_view(page, 'home').get_by_role('button', name='漁具店・船家').click()
     expect(active_view(page, 'shops').get_by_role('link', name='商戶登記')).to_be_visible()
     active_view(page, 'shops').get_by_role('button', name='‹ 返回').click()
-    active_view(page, 'home').get_by_role('button', name='天氣潮汐', exact=True).click()
+    active_view(page, 'home').locator('.ui-summary-link').click()
     expect(active_view(page, 'weather').locator('.tide-card')).to_have_count(12)
     page.locator('#view-weather [data-tab="weather"]').click()
     expect(page.locator('#view-weather .weather-card')).to_have_count(12)
@@ -398,19 +511,97 @@ def exercise_empty_and_guest(browser, origin, size):
     expect(home).to_contain_text('暫時未有天氣資料')
     expect(home.locator('[data-reading="temp"]')).to_have_text('—')
     expect(home.locator('[data-reading="wind"]')).to_have_text('—')
-    expect(home.locator('[data-reading="high"]')).to_have_text(re.compile(r'^\d{2}:\d{2}$'))
-    expect(home.locator('[data-reading="low"]')).to_have_text(re.compile(r'^\d{2}:\d{2}$'))
+    expect(home.locator('[data-reading="high"]')).to_have_text(TIDE_TIME)
+    expect(home.locator('[data-reading="low"]')).to_have_text(TIDE_TIME)
+    expect(home.locator('.ui-weather-symbol')).to_have_count(0)
     check['mode'] = 'missing-wind'
     home.get_by_role('button', name='重新嘗試').click()
-    expect(home.locator('[data-reading="temp"]')).to_have_text('24.2 °C')
+    expect(active_view(page, 'home').locator('[data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('[data-reading="wind"]')).to_have_text('—')
     expect(home.get_by_role('button', name='重新嘗試')).to_be_hidden()
     check['mode'] = 'ok'
     page.evaluate("state.nearestStations = [{code:'TPK'}]; renderHomeView()")
     expect(home.locator('#home-summary')).to_have_attribute('data-station', 'TPK')
     expect(home.locator('#home-summary')).to_contain_text('大埔滘')
-    expect(home.locator('[data-reading="wind"]')).to_have_text('13.5 km/h')
+    expect(home.locator('[data-reading="wind"]')).to_have_text('3級 和緩')
     assert page.evaluate('geoCalls === 0')
+    assert not check['errors'] and not check['supabase']
+    page.close()
+
+
+def exercise_weather_icons(browser, origin, size):
+    page, check = make_page(browser, origin, size)
+    home = active_view(page, 'home')
+    summary = home.locator('#home-summary')
+    sun = summary.locator('[data-weather="sun"]')
+    expect(sun).to_be_visible()
+    expect(sun).to_have_attribute('aria-hidden', 'true')
+    expect(sun.locator('.ui-weather-motion')).to_have_css('animation-name', 'ui-weather-rays')
+    page.emulate_media(reduced_motion='reduce')
+    expect(sun.locator('.ui-weather-motion')).to_have_css('animation-name', 'none')
+    screenshot(page, 'home-reduced-motion')
+    page.emulate_media(reduced_motion='no-preference')
+
+    # Advance beyond the current weather cache between real mocked API responses.
+    for moment, code, kind, label, motion in [
+        ('12:01', 2, 'cloud', '多雲', 'ui-weather-drift'),
+        ('12:32', 61, 'rain', '雨', 'ui-weather-drops'),
+        ('22:00', 0, 'moon', '晴', None),
+        ('22:31', 61, 'rain', '雨', 'ui-weather-drops'),
+        ('23:02', None, None, '', None),
+    ]:
+        check['weather_code'] = code
+        page.clock.set_fixed_time(datetime.fromisoformat(f'2026-11-15T{moment}:00+08:00'))
+        page.evaluate('renderHomeView()')
+        expect(summary.locator('[data-reading="temp"]')).to_have_text('24.2 °C')
+        expect(summary.locator('.ui-home-condition')).to_have_text(label)
+        if kind:
+            expect(summary.locator(f'[data-weather="{kind}"]')).to_be_visible()
+        else:
+            expect(summary.locator('.ui-weather-symbol')).to_have_count(0)
+        if motion:
+            expect(summary.locator('.ui-weather-motion')).to_have_css('animation-name', motion)
+        if moment in ('12:32', '22:00'):
+            screenshot(page, 'home-rain' if kind == 'rain' else 'home-night')
+
+    check['weather_code'] = 2
+    page.clock.set_fixed_time(datetime.fromisoformat('2026-11-16T12:00:00+08:00'))
+    page.evaluate('renderHomeView()')
+    cloud = summary.locator('[data-weather="cloud"]')
+    expect(cloud).to_be_visible()
+    summary.locator('.ui-summary-link').click()
+    active_view(page, 'weather')
+    expect(cloud).to_be_hidden()
+    expect(page.locator('#view-home .ui-weather-motion')).to_have_css('animation-name', 'none')
+
+    check['mode'] = 'unavailable'
+    page.clock.set_fixed_time(datetime.fromisoformat('2026-11-16T12:31:00+08:00'))
+    page.locator('#bottom-nav [data-view="home"]').click()
+    expect(summary.locator('[role="status"]')).to_have_text('未能更新天氣，顯示上次讀數')
+    expect(summary.locator('[data-reading="temp"]')).to_have_text('24.2 °C')
+    expect(summary.locator('.ui-weather-symbol')).to_have_count(0)
+    expect(summary.get_by_role('button', name='重新嘗試')).to_be_visible()
+    assert not check['errors'] and not check['supabase']
+    page.close()
+
+
+def exercise_tide_clock_and_legacy_curve(browser, origin):
+    page, check = make_page(browser, origin, (360, 740), timezone='UTC')
+    summary = active_view(page, 'home').locator('#home-summary')
+    page.evaluate('tidesLib.ready')
+    expect(summary.locator('[data-reading="high"]')).to_have_text('23:24')
+    expect(summary.locator('[data-reading="low"]')).to_have_text('明日 08:30')
+    page.close()
+
+    page, check = make_page(browser, origin, (360, 740))
+    # Captured from bea9cb7 with unchanged popup dimensions and without optional arguments.
+    baseline = '1677dcfc109c7c495029b48c7b88ae2b19fb3c5254473a79b68d64666c9c7125'
+    svg = page.evaluate("""() => {
+      const start = Date.parse('2026-11-15T00:00:00+08:00');
+      const points = [0.64, 1.46, 1.33, 2.53].map((height, i) => ({ms:start+i*3600000, height}));
+      return tidesLib.curveSvg(points, 240, 60);
+    }""")
+    assert sha256(svg.encode()).hexdigest() == baseline
     assert not check['errors'] and not check['supabase']
     page.close()
 
@@ -419,8 +610,11 @@ def exercise_entry_urls(browser, origin, size):
     page, check = make_page(browser, origin, size, logged_in=False, path='#styleguide')
     group = page.locator('#ui-styleguide .ui-p2-specimens').first
     expect(group.get_by_role('button', name='快速釣魚')).to_be_visible()
-    expect(group.get_by_role('button', name='釣點地圖')).to_be_visible()
-    expect(group.get_by_role('button', name='我的行程')).to_be_visible()
+    expect(group.locator('.ui-entry-tile')).to_have_text(HOME_SHORTCUTS)
+    expect(group.locator('.ui-weather-symbol')).to_have_count(4)
+    view_link = group.locator('[data-component="view-link"]')
+    expect(view_link).to_have_accessible_name('我的行程')
+    expect(view_link).to_be_visible()
     expect(group.get_by_role('button', name='記錄魚獲')).to_be_visible()
     group.evaluate("el => el.scrollIntoView({block:'start'})")
     screenshot(page, 'styleguide')
@@ -452,6 +646,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT)
     for size in ((390, 844), (360, 740)):
         exercise_signed_in(browser, origin, size)
         exercise_empty_and_guest(browser, origin, size)
+        exercise_weather_icons(browser, origin, size)
         exercise_entry_urls(browser, origin, size)
         print(f'PASS {size[0]}×{size[1]}: home, guest, trips, map, weather, history, privacy and entry URLs')
+    exercise_tide_clock_and_legacy_curve(browser, origin)
+    print('PASS HK tide times outside Hong Kong timezone and unchanged legacy curve SVG')
     browser.close()

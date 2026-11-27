@@ -35,6 +35,7 @@
   --ui-ocean: linear-gradient(165deg, #c5e8f1, #edf7fb 47%, #dceff5);
   --ui-deep: #0a3d53;
   --ui-hero-shade: linear-gradient(100deg, rgb(7 45 62 / .58), rgb(7 45 62 / .06));
+  --ui-home-hero-shade: linear-gradient(to top, var(--glass-dark-bg-strong), var(--glass-dark-bg) 33%, transparent 70%);
   --ui-hero-image: url('../assets/lau-fau-shan.webp');
   --ui-hero-alternate: url('../assets/record-hero.webp');
   --ui-medal-gold: linear-gradient(155deg, #fff7d4, #f6c45c);
@@ -582,37 +583,48 @@ html.ui-no-blur .biggest-card-body::before {
 }
 
 /* Home and its entry points */
+#main:has(> :is(#view-home, #view-weather, #view-shops).active) { background: var(--ui-ocean); }
 #view-home, #view-weather, #view-shops {
-  background: var(--ui-ocean);
   color: var(--ui-text);
   font-size: var(--ui-body);
 }
 #view-home.active { display: grid; gap: var(--ui-space-3); }
 #main:has(#view-home.active) .atb-spot { display: none; }
 .ui-home-hero {
-  min-height: clamp(158px, 44vw, 212px);
+  --ui-hero-shade: var(--ui-home-hero-shade);
   display: flex;
   align-items: flex-end;
-  padding: var(--ui-space-3);
+  width: 100%;
+  min-height: clamp(158px, 44vw, 212px);
+  padding: var(--ui-space-4);
+  border: 0;
   background-position: center 45%;
+  text-align: start;
+  font: inherit;
+  font-size: var(--ui-number);
+  font-weight: 850;
+  line-height: 1.2;
+  cursor: pointer;
 }
-.ui-quick-action, .ui-entry-tile, .ui-view-link, .ui-summary-link {
+.ui-home-hero:focus-visible, .ui-summary-link:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-home-hero:active { transform: none; opacity: 1; }
+}
+.ui-entry-tile, .ui-view-link {
   font: inherit;
   font-weight: 800;
   cursor: pointer;
 }
-.ui-quick-action, .ui-view-link {
+.ui-view-link {
   display: flex;
   align-items: center;
   gap: var(--ui-space-2);
   width: 100%;
   min-height: var(--ui-target);
-}
-.ui-quick-action {
-  min-height: 60px;
-  padding: var(--ui-space-2) var(--ui-space-4);
-  border-radius: var(--glass-radius-pill);
-  font-size: var(--ui-number);
 }
 .ui-home-icon {
   width: 30px;
@@ -635,18 +647,32 @@ html.ui-no-blur .biggest-card-body::before {
   background-color: var(--glass-bg);
 }
 .ui-entry-tile .ui-home-icon { color: var(--ui-teal); }
-.ui-home-summary { padding: var(--ui-space-2) var(--ui-space-3); }
+.ui-home-summary {
+  position: relative;
+  isolation: isolate;
+  padding: var(--ui-space-3);
+}
 .ui-summary-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   min-height: var(--ui-target);
-  padding: var(--ui-space-1) 0;
-  background: transparent;
+  padding: 0;
   border: 0;
-  color: inherit;
-  text-align: start;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
 }
+.ui-summary-link:focus-visible { border-radius: var(--glass-radius-lg); }
 .ui-home-heading { font-size: var(--ui-heading); margin-bottom: var(--ui-space-2); }
-.ui-summary-heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-2); }
+.ui-summary-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-body);
+}
 .ui-summary-heading strong { font-size: var(--ui-heading); }
 .ui-summary-heading > span { color: var(--ui-muted); }
 .ui-summary-grid {
@@ -654,11 +680,58 @@ html.ui-no-blur .biggest-card-body::before {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: var(--ui-space-2);
   text-align: center;
+  font-size: var(--ui-small);
   font-weight: 600;
   color: var(--ui-muted);
 }
-.ui-summary-grid > span + span { border-inline-start: 1px solid var(--glass-line); }
+.ui-summary-grid > div { min-width: 0; padding-inline: var(--ui-space-1); }
+.ui-summary-grid > div + div { border-inline-start: 1px solid var(--glass-line); }
 .ui-summary-grid strong { display: block; font-size: var(--ui-body); font-weight: 850; color: var(--ui-text); }
+.ui-home-wind-speed { display: block; font-size: var(--ui-small); }
+.ui-home-condition, .ui-weather-sample {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--ui-space-1);
+  font-size: var(--ui-small);
+}
+.ui-weather-symbol {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--ui-teal);
+}
+.ui-weather-symbol[data-weather="sun"] { color: var(--ui-orange); }
+.ui-weather-symbol[data-weather="rain"] { color: var(--ui-tide-read-line); }
+.ui-weather-symbol[data-weather="moon"] { color: var(--ui-deep); }
+@media (prefers-reduced-motion: no-preference) {
+  #view-home.active [data-weather="sun"] .ui-weather-motion {
+    transform-origin: center;
+    animation: ui-weather-rays 18s linear infinite;
+  }
+  #view-home.active [data-weather="cloud"] .ui-weather-motion {
+    animation: ui-weather-drift 6s ease-in-out infinite alternate;
+  }
+  #view-home.active [data-weather="rain"] .ui-weather-motion {
+    animation: ui-weather-drops 2s linear infinite;
+  }
+}
+@keyframes ui-weather-rays { to { transform: rotate(1turn); } }
+@keyframes ui-weather-drift { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+@keyframes ui-weather-drops {
+  from { transform: translateY(-1px); opacity: .35; }
+  55% { opacity: 1; }
+  to { transform: translateY(4px); opacity: .3; }
+}
+.ui-home-tide { display: flex; align-items: center; gap: var(--ui-space-2); }
+.ui-home-tide-trend { flex: none; font-weight: 750; color: var(--ui-teal); }
+.ui-home-tide-chart { min-width: 0; flex: 1; }
+.ui-home-tide-chart :is(.tide-time-tick, .tide-event-label, .tide-event-label + text) { display: none; }
 #home-weather-status { color: var(--ui-muted); }
 .ui-home-catches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
 .ui-home-catch {
@@ -701,14 +774,16 @@ html.ui-no-blur .biggest-card-body::before {
   cursor: pointer;
   margin-bottom: var(--ui-space-2);
 }
-.ui-home-retry { margin: var(--ui-space-2) 0 0; }
+.ui-home-retry { position: relative; z-index: 2; margin: var(--ui-space-2) 0 0; }
 .ui-view-link { margin-bottom: var(--ui-space-3); padding-block: var(--ui-space-2); text-align: start; }
 .ui-shops-card { display: grid; gap: var(--ui-space-3); }
 .ui-shops-card h2 { font-size: var(--ui-heading); }
 .ui-shops-card .btn { display: grid; place-items: center; min-height: 56px; text-decoration: none; }
 .ui-weather-tabs { margin-bottom: var(--ui-space-2); }
 #weather-panel :is(.tide-list, .weather-list) { padding-inline: 0; }
-#weather-panel .weather-card { padding: 0; }
+#weather-panel .ui-tide-list { background: transparent; }
+#weather-panel .weather-card { padding: var(--ui-space-3); }
+#weather-panel .weather-card-sparkline svg { overflow: visible; }
 
 .ui-bottom-nav .ui-nav-primary {
   min-width: 56px;
@@ -728,5 +803,6 @@ html.ui-no-blur .biggest-card-body::before {
 .ui-bottom-nav .ui-nav-primary.active .nav-icon { background: var(--ui-deep); }
 .ui-bottom-nav .ui-nav-primary .nav-icon svg { width: 30px; height: 30px; }
 .ui-p2-specimens { display: grid; gap: var(--ui-space-2); }
+.ui-weather-samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ui-p2-specimens .ui-view-back { justify-self: start; }
 .ui-p2-specimens [data-component="navigation"] { margin-top: var(--ui-space-3); }
