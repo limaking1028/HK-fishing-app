@@ -2,10 +2,15 @@
 # Proves: tide + weather render for guests; every other tab shows the download prompt; entering/using guest mode makes NO Supabase calls.
 import http.server, threading, functools, os, sys, json
 from playwright.sync_api import sync_playwright
-root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+root = os.environ.get('APP_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root))
 srv.RequestHandlerClass.log_message = lambda *a: None
 threading.Thread(target=srv.serve_forever, daemon=True).start()
+origin = f'http://127.0.0.1:{srv.server_port}'
+SDK = """window.supabase = { createClient: () => ({
+  auth: { getSession: async () => ({data:{session:null}}), onAuthStateChange: () => ({}) },
+  rpc: async () => ({data:null})
+}) };"""
 sbreq, meteo, fails = [], [], []
 def check(cond, msg): print(('PASS ' if cond else 'FAIL ') + msg); cond or fails.append(msg)
 with sync_playwright() as p:
@@ -13,6 +18,9 @@ with sync_playwright() as p:
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     def route(r):
         u = r.request.url
+        if u.startswith(origin + '/'): return r.continue_()
+        if '/@supabase/supabase-js@2' in u:
+            return r.fulfill(content_type='application/javascript', body=SDK)
         if 'data.weather.gov.hk' in u or 'data.gov.hk' in u: return r.abort()
         if 'supabase.co' in u: sbreq.append(u); return r.abort()
         if 'open-meteo' in u:
@@ -24,9 +32,9 @@ with sync_playwright() as p:
                     **{key:[value]*24 for key,value in current.items() if key != 'time'}}}
             count = len(u.split('latitude=')[1].split('&')[0].split(','))
             return r.fulfill(status=200, headers={'access-control-allow-origin':'*'}, content_type='application/json', body=json.dumps([data]*count if count > 1 else data))
-        r.continue_()
+        r.abort()
     pg.route('**/*', route)
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(3000)
+    pg.goto(origin + '/index.html'); pg.wait_for_timeout(3000)
     before = list(sbreq)
     check(pg.locator('text=唔登入，先睇潮汐同天氣').count() == 1, 'login screen shows guest button')
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(1500)

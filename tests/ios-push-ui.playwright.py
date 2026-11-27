@@ -47,13 +47,22 @@ with sync_playwright() as p:
             if '@supabase/supabase-js' in r.request.url:return r.fulfill(content_type='application/javascript',body=SDK)
             remote.append(r.request.url);return r.abort()
         page.route('**/*',route)
+        cdp=context.new_cdp_session(page)
+        cdp.send('Emulation.setSafeAreaInsetsOverride',{'insets':{'top':47,'right':0,'bottom':34,'left':0}})
         page.goto(ORIGIN+'/index.html')
         page.wait_for_selector('.login-subtitle')
+        assert page.locator('#hkf-test-banner').count()==(1 if env=='test' else 0)
+        if env=='test':
+            assert page.locator('#hkf-test-banner').inner_text()=='測試環境'
+            assert page.locator('.login-screen').bounding_box()['y']==75
+            for selector in ['#auth-google-btn','#auth-apple-btn','#auth-tab-register','#auth-forgot-btn']:
+                assert page.locator(selector).is_disabled(),selector
         assert page.evaluate('HKF_BUILD.pushUi') == (env=='test')
         assert page.evaluate('pushLib.isEnabled()') == (env=='test')
-        for selector in ['#push-enabled','#push-record_broken','#push-overtaken','#push-status','#push-explain']:
+        for selector in ['#push-enabled','#push-record_broken','#push-overtaken','#push-tide_window','#push-lb_chance','#push-trip_open','#push-weekly_summary','#push-inactive','#push-status','#push-explain']:
             assert page.locator(selector).count()==(1 if env=='test' else 0),selector
-        assert page.locator('#name-modal fieldset').count()==(1 if env=='test' else 0)
+        group=page.locator('#name-modal .settings-group').filter(has=page.get_by_role('heading',name='通知',exact=True,include_hidden=True))
+        assert group.count()==(1 if env=='test' else 0)
         # Real completion path initializes push after loading the user's offline data.
         page.evaluate("""async () => {
           HKF.setOwner('offline-push-user');
@@ -62,8 +71,14 @@ with sync_playwright() as p:
           await completeSignIn({id:'offline-push-user',display_name:'測試釣友'});
         }""")
         assert page.locator('#header').is_visible()
+        assert page.locator('#header').bounding_box()['y']==(75 if env=='test' else 0)
+        assert page.locator('#header').evaluate("el=>getComputedStyle(el).paddingTop")==('12px' if env=='test' else '59px')
+        dock=page.locator('#bottom-nav').bounding_box()
+        assert dock['y']+dock['height']==844
+        assert page.locator('#bottom-nav').evaluate("el=>getComputedStyle(el).paddingBottom")=='34px'
         page.evaluate('openNameDialog()')
         assert page.locator('#name-modal').is_visible()
+        assert page.locator('#name-modal').bounding_box()['y']==(75 if env=='test' else 0)
         if env=='prod':
             page.evaluate("""async () => {
               pushLib.login('offline-push-user');pushLib.refresh();
@@ -82,6 +97,10 @@ with sync_playwright() as p:
             print('PASS prod: notification DOM absent; login/settings/all push entry points make no push queries, RPCs, native calls or permission requests; logout skips cleanup wait')
         else:
             page.wait_for_function("nativeCalls.includes('register') && backendCalls.some(c=>c.rpc==='push_register_device')")
+            assert group.get_by_role('switch').count()==8
+            assert group.locator('xpath=preceding-sibling::section[1]/h2').inner_text()=='使用偏好'
+            assert group.locator('xpath=following-sibling::section[1]/h2').inner_text()=='私隱'
+            page.wait_for_function("getComputedStyle(document.querySelector('#push-enabled + .settings-switch-track'),'::after').transform==='matrix(1, 0, 0, 1, 17, 0)'")
             assert 'permission' not in page.evaluate('nativeCalls')
             assert page.evaluate('browserPermissionCalls')==0
             page.evaluate("fakePushPrefs={enabled:false,record_broken:true,overtaken:true};pushLib.refresh()")
@@ -91,7 +110,7 @@ with sync_playwright() as p:
             page.evaluate('closeNameDialog()')
             page.locator('#push-explain button[onclick="pushLib.enable()"]').tap()
             page.wait_for_function("nativeCalls.includes('permission') && document.getElementById('push-enabled').checked")
-            print('PASS test: notification fieldset retained; startup APNs registration and explicit permission/opt-in still work')
+            print('PASS test: yellow banner and safe-area layout, eight notification switches, APNs registration and explicit opt-in')
         assert not errors,errors
         assert not any('.supabase.co/' in url for url in remote),remote
         context.close()

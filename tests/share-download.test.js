@@ -11,7 +11,7 @@ const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/1
 const ipad = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) Version/18.0 Safari/605.1.15';
 const android = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) Chrome/131.0.0.0 Mobile Safari/537.36';
 
-function device(userAgent, { touches = 0, referrer = '', twa, standalone = false, capacitor } = {}) {
+function device(userAgent, { touches = 0, referrer = '', twa, standalone = false, capacitor, authLib } = {}) {
   const storage = new Map(twa ? [['twa', twa]] : []);
   const module = { exports: {} };
   runInNewContext(source, {
@@ -19,7 +19,7 @@ function device(userAgent, { touches = 0, referrer = '', twa, standalone = false
     navigator: { userAgent, maxTouchPoints: touches },
     document: { referrer },
     sessionStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
-    window: { Capacitor: capacitor, matchMedia: query => ({ matches: query === '(display-mode: standalone)' && standalone }) },
+    window: { Capacitor: capacitor, authLib, matchMedia: query => ({ matches: query === '(display-mode: standalone)' && standalone }) },
   });
   return module.exports;
 }
@@ -35,6 +35,7 @@ for (const [name, ua, options, app, ios, defaultTarget, configuredTarget] of [
   ['Desktop Safari', ipad, {}, false, false, appStore, appStore],
   ['Desktop Chrome', 'Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0.0.0', {}, false, false, appStore, appStore],
   ['iOS Capacitor', iphone, { capacitor: { isNativePlatform: () => true, getPlatform: () => 'ios' } }, true, false, null, null],
+  ['Native iOS auth helper without Capacitor', iphone, { authLib: { isNativeIOS: () => true } }, true, false, null, null],
   ['Capacitor web', iphone, { capacitor: { isNativePlatform: () => false, getPlatform: () => 'web' } }, false, true, appStore, appStore],
   ['Incomplete Capacitor bridge', iphone, { capacitor: { isNativePlatform: () => true } }, false, true, appStore, appStore],
 ]) {
