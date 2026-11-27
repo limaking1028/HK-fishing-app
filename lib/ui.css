@@ -2216,3 +2216,34 @@ html.ui-glass-strong #main:has(#active-trip-banner .active-trip-banner)
   :is(#view-home .ui-home-summary, #view-my .stats-row .stat-card:last-child) {
   --glass-strong-filter: none;
 }
+
+/* Settings and shop registration */
+html.ui-glass-strong #name-modal {
+  background: var(--glass-strong-scene), var(--ui-hero-alternate) 76% center / cover no-repeat, var(--glass-strong-solid);
+}
+html.ui-glass-strong #app:has(> #name-modal:not([hidden])) > #bottom-nav {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.ui-glass-strong #name-modal .settings-bar {
+  background: var(--glass-strong-glaze) var(--glass-strong-dark-bg);
+  border-block-end: 1px solid var(--glass-strong-border);
+  box-shadow: var(--glass-strong-shadow);
+}
+html.ui-glass-strong :is(#name-modal .settings-bar, #name-modal .settings-group:first-child .settings-card,
+                         #view-shops .ui-shops-card) {
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+}
+html.ui-glass-strong #name-modal .settings-back {
+  padding-inline: var(--ui-space-2);
+  background: var(--glass-strong-dark-bg);
+  border: 1px solid var(--glass-strong-border);
+  border-radius: var(--glass-radius-pill);
+}
+html.ui-glass-strong #name-modal .settings-switch-track {
+  background: var(--glass-strong-solid);
+  border: 1px solid var(--glass-strong-border);
+}
+html.ui-glass-strong #name-modal .settings-toggle input:checked + .settings-switch-track { background: #0e6f7a; }
+html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
