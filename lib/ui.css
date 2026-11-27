@@ -2007,3 +2007,94 @@ html.ui-glass-strong :is(.tide-chart, .weather-card-sparkline, .tide-popup-curve
 html.ui-glass-strong .tide-chart svg circle[fill="#ef4444"] { stroke: var(--glass-strong-solid); }
 html.ui-glass-strong :is(.tide-chart, .tide-popup-curve) svg line[stroke="#ef4444"] { stroke: rgb(255 159 158 / .35); }
 html.ui-glass-strong :is(.tide-chart, .tide-popup-curve) svg rect[fill="#ef4444"] { fill: #85333f; }
+
+/* Map panels and Leaflet controls */
+html.ui-glass-strong #view-map .map-container {
+  height: calc(100vh - 326px - var(--safe-bottom));
+  height: calc(100dvh - 326px - var(--safe-bottom));
+}
+html.ui-glass-strong #main:has(#active-trip-banner .active-trip-banner) #view-map .map-container {
+  height: calc(100vh - 422px - var(--safe-bottom));
+  height: calc(100dvh - 422px - var(--safe-bottom));
+}
+html.ui-glass-strong #view-map :is(#location-card, .map-overlay, .map-legend) {
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+}
+html.ui-glass-strong #view-map :is(.map-overlay, .map-legend) {
+  background-image: var(--glass-strong-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
+}
+/* Leaflet's transformed map pane forms its own stacking context. */
+html.ui-glass-strong #view-map .map-container:has(.leaflet-popup) .map-overlay {
+  visibility: hidden;
+}
+html.ui-glass-strong #main:has(#active-trip-banner .active-trip-banner) #view-map #location-card {
+  --glass-strong-filter: none;
+}
+html.ui-glass-strong #view-map :is(.map-overlay-close, .map-popup-share, .loc-btn-mini) {
+  background: var(--glass-strong-dark-bg);
+  color: var(--glass-strong-text);
+}
+html.ui-glass-strong #view-map :is(.loc-btn, .map-share-btn, .tide-popup-action) {
+  background: var(--glass-strong-active);
+  border: 1px solid var(--glass-strong-border);
+  color: var(--glass-strong-text);
+}
+html.ui-glass-strong #view-map :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip,
+                                 .leaflet-control-attribution, .leaflet-control-zoom a) {
+  background: var(--glass-strong-sheet);
+  color: var(--glass-strong-text);
+}
+html.ui-glass-strong #view-map .leaflet-popup-content-wrapper {
+  --dark: var(--glass-strong-text);
+  --gray-4: var(--glass-strong-muted);
+  --gray-5: var(--glass-strong-muted);
+  border: 1px solid var(--glass-strong-border);
+  box-shadow: var(--glass-strong-shadow);
+  text-shadow: var(--glass-strong-text-shadow);
+}
+html.ui-glass-strong #view-map .leaflet-popup-content {
+  margin: var(--ui-space-3);
+  padding-block-start: var(--ui-space-6);
+  max-height: clamp(190px, calc(100vh - 430px), 330px);
+  overflow-y: auto;
+}
+html.ui-glass-strong #view-map .leaflet-popup-content :is([style*="font-size:10px"], [style*="font-size:11px"]) {
+  font-size: var(--ui-small) !important;
+}
+html.ui-glass-strong #view-map .leaflet-popup-content [style*="color:#b45309"] { color: var(--ui-medal-gold-text) !important; }
+html.ui-glass-strong #view-map .leaflet-popup-close-button {
+  display: grid;
+  place-items: center;
+  width: var(--ui-target);
+  height: var(--ui-target);
+  color: var(--glass-strong-accent);
+}
+html.ui-glass-strong #view-map .leaflet-control-attribution {
+  padding-inline: var(--ui-space-2);
+  line-height: 1.45;
+}
+html.ui-glass-strong #view-map .leaflet-control-attribution a { color: var(--glass-strong-accent); }
+html.ui-glass-strong #view-map :is(.tide-popup-header, .leaflet-control-zoom a) { border-color: var(--glass-strong-border); }
+html.ui-glass-strong #view-map :is(.tide-popup-name, .tide-popup-list b, .tide-popup-advice div) { color: var(--glass-strong-text); }
+html.ui-glass-strong #view-map .tide-marker-info {
+  background: var(--glass-strong-sheet);
+  border: 1px solid var(--glass-strong-border);
+  font-size: var(--ui-small);
+}
+html.ui-glass-strong #view-map .tide-marker-name { color: var(--glass-strong-text); }
+html.ui-glass-strong #view-map .tide-marker-val { color: var(--glass-strong-accent); }
+html.ui-glass-strong #view-map .tide-popup-advice {
+  background: var(--glass-strong-solid);
+  border: 1px solid var(--glass-strong-border);
+}
+html.ui-glass-strong #view-map .tide-popup-advice div { font-size: var(--ui-small) !important; opacity: 1 !important; }
+html.ui-glass-strong #view-map .tide-card-est { color: var(--glass-strong-field-text); text-shadow: none; }
+html.ui-glass-strong body:has(#view-map.active) #toast {
+  width: max-content;
+  max-width: calc(100% - 32px);
+  background: var(--glass-strong-sheet);
+  border: 1px solid var(--glass-strong-border);
+  color: var(--glass-strong-text);
+  font-size: var(--ui-body);
+}
