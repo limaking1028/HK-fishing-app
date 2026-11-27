@@ -35,7 +35,7 @@
   --ui-ocean: linear-gradient(165deg, #c5e8f1, #edf7fb 47%, #dceff5);
   --ui-deep: #0a3d53;
   --ui-hero-shade: linear-gradient(100deg, rgb(7 45 62 / .58), rgb(7 45 62 / .06));
-  --ui-home-hero-shade: linear-gradient(to top, var(--glass-dark-bg-strong), var(--glass-dark-bg) 33%, transparent 70%);
+  --ui-home-hero-shade: linear-gradient(180deg, rgb(5 25 41 / .46), transparent 35%, transparent 72%, #112e3e);
   --ui-hero-image: url('../assets/lau-fau-shan.webp');
   --ui-hero-alternate: url('../assets/record-hero.webp');
   --ui-stats-glass: linear-gradient(180deg, rgb(255 255 255 / .24), rgb(230 248 249 / .18) 160%);
@@ -651,6 +651,13 @@ html.ui-no-blur .modal-overlay {
   font-size: var(--ui-number);
   font-weight: 850;
   cursor: pointer;
+}
+.ui-quick-action-icon {
+  display: grid;
+  place-items: center start;
+  justify-self: stretch;
+  min-height: 36px;
+  border-inline-end: 1px solid rgb(220 251 255 / .6);
 }
 .ui-quick-action .ui-link-chevron { margin-inline-start: 0; }
 .ui-quick-action:focus-visible, .ui-summary-link:focus-visible, .catch-datetime summary:focus-visible {
@@ -1845,12 +1852,20 @@ html.ui-glass-strong #view-home .ui-home-hero {
   margin-inline: -14px;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
-  min-height: calc(clamp(212px, 62vw, 260px) + env(safe-area-inset-top, 0px));
+  min-height: clamp(276px, 82vw, 336px);
+  padding-block-start: calc(68px + env(safe-area-inset-top, 0px) - var(--hkf-safe-top, 0px));
 }
 html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-home.active) > #header {
   position: absolute;
   inset: 0 0 auto;
-  background-image: linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-home.active) > #header .header-settings {
+  background-color: rgb(3 24 40 / .72);
 }
 html.ui-glass-strong #view-home .ui-quick-action:focus-visible,
 html.ui-glass-strong .catch-datetime summary:focus-visible { outline-color: var(--glass-strong-accent); }

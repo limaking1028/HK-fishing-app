@@ -6439,11 +6439,12 @@ const homeShortcuts = [
 
 function homeHeroHtml(interactive = true) {
   const label = state.activeTrip ? '繼續行程' : '快速釣魚';
+  const description = state.activeTrip ? '返回進行中行程' : '直接開始 GPS 定位';
   return '<div class="ui-hero ui-hero-alt ui-home-hero">'
-    + '<button type="button" class="ui-quick-action" aria-label="' + label + '，去行程頁"'
+    + '<button type="button" class="ui-quick-action" aria-label="' + label + '，' + description + '"'
     + (interactive ? ' onclick="startQuickTrip()"' : '') + '>'
-    + '<svg class="ui-home-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="5" r="2"/>'
-    + '<path d="M16 7v8a5 5 0 0 1-10 0v-2l3 2"/></svg>'
+    + '<span class="ui-quick-action-icon" aria-hidden="true"><svg class="ui-home-icon" viewBox="0 0 24 24"><circle cx="16" cy="5" r="2"/>'
+    + '<path d="M16 7v8a5 5 0 0 1-10 0v-2l3 2"/></svg></span>'
     + label + '<span class="ui-link-chevron" aria-hidden="true">›</span></button></div>';
 }
 
