@@ -114,4 +114,4 @@ with sync_playwright() as p:
  assert not errors,errors
  b.close()
 server.shutdown()
-print('PASS settings: entry/groups/fullscreen/back+history/name/unit/consent/password/version/360px/push IDs/guest; screenshot uses fixture data')
+print('PASS settings: entry/groups/fullscreen/back+history/name/unit/consent/password/version/360px/push IDs/guest')

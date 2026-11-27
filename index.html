@@ -30,6 +30,12 @@
   <meta name="twitter:description" content="記低每條魚獲，同釣友鬥排行榜。撳入嚟睇！">
   <meta name="twitter:image" content="https://limaking1028.github.io/HK-fishing-app/og-image-v2.jpg">
   <script>
+  const UI_STYLEGUIDE = location.hash === '#styleguide';
+  document.documentElement.classList.toggle('ui-styleguide', UI_STYLEGUIDE);
+  window.addEventListener('hashchange', () => {
+    if ((location.hash === '#styleguide') !== UI_STYLEGUIDE) location.reload();
+  });
+
   // v103: 早期錯誤捕獲 — 即使主 script 語法錯誤也能顯示訊息
   window.__bootErrors = [];
   window.addEventListener('error', function(e){
@@ -39,6 +45,7 @@
   });
   // 強制清除舊 Service Worker 與 Cache，並暫時停用 SW 註冊
   (function(){
+    if (UI_STYLEGUIDE) return;
     const FLAG = 'sw-cleared-v106';
     if (localStorage.getItem(FLAG)) return;
     if (!('serviceWorker' in navigator)) { localStorage.setItem(FLAG,'1'); return; }
@@ -60,10 +67,22 @@
       localStorage.setItem(FLAG,'1');
     });
   })();
+  // Load network dependencies only for the app. Wait for both load and error before boot.
+  const appDependencies = UI_STYLEGUIDE ? null : Promise.all([
+    ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'],
+    ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='],
+    ['./lib/tides.js']
+  ].map(([src, integrity]) => new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = src;
+    if (integrity) {
+      script.integrity = integrity;
+      script.crossOrigin = 'anonymous';
+    }
+    script.onload = script.onerror = resolve;
+    document.head.append(script);
+  })));
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <!-- Route A1: 月相 + 日出日落（純前端、無 API） -->
   <script src="./lib/astronomy.js"></script>
   <!-- v108: 重量單位換算 -->
@@ -74,8 +93,6 @@
   <script src="./lib/fish-icons.js"></script>
   <!-- Route H: 行程計時器 / 格式化 -->
   <script src="./lib/trips.js"></script>
-  <!-- Route I: 香港潮汐（內嵌 HKO 2026 年度數據） -->
-  <script src="./lib/tides.js"></script>
   <!-- Route I++: 天氣（Open-Meteo API） -->
   <script src="./lib/weather.js"></script>
   <!-- Route J: GPS 自動偵測最近站（Geolocation API + Haversine） -->
@@ -341,7 +358,7 @@ button { touch-action: manipulation; }
   .view.active { display: block; }
   .view.fade-in { animation: fadeIn 0.25s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  #bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 480px; background: var(--white); display: flex; border-top: 1px solid var(--gray-2); padding-bottom: var(--safe-bottom); z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.06); }
+  #bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 480px; display: flex; padding-bottom: var(--safe-bottom); z-index: 100; }
   .nav-item { flex: 1; background: none; border: none; padding: 8px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: var(--gray-4); transition: color 0.2s; font-family: inherit; }
   .nav-item.active { color: var(--teal-dark); }
   .nav-icon { font-size: 22px; }
@@ -656,35 +673,6 @@ button { touch-action: manipulation; }
   .catch-tag { background: var(--gray-1); padding: 2px 8px; border-radius: 6px; font-size: 11px; }
   .verified-badge { background: var(--teal-light); color: var(--teal-dark); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
   .share-btn { background: var(--orange-light); color: var(--orange); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
-  .lb-tabs { display: flex; background: var(--white); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 14px; box-shadow: var(--shadow); }
-  .lb-tab { flex: 1; padding: 8px 4px; text-align: center; border: none; background: none; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--gray-4); cursor: pointer; transition: all 0.2s; font-family: inherit; }
-  .lb-tab.active { background: var(--teal-dark); color: white; }
-  .lb-period-row { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 2px; }
-  .lb-period { white-space: nowrap; padding: 6px 16px; border-radius: 20px; border: 1.5px solid var(--gray-2); background: var(--white); font-size: 13px; font-weight: 600; color: var(--gray-5); cursor: pointer; transition: all 0.2s; font-family: inherit; }
-  .lb-period.active { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
-  .lb-list { list-style: none; }
-  .lb-item { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; box-shadow: var(--shadow); }
-  .lb-rank { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; flex-shrink: 0; }
-  .lb-rank.gold { background: linear-gradient(135deg, #f5a623, #e8941a); color: white; }
-  .lb-rank.silver { background: linear-gradient(135deg, #c0c0c0, #a8a8a8); color: white; }
-  .lb-rank.bronze { background: linear-gradient(135deg, #cd7f32, #b06820); color: white; }
-  .lb-rank.normal { background: var(--gray-1); color: var(--gray-5); }
-  .lb-user { flex: 1; min-width: 0; }
-  .lb-username { font-size: 14px; font-weight: 600; color: var(--dark); }
-  .lb-detail { font-size: 12px; color: var(--gray-4); margin-top: 2px; }
-  .lb-value { font-size: 18px; font-weight: 800; color: var(--teal-dark); text-align: right; flex-shrink: 0; }
-  .lb-value .unit { font-size: 11px; color: var(--gray-4); }
-  .lb-item.mine { background: linear-gradient(135deg, #fff4e8, #ffe8d8); border-left: 4px solid var(--orange); box-shadow: 0 2px 8px rgba(255,107,53,0.15); }
-  .lb-item.mine .lb-username { color: var(--orange); }
-  /* 第一名「全港霸主」單行式 — 用戶名左 / 徽章中 / 數值右 / detail 跟其他名單一樣在 user 內第二行 */
-  .lb-item-champion { background: linear-gradient(135deg, #fff8e1 0%, #ffeaa7 50%, #ffd98e 100%) !important; border: 2px solid #f5a623; box-shadow: 0 6px 20px rgba(245,166,35,0.35), 0 0 0 1px rgba(245,166,35,0.2); padding: 10px 14px !important; margin-bottom: 12px !important; position: relative; }
-  .lb-item-champion .lb-user { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-  .lb-item-champion .lb-username { flex: 0 0 auto; color: var(--orange); }
-  .lb-item-champion .lb-rank { width: 38px; height: 38px; font-size: 17px; box-shadow: 0 2px 8px rgba(245,166,35,0.5), 0 0 0 3px rgba(245,166,35,0.15); }
-  .lb-champion-badge { flex: 1 1 auto; text-align: center; font-size: 12px; font-weight: 800; color: #b06820; padding: 4px 12px; letter-spacing: 0.5px; background: rgba(255,255,255,0.55); border: 1.5px solid rgba(245,166,35,0.7); border-radius: 20px; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,255,255,0.6); animation: championGlow 2.5s ease-in-out infinite; margin: 0; min-width: 0; }
-  @keyframes championGlow { 0%, 100% { text-shadow: 0 1px 0 rgba(255,255,255,0.6), 0 0 4px rgba(245,166,35,0.3); } 50% { text-shadow: 0 1px 0 rgba(255,255,255,0.6), 0 0 12px rgba(245,166,35,0.7); } }
-  .lb-item-champion .lb-value { color: #b06820; }
-  .lb-item-champion .lb-detail { flex-basis: 100%; margin: 0; }
   .rank-badge { background: linear-gradient(135deg, var(--gold), #e8941a); color: white; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 3px rgba(229,148,26,0.3); }
   .spot-card { background: var(--white); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
   .spot-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -945,10 +933,6 @@ button { touch-action: manipulation; }
   /* 潮汐卡片列表（Layout A） */
   .tide-list { padding: 10px 12px; overflow-y: auto; }
   .tide-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-  .tide-card {
-    background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
   .tide-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
   .tide-card-name { font-weight: 700; font-size: 16px; color: var(--dark); }
   .tide-card-area { font-size: 11px; color: var(--gray-4); }
@@ -1194,8 +1178,6 @@ button { touch-action: manipulation; }
   #header { background: var(--ink-grad); padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; letter-spacing: 0; box-shadow: 0 2px 14px rgba(7,56,74,.28); }
   .guest-login-prompt .btn + .btn { margin-top: 10px; }  /* 訪客鎖定頁：「登入／註冊」同「睇潮汐」兩粒掣之間留位 */
   .header-title { font-size: 17px; font-weight: 800; letter-spacing: .3px; }
-  .header-settings { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18); padding: 6px 12px; border-radius: 999px; min-height: 36px; opacity: 1; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-  .header-settings:active { background: rgba(255,255,255,.24); }
   /* v174：創始釣友 */
   .founder-badge { display: inline-block; font-size: 11px; font-weight: 700; color: #92400e; background: linear-gradient(135deg,#fef3c7,#fde68a); border: 1px solid #fcd34d; border-radius: 999px; padding: 1px 7px; margin-left: 4px; white-space: nowrap; vertical-align: 1px; }
   .founder-badge[hidden] { display: none; }
@@ -1212,7 +1194,6 @@ button { touch-action: manipulation; }
   .founder-banner b { font-size: 15px; }
 
   /* --- 底部導航（SVG 圖示）--- */
-  #bottom-nav { background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-top: 1px solid var(--gray-2); box-shadow: 0 -4px 20px rgba(16,42,56,.07); }
   .nav-item { padding: 7px 0 8px; gap: 3px; color: var(--gray-4); position: relative; }
   .nav-item .nav-icon { width: 52px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 0; transition: background .2s, color .2s; }
   .nav-item .nav-icon svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -1223,7 +1204,7 @@ button { touch-action: manipulation; }
 
   /* --- 卡片／區塊 --- */
   .view { padding: 16px 14px 24px; }
-  .card, .stat-card, .catch-card, .collapsible-header, .trip-card, .lb-tabs { border: 1px solid rgba(10,88,102,.07); box-shadow: var(--shadow); }
+  .card, .stat-card, .catch-card, .collapsible-header, .trip-card { border: 1px solid rgba(10,88,102,.07); box-shadow: var(--shadow); }
   .section-title { font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
   .stats-row { gap: 12px; }
   .stat-card { padding: 16px 8px; background: linear-gradient(180deg, #fff 0%, var(--teal-pale) 160%); }
@@ -1262,9 +1243,6 @@ button { touch-action: manipulation; }
   .my-sub-tab.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; box-shadow: 0 4px 12px rgba(10,88,102,.25); }
   .filter-chip { padding: 7px 16px; border-radius: 999px; }
   .filter-chip.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
-  .lb-tabs { border-radius: 14px; padding: 4px; }
-  .lb-tab { border-radius: 10px; font-weight: 700; padding: 10px 4px; }
-  .lb-tab.active { background: var(--teal-dark); box-shadow: 0 3px 10px rgba(10,88,102,.3); }
 
   /* --- 按鈕／輸入 --- */
   .btn { min-height: 50px; border-radius: 14px; font-weight: 800; letter-spacing: .2px; }
@@ -1409,34 +1387,7 @@ button { touch-action: manipulation; }
   #record-trip-dialog::backdrop { background: rgba(12,25,36,.55); }
   #record-trip-dialog-title { margin-bottom: 16px; font-size: 17px; font-weight: 700; text-align: center; }
 
-  .lb-promo-card { margin: 0 0 10px; padding: 12px 14px; border-radius: var(--radius); background: #edf6f7; color: #17414c; overflow-wrap: anywhere; }
-  #lb-rules-info { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 2px 5px; }
   #lb-rules-modal .modal-sheet { max-height: 85vh; overflow-y: auto; }
-  #lb-date-picker { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 0 0 12px; font-weight: 700; }
-  #lb-date-picker button { border: 1px solid var(--gray-2); border-radius: 8px; background: var(--white); color: var(--teal-dark); font-size: 23px; min-width: 44px; min-height: 40px; cursor: pointer; }
-  #lb-date-picker button:disabled { opacity: .4; cursor: default; }
-  #lb-my-rank { background: #eaf0f4; margin: 0 0 12px; font-weight: 700; color: var(--orange); }
-  #lb-past-champs dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
-  #lb-past-champs dd { margin: 4px 0 0; overflow-wrap: anywhere; }
-  .lb-weight-alt { display: block; color: var(--gray-4); font-size: 11px; font-weight: 600; }
-  .lb-me-tag { font-size: 11px; color: var(--orange); }
-  #lb-podium { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin: 16px 0 12px; }
-  #lb-podium .lb-item { flex: 0 1 33.33%; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 8px 4px !important; margin: 0 !important; text-align: center; overflow-wrap: anywhere; }
-  #lb-podium [data-rank="2"] { order: -1; }
-  #lb-podium .lb-item-champion { padding-bottom: 22px !important; }
-  #lb-podium .lb-user { display: block; width: 100%; }
-  #lb-podium .lb-username { white-space: normal; }
-  #lb-podium .lb-value { text-align: center; font-size: 15px; }
-  #lb-podium .lb-champion-badge { white-space: normal; padding: 3px 4px; letter-spacing: 0; }
-  .lb-entry-actions { display: flex; justify-content: flex-end; align-items: center; }
-  #lb-podium .lb-entry-actions { justify-content: center; }
-  .lb-sponsor-with-prize { display: flex; align-items: center; gap: 12px; }
-  .lb-sponsor-copy { flex: 1; min-width: 0; }
-  .lb-sponsor-image { width: auto; height: auto; max-width: min(130px, 40%); max-height: 104px; object-fit: contain; border-radius: 10px; flex: none; }
-  .lb-promo-card h2 { font-size: 16px; margin: 0 0 4px; }
-  .lb-promo-card p, .lb-promo-card a { font-size: 14px; line-height: 1.5; }
-  .lb-promo-card a { color: inherit; text-decoration: underline; }
-  #leaderboard-promo:not(:empty) { padding: 12px 16px 0; }
 
   .trip-start-card { text-align: center; padding: 0 0 16px; overflow: hidden; background: var(--gray-1); }
   .trip-start-photo {
@@ -1511,47 +1462,19 @@ button { touch-action: manipulation; }
   .tide-hours .rising { border-top-color:#f97316; }
   .tide-hours .falling { border-top-color:#0d9488; }
   @media (prefers-reduced-motion:reduce) { .tide-chart,.tide-hours { scroll-behavior:auto; } }
-/* v203: settings is a full-screen page; action dialogs stay above it. */
-#name-modal[hidden] { display:none; }
-.settings-page { position:fixed;inset:0;z-index:900;background:#f3f5f6;display:flex;flex-direction:column;top:var(--hkf-banner-height,0px);height:calc(100vh - var(--hkf-banner-height,0px));height:calc(100dvh - var(--hkf-banner-height,0px));color:var(--gray-6); }
-.settings-bar { flex:none;display:grid;grid-template-columns:90px 1fr 90px;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px) - var(--hkf-safe-top,0px)) 12px 12px;background:var(--ink-grad);color:white; }
-.settings-bar h1 { font-size:18px;text-align:center;margin:0;font-weight:650; }
-.settings-back { min-height:44px;border:0;background:transparent;color:white;text-align:left;font:inherit;font-size:15px;border-radius:8px; }
-.settings-bar h1:focus { outline:none;box-shadow:none; }
-.settings-back:focus { box-shadow:none; }
-.settings-back:focus:not(:focus-visible) { outline:none; }
-.settings-back:focus-visible { outline:2px solid #fff;outline-offset:2px;box-shadow:none; }
-.settings-content { flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px)); }
-.settings-inner { max-width:520px;margin:0 auto; }
-.settings-group { margin:0 0 20px; }
-.settings-group h2 { color:#75828b;font-size:12px;font-weight:600;letter-spacing:.08em;margin:0 0 8px 12px; }
-.settings-card { background:white;border-radius:14px;overflow:hidden;border:1px solid #e8edef; }
-.settings-row { position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 14px;border:0;background:white;text-align:left;color:inherit;font:inherit;font-size:14px;cursor:pointer; }
-.settings-row + .settings-row { border-top:1px solid #edf0f1; }
-.settings-row svg { width:19px;height:19px;flex:none;color:#66828c; }
-.settings-label { flex:1;min-width:0; }
-.settings-value { max-width:44%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#84919a;font-size:13px; }
-.settings-chevron { font-size:21px;line-height:1;color:#abb6bd; }
-.settings-row:focus-visible,.settings-toggle:focus-within { outline:2px solid var(--teal);outline-offset:-3px; }
-.settings-row select { position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer; }
-.settings-row.indented { padding-left:45px; }
-.settings-toggle { position:relative;width:42px;height:25px;flex:none;border-radius:20px; }
-.settings-toggle input { position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:1;cursor:pointer; }
-.settings-switch-track { display:block;width:42px;height:25px;border-radius:20px;background:#c9d1d6;transition:background .15s;pointer-events:none; }
-.settings-switch-track::after { content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;background:white;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .15s; }
-.settings-toggle input:checked + .settings-switch-track { background:var(--teal); }
-.settings-toggle input:checked + .settings-switch-track::after { transform:translateX(17px); }
-.settings-toggle input:disabled + .settings-switch-track { opacity:.5; }
-.settings-note { color:#89959d;font-size:11px;line-height:1.5;margin:8px 12px 0; }
-.settings-danger,.settings-danger svg { color:#cf4e50; }
-.settings-footer { text-align:center;color:#9aa6ad;font-size:11px;padding:2px 0 8px; }
-.settings-small-dialog { align-items:center; }
-.settings-small-dialog .modal-sheet { border-radius:18px;max-width:360px;margin:20px; }
-
 </style>
 
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="./lib/ui.css">
+  <script>
+  if (!UI_STYLEGUIDE) {
+    const leafletStyle = document.createElement('link');
+    leafletStyle.rel = 'stylesheet';
+    leafletStyle.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    leafletStyle.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+    leafletStyle.crossOrigin = 'anonymous';
+    document.head.append(leafletStyle);
+  }
+  </script>
 </head>
 <body>
 
@@ -1562,7 +1485,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v214</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version">v214</span></div>
     <button type="button" class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></button>
   </header>
   <main id="main">
@@ -1574,7 +1497,7 @@ button { touch-action: manipulation; }
     <div id="view-leaderboard" class="view"></div>
     <div id="view-map" class="view"></div>
   </main>
-  <nav id="bottom-nav">
+  <nav id="bottom-nav" class="ui-bottom-nav ui-glass-blur">
     <button class="nav-item active" data-view="my">
       <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 11h6M9 15h4"/></svg></span><span class="nav-label">我的</span>
     </button>
@@ -1605,8 +1528,8 @@ button { touch-action: manipulation; }
   <!-- v203: full-screen settings; existing data actions are reused. -->
   <section id="name-modal" class="settings-page" aria-label="設定" hidden>
     <header class="settings-bar"><button type="button" class="settings-back" onclick="closeNameDialog()">‹ 返回</button><h1 tabindex="-1">設定</h1><span></span></header>
-    <div class="settings-content" id="settings-content"><div class="settings-inner"><section class="settings-group"><h2>個人資料</h2><div class="settings-card"><button type="button" class="settings-row" onclick="openSettingsNameDialog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span class="settings-label">釣友名稱</span><span class="settings-value" id="settings-current-name"></span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section><section class="settings-group"><h2>使用偏好</h2><div class="settings-card"><div class="settings-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l3 14H3L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2M12 11v5"/></svg><span class="settings-label">預設重量單位</span><span class="settings-value" id="settings-current-unit"></span><span class="settings-chevron" aria-hidden="true">›</span><select id="pref-weight-unit" aria-label="預設重量單位" onchange="setPrefWeightUnit(this.value)"><option value="kg">公斤</option><option value="g">克</option><option value="jin">斤</option><option value="tael">兩</option></select></div></div></section><section class="settings-group"><h2>私隱</h2><div class="settings-card"><label class="settings-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span class="settings-label">匿名統計</span><span class="settings-toggle"><input type="checkbox" role="switch" id="analytics-toggle-btn" onchange="toggleAnalyticsConsent()"><span class="settings-switch-track"></span></span></label><button type="button" class="settings-row" onclick="openBlockList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg><span class="settings-label">封鎖名單</span><span class="settings-chevron" aria-hidden="true">›</span></button></div><p class="settings-note">協助改進產品，可隨時關閉。</p></section><section class="settings-group"><h2>幫助</h2><div class="settings-card"><button type="button" class="settings-row" onclick="closeNameDialog();replayTutorial()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.01"/></svg><span class="settings-label">重睇教學</span><span class="settings-chevron" aria-hidden="true">›</span></button><button type="button" class="settings-row" onclick="openFeedback()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H7l-5 3 2-6a8 8 0 0 1-1-5 9 8 0 0 1 18 0Z"/></svg><span class="settings-label">回報問題／意見</span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section><section class="settings-group"><h2>帳戶</h2><div class="settings-card"><button type="button" class="settings-row" onclick="openSettingsPasswordDialog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-6 0 3-3"/></svg><span class="settings-label">設定／更改密碼</span><span class="settings-chevron" aria-hidden="true">›</span></button><button type="button" class="settings-row" onclick="closeNameDialog();sbLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H4v18h5M9 12h12m-4-4 4 4-4 4"/></svg><span class="settings-label">登出</span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section><section class="settings-group"><h2>資料管理</h2><div class="settings-card"><button type="button" class="settings-row settings-danger" onclick="confirmClearAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span class="settings-label">清除所有記錄</span><span class="settings-chevron" aria-hidden="true">›</span></button><button type="button" class="settings-row settings-danger" onclick="deleteAccount()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span class="settings-label">永久刪除帳戶</span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section>
-      <div class="settings-card"><a class="settings-row" style="text-decoration:none" href="https://limaking1028.github.io/HK-fishing-app/privacy.html" target="_blank" rel="noopener" onclick="openPrivacyPolicy(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span class="settings-label">私隱政策</span><span class="settings-chevron" aria-hidden="true">›</span></a></div>
+    <div class="settings-content" id="settings-content"><div class="settings-inner"><section class="settings-group"><h2>個人資料</h2><div class="settings-card ui-glass-card"><button type="button" class="settings-row" onclick="openSettingsNameDialog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span class="settings-label">釣友名稱</span><span class="settings-value" id="settings-current-name"></span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section><section class="settings-group"><h2>使用偏好</h2><div class="settings-card ui-glass-card"><div class="settings-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l3 14H3L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2M12 11v5"/></svg><span class="settings-label">預設重量單位</span><span class="settings-value" id="settings-current-unit"></span><span class="settings-chevron" aria-hidden="true">›</span><select id="pref-weight-unit" aria-label="預設重量單位" onchange="setPrefWeightUnit(this.value)"><option value="kg">公斤</option><option value="g">克</option><option value="jin">斤</option><option value="tael">兩</option></select></div></div></section><section class="settings-group"><h2>私隱</h2><div class="settings-card ui-glass-card"><label class="settings-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span class="settings-label">匿名統計</span><span class="settings-toggle"><input type="checkbox" role="switch" id="analytics-toggle-btn" onchange="toggleAnalyticsConsent()"><span class="settings-switch-track"></span></span></label><button type="button" class="settings-row" onclick="openBlockList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg><span class="settings-label">封鎖名單</span><span class="settings-chevron" aria-hidden="true">›</span></button></div><p class="settings-note">協助改進產品，可隨時關閉。</p></section><section class="settings-group"><h2>幫助</h2><div class="settings-card ui-glass-card"><button type="button" class="settings-row" onclick="closeNameDialog();replayTutorial()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.01"/></svg><span class="settings-label">重睇教學</span><span class="settings-chevron" aria-hidden="true">›</span></button><button type="button" class="settings-row" onclick="openFeedback()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H7l-5 3 2-6a8 8 0 0 1-1-5 9 8 0 0 1 18 0Z"/></svg><span class="settings-label">回報問題／意見</span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section><section class="settings-group"><h2>帳戶</h2><div class="settings-card ui-glass-card"><button type="button" class="settings-row" onclick="openSettingsPasswordDialog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-6 0 3-3"/></svg><span class="settings-label">設定／更改密碼</span><span class="settings-chevron" aria-hidden="true">›</span></button><button type="button" class="settings-row" onclick="closeNameDialog();sbLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H4v18h5M9 12h12m-4-4 4 4-4 4"/></svg><span class="settings-label">登出</span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section><section class="settings-group"><h2>資料管理</h2><div class="settings-card ui-glass-card"><button type="button" class="settings-row settings-danger" onclick="confirmClearAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span class="settings-label">清除所有記錄</span><span class="settings-chevron" aria-hidden="true">›</span></button><button type="button" class="settings-row settings-danger" onclick="deleteAccount()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span class="settings-label">永久刪除帳戶</span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section>
+      <div class="settings-card ui-glass-card"><a class="settings-row" style="text-decoration:none" href="https://limaking1028.github.io/HK-fishing-app/privacy.html" target="_blank" rel="noopener" onclick="openPrivacyPolicy(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span class="settings-label">私隱政策</span><span class="settings-chevron" aria-hidden="true">›</span></a></div>
       <footer class="settings-footer" id="settings-version"></footer></div></div>
   </section>
   <div class="modal-overlay settings-small-dialog" id="settings-name-dialog" role="dialog" aria-modal="true" aria-label="釣友名稱">
@@ -1675,9 +1598,9 @@ const SB_ENABLED = SB_URL.startsWith('https://') && SB_KEY.length > 20;
 // 安全初始化 Supabase client：如果 CDN 還沒載入，不會崩潰
 // auth.js 的 ensureSb() 會在需要時重新嘗試初始化
 let sb = null;
-if (SB_ENABLED) {
+if (!UI_STYLEGUIDE && SB_ENABLED && window.supabase) {
   try {
-    if (window.supabase && typeof window.supabase.createClient === 'function') {
+    if (typeof window.supabase.createClient === 'function') {
       sb = window.supabase.createClient(SB_URL, SB_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
       });
@@ -5770,6 +5693,7 @@ function closeImportModal() { document.getElementById('import-modal').classList.
 const LB_TTL = 60000;
 const LB_EARLIEST = {year: 2026, month: 10};
 const LB_BOARDS = {biggest: '重量王者', quantity: '數量王者', species: '品種王者'};
+const LB_CHAMPION_CATEGORIES = {biggest: '重量', quantity: '魚獲', species: '魚種'};
 const lbCalendar = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit'
 });
@@ -5826,7 +5750,7 @@ function lbDatePickerHtml(period, date, today) {
   const first = monthly ? lbMonthKey(date) <= lbMonthKey(LB_EARLIEST) : date.year <= LB_EARLIEST.year;
   const last = monthly ? lbMonthKey(date) >= lbMonthKey(today) : date.year >= today.year;
   const unit = monthly ? '月' : '年';
-  return '<div id="lb-date-picker">'
+  return '<div id="lb-date-picker" class="lb-date-picker ui-glass-card">'
     + '<button type="button" aria-label="上一' + unit + '" onclick="stepLbDate(-1)"' + (first ? ' disabled' : '') + '>‹</button>'
     + '<span aria-live="polite">' + date.year + '年' + (monthly ? date.month + '月' : '') + '</span>'
     + '<button type="button" aria-label="下一' + unit + '" onclick="stepLbDate(1)"' + (last ? ' disabled' : '') + '>›</button></div>';
@@ -5919,7 +5843,7 @@ function myRankHtml(type, period, anchor) {
   if (!r) return '';
   let content;
   if (r.rank) {
-    content = '你而家第 ' + Number(r.rank) + ' 名';
+    content = '<span class="lb-my-position">你而家第 <strong>' + Number(r.rank) + '</strong> 名</span>';
     if (r.rank <= 3) content += '，已入頭三名！';
     else if (r.gap != null && r.total >= 3) {
       content += '，' + (type === 'biggest' ? lbWeightGapHtml(r.value, r.gap)
@@ -5933,7 +5857,7 @@ function myRankHtml(type, period, anchor) {
   }
   if (r.pending_species > 0) content += '<div>' + Number(r.pending_species) + ' 個新魚種待審核</div>';
   if (type !== 'biggest') content += ' <button type="button" class="login-link" onclick="openRepPicker()">揀代表相</button>';
-  return '<div id="lb-my-rank" class="lb-rules">' + content + '</div>';
+  return '<div id="lb-my-rank" class="ui-glass-card">' + content + '</div>';
 }
 // v159：榜上主相縮圖（只接受 catch-photos 公開 URL；點擊放大）+ 讚
 function lbThumbHtml(item) {
@@ -6023,7 +5947,7 @@ async function lbFilterBlocked(type, rows) {
 function lbMoreHtml(item) {
   const key = lbKeyOf(state.lbType, item);
   if (item.isMine || !key) return '';
-  return '<button type="button" class="lb-more" aria-label="檢舉或封鎖" title="檢舉或封鎖" data-type="' + escapeHtml(state.lbType) + '" data-key="' + escapeHtml(key) + '" data-name="' + escapeHtml(String(item.user || '')) + '" onclick="openReport(this.dataset.type,this.dataset.key,this.dataset.name)" style="background:none;border:0;color:var(--gray-4);font-size:18px;padding:2px 6px;cursor:pointer;">⋯</button>';
+  return '<button type="button" class="lb-more" aria-label="檢舉或封鎖" title="檢舉或封鎖" data-type="' + escapeHtml(state.lbType) + '" data-key="' + escapeHtml(key) + '" data-name="' + escapeHtml(String(item.user || '')) + '" onclick="openReport(this.dataset.type,this.dataset.key,this.dataset.name)">⋯</button>';
 }
 let _rp = null;
 const REPORT_REASONS = [['spam','垃圾／廣告'],['offensive','冒犯或騷擾'],['fake','虛假魚獲'],['photo','不當相片'],['name','不當名稱'],['other','其他']];
@@ -6132,7 +6056,8 @@ function renderLeaderboardPromo() {
   const today = lbHongKongDate();
   const date = state.lbDate || today;
   if (state.lbPeriod === 'month' && lbMonthKey(date) < lbMonthKey(today)) {
-    slot.innerHTML = '<section class="lb-promo-card"><h2>'
+    slot.classList.remove('ui-hero');
+    slot.innerHTML = '<section class="lb-promo-card ui-glass-card"><h2>'
       + (date.year === today.year ? '' : date.year + '年') + date.month + '月比賽已結束</h2></section>';
     return;
   }
@@ -6168,18 +6093,19 @@ function renderLeaderboardPromo() {
     } catch (error) { /* 網址無效時只顯示店名 */ }
     const address = (sponsor.address || '').trim();
     const imageUrl = /^https:\/\//.test(sponsor.prize_image_url || '') ? escapeHtml(sponsor.prize_image_url) : '';
-    html = '<section class="lb-promo-card lb-sponsor lb-sponsor-with-prize"><div class="lb-sponsor-copy">' + contestHtml + '<p><strong>' + shop + '</strong></p>'
+    html = '<section class="lb-promo-card ui-glass-card ui-glass-dark ui-glass-blur lb-sponsor lb-sponsor-with-prize"><div class="lb-sponsor-copy">' + contestHtml + '<p><strong>' + shop + '</strong></p>'
       + (address ? '<p>' + (/^地址[：:]/.test(address) ? '' : '地址：') + escapeHtml(address) + '</p>' : '')
       + (sponsor.prize ? '<p>贊助獎品：' + escapeHtml(sponsor.prize) + '</p>' : '') + '</div>'
       + (imageUrl ? '<img class="lb-sponsor-image" src="' + imageUrl + '" data-zoom="' + imageUrl
         + '" alt="贊助獎品相片" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</section>';
   } else if (sponsor === null) {
-    html = '<section class="lb-promo-card lb-sponsor">' + contestHtml + '<h3>招募贊助商</h3>'
+    html = '<section class="lb-promo-card ui-glass-card ui-glass-dark ui-glass-blur lb-sponsor">' + contestHtml + '<h3>招募贊助商</h3>'
       + '<p>歡迎釣具店合作，獎品可顯示喺全港排行榜。</p>'
       + '<a href="https://m.me/61595029872121" target="_blank" rel="noopener noreferrer">私訊釣港 FB 專頁</a></section>';
   } else {
-    html = '<section class="lb-promo-card lb-sponsor">' + contestHtml + '</section>';
+    html = '<section class="lb-promo-card ui-glass-card ui-glass-dark ui-glass-blur lb-sponsor">' + contestHtml + '</section>';
   }
+  slot.classList.add('ui-hero');
   slot.innerHTML = html;
   if (!upcoming) return;
   const countdown = slot.querySelector('#lb-contest-countdown');
@@ -6219,7 +6145,7 @@ function lbBoardData(type, period, anchor, useServer, primary = false) {
 }
 
 function lbPastChampionsHtml(period, anchor, useServer) {
-  return '<section id="lb-past-champs" class="lb-promo-card"><h2>過往月份冠軍</h2><dl>'
+  return '<section id="lb-past-champs" class="lb-promo-card ui-glass-card"><h2>過往月份冠軍</h2><dl>'
     + Object.entries(LB_BOARDS).map(([type, title]) => {
       const rows = lbBoardData(type, period, anchor, useServer);
       const champ = rows?.[0];
@@ -6229,7 +6155,6 @@ function lbPastChampionsHtml(period, anchor, useServer) {
 }
 
 function lbEntryHtml(type, item, rank, useServer, today) {
-  const champion = {biggest: '全港重量霸主', quantity: '全港魚獲霸主', species: '全港魚種霸主'};
   let detail;
   if (type === 'biggest') {
     detail = escapeHtml(item.species) + lbCatchAge(item.date, today)
@@ -6243,12 +6168,12 @@ function lbEntryHtml(type, item, rank, useServer, today) {
   const fTag = founderTag((state.lbFounders || {})[item.id || item.likeKey]);
   const actions = useServer ? lbLikeHtml(item) + lbMoreHtml(item) : '';
   const podium = rank <= 3;
-  return '<div class="lb-item' + (rank === 1 ? ' lb-item-champion' : '') + (item.isMine ? ' mine' : '')
+  return '<div class="lb-item ui-glass-card' + (rank === 1 ? ' lb-item-champion' : '') + (item.isMine ? ' mine' : '')
     + '" data-rank="' + rank + '">'
     + '<div class="lb-rank ' + (['gold', 'silver', 'bronze'][rank - 1] || 'normal') + '">' + rank + '</div>'
     + (podium || useServer ? lbThumbHtml(item) : '')
     + '<div class="lb-user"><div class="lb-username">' + escapeHtml(item.user) + fTag + meTag + '</div>'
-    + (rank === 1 ? '<div class="lb-champion-badge">' + champion[type] + '</div>' : '')
+    + (rank === 1 ? '<div class="lb-champion-badge">' + '全港' + LB_CHAMPION_CATEGORIES[type] + '霸主' + '</div>' : '')
     + '<div class="lb-detail">' + detail + '</div></div>'
     + '<div class="lb-value">' + lbValueHtml(type, item) + (actions ? '<div class="lb-entry-actions">' + actions + '</div>' : '')
     + '</div></div>';
@@ -6271,22 +6196,25 @@ function renderLeaderboardView() {
   if (!entries) {
     list = '<div class="empty-state"><div class="empty-text">載入排行榜中...</div></div>';
   } else if (!entries.length) {
-    list = '<div class="empty-state"><div class="empty-text">暫無排行榜數據<br><span style="font-size:12px;">符合上榜條件嘅魚獲先會出現喺呢度</span></div></div>';
+    list = '<div class="empty-state"><div class="empty-text">暫無排行榜數據<br><span>符合上榜條件嘅魚獲先會出現喺呢度</span></div></div>';
   } else {
     list = entries.slice(3).map((item, index) => lbEntryHtml(type, item, index + 4, !offline, today)).join('');
   }
-  const podium = entries?.length ? '<div id="lb-podium" aria-label="頭三名">'
+  const podium = entries?.length ? '<div id="lb-podium" class="lb-podium" aria-label="頭三名">'
     + entries.slice(0, 3).map((item, index) => lbEntryHtml(type, item, index + 1, !offline, today)).join('') + '</div>' : '';
   view.innerHTML = '<div id="leaderboard-promo"></div>'
     + (historical ? lbPastChampionsHtml(period, anchor, useServer) : '')
-    + '<div class="lb-tabs">' + Object.entries(LB_BOARDS).map(([board, title]) =>
-      '<button class="lb-tab ' + (type === board ? 'active' : '') + '" onclick="setLbType(\'' + board + '\')">' + title + '</button>').join('') + '</div>'
-    + '<div class="lb-period-row">' + Object.entries({month: '月度', year: '年度', all: '總榜'}).map(([key, title]) =>
-      '<button class="lb-period ' + (period === key ? 'active' : '') + '" onclick="setLbPeriod(\'' + key + '\')">' + title + '</button>').join('') + '</div>'
-    + lbDatePickerHtml(period, date, today)
+    + '<div class="lb-tabs ui-seg ui-glass-blur" role="group" aria-label="排行榜類別">' + Object.entries(LB_BOARDS).map(([board, title]) =>
+      '<button type="button" class="lb-tab ui-seg-btn ' + (type === board ? 'active' : '')
+      + '" aria-pressed="' + (type === board) + '" onclick="setLbType(\'' + board + '\')">' + title + '</button>').join('') + '</div>'
+    + '<div class="lb-period-controls"><div class="lb-period-row ui-seg" role="group" aria-label="排行榜時段">'
+    + Object.entries({month: '月度', year: '年度', all: '總榜'}).map(([key, title]) =>
+      '<button type="button" class="lb-period ui-seg-btn ' + (period === key ? 'active' : '')
+      + '" aria-pressed="' + (period === key) + '" onclick="setLbPeriod(\'' + key + '\')">' + title + '</button>').join('')
+    + '</div>' + lbDatePickerHtml(period, date, today) + '</div>'
     + (useServer && !offline ? myRankHtml(type, period, anchor) : '')
     + podium + '<div class="lb-list">' + list + '</div>'
-    + (offline && SB_ENABLED && state.user ? '<div class="lb-rules" style="color:#b45309;">暫時連接唔到排行榜伺服器，只顯示你自己嘅有效紀錄。</div>' : '');
+    + (offline && SB_ENABLED && state.user ? '<div class="lb-rules ui-glass-card lb-offline">暫時連接唔到排行榜伺服器，只顯示你自己嘅有效紀錄。</div>' : '');
   renderLeaderboardPromo();
 }
 function setLbType(t) { state.lbType = t; renderLeaderboardView(); }
@@ -6317,7 +6245,7 @@ function openLbRules() {
       + '6. 同一張相只計一次<br>'
       + '<b>數量王者 / 品種王者</b>另外要求：魚獲屬於一個行程（喺行程時間內記錄）、兩條相隔最少 1 分鐘；同一行程同一魚種超過 30 條需人手審核。每個榜只顯示頭 10 名。<br>'
       + '<b>品種王者</b>：每人每個新魚種第一次要管理員睇魚相審核一次（認得出係咩魚就得，唔使重量照片），批准後呢個魚種一直計；未批准前只有你自己見到「待審核」。<br>'
-      + '<span style="color:var(--gray-4);">由系統自動判定，唔達標嘅魚獲仍會保存喺「我的魚獲」。排行榜只顯示名稱、魚種、重量同日期，唔會顯示釣點。</span>'
+      + '<span>由系統自動判定，唔達標嘅魚獲仍會保存喺「我的魚獲」。排行榜只顯示名稱、魚種、重量同日期，唔會顯示釣點。</span>'
       + '</p><button type="button" class="login-link" onclick="closeLbRules()">關閉</button></div>';
   }
   overlay.classList.add('show');
@@ -6571,11 +6499,11 @@ function renderMapTideList(view) {
     const trendText = cur.trend === 'rising' ? '↗ 漲中' : cur.trend === 'falling' ? '↘ 退中' : '→ 平';
     const nextHigh = cur.nextHigh ? `${window.tidesLib.formatTime(cur.nextHigh.ms)} 高潮 ${cur.nextHigh.height}m` : '—';
     const nextLow  = cur.nextLow  ? `${window.tidesLib.formatTime(cur.nextLow.ms)} 低潮 ${cur.nextLow.height}m` : '—';
-    const adviceHtml = advice.map(a => `<div>${escapeHtml(a.text)}</div>`).join('') + (advice.length ? '<div style="font-size:11px;opacity:.7;">以上建議根據潮汐及天氣推算，僅供參考。</div>' : '');
+    const adviceHtml = advice.map(a => `<div>${escapeHtml(a.text)}</div>`).join('') + (advice.length ? '<div class="tide-advice-note">以上建議根據潮汐及天氣推算，僅供參考。</div>' : '');
     const estBadge = cur.estimated
       ? `<span class="tide-card-est" title="基於 ${st.source || st.officialStation || st.code} 站數據估算；缺少逐小時檔時回退高低潮插值">估算</span>`
       : '';
-    return `<div class="tide-card" data-station="${st.code}">
+    return `<div class="tide-card ui-glass-card" data-station="${st.code}">
       <div class="tide-card-head">
         <span class="tide-card-name">${escapeHtml(st.name_zh)}</span>
         <div style="display:flex;gap:4px;align-items:center;">
@@ -6591,10 +6519,10 @@ function renderMapTideList(view) {
        下一個高潮：<b>${nextHigh}</b><br>
        下一個低潮：<b>${nextLow}</b>
       </div>
-      ${st.code==='KCQ'?'<div style="font-size:11px;color:var(--gray-5)">數據：天文台葵涌站</div>':''}
+      ${st.code==='KCQ'?'<div class="tide-source">數據：天文台葵涌站</div>':''}
       ${window.tidesLib.explorerHtml(st.code)}
-      <div class="tide-card-legend" style="font-size:10px;color:var(--gray-5);text-align:center;margin:-4px 0 6px;">
-        <span style="color:#f97316;">▲ 高潮</span> · <span style="color:#0d9488;">▼ 低潮</span> · <span style="color:#ef4444;">● 現在</span>
+      <div class="tide-card-legend tide-source">
+        <span class="tide-legend-hi">▲ 高潮</span> · <span class="tide-legend-lo">▼ 低潮</span> · <span class="tide-legend-now">● 現在</span>
       </div>
       ${(() => {
         const f5 = window.tidesLib.getForecastDays(st.code, now, 5);
@@ -6627,7 +6555,7 @@ function renderMapTideList(view) {
         }).join('');
         return `<div class="tide-card-forecast">
           <div class="tide-card-forecast-title">未來 5 天潮汐（${f5.length} 日）</div>
-          <div style="font-size:10px;color:var(--gray-5);margin:-2px 0 4px;line-height:1.4;">潮差 = 當日最高與最低潮之差：≥1.5m 大潮 · ≥1.0m 中潮 · 其餘小潮</div>
+          <div class="tide-forecast-note">潮差 = 當日最高與最低潮之差：≥1.5m 大潮 · ≥1.0m 中潮 · 其餘小潮</div>
           ${rows}
         </div>`;
       })()}
@@ -6643,8 +6571,8 @@ function renderMapTideList(view) {
     + '<button class="map-subtab active" data-tab="tide" onclick="switchMapTab(this.dataset.tab)">潮汐</button>'
     + '<button class="map-subtab" data-tab="weather" onclick="switchMapTab(this.dataset.tab)">天氣</button>'
     + '</div>' + (state.ashoreTip ? '<div class="lb-tip" style="margin:10px 12px;">未落場？先睇潮水揀日子。<br>大潮（潮差 ≥1.5m）水流強，磯釣、防波堤一般較有利；小潮水流弱。<br>潮汐：香港天文台天文潮預測（政府／DATA.GOV.HK）｜天氣：Open-Meteo</div>' : '') + tideNotice
-    + '<div class="tide-list"><div class="tide-list-grid">' + cards + '</div></div>'
-    + '<div style="padding:4px 12px 12px;font-size:11px;color:var(--gray-5);text-align:center;">潮汐預測（天文潮）由香港天文台提供。資料來源：香港特別行政區政府／香港天文台／DATA.GOV.HK；政府及香港天文台為資料知識產權擁有人。潮高以圖表基準面（Chart Datum）為準。西貢、南丫島、東涌、坪洲並無獨立官方站，相關高度按鄰近官方站估算。逐小時檔載入失敗時回退高低潮插值，並標示估算。</div>';
+    + '<div class="tide-list ui-tide-list"><div class="tide-list-grid">' + cards + '</div></div>'
+    + '<div class="tide-source">潮汐預測（天文潮）由香港天文台提供。資料來源：香港特別行政區政府／香港天文台／DATA.GOV.HK；政府及香港天文台為資料知識產權擁有人。潮高以圖表基準面（Chart Datum）為準。西貢、南丫島、東涌、坪洲並無獨立官方站，相關高度按鄰近官方站估算。逐小時檔載入失敗時回退高低潮插值，並標示估算。</div>';
   window.tidesLib.mountExplorers(view);
   clearTimeout(tideMidnightTimer);
   const midnight = new Date(now); midnight.setHours(24,0,0,100);
@@ -7243,7 +7171,7 @@ function switchView(name) {
     headerTitle.innerHTML = (titles[name] || name)
       + (name === 'leaderboard' && (!SB_ENABLED || state.user)
         ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '')
-      + ' <span id="app-version" style="font-size:10px;font-weight:500;opacity:.7;margin-left:4px;vertical-align:1px;">v214</span>';
+      + ' <span id="app-version">v214</span>';
   }
   renderView(name, entering);
 }
@@ -8037,7 +7965,7 @@ document.addEventListener('click', function(e) {
 });
 
 // v180：重新註冊 SW，但 sw.js 只快取魚種相（photos/*.webp），其他請求唔經 SW 快取，唔會再有舊版 index/lib 問題
-if ('serviceWorker' in navigator) {
+if (!UI_STYLEGUIDE && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(e => console.warn('[sw]', e));
 }
 /* ---------- v152：客戶端錯誤回報 + 公告橫幅（失敗都唔影響 App 運作） ---------- */
@@ -8096,9 +8024,22 @@ async function loadAnnouncement() {
   } catch (e) { console.warn('[announcement]', e); }
 }
 // 等 init() 建立 Supabase client 之後再讀取公告
-setTimeout(loadAnnouncement, 1500);
-
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', () => {
+  if (UI_STYLEGUIDE) {
+    import('./lib/ui-styleguide.js').then(({ renderStyleguide }) => {
+      renderStyleguide({
+        boards: LB_BOARDS,
+        nav: document.getElementById('bottom-nav'),
+        entryHtml: lbEntryHtml
+      });
+    });
+    return;
+  }
+  appDependencies.then(() => {
+    init();
+    setTimeout(loadAnnouncement, 1500);
+  });
+});
 </script>
 </body>
 </html>
