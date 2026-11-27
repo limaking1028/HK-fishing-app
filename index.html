@@ -3489,15 +3489,15 @@ function renderTripsView() {
       + '<div class="gps-status" id="trip-gps-status">' + (state.tripPickingLat ? '已記錄（精度 ±' + (state.tripPickingAccuracy || '?') + 'm）' + spotHtml : '未取得位置') + '</div></div>'
       + '<input type="hidden" id="trip-lat" value="'+(state.tripPickingLat||'')+'"><input type="hidden" id="trip-lng" value="'+(state.tripPickingLng||'')+'"><input type="hidden" id="trip-accuracy" value="'+(state.tripPickingAccuracy||'')+'"><input type="hidden" id="trip-detected-spot" value="' + escapeHtml(detectedSpot) + '">'
       // 自訂備註（GPS 識別失敗或需要更精確位置時使用）
-      + '<input type="text" class="form-input" id="trip-spot-custom" placeholder="具體位置備註（可選，例如：西防波堤第 3 支竿位）..." value="'+(state.tripPickingCustom||'')+'" oninput="state.tripPickingCustom=this.value" style="margin-top:8px;">'
+      + '<input type="text" class="form-input" id="trip-spot-custom" placeholder="具體位置備註（可選，例如：西防波堤第 3 支竿位）..." value="'+(state.tripPickingCustom||'')+'" oninput="state.tripPickingCustom=this.value">'
       // Route I: 潮汐預覽（GPS 識別成功才顯示）
       + '<div id="trip-tide-preview" class="trip-help"></div>'
       // 釣法
-      + '<div class="form-group" style="margin-top:12px;"><label for="trip-method-select" class="form-label">釣法</label><select class="form-select" id="trip-method-select" onchange="onTripMethodChange(this.value)"><option value="">不指定</option>'
+      + '<div class="form-group"><label for="trip-method-select" class="form-label">釣法</label><select class="form-select" id="trip-method-select" onchange="onTripMethodChange(this.value)"><option value="">不指定</option>'
       + FISHING_METHODS.map(m => '<option value="'+m+'"'+(state.tripPickingMethod===m?' selected':'')+'>'+m+'</option>').join('')
       + '</select></div>'
       // 釣餌
-      + '<div class="form-group" style="margin-top:12px;"><label for="trip-bait-select" class="form-label">釣餌</label><select class="form-select" id="trip-bait-select" onchange="onTripBaitChange(this.value)"><option value="">不指定</option>'
+      + '<div class="form-group"><label for="trip-bait-select" class="form-label">釣餌</label><select class="form-select" id="trip-bait-select" onchange="onTripBaitChange(this.value)"><option value="">不指定</option>'
       + BAIT_TYPES.map(b => '<option value="'+b+'"'+(state.tripPickingBait===b?' selected':'')+'>'+b+'</option>').join('')
       + '</select></div>'
       + '<div class="trip-actions trip-picker-actions">'
