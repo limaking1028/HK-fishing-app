@@ -2166,3 +2166,53 @@ html.ui-glass-strong #view-record #gps-btn:disabled {
   color: var(--glass-strong-muted);
   border-style: dashed;
 }
+
+/* Trips and the cross-route banner */
+html.ui-glass-strong #view-trips .section-title { color: var(--glass-strong-text); }
+html.ui-glass-strong #view-trips .trip-start-hero { padding: var(--ui-space-2); }
+html.ui-glass-strong #view-trips .trip-start-photo { border-radius: var(--glass-radius-md); }
+html.ui-glass-strong #view-trips :is(.trip-start-content, .trip-picker, .trip-detail-header) {
+  background-image: var(--glass-strong-hero-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+}
+html.ui-glass-strong #view-trips :is(.trip-tag, .gps-section, .gps-btn, .gps-detected-spot) {
+  background: var(--glass-strong-dark-bg);
+  border-color: var(--glass-strong-border);
+}
+html.ui-glass-strong #view-trips .gps-btn { color: var(--glass-strong-accent); }
+html.ui-glass-strong #view-trips :is(.gps-status.error, .trip-end-action) { color: #ffb3b3; }
+html.ui-glass-strong #view-trips .gps-detected-spot.warn { color: var(--ui-medal-gold-text); }
+html.ui-glass-strong #view-trips .trip-picker-actions .btn-primary:disabled {
+  background: var(--glass-strong-solid);
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--glass-strong-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+html.ui-glass-strong #view-trips .tally-list-row { border-color: var(--glass-strong-border); }
+
+html.ui-glass-strong #active-trip-banner .active-trip-banner {
+  background: var(--glass-strong-glaze) var(--glass-strong-dark-bg);
+  border-color: var(--glass-strong-border);
+  box-shadow: var(--glass-strong-shadow);
+  -webkit-backdrop-filter: var(--glass-strong-filter);
+  backdrop-filter: var(--glass-strong-filter);
+  color: var(--glass-strong-text);
+  text-shadow: var(--glass-strong-text-shadow);
+}
+html.ui-glass-strong #active-trip-banner :is(.atb-meta, .atb-tide, .tally-chip) { color: var(--glass-strong-muted); }
+html.ui-glass-strong #active-trip-banner .atb-actions button {
+  background: var(--glass-strong-dark-bg);
+  color: var(--glass-strong-accent);
+  border-color: var(--glass-strong-border);
+}
+html.ui-glass-strong #active-trip-banner .atb-actions .atb-end {
+  background: #592c39;
+  color: #ffd0c8;
+}
+html.ui-glass-strong #main:has(#active-trip-banner .active-trip-banner)
+  :is(#view-home .ui-home-summary, #view-my .stats-row .stat-card:last-child) {
+  --glass-strong-filter: none;
+}
