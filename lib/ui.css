@@ -1223,3 +1223,76 @@ html.ui-no-blur .modal-overlay {
   cursor: pointer;
 }
 .atb-actions .atb-end { color: var(--ui-orange); }
+
+/* Map surroundings and location card. Leaflet owns the canvas and markers. */
+#main:has(> #view-map.active) { background: var(--ui-ocean); }
+#view-map { color: var(--ui-text); font-size: var(--ui-body); }
+#location-card { margin-block-end: var(--ui-space-3); padding: var(--ui-space-3); }
+#location-card:empty { display: none; }
+.loc-row, .loc-title, .loc-station-row { display: flex; align-items: center; gap: var(--ui-space-2); }
+.loc-title { flex-wrap: wrap; font-weight: 800; }
+.loc-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.loc-sub, .loc-acc, .loc-warn, .loc-est, .loc-station-code, .loc-station-dist {
+  font-size: var(--ui-small);
+  color: var(--ui-muted);
+}
+.loc-icon, .loc-station-medal { flex: none; font-size: var(--ui-small); font-weight: 800; color: var(--ui-teal); }
+.loc-warn, .loc-est { color: var(--ui-orange); }
+.loc-station-list { border-block-start: 1px solid var(--glass-line); margin-block-start: var(--ui-space-2); }
+.loc-station-row {
+  width: 100%;
+  min-height: var(--ui-target);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.loc-station-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 750; }
+.loc-station-dist { text-align: end; }
+.map-container {
+  position: relative;
+  isolation: isolate;
+  height: calc(100vh - 260px);
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: var(--glass-radius-lg);
+  box-shadow: var(--glass-shadow);
+}
+.map-overlay, .map-legend { position: absolute; z-index: 500; padding: var(--ui-space-2); }
+.map-overlay { inset: var(--ui-space-2) var(--ui-space-2) auto auto; max-width: calc(100% - 64px); }
+.map-overlay-title, .map-stats, .map-legend-item { display: flex; align-items: center; gap: var(--ui-space-2); }
+.map-overlay-title { justify-content: space-between; font-weight: 800; }
+.map-stats { flex-wrap: wrap; font-size: var(--ui-small); color: var(--ui-muted); }
+.map-stat-value { font-size: var(--ui-body); color: var(--ui-teal); font-weight: 800; }
+.map-legend { inset: auto auto var(--ui-space-4) var(--ui-space-2); font-size: var(--ui-small); }
+.map-legend-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--ui-tide-rise); }
+.map-popup-title { font-size: var(--ui-body); font-weight: 800; }
+.map-popup-meta, .spot-share-row span { font-size: var(--ui-small); color: var(--ui-muted); }
+.map-popup-weight { font-size: var(--ui-heading); font-weight: 800; color: var(--ui-teal); }
+.map-overlay-close, .map-share-btn, .map-popup-share, .loc-btn, .loc-btn-mini {
+  min-width: var(--ui-target);
+  min-height: var(--ui-target);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-sm);
+  background: var(--glass-bg-strong);
+  color: var(--ui-teal);
+  padding-inline: var(--ui-space-2);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.map-overlay-close { font-size: var(--ui-heading); }
+.map-share-btn, .loc-btn { background: var(--ui-teal); color: var(--ui-on-dark); }
+.map-popup-share { width: 100%; margin-block-start: var(--ui-space-2); }
+.map-empty { text-align: center; padding: 124px var(--ui-space-3) var(--ui-space-3); }
+.map-empty-title { margin-block-end: var(--ui-space-1); font-size: var(--ui-heading); font-weight: 800; }
+.map-empty-help { margin-block-end: var(--ui-space-3); color: var(--ui-muted); }
+#view-map .leaflet-popup-content-wrapper { border-radius: var(--glass-radius-md); }
+#view-map .leaflet-popup-content { margin: var(--ui-space-3); min-width: 180px; }
+#view-map .leaflet-control-attribution { font-size: var(--ui-small); }
+#view-map .leaflet-control-zoom a { min-width: var(--ui-target); min-height: var(--ui-target); line-height: var(--ui-target); }
+.spot-share-row { display: flex; align-items: center; min-height: var(--ui-target); gap: var(--ui-space-2); border-block-end: 1px solid var(--glass-line); }
+.spot-share-row input { flex: none; accent-color: var(--ui-teal); }
+.spot-share-row b { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--ui-body); }

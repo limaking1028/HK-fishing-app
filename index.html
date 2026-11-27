@@ -409,31 +409,7 @@ button { touch-action: manipulation; }
   .gps-auto-status { font-size: 12px; color: var(--gray-5); line-height: 1.4; }
 
   /* ===== Map View ===== */
-  .map-container { position: relative; isolation: isolate; z-index: 0; height: calc(100vh - 260px); min-height: 320px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
   #map-canvas { width: 100%; height: 100%; background: #e8f0e8; }
-  .map-overlay { position: absolute; top: 10px; left: 10px; right: 10px; background: rgba(255,255,255,0.95); border-radius: 10px; padding: 10px 12px; z-index: 500; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-  .map-overlay-title { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-  .map-overlay-close { cursor: pointer; color: var(--gray-4); font-size: 18px; line-height: 1; }
-  .map-stats { font-size: 11px; color: var(--gray-5); display: flex; gap: 12px; }
-  .map-stat-value { font-weight: 700; color: var(--orange); }
-  .map-legend { position: absolute; bottom: 10px; left: 10px; background: rgba(255,255,255,0.95); border-radius: 8px; padding: 8px 10px; z-index: 500; font-size: 11px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-  .map-legend-item { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
-  .map-legend-dot { width: 12px; height: 12px; border-radius: 50%; }
-  .leaflet-popup-content-wrapper { border-radius: 10px; }
-  .leaflet-popup-content { margin: 10px 14px; font-family: inherit; min-width: 180px; }
-  .map-popup-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-  .map-popup-meta { font-size: 12px; color: var(--gray-5); line-height: 1.5; }
-  .map-popup-weight { font-size: 16px; color: var(--orange); font-weight: 700; margin: 4px 0; }
-  .map-share-btn { margin-left: auto; border: none; background: var(--teal); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
-  .map-popup-share { margin-top: 8px; width: 100%; border: 1.5px solid var(--teal); background: #fff; color: var(--teal-dark); font-weight: 700; font-size: 13px; padding: 7px; border-radius: 8px; cursor: pointer; }
-  .spot-share-row { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--gray-2); cursor: pointer; }
-  .spot-share-row input { width: 22px; height: 22px; flex: none; accent-color: var(--teal); }
-  .spot-share-row b { flex: 1; min-width: 0; font-size: 15px; word-break: break-all; }
-  .spot-share-row span { font-size: 12px; color: var(--gray-4); flex: none; }
-  .map-empty { text-align: center; padding: 60px 20px; color: var(--gray-4); }
-  .map-container .map-empty { padding-top: 118px; }
-  .map-empty-icon { font-size: 48px; margin-bottom: 12px; }
-
   /* ===== Route I+: 地圖潮汐站 marker ===== */
   .tide-marker {
     display: flex; flex-direction: column; align-items: center; cursor: pointer;
@@ -537,129 +513,7 @@ button { touch-action: manipulation; }
   .tide-card-action:hover { background: #ea580c; }
 
   /* GPS 定位卡（地圖 sub-tab 頂部） */
-  #location-card {
-    margin: 0 16px 12px;
-    background: linear-gradient(135deg, #e0f5f8 0%, #f0fafb 100%);
-    border-radius: 12px;
-    padding: 12px 14px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    border: 1px solid rgba(13,138,153,0.15);
-  }
-  .loc-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .loc-warn-row { background: rgba(234,67,53,0.04); border-radius: 8px; padding: 4px 0; }
-  .loc-icon { font-size: 13px; font-weight: 800; line-height: 1.2; flex-shrink: 0; white-space: nowrap; }
-  .loc-icon.spin { animation: none; display: inline-block; }
   @keyframes spin { 100% { transform: rotate(360deg); } }
-  .loc-text { flex: 1; min-width: 0; }
-  .loc-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--dark);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .loc-sub {
-    font-size: 11px;
-    color: var(--gray-4);
-    margin-top: 2px;
-  }
-  .loc-acc {
-    font-size: 10px;
-    color: var(--gray-5);
-    background: rgba(255,255,255,0.6);
-    padding: 1px 6px;
-    border-radius: 8px;
-    font-weight: 600;
-  }
-  .loc-warn {
-    font-size: 10px;
-    background: rgba(234,67,53,0.1);
-    color: var(--red);
-    padding: 1px 6px;
-    border-radius: 8px;
-    font-weight: 600;
-  }
-  .loc-est {
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1.2;
-    background: rgba(245,166,35,0.15);
-    color: #b45309;
-    padding: 1px 6px;
-    border-radius: 6px;
-    white-space: nowrap;
-  }
-  .loc-btn {
-    background: var(--teal);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .loc-btn:active { background: var(--teal-dark); }
-  .loc-btn-mini {
-    background: rgba(255,255,255,0.8);
-    border: 1px solid rgba(0,0,0,0.08);
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.2;
-    cursor: pointer;
-    font-family: inherit;
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-  .loc-station-list {
-    margin-top: 8px;
-    border-top: 1px dashed rgba(13,138,153,0.2);
-    padding-top: 6px;
-  }
-  .loc-station-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 4px;
-    font-size: 13px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .loc-station-row:hover { background: rgba(13,138,153,0.08); }
-  .loc-station-row:active { background: rgba(13,138,153,0.15); }
-  .loc-station-medal { font-size: 14px; font-weight: 800; flex-shrink: 0; min-width: 1em; text-align: center; }
-  .loc-station-name {
-    flex: 1;
-    font-weight: 600;
-    color: var(--dark);
-  }
-  .loc-station-code {
-    font-size: 10px;
-    color: var(--gray-4);
-    background: rgba(0,0,0,0.05);
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-weight: 700;
-    margin-left: 3px;
-  }
-  .loc-station-dist {
-    font-size: 11px;
-    color: var(--teal-dark);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
   /* 天氣 dashboard（Route I++） */
   .weather-list { padding: 10px 12px; overflow-y: auto; }
   .weather-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
@@ -3362,7 +3216,7 @@ function gpsDeniedHelp(err) {
         + '① 手機下拉選單確認「<b>定位</b>」已開啟<br>'
         + '② 撳網址列左邊圖示 →「權限」→「位置」→「允許」<br>'
         + '③ 撳下面「重新載入」');
-  const tech = (err && err.message) ? '<br><span style="opacity:.6">技術訊息：' + escapeHtml(String(err.message)).slice(0, 120) + '</span>' : '';
+  const tech = (err && err.message) ? '<br><span>技術訊息：' + escapeHtml(String(err.message)).slice(0, 120) + '</span>' : '';
   return '<div style="font-size:12px;line-height:1.6;color:var(--gray-6);margin-top:6px;">' + steps + tech +
     '<br><button type="button" onclick="location.reload()" style="margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid var(--gray-3);background:#fff;font-size:12px;">重新載入</button></div>';
 }
@@ -5764,15 +5618,15 @@ function renderMapView() {
   const view = document.getElementById('view-map');
   const gpsCatches = (state.catches || []).filter(c => c.isMine && c.latitude && c.longitude);   // v134：地圖只顯示自己嘅魚獲
   const hasMapTilerKey = (typeof localStorage !== 'undefined' && (localStorage.getItem('maptiler_key') || '').length > 10);
-  view.innerHTML = '<div id="location-card"></div>'
+  view.innerHTML = '<div id="location-card" class="ui-glass-card"></div>'
     + '<div class="map-container"><div id="map-canvas"></div>'
-    + '<div class="map-overlay"><div class="map-overlay-title">釣點分佈<span class="map-overlay-close" onclick="closeMapOverlay()">×</span></div>'
+    + '<div class="map-overlay ui-glass-card"><div class="map-overlay-title">釣點分佈<button type="button" class="map-overlay-close" aria-label="關閉釣點分佈" onclick="closeMapOverlay()">×</button></div>'
     + '<div class="map-stats"><span>已記錄 <span class="map-stat-value">'+gpsCatches.length+'</span> 個 GPS 點</span>'
     + '<span>共 <span class="map-stat-value">'+(state.catches||[]).filter(c => c.isMine).length+'</span> 條魚</span>'
     + (gpsCatches.length ? '<button type="button" class="map-share-btn" onclick="openSpotShare()">分享釣點</button>' : '')
     + (hasMapTilerKey ? '' : '')  // 自訂 key 按鈕已隱藏（App 已內建 DEFAULT_MAPTILER_KEY）；如需設定，console 跑 setMapTilerKey()
     + '</div></div>'
-    + '<div class="map-legend"><div class="map-legend-item"><div class="map-legend-dot" style="background:#f97316"></div>我的魚獲</div></div>'
+    + '<div class="map-legend ui-glass-card"><div class="map-legend-item"><div class="map-legend-dot" aria-hidden="true"></div>我的魚獲</div></div>'
     + '</div>';
   // 首次 render 顯示 idle state
   renderLocationCard();
@@ -5781,8 +5635,8 @@ function renderMapView() {
   if (gpsCatches.length === 0 && !stationFocus) {
     view.innerHTML = view.innerHTML.replace('<div id="map-canvas"></div>',
       '<div id="map-canvas" style="display:none"></div><div class="map-empty">'
-      + '<div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">尚未有 GPS 記錄</div>'
-      + '<div style="font-size:13px;color:var(--gray-4);margin-bottom:16px;">在記錄魚獲時點「使用當前位置」即可在地圖顯示</div>'
+      + '<div class="map-empty-title">尚未有 GPS 記錄</div>'
+      + '<div class="map-empty-help">在記錄魚獲時點「使用當前位置」即可在地圖顯示</div>'
       + '<button class="btn btn-primary" onclick="goToTripsHome()">去開始行程</button></div>');
     return;
   }
@@ -5814,7 +5668,7 @@ function openSpotShare(preselect) {
   let ov = document.getElementById('spot-share-modal');
   if (!ov) { ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'spot-share-modal'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) closeSpotShare(); }); }
   const rows = _shareSpots.map((x, i) => '<label class="spot-share-row"><input type="checkbox" data-i="' + i + '"' + (x.name === preselect ? ' checked' : '') + '><b>' + escapeHtml(x.name) + '</b><span>' + x.n + ' 條魚</span></label>').join('');
-  ov.innerHTML = '<div class="modal-sheet" style="position:relative;" role="dialog" aria-label="分享釣點">'
+  ov.innerHTML = '<div class="modal-sheet ui-glass-card" style="position:relative;" role="dialog" aria-label="分享釣點">'
     + '<span class="modal-close" role="button" aria-label="關閉" onclick="closeSpotShare()">關閉</span>'
     + '<div class="modal-title">分享釣點</div>'
     + '<div id="spot-share-note" style="font-size:13px;color:var(--gray-4);margin-bottom:8px;text-align:center;">' + SPOT_SHARE_NOTE_OFF + '</div>'
@@ -5912,11 +5766,11 @@ function renderLocationCard() {
       const dist = window.geoLib.formatDistance(s.distanceKm);
       const bear = window.geoLib.formatBearing(s.bearingDeg);
       const estBadge = s.estimated ? ' <span class="loc-est">估算</span>' : '';
-      return `<div class="loc-station-row" onclick="showStationOnMap('${s.code}')">
+      return `<button type="button" class="loc-station-row" onclick="showStationOnMap('${s.code}')">
         <span class="loc-station-medal">${medal}</span>
         <span class="loc-station-name">${escapeHtml(s.name_zh)} <span class="loc-station-code">${s.code}</span>${estBadge}</span>
         <span class="loc-station-dist">${dist} ${bear}</span>
-      </div>`;
+      </button>`;
     }).join('');
     html = '<div class="loc-row">'
       + '<span class="loc-icon">定位</span>'
@@ -5932,7 +5786,7 @@ function renderLocationCard() {
       + '<span class="loc-icon">拒絕</span>'
       + '<div class="loc-text">'
       + '<div class="loc-title">定位被拒絕</div>'
-      + '<div class="loc-sub">' + ((/iPhone|iPad|iPod/i.test(navigator.userAgent || '')) ? 'iPhone：設定 → 私隱與安全性 → 定位服務（開啟）→ Safari 網站 →「使用 App 期間」；並關閉無痕瀏覽，然後完全關閉 Safari 再開' : '請確認手機「定位」已開，再喺瀏覽器網站權限 → 位置揀「允許」') + '，再撳重試。' + (state.geoError ? '<br><span style="opacity:.6">技術訊息：' + escapeHtml(String(state.geoError)).slice(0, 100) + '</span>' : '') + '</div>'
+      + '<div class="loc-sub">' + ((/iPhone|iPad|iPod/i.test(navigator.userAgent || '')) ? 'iPhone：設定 → 私隱與安全性 → 定位服務（開啟）→ Safari 網站 →「使用 App 期間」；並關閉無痕瀏覽，然後完全關閉 Safari 再開' : '請確認手機「定位」已開，再喺瀏覽器網站權限 → 位置揀「允許」') + '，再撳重試。' + (state.geoError ? '<br><span>技術訊息：' + escapeHtml(String(state.geoError)).slice(0, 100) + '</span>' : '') + '</div>'
       + '</div>'
       + '<button class="loc-btn" onclick="requestUserLocation(true)">重試</button>'
       + '</div>';
