@@ -15,7 +15,7 @@
 - `.ui-seg` 包一組 `.ui-seg-btn`，用 `aria-pressed` 表示選中項目。
 - `.ui-bottom-nav` 提供底欄外觀，配合現有 `.nav-item` 同 `.nav-label`。
 - `.ui-nav-primary` 用喺底欄中央主掣，圓形圖示同互動範圍至少 56px，並提供文字標籤同 `aria-label`。
-- `.ui-home-hero` 將整張海景圖做成大掣，用由下而上嘅遮罩保護白字對比度。`.ui-home-shortcuts` 以兩欄擺 `.ui-entry-tile` 入口格。
+- `.ui-home-hero` 用青馬大橋相做頭圖，設定入口疊喺相上方，青色 `.ui-quick-action` 膠囊掣疊住下緣。強玻璃首頁嘅 `.ui-home-shortcuts` 將四格入口排成一行。
 - `.ui-home-summary` 用 `.ui-summary-link` 覆蓋整張卡。重試掣係獨立按鈕，疊喺主掣之上。天氣圖示只喺首頁開住同容許動態時播放。
 - `.ui-view-link` 用於成行入口，`.ui-view-back` 用於頁面返回。設計樣板有以上元件同底欄實例。
 - `.ui-hero` 提供本機 WebP 海景同遮罩，加 `.ui-hero-alt` 可以切換至另一張海景。頭圖上嘅文字用深色玻璃卡托底。
@@ -45,6 +45,6 @@
 | 字色 | `--glass-strong-text` `#fff`、`--glass-strong-muted` `#e2f3fa`、`--glass-strong-accent` `#b6f4f8`、`--glass-strong-text-shadow` |
 | 漸變同數字卡 | `--glass-strong-scene` 海景遮罩、`--glass-strong-glaze` 玻璃反光、`--glass-strong-hero-glaze` 主掣反光、`--glass-strong-active` 選中狀態、`--glass-strong-metric` 同 `--glass-strong-kpi` |
 
-一般卡沿用 `.ui-glass-card`。樣板嘅 `.ui-glass-strong-card` 示範有模糊嘅淺色表面。畫面可見範圍內最多八個模糊面，計頂欄、底欄同主掣嘅玻璃面。魚獲卡、圖鑑、魚種行同統計列用半透明底。兩頁取消會隔開背景嘅入場淡入，首頁小天氣圖示仍然尊重減少動態設定。
+一般卡沿用 `.ui-glass-card`。樣板嘅 `.ui-glass-strong-card` 示範有模糊嘅淺色表面。畫面可見範圍內最多八個模糊面，計頂欄、底欄同卡片嘅玻璃面。首頁頭圖同快速釣魚掣用實底。魚獲卡、圖鑑、魚種行同統計列用半透明底。兩頁取消會隔開背景嘅入場淡入，首頁小天氣圖示仍然尊重減少動態設定。
 
 `ui-no-blur`、減少透明度同瀏覽器後備用同一實色深藍，同時停用模糊。喺 `#styleguide` 展開「強玻璃」可以覆核兩種表面。對比度用截圖量文字區域嘅背景像素，正文至少 4.5:1，大字至少 3:1。

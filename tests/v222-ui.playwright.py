@@ -141,15 +141,14 @@ def assert_canvas_still(canvas):
     }""")
 
 
-def check_record_hero(page):
+def check_record_form(page):
     page.locator('.nav-item[data-view=record]').click()
     page.locator('#record-trip-dialog').get_by_role('button', name='取消').click()
-    hero = page.locator('.record-hero')
     form = page.locator('.record-form-card')
 
     def check():
-        expect(hero.get_by_role('heading', name='記錄新魚獲')).to_be_in_viewport()
-        expect(hero.locator('img')).to_be_hidden()
+        expect(page.locator('#view-record .record-hero')).to_have_count(0)
+        expect(page.locator('#view-record #catch-weight')).to_be_visible()
         assert page.locator('#app').evaluate("""app => {
           const scene = getComputedStyle(app, '::before');
           return scene.position === 'fixed' && scene.backgroundSize.includes('cover') &&
@@ -164,8 +163,8 @@ def check_record_hero(page):
             style.backgroundColor === 'rgba(3, 24, 40, 0.48)' &&
             Math.abs(edge - (grid.getBoundingClientRect().top - card.getBoundingClientRect().top)) < 1;
         }""")
-        box = hero.bounding_box()
-        assert box['height'] >= 44 and form.bounding_box()['y'] - (box['y'] + box['height']) == 12
+        expect(form).to_be_in_viewport()
+        assert form.evaluate('el => el === document.querySelector("#view-record").firstElementChild')
         expect(page.locator('#species-selector')).to_be_in_viewport()
 
     check()
@@ -175,7 +174,7 @@ def check_record_hero(page):
       renderRecordView();
       renderActiveTripBanner();
     }""")
-    expect(page.locator('.record-hero.with-trip')).to_be_visible()
+    expect(page.locator('#active-trip-banner .active-trip-banner')).to_be_visible()
     check()
     capture(page, 'record-with-trip')
 
@@ -204,17 +203,23 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
             expect(page.locator('#view-record')).to_be_visible()
             page.locator('.nav-item[data-view=home]').click()
             page.get_by_role('button', name='快速釣魚').click()
+            expect(page.locator('#trip-gps-btn')).to_be_visible()
+            expect(page.locator('.start-trip-btn')).to_have_count(0)
+            assert page.evaluate('tripChecks === 1 && !state.activeTrip')
             record.click()
             dialog.get_by_role('button', name='開啟行程').click()
             expect(dialog).to_be_hidden()
-            check_trip_home(page)
+            expect(page.locator('#trip-gps-btn')).to_be_visible()
+            expect(page.locator('.start-trip-btn')).to_have_count(0)
+            assert page.evaluate('tripChecks === 2 && !state.activeTrip')
             capture(page, 'trip-after-dialog')
+            page.evaluate('cancelTripPick()')
             page.locator('.start-trip-btn').click()
             expect(page.locator('#trip-gps-btn')).to_be_visible()
-            assert page.evaluate('tripChecks === 1 && !state.activeTrip')
+            assert page.evaluate('tripChecks === 3 && !state.activeTrip')
             page.evaluate('cancelTripPick()')
         if width in (375, 390):
-            check_record_hero(page)
+            check_record_form(page)
         page.close()
     browser.close()
 
