@@ -22,7 +22,7 @@ PROFILE = {'id': 'ui-p2-fixture', 'display_name': '示範釣友'}
 TOKEN = 'DemoFish0001'
 PRIVATE_SPOT = '只限自己嘅釣點'
 HOME_SHORTCUTS = ['魚種圖鑑', '我的行程', '我的統計', '漁具店・船家']
-QUICK_FISHING = '快速釣魚，去行程頁'
+QUICK_FISHING = '快速釣魚，直接開始 GPS 定位'
 TIDE_TIME = re.compile(r'^(明日 )?\d{2}:\d{2}$')
 CATCHES = [
     {'id': 'early-time', 'user_id': PROFILE['id'], 'species': '泥鯭', 'weight_kg': 0.6,
@@ -434,7 +434,7 @@ def exercise_signed_in(browser, origin, size):
       renderActiveTripBanner();
     }""")
     nav.get_by_role('button', name='首頁').click()
-    continue_trip = active_view(page, 'home').get_by_role('button', name='繼續行程')
+    continue_trip = active_view(page, 'home').get_by_role('button', name='繼續行程，返回進行中行程', exact=True)
     expect(continue_trip).to_be_visible()
     banner = page.locator('#active-trip-banner')
     expect(banner).to_be_visible()

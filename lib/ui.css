@@ -1247,8 +1247,8 @@ html.ui-no-blur .modal-overlay {
 #view-trips > .section-title:has(+ .trip-picker) { display: none; }
 .trip-picker {
   display: grid;
-  gap: 6px;
-  padding: 10px var(--ui-space-3);
+  gap: 5px;
+  padding: var(--ui-space-2) var(--ui-space-3);
 }
 .trip-picker-heading { line-height: 1.35; }
 .trip-picker-heading h2 { margin-bottom: 2px; line-height: 1.2; }
@@ -1269,7 +1269,7 @@ html.ui-no-blur .modal-overlay {
   display: grid;
   gap: var(--ui-space-1);
   margin: 0;
-  padding: 6px var(--ui-space-2);
+  padding: var(--ui-space-1) var(--ui-space-2);
   background: var(--glass-bg);
   border-radius: var(--glass-radius-md);
 }
@@ -1326,6 +1326,7 @@ html.ui-no-blur .modal-overlay {
 .trip-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-block-start: var(--ui-space-3); }
 .trip-actions .btn { width: auto; flex: 1 1 40%; min-height: var(--ui-target); }
 .trip-picker-actions { margin: 0; }
+.trip-picker-actions .btn { padding-block: var(--ui-space-2); }
 .trip-picker-actions .btn-primary { flex-grow: 2; }
 .trip-picker-actions .btn:disabled { opacity: .55; }
 .trip-ended-actions { flex-direction: column; }
@@ -1901,6 +1902,19 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-home.active) > #header .header-title {
+  flex: 0 1 auto;
+  position: relative;
+  isolation: isolate;
+}
+html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-home.active) > #header .header-title::before {
+  content: '';
+  position: absolute;
+  inset: -21px -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgb(3 24 40 / .73) 76%, transparent);
 }
 html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-home.active) > #header .header-settings {
   background-color: rgb(3 24 40 / .72);
