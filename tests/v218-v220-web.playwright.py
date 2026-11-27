@@ -42,6 +42,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
         isMine:true, spot:'西貢公眾碼頭', date:'2026-11-21', time:'10:05', photoUrl:'/photos/黑鱲.webp'}];
       sb = {rpc: async () => ({data:false})};
       window.tripChecks = 0;
+      window.geoCalls = 0;
+      Object.defineProperty(navigator, 'geolocation', {value: {
+        getCurrentPosition: ok => { geoCalls++; ok({coords: {latitude:22.3, longitude:114.2, accuracy:25}}); }
+      }});
+      autoDetectSpot = async () => ({type:'local', spot:'示範釣點', distance:10});
       dbFindOpenTrip = async () => { tripChecks++; return {trip:null}; };
       dbLoadTrips = async () => [];
       dbAddTrip = async data => ({id:'fixture-trip', ...data});
@@ -124,18 +129,27 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
 
     page.evaluate("switchView('trips'); switchView('record')")
     start.click()
-    home_start = page.locator('#view-trips .start-trip-btn')
-    expect(home_start).to_be_visible()
-    assert page.evaluate("state.view === 'trips' && !state.tripPicking && tripChecks === 0")
-    home_start.click()
-    page.wait_for_function("state.view === 'trips' && state.tripPicking")
+    expect(dialog).to_be_hidden()
+    trips = page.locator('#view-trips.active')
+    confirm = trips.locator('button[onclick="confirmStartTrip();"]')
+    expect(trips.locator('.start-trip-btn')).to_have_count(0)
+    expect(confirm).to_be_enabled()
+    assert page.evaluate('state.tripPicking && !state.activeTrip && tripChecks === 1 && geoCalls === 1')
     page.evaluate('cancelTripPick()')
+    home_start = trips.locator('.start-trip-btn')
+    expect(home_start).to_be_visible()
     assert page.evaluate("state.view === 'trips' && !state.tripPicking")
+    home_start.click()
+    expect(trips.locator('#trip-gps-btn')).to_be_visible()
+    expect(confirm).to_be_disabled()
+    assert page.evaluate('state.tripPicking && tripChecks === 2 && geoCalls === 1')
+    page.evaluate('cancelTripPick()')
     record.click()
     start.click()
-    home_start.click()
-    page.wait_for_function("state.view === 'trips' && state.tripPicking")
-    page.evaluate("state.tripPickingSpot = '西貢公眾碼頭'; confirmStartTrip()")
+    expect(dialog).to_be_hidden()
+    expect(confirm).to_be_enabled()
+    assert page.evaluate('state.tripPicking && !state.activeTrip && tripChecks === 3 && geoCalls === 2')
+    confirm.click()
     page.wait_for_function("state.view === 'record' && state.activeTrip")
     expect(dialog).to_be_hidden()
     assert page.evaluate("state.catches.length === 0")

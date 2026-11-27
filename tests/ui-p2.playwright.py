@@ -22,7 +22,7 @@ PROFILE = {'id': 'ui-p2-fixture', 'display_name': '示範釣友'}
 TOKEN = 'DemoFish0001'
 PRIVATE_SPOT = '只限自己嘅釣點'
 HOME_SHORTCUTS = ['魚種圖鑑', '我的行程', '我的統計', '漁具店・船家']
-QUICK_FISHING = '快速釣魚，去行程頁'
+QUICK_FISHING = '快速釣魚，直接開始 GPS 定位'
 TIDE_TIME = re.compile(r'^(明日 )?\d{2}:\d{2}$')
 CATCHES = [
     {'id': 'early-time', 'user_id': PROFILE['id'], 'species': '泥鯭', 'weight_kg': 0.6,
@@ -109,7 +109,7 @@ def weather_body(temperatures, *, has_wind=True, code=0):
     return results[0] if len(results) == 1 else results
 
 
-def make_page(browser, origin, size, *, logged_in=True, path='', with_fish=True, timezone='Asia/Hong_Kong'):
+def make_page(browser, origin, size, *, logged_in=True, path='', with_fish=True, timezone='Asia/Hong_Kong', configure=None):
     width, height = size
     page = browser.new_page(viewport={'width': width, 'height': height},
                             is_mobile=True, has_touch=True, locale='zh-HK',
@@ -149,6 +149,8 @@ def make_page(browser, origin, size, *, logged_in=True, path='', with_fish=True,
     fixture = {'profile': PROFILE if logged_in else None, 'catches': CATCHES if with_fish else [],
                'trips': TRIPS, 'token': TOKEN}
     page.add_init_script(f'({FIXTURE})({json.dumps(fixture)})')
+    if configure:
+        configure(page)
     page.goto(origin + '/index.html' + path)
     return page, check
 
@@ -162,10 +164,10 @@ def screenshot(page, label):
                         animations='disabled', scale='css')
 
 
-def active_view(page, name):
+def active_view(page, name, *, version='v217'):
     view = page.locator(f'#view-{name}.active')
     expect(view).to_be_visible()
-    expect(page.locator('#app #app-version')).to_have_text('v216')
+    expect(page.locator('#app #app-version')).to_have_text(version)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
     return view
 
@@ -179,11 +181,23 @@ def check_home_controls(page, home):
     expect(record.locator('.nav-icon')).to_have_css('border-radius', '999px')
     hero = home.get_by_role('button', name=QUICK_FISHING, exact=True)
     expect(hero).to_have_attribute('type', 'button')
-    expect(hero.locator('svg, button')).to_have_count(0)
-    expect(home.locator('.ui-quick-action')).to_have_count(0)
+    expect(hero.locator('svg circle')).to_have_count(1)
+    expect(hero.locator('svg path')).to_have_attribute('d', 'M16 7v8a5 5 0 0 1-10 0v-2l3 2')
+    expect(hero.locator('.ui-link-chevron')).to_have_text('›')
+    expect(home.locator('.ui-home-hero.ui-hero-alt .ui-quick-action')).to_have_count(1)
+    expect(home.locator('.ui-home-hero')).to_have_css('background-image', re.compile('record-hero.webp'))
+    assert hero.evaluate("""button => {
+      const box = element => element.getBoundingClientRect();
+      const image = box(button.parentElement);
+      const header = box(document.getElementById('header'));
+      const shortcuts = box(document.querySelector('.ui-home-shortcuts'));
+      const quick = box(button);
+      return header.top === image.top && header.bottom < quick.top &&
+        quick.bottom <= image.bottom && image.bottom < shortcuts.top;
+    }""")
     expect(home.locator('button button')).to_have_count(0)
     expect(home.locator('.ui-entry-tile')).to_have_text(HOME_SHORTCUTS)
-    for button in home.locator('.ui-entry-tile, .ui-home-hero, .ui-summary-link').all():
+    for button in home.locator('.ui-entry-tile, .ui-quick-action, .ui-summary-link').all():
         box = button.bounding_box()
         assert min(box['height'], box['width']) >= 44, box
     blurs = viewport_blurs(page)
@@ -195,7 +209,7 @@ def check_home_controls(page, home):
     expect(hero).to_have_css('outline-width', '3px')
     expect(hero).to_have_css('color', 'rgb(255, 255, 255)')
     hero.blur()
-    lowest = measure_glass_contrast(page, '#view-home :is(.ui-home-hero, .ui-entry-tile, .ui-home-summary, .ui-home-catch)',
+    lowest = measure_glass_contrast(page, '#view-home :is(.ui-quick-action, .ui-entry-tile, .ui-home-summary, .ui-home-catch)',
                                    whole_view=True)
     assert lowest[0] >= 4.5, lowest
 
@@ -205,20 +219,20 @@ def check_home_weather(page, home, requests):
     expect(summary).to_have_attribute('data-station', 'QUB')
     expect(summary).to_contain_text('鰂魚涌')
     expect(summary.locator('[data-reading="temp"]')).to_have_text('24.2 °C')
-    expect(summary.locator('[data-reading="wind"]')).to_have_text('3級 和緩')
-    expect(summary.locator('.ui-home-wind-speed')).to_have_text('13.5 km/h')
+    expect(summary.locator('[data-reading="wind"].ui-home-wind-speed')).to_have_text('13.5 km/h')
+    expect(summary.locator('.ui-home-wind-level')).to_have_text('3級和緩')
+    expect(summary.locator('.ui-home-wind-badge')).to_have_css('border-top-width', '1px')
     expect(summary.locator('[data-reading="high"]')).to_have_text('23:24')
     expect(summary.locator('[data-reading="low"]')).to_have_text('明日 08:30')
-    directions = {'rising': '↗ 漲潮', 'falling': '↘ 退潮'}
-    direction = page.evaluate("tidesLib.getCurrentTide('QUB', tidesLib.now()).trend")
-    expect(summary.locator('.ui-home-tide-trend')).to_have_text(directions[direction])
-    chart = summary.locator('.ui-home-tide-chart')
-    expect(chart).to_have_attribute('aria-hidden', 'true')
-    expect(chart.locator('svg path').first).to_be_visible()
-    expect(chart.locator('.tide-event-symbol').first).to_be_visible()
-    expect(chart.locator('.tide-event-label').first).to_be_hidden()
-    expect(chart.locator('svg line[stroke-dasharray]')).to_have_count(1)
-    expect(chart.locator('svg circle')).to_have_count(1)
+    expect(summary.locator('.ui-home-tide, .ui-home-tide-trend, .ui-home-tide-chart')).to_have_count(0)
+    for key, arrow in (('high', '↑'), ('low', '↓')):
+        time = summary.locator(f'[data-reading="{key}"]')
+        tide = summary.locator(f'[data-reading="{key}"] + .ui-home-tide-reading')
+        expect(tide.locator('svg path')).to_be_visible()
+        height = page.evaluate(f"tidesLib.getCurrentTide('QUB', tidesLib.now()).next{key.title()}.height")
+        expect(tide).to_have_text(f'{arrow}{height:.1f}m')
+        assert time.evaluate('el => el.scrollWidth <= el.clientWidth')
+        assert tide.evaluate('el => el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right')
     expect(summary.locator('[data-weather="sun"]')).to_be_visible()
     expect(summary.locator('.ui-home-condition')).to_have_text('晴')
     assert requests == [(['22.2885'], ['114.213'])], requests
@@ -277,16 +291,18 @@ def exercise_signed_in(browser, origin, size):
     page.evaluate('history.back()')
     active_view(page, 'my')
 
-    for position in ('middle', 'lower-left'):
+    for count, position in enumerate(('middle', 'lower-left'), start=1):
         nav.get_by_role('button', name='首頁').click()
         hero = active_view(page, 'home').get_by_role('button', name=QUICK_FISHING, exact=True)
         box = hero.bounding_box()
         hit = {'x': box['width'] / 2, 'y': box['height'] / 2} if position == 'middle' else {'x': 20, 'y': box['height'] - 16}
         hero.click(position=hit)
         trips = active_view(page, 'trips')
-        expect(trips.locator('.start-trip-btn')).to_be_visible()
-        expect(trips.locator('#trip-gps-btn')).to_have_count(0)
-        assert page.evaluate('!state.activeTrip && !state.tripPicking && geoCalls === 0 && tripQueries.length === 0')
+        expect(trips.locator('#trip-gps-btn')).to_be_visible()
+        expect(trips.locator('#trip-gps-status')).to_contain_text('已拒絕位置權限')
+        expect(trips.locator('.start-trip-btn, .trip-card, .trip-empty')).to_have_count(0)
+        assert page.evaluate("n => !state.activeTrip && state.tripPicking && geoCalls === n && "
+                             "tripQueries.length === n && tripQueries.every(query => query === 'ended_at')", count)
 
     for label, tab, shot in [('魚種圖鑑', '魚種圖鑑', 'home-pokedex'), ('我的統計', '我的統計', 'home-stats')]:
         nav.get_by_role('button', name='首頁').click()
@@ -418,10 +434,16 @@ def exercise_signed_in(browser, origin, size):
       renderActiveTripBanner();
     }""")
     nav.get_by_role('button', name='首頁').click()
-    expect(active_view(page, 'home').get_by_role('button', name='繼續行程')).to_be_visible()
+    continue_trip = active_view(page, 'home').get_by_role('button', name='繼續行程，返回進行中行程', exact=True)
+    expect(continue_trip).to_be_visible()
     banner = page.locator('#active-trip-banner')
     expect(banner).to_be_visible()
     expect(banner.locator('.atb-spot')).to_be_hidden()
+    gps_before_continue = page.evaluate('geoCalls')
+    continue_trip.click()
+    expect(active_view(page, 'trips')).to_contain_text('行程進行中')
+    expect(trips.locator('.start-trip-btn, #trip-gps-btn, .trip-card, .trip-empty')).to_have_count(0)
+    assert page.evaluate('geoCalls') == gps_before_continue
     nav.get_by_role('button', name='我的').click()
     active_view(page, 'my').get_by_role('button', name='我的行程').click()
     expect(banner.get_by_role('button', name='加魚')).to_be_visible()
@@ -457,6 +479,8 @@ def exercise_empty_and_guest(browser, origin, size):
     screenshot(page, 'home-guest')
     home.get_by_role('button', name='快速釣魚').click()
     expect(active_view(page, 'trips').locator('.guest-login-prompt')).to_be_visible()
+    expect(page.locator('#trip-gps-btn')).to_have_count(0)
+    assert page.evaluate('geoCalls === 0 && !state.activeTrip')
     page.locator('#bottom-nav [data-view="home"]').click()
     for label, destination in [('魚種圖鑑', 'my'), ('我的行程', 'trips'), ('我的統計', 'my')]:
         active_view(page, 'home').get_by_role('button', name=label, exact=True).click()
@@ -492,7 +516,8 @@ def exercise_empty_and_guest(browser, origin, size):
     page.evaluate("state.nearestStations = [{code:'TPK'}]; renderHomeView()")
     expect(home.locator('#home-summary')).to_have_attribute('data-station', 'TPK')
     expect(home.locator('#home-summary')).to_contain_text('大埔滘')
-    expect(home.locator('[data-reading="wind"]')).to_have_text('3級 和緩')
+    expect(home.locator('[data-reading="wind"]')).to_have_text('13.5 km/h')
+    expect(home.locator('.ui-home-wind-level')).to_have_text('3級和緩')
     assert page.evaluate('geoCalls === 0')
     assert not check['errors'] and not check['supabase']
     page.close()
@@ -612,7 +637,7 @@ if __name__ == '__main__':
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()
-        assert "const CACHE = 'hk-fishing-v216'" in (ROOT / 'sw.js').read_text()
+        assert "const CACHE = 'hk-fishing-v217'" in (ROOT / 'sw.js').read_text()
         for size in ((390, 844), (360, 740)):
             exercise_signed_in(browser, origin, size)
             exercise_empty_and_guest(browser, origin, size)
