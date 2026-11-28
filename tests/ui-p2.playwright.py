@@ -164,7 +164,7 @@ def screenshot(page, label):
                         animations='disabled', scale='css')
 
 
-def active_view(page, name, *, version='v220'):
+def active_view(page, name, *, version='v221'):
     view = page.locator(f'#view-{name}.active')
     expect(view).to_be_visible()
     expect(page.locator('#app #app-version')).to_have_text(version)
@@ -353,7 +353,7 @@ def exercise_signed_in(browser, origin, size):
 
     home.locator('.ui-summary-link').click(position={'x': 5, 'y': 5})
     weather = active_view(page, 'weather')
-    expect(weather.get_by_role('button', name='潮汐')).to_have_attribute('aria-pressed', 'true')
+    expect(weather.get_by_role('button', name='潮汐', exact=True)).to_have_attribute('aria-pressed', 'true')
     expect(weather.locator('.tide-card[data-station="QUB"]')).to_be_visible()
     assert len(viewport_blurs(page)) <= 3
     assert weather.locator('.tide-card').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
@@ -642,7 +642,7 @@ if __name__ == '__main__':
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()
-        assert "const CACHE = 'hk-fishing-v220'" in (ROOT / 'sw.js').read_text()
+        assert "const CACHE = 'hk-fishing-v221'" in (ROOT / 'sw.js').read_text()
         for size in ((390, 844), (360, 740)):
             exercise_signed_in(browser, origin, size)
             exercise_empty_and_guest(browser, origin, size)

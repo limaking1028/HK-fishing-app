@@ -141,8 +141,8 @@ def stats(page):
         expect(card).to_have_css('backdrop-filter', 'blur(1.5px)')
         alpha = float(card.evaluate("el => getComputedStyle(el).backgroundColor.split(', ').at(-1).split(')')[0]"))
         assert 0 < alpha < .5
-    expect(area.locator('.ms-col em')).to_have_text(['7月', '9月', '11月'])
-    expect(area.locator('.ms-col i')).to_have_text(['5', '3', '7'])
+    expect(area.locator('.ms-col em')).to_have_text(['9月', '10月', '11月'])
+    expect(area.locator('.ms-col i')).to_have_text(['3', '0', '7'])
     for heading, names in (
         ('收穫最多嘅釣點', ['示範釣點丁', '示範釣點乙', '示範釣點丙']),
         ('最常釣到嘅魚種', ['石狗公', '黑鱲', '火點']),
