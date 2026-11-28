@@ -450,7 +450,8 @@ def ios_permission_cases(page):
     for status, native, requests, hints in (
         ('granted', True, 0, 0),
         ('denied', True, 0, 1),
-        ('prompt-with-rationale', True, 1, 0),
+        ('prompt', True, 1, 1),
+        ('prompt-with-rationale', True, 1, 1),
         ('prompt', False, 0, 0),
     ):
         page.locator('#bottom-nav [data-view="home"]').click()
