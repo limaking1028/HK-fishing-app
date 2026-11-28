@@ -95,6 +95,10 @@ def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, s
                 scroll_to(y)
             page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
             text = page.evaluate("""({selectors, overlay, svg}) => {
+              // Match screenshot(animations='disabled') before reading text bounds.
+              for (const animation of document.getAnimations()) {
+                if (Number.isFinite(animation.effect.getComputedTiming().endTime)) animation.finish();
+              }
               const header = document.getElementById('header'), nav = document.getElementById('bottom-nav');
               const sheet = overlay && document.querySelector(overlay);
               const viewport = {left:0, right:innerWidth, top:0, bottom:innerHeight};

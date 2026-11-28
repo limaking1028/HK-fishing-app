@@ -89,7 +89,9 @@ def home_and_leaderboard(page):
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
         expect(window).to_have_attribute('data-lb-sky', sky)
         image = window.evaluate("el => getComputedStyle(el, '::before').backgroundImage")
-        assert f'leaderboard-{sky}.webp' in image and ('linear-gradient' in image) == (sky == 'day')
+        assert f'leaderboard-{sky}.webp' in image and image.count('linear-gradient') == 1
+        if sky == 'night':
+            assert 'rgb(1, 33, 52)' in image, image
         expect(lb.locator('#leaderboard-promo .lb-promo-card')).to_be_visible()
         expect(lb.locator('#leaderboard-promo')).to_have_css('background-image', 'none')
         if shot:

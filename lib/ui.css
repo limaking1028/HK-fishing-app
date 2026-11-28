@@ -2016,12 +2016,11 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden])))::before {
 }
 html.ui-glass-strong #app {
   --lb-scene-image: url('../assets/leaderboard-night.webp');
+  --lb-scene-height: min(177.68vw, 852.88px);
   --lb-scene-bottom: #012134;
 }
 html.ui-glass-strong #app[data-lb-sky="day"] {
   --lb-scene-image: url('../assets/leaderboard-day.webp');
-  /* Fade out the day tint at the image edge to match the solid fill below. */
-  --lb-scene-height: min(177.68vw, 852.88px);
   --lb-scene-bottom: #002936;
 }
 html.ui-glass-strong #app[data-lb-sky="day"]::before,
@@ -2031,13 +2030,18 @@ html.ui-glass-strong #app[data-lb-sky="day"] > #name-modal {
       rgb(3 24 40 / var(--lb-scene-tint, .42)) calc(var(--lb-scene-height) - 48px),
       transparent var(--lb-scene-height));
 }
-html.ui-glass-strong #app[data-lb-sky="day"] > #name-modal {
+html.ui-glass-strong #app > #name-modal {
   --lb-scene-height: 177.68vw;
 }
 html.ui-glass-strong #app[data-lb-sky="day"] > #name-modal,
 html.ui-glass-strong #app[data-lb-sky="day"]:has(> #main > #view-trips.active .trip-ended-title)::before {
   --lb-scene-top: .72;
   --lb-scene-tint: .52;
+}
+html.ui-glass-strong #app:not([data-lb-sky="day"])::before,
+html.ui-glass-strong #app:not([data-lb-sky="day"]) > #name-modal {
+  --lb-scene-fade: linear-gradient(180deg, transparent calc(var(--lb-scene-height) - 48px),
+      var(--lb-scene-bottom) var(--lb-scene-height));
 }
 /* Preserve the existing night shade on pages that previously used it. */
 html.ui-glass-strong #app:not([data-lb-sky="day"]):not(:has(> #main > #view-leaderboard.active))::before,
@@ -2047,7 +2051,7 @@ html.ui-glass-strong #app:not([data-lb-sky="day"]) > #name-modal {
 html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden])))::before,
 html.ui-glass-strong #app > #name-modal {
   background-color: var(--lb-scene-bottom);
-  background-image: var(--lb-scene-shade, none), var(--lb-scene-image);
+  background-image: var(--lb-scene-shade, none), var(--lb-scene-fade, none), var(--lb-scene-image);
   background-size: 100% auto;
   background-position: center top;
   background-repeat: no-repeat;
