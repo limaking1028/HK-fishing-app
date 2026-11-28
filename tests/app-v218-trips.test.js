@@ -103,6 +103,22 @@ test('leaderboard accepts omitted weight, rejects zero and negative weights', ()
   assert.deepEqual(check({ ...data, weight: null, hasPhoto: false }).reasons, ['no_photo']);
 });
 
+test('supplement missing fields use the same checks for complete and partial catches', () => {
+  const complete = { weight: 0.65, length: 25, proofPath: 'fixture.jpg' };
+  for (const [fields, missing] of [
+    [{}, []],
+    [{ weight: null }, ['重量']],
+    [{ weight: NaN }, ['重量']],
+    [{ weight: Infinity }, ['重量']],
+    [{ weight: '0.65' }, ['重量']],
+    [{ length: 0 }, ['長度']],
+    [{ proofPath: '' }, ['磅相']],
+    [{ weight: undefined, length: undefined, proofPath: undefined }, ['重量', '長度', '磅相']],
+  ]) {
+    assert.deepEqual(trips.catchMissingFields({ ...complete, ...fields }), missing);
+  }
+});
+
 test('trip catch review status uses complete proof, eligibility and explicit approval', () => {
   const completed = { weight: 0.65, proofPath: 'fixture.jpg' };
   for (const [fields, expected] of [

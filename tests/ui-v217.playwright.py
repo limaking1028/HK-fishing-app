@@ -13,7 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 from ui_glass import measure_glass_contrast
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_ROOT = Path(os.getenv('V217_APP_ROOT', str(ROOT)))
+APP_ROOT = Path(os.getenv('V217_APP_ROOT') or os.getenv('APPV218_ROOT', str(ROOT)))
 MANIFEST = APP_ROOT / 'hkf-env.json'
 IOS = json.loads(MANIFEST.read_text()) if MANIFEST.is_file() else None
 P2 = runpy.run_path(str(Path(__file__).with_name('ui-p2.playwright.py')))
@@ -178,7 +178,8 @@ def check_record(page):
 def check_hero(page, home, size):
     hero = home.locator('.ui-home-hero')
     header = page.locator('#header')
-    settings = header.locator('.header-settings')
+    expect(header).to_have_text('')
+    expect(header.locator('.header-settings')).to_have_count(0)
     quick = hero.get_by_role('button', name=P2['QUICK_FISHING'], exact=True)
     expect(quick.locator('.ui-quick-action-icon')).to_have_css('border-inline-end-width', '1px')
     expect(hero).to_have_css('background-image', re.compile('record-hero.webp'))
@@ -187,11 +188,11 @@ def check_hero(page, home, size):
         ('backdrop-filter', 'none'), ('border-bottom-width', '0px'),
     ):
         expect(header).to_have_css(property_name, value)
-    hero_box, header_box, settings_box, quick_box = (loc.bounding_box() for loc in (hero, header, settings, quick))
+    hero_box, header_box, quick_box = (loc.bounding_box() for loc in (hero, header, quick))
     assert hero_box['y'] == header_box['y']
     if size[0] == 390:
         assert 300 <= hero_box['height'] <= 340, hero_box
-    assert settings_box['y'] + settings_box['height'] <= quick_box['y']
+    assert header_box['y'] + header_box['height'] <= quick_box['y']
     assert quick_box['y'] + quick_box['height'] <= hero_box['y'] + hero_box['height']
     if IOS:
         assert page.evaluate('authLib.isNativeIOS()')
@@ -202,11 +203,11 @@ def check_hero(page, home, size):
             assert box['y'] + box['height'] <= header_box['y']
         else:
             assert header_box['y'] == 0
-        assert settings_box['y'] >= 47
+        assert header.evaluate("el => parseFloat(getComputedStyle(el).paddingTop)") >= (12 if IOS['env'] == 'test' else 47)
     else:
         assert header_box['y'] == 0
 
-    ratio = measure_glass_contrast(page, '#header-title, #header .header-settings, #view-home .ui-quick-action')
+    ratio = measure_glass_contrast(page, '#header-title, .my-account-bar, .my-version, #view-home .ui-quick-action')
     assert ratio[0] >= 4.5, ratio
 
 

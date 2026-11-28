@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-from ui_glass import measure_glass_contrast, viewport_blurs
+from ui_glass import measure_glass_contrast, open_my_settings, viewport_blurs
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -164,10 +164,15 @@ def screenshot(page, label):
                         animations='disabled', scale='css')
 
 
-def active_view(page, name, *, version='v222'):
+def active_view(page, name, *, version='v223'):
     view = page.locator(f'#view-{name}.active')
     expect(view).to_be_visible()
-    expect(page.locator('#app #app-version')).to_have_text(version)
+    if version == 'v223':
+        expect(page.locator('#app #app-version')).to_have_count(0)
+        if name == 'my' and view.locator('.my-account-bar').count():
+            expect(view.locator('.my-version')).to_have_text('釣港 v223')
+    else:
+        expect(page.locator('#app #app-version')).to_have_text(version)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
     return view
 
@@ -268,7 +273,7 @@ def exercise_signed_in(browser, origin, size):
     expect(page.locator('#catch-preview')).not_to_have_attribute('open', '')
     home.get_by_role('button', name='更多', exact=True).click()
     active_view(page, 'my')
-    page.locator('.header-settings').click()
+    open_my_settings(page)
     expect(page.get_by_role('heading', name='設定')).to_be_focused()
     page.evaluate('history.back()')
     expect(page.locator('#name-modal')).to_be_hidden()
@@ -385,10 +390,14 @@ def exercise_signed_in(browser, origin, size):
     assert len(viewport_blurs(page)) <= 3
     assert weather.locator('.weather-card').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
     screenshot(page, 'weather-dashboard')
-    page.locator('.header-settings').click()
+    open_my_settings(page)
     expect(page.get_by_role('heading', name='設定')).to_be_focused()
     page.evaluate('history.back()')
     expect(page.locator('#name-modal')).to_be_hidden()
+    active_view(page, 'my')
+    page.locator('#bottom-nav [data-view="home"]').click()
+    active_view(page, 'home')
+    home.locator('.ui-summary-link').click()
     active_view(page, 'weather')
     page.evaluate('history.back()')
     active_view(page, 'home')
@@ -638,11 +647,11 @@ def exercise_entry_urls(browser, origin, size):
 
 
 if __name__ == '__main__':
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT)) as server, sync_playwright() as p:
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=os.getenv('APPV218_ROOT', str(ROOT)))) as server, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()
-        assert "const CACHE = 'hk-fishing-v222'" in (ROOT / 'sw.js').read_text()
+        assert "const CACHE = 'hk-fishing-v223'" in (ROOT / 'sw.js').read_text()
         for size in ((390, 844), (360, 740)):
             exercise_signed_in(browser, origin, size)
             exercise_empty_and_guest(browser, origin, size)

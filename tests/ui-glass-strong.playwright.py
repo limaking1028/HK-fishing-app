@@ -18,7 +18,7 @@ from threading import Thread
 from PIL import Image, ImageChops
 from playwright.sync_api import expect, sync_playwright
 
-from ui_glass import measure_glass_contrast, viewport_blurs
+from ui_glass import measure_glass_contrast, open_my_settings, viewport_blurs
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = '76d754fa66d5f6886c5c01d8fded68c60fedc03b'
@@ -31,7 +31,7 @@ TILES = os.getenv('UI_GLASS_MAP_TILES') or os.getenv('UI_P2_MAP_TILES')
 if TILES:
     os.environ['UI_P2_MAP_TILES'] = TILES
 
-CHROME = '#header-title, #header .header-settings, #bottom-nav .nav-label'
+CHROME = '#header-title, .my-account-bar, .my-version, #bottom-nav .nav-label'
 HOME_TEXT = CHROME + ', #view-home .ui-quick-action, #view-home .ui-glass-card, #view-home .ui-home-heading'
 MY_TEXT = CHROME + ', #view-my :is(.ui-glass-card, .guest-login-prompt, .ui-seg, .filter-row, .founder-banner, .founder-badge, .ms-hint, .ms-empty)'
 THEME = re.compile(r'\bui-glass-strong\b')
@@ -155,7 +155,7 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴', version='v222'):
+def wait_home(page, *, reading='晴', version='v223'):
     home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
@@ -188,12 +188,14 @@ def check_home_layout(page, home):
     }""")
     hero = home.locator('.ui-home-hero')
     quick = hero.locator('.ui-quick-action')
-    settings = page.locator('#header .header-settings')
-    photo_box, quick_box, settings_box = [item.bounding_box() for item in (hero, quick, settings)]
+    header = page.locator('#header')
+    expect(header).to_have_text('')
+    expect(header.locator('.header-settings')).to_have_count(0)
+    photo_box, quick_box, header_box = [item.bounding_box() for item in (hero, quick, header)]
     if page.viewport_size['width'] == 390:
         assert 300 <= photo_box['height'] <= 340, photo_box
-    assert photo_box['y'] <= settings_box['y'] < quick_box['y']
-    assert settings_box['y'] + settings_box['height'] < quick_box['y']
+    assert photo_box['y'] <= header_box['y'] < quick_box['y']
+    assert header_box['y'] + header_box['height'] < quick_box['y']
     assert photo_box['y'] + photo_box['height'] >= quick_box['y'] + quick_box['height']
     return photo_box['height']
 
@@ -256,9 +258,10 @@ def home_and_my(browser, origin, size):
     nav_my.click()
     my = active_view(page, 'my')
     tabs = my.locator('.my-sub-tabs [type="button"]')
-    expect(my.locator('.my-founder-slot .founder-badge')).to_be_visible()
+    expect(my.locator('.my-account-founder .founder-badge')).to_be_visible()
     verify_theme(page, my)
-    assert top_gap(my.locator('.my-sub-tabs')) == 24
+    assert top_gap(my.locator('.my-account-bar')) == 24
+    assert my.locator('.my-account-bar').bounding_box()['y'] < my.locator('.my-sub-tabs').bounding_box()['y']
     frosted_surface(my.locator('.my-sub-tabs'))
     frosted_surface(my.locator('.biggest-card'))
     frosted_surface(my.locator('.stat-card').first)
@@ -512,7 +515,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
-    version = 'v216' if baseline else 'v222'
+    version = 'v216' if baseline else 'v223'
 
     def route_view(name):
         return active_view(page, name, version=version)
@@ -546,7 +549,10 @@ def capture_routes(browser, origin, size, *, baseline=False):
     nav.locator('[data-view="home"]').click()
     home = wait_home(page, version=version)
 
-    page.locator('.header-settings').click()
+    if baseline:
+        page.locator('.header-settings').click()
+    else:
+        open_my_settings(page)
     settings = page.locator('#name-modal')
     expect(settings.get_by_role('heading', name='設定')).to_be_focused()
     capture('settings')
@@ -584,6 +590,9 @@ def capture_routes(browser, origin, size, *, baseline=False):
     settings.get_by_role('button', name='‹ 返回').click()
     expect(settings).to_be_hidden()
     expect(page.locator('html')).to_have_class(THEME)
+    if not baseline:
+        nav.locator('[data-view="home"]').click()
+        home = wait_home(page, version=version)
 
     home.get_by_role('button', name='漁具店・船家', exact=True).click()
     shops = route_view('shops')
@@ -998,7 +1007,7 @@ def scrolling_performance(browser, origin):
 
 
 if __name__ == '__main__':
-    with baseline_files() as before, serve(before) as before_origin, serve(ROOT) as origin, sync_playwright() as p:
+    with baseline_files() as before, serve(before) as before_origin, serve(Path(os.getenv('APPV218_ROOT', str(ROOT)))) as origin, sync_playwright() as p:
         browser = p.chromium.launch()
         for size in SIZES:
             home_and_my(browser, origin, size)
