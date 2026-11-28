@@ -194,7 +194,6 @@
 #view-leaderboard > :is(.lb-tabs, .lb-period-row, #leaderboard-promo, #lb-past-champs, #lb-my-rank) {
   margin-block-end: var(--ui-space-3);
 }
-#leaderboard-promo.ui-hero { padding: var(--ui-space-2); }
 #leaderboard-promo:empty { display: none; }
 .lb-promo-card {
   margin: 0;
@@ -1930,6 +1929,15 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden])))::before {
   z-index: -1;
   pointer-events: none;
   background: var(--glass-strong-scene), var(--ui-hero-alternate) 76% center / cover no-repeat, var(--glass-strong-solid);
+}
+html.ui-glass-strong #app[data-lb-sky="day"] {
+  --lb-scene: linear-gradient(180deg, rgb(3 24 40 / .44), transparent 160px), url('../assets/leaderboard-day.webp');
+}
+html.ui-glass-strong #app[data-lb-sky="night"] {
+  --lb-scene: url('../assets/leaderboard-night.webp');
+}
+html.ui-glass-strong #app[data-lb-sky]:not(:has(> #name-modal:not([hidden])))::before {
+  background: var(--lb-scene) center top / cover no-repeat, var(--glass-strong-solid);
 }
 html.ui-glass-strong #app > #main,
 html.ui-glass-strong #app .view {

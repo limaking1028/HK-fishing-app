@@ -5732,7 +5732,6 @@ function renderLeaderboardPromo() {
   const today = lbHongKongDate();
   const date = state.lbDate || today;
   if (state.lbPeriod === 'month' && lbMonthKey(date) < lbMonthKey(today)) {
-    slot.classList.remove('ui-hero');
     slot.innerHTML = '<section class="lb-promo-card ui-glass-card"><h2>'
       + (date.year === today.year ? '' : date.year + '年') + date.month + '月比賽已結束</h2></section>';
     return;
@@ -5781,7 +5780,6 @@ function renderLeaderboardPromo() {
   } else {
     html = '<section class="lb-promo-card ui-glass-card ui-glass-dark ui-glass-blur lb-sponsor">' + contestHtml + '</section>';
   }
-  slot.classList.add('ui-hero');
   slot.innerHTML = html;
   if (!upcoming) return;
   const countdown = slot.querySelector('#lb-contest-countdown');
@@ -7028,6 +7026,23 @@ window.addEventListener('popstate', () => {
 
 const STRONG_GLASS_VIEWS = new Set(['home', 'my', 'record', 'trips', 'leaderboard', 'map', 'weather', 'shops']);
 
+let leaderboardSkyTimer;
+function updateLeaderboardSky() {
+  clearTimeout(leaderboardSkyTimer);
+  const app = document.getElementById('app');
+  if (state.view !== 'leaderboard') {
+    delete app.dataset.lbSky;
+    return;
+  }
+  const now = new Date();
+  const hour = now.getHours();
+  app.dataset.lbSky = hour >= 6 && hour < 18 ? 'day' : 'night';
+  leaderboardSkyTimer = setTimeout(updateLeaderboardSky, 60000 - now.getSeconds() * 1000 - now.getMilliseconds());
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.view === 'leaderboard') updateLeaderboardSky();
+});
+
 function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'leaderboard') { stopLeaderboardContestTimer(); closeLbRules(); }
   if (name !== 'my') stopMyFish();
@@ -7043,6 +7058,7 @@ function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'record') document.getElementById('record-trip-dialog').close();
   if (name !== 'trips' && state.justEndedTripId) { state.justEndedTripId = null; state.tripDetailId = null; }
   state.view = name;
+  updateLeaderboardSky();
   document.documentElement.classList.toggle('ui-glass-strong', STRONG_GLASS_VIEWS.has(name));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const viewEl = document.getElementById('view-'+name);
