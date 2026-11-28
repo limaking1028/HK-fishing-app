@@ -1185,7 +1185,7 @@ html:has(#catch-preview[open]) { overflow: hidden; }
   font-size: var(--ui-small);
 }
 #view-record :is(.auto-gps-badge, .trip-inherit-badge) { background: var(--ui-teal); }
-#view-record .gps-auto-title, #view-record .success-sub { font-size: var(--ui-body); color: var(--ui-text); }
+#view-record .gps-auto-title { font-size: var(--ui-body); color: var(--ui-text); }
 .catch-weight-later, .catch-defaults { margin-bottom: var(--ui-space-2); }
 :is(.catch-weight-later, .catch-defaults) > summary {
   min-height: var(--ui-target);
@@ -1263,6 +1263,37 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 #view-record #catch-upload { --record-upload-border: var(--glass-strong-accent); }
 #view-record #proof-upload { --record-upload-border: #81b8c5; }
 #view-record .success-screen { background: var(--glass-bg-strong); border-radius: var(--glass-radius-lg); }
+#view-record .success-note {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-height: 26px;
+  margin: 0;
+  padding-inline: var(--ui-space-1);
+  background: var(--glass-strong-dark-bg);
+  border-radius: var(--glass-radius-sm);
+  color: var(--ui-text);
+  font-size: var(--ui-small);
+  line-height: 1.35;
+}
+#view-record .success-note-warning { color: var(--ui-medal-gold-text); }
+.success-rules-link {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-teal);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.success-rules-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--ui-target);
+}
 #view-record .record-next {
   display: block;
   width: 100%;
@@ -1327,7 +1358,68 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .sp-icon-img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .sp-icon-emoji { font-size: var(--ui-number); }
 .sp-chosen { display: flex; align-items: center; gap: var(--ui-space-2); }
-.sp-chosen .sp-card { width: 96px; flex: none; }
+.sp-chosen-detail { position: relative; }
+.sp-chosen-detail .sp-card-detail {
+  width: 100%;
+  height: auto;
+  min-height: 112px;
+  flex-direction: row;
+  justify-content: start;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  text-align: start;
+}
+.sp-chosen-detail .sp-detail-photo {
+  position: relative;
+  flex: 0 0 42%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--glass-bg-strong);
+  border-radius: var(--glass-radius-md);
+}
+.sp-chosen-detail .sp-detail-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sp-chosen-detail .sp-detail-emoji { font-size: var(--ui-number); }
+.sp-chosen-detail .sp-detail-info {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  padding-block-start: 24px;
+  font-size: var(--ui-small);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.sp-chosen-detail .sp-name { font-size: var(--ui-heading); font-weight: 800; }
+.sp-chosen-detail .sp-detail-rarity {
+  justify-self: start;
+  padding: 1px 6px;
+  border-radius: var(--glass-radius-pill);
+  font-weight: 700;
+}
+.sp-chosen-detail .sp-detail-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.sp-chosen-detail .sp-change-btn {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  min-height: 0;
+  padding: 4px 10px;
+  font-size: var(--ui-small);
+  border-radius: var(--glass-radius-pill);
+}
+.sp-chosen-detail .sp-change-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--ui-target);
+}
+.sp-chosen-detail .sp-pin-mark { inset: 3px auto auto 5px; }
 .sp-section-title, .sp-sub-section-title { color: var(--ui-muted); font-size: var(--ui-small); margin-block: var(--ui-space-2); }
 .sp-empty, .sp-empty-tip, .sp-empty-large { grid-column: 1 / -1; color: var(--ui-muted); }
 #record-trip-dialog::backdrop { background: var(--glass-dark-bg); }
@@ -2569,6 +2661,13 @@ html.ui-glass-strong #view-trips :is(.trip-start-content, .trip-picker, .trip-de
   background-image: var(--glass-strong-hero-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
   -webkit-backdrop-filter: var(--glass-strong-filter);
   backdrop-filter: var(--glass-strong-filter);
+}
+html.ui-glass-strong #view-trips .trip-detail-header.trip-ended-card {
+  background-image: linear-gradient(180deg, rgb(3 24 40 / .74), rgb(3 24 40 / .60) 50%, rgb(3 24 40 / .80)),
+    url('../assets/trip-ended-hero.webp');
+  background-size: cover;
+  background-position: center 40%;
+  background-repeat: no-repeat;
 }
 html.ui-glass-strong #view-trips :is(.trip-tag, .gps-section, .gps-btn, .gps-detected-spot) {
   background: var(--glass-strong-dark-bg);

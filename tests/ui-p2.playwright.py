@@ -164,7 +164,7 @@ def screenshot(page, label):
                         animations='disabled', scale='css')
 
 
-def active_view(page, name, *, version='v221'):
+def active_view(page, name, *, version='v222'):
     view = page.locator(f'#view-{name}.active')
     expect(view).to_be_visible()
     expect(page.locator('#app #app-version')).to_have_text(version)
@@ -456,7 +456,7 @@ def exercise_signed_in(browser, origin, size):
     expect(active_view(page, 'trips').locator('#trip-gps-btn')).to_be_visible()
     assert page.evaluate('!state.tripsHistoryOnly && !!state.activeTrip')
     page.evaluate("startTutorial()")
-    expect(page.locator('#view-trips .start-trip-btn.tut-target')).to_be_visible()
+    expect(page.locator('#view-home .ui-quick-action.tut-target')).to_be_visible()
     assert not check['errors'] and not check['supabase'], check['errors']
     page.close()
 
@@ -642,7 +642,7 @@ if __name__ == '__main__':
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()
-        assert "const CACHE = 'hk-fishing-v221'" in (ROOT / 'sw.js').read_text()
+        assert "const CACHE = 'hk-fishing-v222'" in (ROOT / 'sw.js').read_text()
         for size in ((390, 844), (360, 740)):
             exercise_signed_in(browser, origin, size)
             exercise_empty_and_guest(browser, origin, size)
