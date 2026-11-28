@@ -49,7 +49,11 @@ def assert_scene(element, sky, *, pseudo=None, leaderboard=False):
     assert all(re.fullmatch(r'(?:100%|480px) auto', value) for value in size.split(', ')), size
     assert all(value in ('50% 0%', 'center top') for value in position.split(', ')), position
     assert color == {'day': 'rgb(0, 41, 54)', 'night': 'rgb(1, 33, 52)'}[sky], color
-    assert ('linear-gradient' in image) == (sky == 'day' or not leaderboard), image
+    # Day uses the top shade. Night always uses the bottom fade and keeps the
+    # original shade on routes outside the leaderboard.
+    assert image.count('linear-gradient') == (2 if sky == 'night' and not leaderboard else 1), image
+    if sky == 'night':
+        assert re.search(r'transparent|rgba\(0, 0, 0, 0\)', image) and 'rgb(1, 33, 52)' in image, image
 
 
 def check_backgrounds(page):
@@ -141,11 +145,16 @@ def check_advanced_switch(browser, origin):
             page.evaluate('state.catches = []; state.trips = []; renderMyView()')
         else:
             page.locator('#view-home').get_by_role('button', name='我的統計').click()
-        pro = ACTIVE_VIEW(page, 'my').locator('details.ms-pro')
+        my = ACTIVE_VIEW(page, 'my')
+        # Startup refreshes can replace this details element after entering Stats.
+        page.wait_for_timeout(2000)
+        pro = my.locator('details.ms-pro')
+        interest = pro.get_by_role('button', name='我有興趣')
         expect(pro).to_be_visible()
-        expect(pro.get_by_role('button', name='我有興趣')).to_be_hidden()
+        expect(interest).to_be_hidden()
         pro.locator('summary').click()
-        pro.get_by_role('button', name='我有興趣').click()
+        interest.evaluate("el => el.scrollIntoView({block:'center'})")
+        interest.click()
         expect(page.get_by_role('dialog', name='進階分析興趣登記')).to_be_visible()
         page.locator('#interest-modal .modal-close').click()
     assert not check['errors'] and not check['supabase']
