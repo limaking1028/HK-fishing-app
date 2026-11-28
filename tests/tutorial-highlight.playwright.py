@@ -19,13 +19,16 @@ URL = f'http://127.0.0.1:{server.server_port}'
 SHOT_DIR = os.environ.get('SHOT_DIR')
 
 def check_target(pg, step):
-    pg.wait_for_function("""() => {
+    pg.wait_for_function("""step => {
+      if (state.tutorial?.step !== step) return false;
       const el = tutorialTarget(), card = document.getElementById('tut-card');
       if (!el?.classList.contains('tut-target') || getComputedStyle(el).outlineColor !== 'rgb(255, 224, 102)') return false;
       const r = card.getBoundingClientRect();
       const vv = window.visualViewport, top = vv?.offsetTop || 0;
-      return r.top >= top && r.bottom <= top + (vv?.height || innerHeight);
-    }""")
+      const target = el.getBoundingClientRect();
+      const separated = target.bottom <= r.top || target.top >= r.bottom;
+      return separated && r.top >= top && r.bottom <= top + (vv?.height || innerHeight);
+    }""", arg=step)
     actual = pg.evaluate('''() => {
       const target = tutorialTarget(), card = document.getElementById('tut-card');
       const r = target && target.getBoundingClientRect(), c = card.getBoundingClientRect();
