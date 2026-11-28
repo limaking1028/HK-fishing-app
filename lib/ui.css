@@ -815,7 +815,56 @@ html.ui-no-blur .modal-overlay {
   to { transform: translateY(4px); opacity: .3; }
 }
 #home-weather-status { color: var(--ui-muted); }
-.ui-home-catches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
+.ui-home-catches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(56px, .55fr);
+  gap: var(--ui-space-2);
+}
+.ui-home-more {
+  grid-column: 4;
+  min-height: var(--ui-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--ui-space-1);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.ui-home-more .ui-link-chevron { margin-inline-start: var(--ui-space-1); }
+#my-all-records { scroll-margin-top: calc(var(--records-header-bottom, 0px) + var(--ui-space-2)); }
+html:has(#catch-preview[open]) { overflow: hidden; }
+#catch-preview {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: var(--ui-space-4);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: rgb(0 0 0 / .94);
+  color: #fff;
+  text-align: center;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+#catch-preview[open] { display: grid; place-items: center; }
+#catch-preview figure { max-width: 100%; }
+#catch-preview img { display: block; margin-inline: auto; max-width: 100%; max-height: 68vh; max-height: 68dvh; object-fit: contain; }
+#catch-preview figcaption { padding: var(--ui-space-2); }
+#catch-preview :is(strong, time) { display: block; }
+#catch-preview button {
+  min-height: var(--ui-target);
+  padding-inline: var(--ui-space-4);
+  border: 1px solid #fff;
+  border-radius: var(--glass-radius-pill);
+  background: #162d39;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 .ui-home-catch {
   min-width: 0;
   min-height: var(--ui-target);
@@ -1432,6 +1481,18 @@ button.trip-today {
 .trip-catch-mini-weight { color: var(--ui-teal); text-align: end; }
 button.trip-catch-mini { width: 100%; text-align: start; color: inherit; font: inherit; cursor: pointer; }
 .trip-catch-mini .supplement-action, .trip-catch-mini .supplement-time { display: block; }
+.catch-review-status {
+  display: block;
+  width: fit-content;
+  margin-inline-start: auto;
+  padding-inline: var(--ui-space-2);
+  border-radius: var(--glass-radius-pill);
+  background: #102e41;
+  color: #e1eff5;
+  font-size: var(--ui-small);
+}
+.catch-review-status[data-status="rejected"] { color: #ffd5bb; }
+.catch-review-status[data-status="approved"] { color: #c0f5d3; }
 .supplement-time { color: var(--ui-muted); font-size: var(--ui-small); font-weight: 600; }
 .supplement-time[hidden], .trip-catch-mini:disabled .supplement-action { display: none; }
 #catch-supplement {
@@ -1952,16 +2013,41 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden])))::before {
   margin-inline: auto;
   z-index: -1;
   pointer-events: none;
-  background: var(--glass-strong-scene), var(--ui-hero-alternate) 76% center / cover no-repeat, var(--glass-strong-solid);
+}
+html.ui-glass-strong #app {
+  --lb-scene-image: url('../assets/leaderboard-night.webp');
+  --lb-scene-bottom: #012134;
 }
 html.ui-glass-strong #app[data-lb-sky="day"] {
-  --lb-scene: linear-gradient(180deg, rgb(3 24 40 / .44), transparent 160px), url('../assets/leaderboard-day.webp');
+  --lb-scene-image: url('../assets/leaderboard-day.webp');
+  /* Fade out the day tint at the image edge to match the solid fill below. */
+  --lb-scene-height: min(177.68vw, 852.88px);
+  --lb-scene-bottom: #002936;
 }
-html.ui-glass-strong #app[data-lb-sky="night"] {
-  --lb-scene: url('../assets/leaderboard-night.webp');
+html.ui-glass-strong #app[data-lb-sky="day"]::before,
+html.ui-glass-strong #app[data-lb-sky="day"] > #name-modal {
+  --lb-scene-shade: linear-gradient(180deg, rgb(3 24 40 / var(--lb-scene-top, .67)),
+      rgb(3 24 40 / var(--lb-scene-tint, .42)) 160px,
+      rgb(3 24 40 / var(--lb-scene-tint, .42)) calc(var(--lb-scene-height) - 48px),
+      transparent var(--lb-scene-height));
 }
-html.ui-glass-strong #app[data-lb-sky]:not(:has(> #name-modal:not([hidden])))::before {
-  background: var(--lb-scene) center top / cover no-repeat, var(--glass-strong-solid);
+html.ui-glass-strong #app[data-lb-sky="day"] > #name-modal {
+  --lb-scene-height: 177.68vw;
+  --lb-scene-top: .72;
+  --lb-scene-tint: .52;
+}
+/* Preserve the existing night shade on pages that previously used it. */
+html.ui-glass-strong #app:not([data-lb-sky="day"]):not(:has(> #main > #view-leaderboard.active))::before,
+html.ui-glass-strong #app:not([data-lb-sky="day"]) > #name-modal {
+  --lb-scene-shade: var(--glass-strong-scene);
+}
+html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden])))::before,
+html.ui-glass-strong #app > #name-modal {
+  background-color: var(--lb-scene-bottom);
+  background-image: var(--lb-scene-shade, none), var(--lb-scene-image);
+  background-size: 100% auto;
+  background-position: center top;
+  background-repeat: no-repeat;
 }
 html.ui-glass-strong #app > #main,
 html.ui-glass-strong #app .view {
@@ -2067,7 +2153,8 @@ html.ui-glass-strong :is(#view-home .ui-entry-tile, #view-home .ui-home-summary,
 html.ui-glass-strong #view-home .ui-weather-symbol[data-weather="moon"] { color: var(--glass-strong-muted); }
 html.ui-glass-strong #view-home .ui-weather-symbol[data-weather="rain"] { color: var(--glass-strong-accent); }
 html.ui-glass-strong #view-home .ui-home-catch-photo { border-radius: var(--glass-radius-sm); }
-html.ui-glass-strong #view-home .ui-home-catch > span:not(.ui-home-catch-photo) {
+html.ui-glass-strong #view-home .ui-home-catch > span:not(.ui-home-catch-photo),
+html.ui-glass-strong #view-home .ui-home-more > span {
   color: var(--glass-strong-accent);
   font-weight: 750;
 }
@@ -2447,9 +2534,6 @@ html.ui-glass-strong #main:has(#active-trip-banner .active-trip-banner)
 }
 
 /* Settings and shop registration */
-html.ui-glass-strong #name-modal {
-  background: var(--glass-strong-scene), var(--ui-hero-alternate) 76% center / cover no-repeat, var(--glass-strong-solid);
-}
 html.ui-glass-strong #app:has(> #name-modal:not([hidden])) > #bottom-nav {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

@@ -97,8 +97,13 @@ def home_and_leaderboard(page):
             screenshot(page, shot)
     page.locator('#bottom-nav [data-view="home"]').click()
     ACTIVE_VIEW(page, 'home')
-    assert window.get_attribute('data-lb-sky') is None
-    assert 'record-hero.webp' in window.evaluate("el => getComputedStyle(el, '::before').backgroundImage")
+    expect(window).to_have_attribute('data-lb-sky', 'night')
+    assert window.evaluate("""el => {
+      const scene = getComputedStyle(el, '::before');
+      return scene.backgroundImage.includes('leaderboard-night.webp') &&
+        scene.backgroundSize.split(', ').every(size => size === '100% auto') &&
+        scene.backgroundPosition.split(', ').every(position => position === '50% 0%');
+    }""")
 
 
 def stats(page):
@@ -146,9 +151,9 @@ def stats(page):
         expect(section.locator('.ms-row')).to_have_count(3)
         for row, name in zip(section.locator('.ms-name').all(), names):
             expect(row).to_contain_text(name)
-    pro = my.locator('details.ms-pro')
-    expect(pro).to_be_visible()
-    expect(pro.get_by_role('button', name='我有興趣')).to_be_hidden()
+    expect(my.locator('details.ms-pro')).to_have_count(0)
+    expect(my).not_to_contain_text('進階分析')
+    expect(my.get_by_role('button', name='我有興趣')).to_have_count(0)
 
     # Compare the rendered card pixels with the fish visible and hidden.
     scroll_to(page, area)
@@ -163,15 +168,13 @@ def stats(page):
     canvas.evaluate("el => el.style.visibility = ''")
     assert ImageChops.difference(visible, hidden).getbbox(), 'No fish pixels were visible through the card'
     screenshot(page, '05-stats-glass-and-months', area)
-    screenshot(page, '06-stats-top-three-and-advanced', my.locator('.ms-card').filter(
+    screenshot(page, '06-stats-top-three', my.locator('.ms-card').filter(
         has=page.get_by_role('heading', name='收穫最多嘅釣點')))
-    pro.locator('summary').click()
-    pro.get_by_role('button', name='我有興趣').click()
-    expect(page.get_by_role('dialog', name='進階分析興趣登記')).to_be_visible()
-    page.locator('#interest-modal .modal-close').click()
     page.evaluate("state.catches = []; state.trips = []; renderMyView()")
     expect(my.locator('.ms-empty')).to_be_visible()
-    expect(my.locator('details.ms-pro button')).to_be_hidden()
+    expect(my.locator('details.ms-pro')).to_have_count(0)
+    expect(my).not_to_contain_text('進階分析')
+    expect(my.get_by_role('button', name='我有興趣')).to_have_count(0)
     page.locator('#bottom-nav [data-view="home"]').click()
 
 

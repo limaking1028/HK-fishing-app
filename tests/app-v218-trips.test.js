@@ -71,3 +71,18 @@ test('leaderboard accepts omitted weight, rejects zero and negative weights', ()
   assert.deepEqual(check({ ...data, weight: 2 }), { eligible: true, reasons: [] });
   assert.deepEqual(check({ ...data, weight: null, hasPhoto: false }).reasons, ['no_photo']);
 });
+
+test('trip catch review status uses complete proof, eligibility and explicit approval', () => {
+  const completed = { weight: 0.65, proofPath: 'fixture.jpg' };
+  for (const [fields, expected] of [
+    [{ weight: null }, 'supplement'],
+    [{ proofPath: null }, 'supplement'],
+    [{ eligible: true }, 'pending'],
+    [{ eligible: false, eligibleReason: 'admin_excluded' }, 'rejected'],
+    [{ eligible: false, eligibleReason: 'photo_not_fresh' }, null],
+    [{ eligible: null }, null],
+    [{ lbApproved: true }, 'approved'],
+  ]) {
+    assert.equal(trips.catchReviewStatus({ ...completed, ...fields }), expected);
+  }
+});

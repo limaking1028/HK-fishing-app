@@ -164,7 +164,7 @@ def screenshot(page, label):
                         animations='disabled', scale='css')
 
 
-def active_view(page, name, *, version='v219'):
+def active_view(page, name, *, version='v220'):
     view = page.locator(f'#view-{name}.active')
     expect(view).to_be_visible()
     expect(page.locator('#app #app-version')).to_have_text(version)
@@ -264,6 +264,9 @@ def exercise_signed_in(browser, origin, size):
     page.evaluate("setPrefWeightUnit('kg')")
     expect(cards.first).to_contain_text('1.21 公斤')
     cards.first.click()
+    active_view(page, 'home')
+    expect(page.locator('#catch-preview')).not_to_have_attribute('open', '')
+    home.get_by_role('button', name='更多', exact=True).click()
     active_view(page, 'my')
     page.locator('.header-settings').click()
     expect(page.get_by_role('heading', name='設定')).to_be_focused()
@@ -334,7 +337,9 @@ def exercise_signed_in(browser, origin, size):
           const rect = el.getBoundingClientRect();
           const scene = getComputedStyle(el.parentElement, '::before');
           return getComputedStyle(el).backgroundImage === 'none' && scene.position === 'fixed' &&
-            scene.backgroundImage.includes('record-hero.webp') && scene.backgroundSize.includes('cover') &&
+            scene.backgroundImage.includes('leaderboard-' + el.parentElement.dataset.lbSky + '.webp') &&
+            scene.backgroundSize.split(', ').every(size => size === '100% auto') &&
+            scene.backgroundPosition.split(', ').every(position => position === '50% 0%') &&
             [150, 600].every(y => rect.top <= y && rect.bottom > y &&
               el.contains(document.elementFromPoint(5, y)));
         }""")
@@ -637,7 +642,7 @@ if __name__ == '__main__':
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()
-        assert "const CACHE = 'hk-fishing-v219'" in (ROOT / 'sw.js').read_text()
+        assert "const CACHE = 'hk-fishing-v220'" in (ROOT / 'sw.js').read_text()
         for size in ((390, 844), (360, 740)):
             exercise_signed_in(browser, origin, size)
             exercise_empty_and_guest(browser, origin, size)
