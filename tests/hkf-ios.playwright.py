@@ -50,7 +50,8 @@ with sync_playwright() as p:
             shots=pathlib.Path(os.environ.get('HKF_SCREENSHOT_DIR',root.parent/'hkf-screenshots'));shots.mkdir(parents=True,exist_ok=True)
             page.screenshot(path=str(shots/'test-env-top-safe59.png'),animations='disabled')
             page.evaluate('startTutorial()')
-            page.wait_for_selector('#tut-card')
+            page.wait_for_selector('#view-home .ui-quick-action.tut-target')
+            assert page.locator('#tut-count').inner_text() == '1/7'
             for safe in [0,59]:
                 set_safe_top(safe)
                 page.evaluate('tutorialPaint()')

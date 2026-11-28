@@ -155,7 +155,7 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴', version='v221'):
+def wait_home(page, *, reading='晴', version='v222'):
     home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
@@ -512,7 +512,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
-    version = 'v216' if baseline else 'v221'
+    version = 'v216' if baseline else 'v222'
 
     def route_view(name):
         return active_view(page, name, version=version)
