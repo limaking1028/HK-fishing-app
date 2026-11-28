@@ -1,6 +1,7 @@
-"""網頁版 v218–v220 離線驗收。設 SHOT_DIR 可輸出 390×844 截圖。"""
+"""網頁版 v218–v220 離線驗收。APPV218_ROOT 選 iOS www，SHOT_DIR 輸出截圖。"""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 from threading import Thread
@@ -8,9 +9,14 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.getenv('APPV218_ROOT', str(Path(__file__).resolve().parents[1])))
 PHOTO = ROOT / 'photos/黑鱲.webp'
 PROOF = ROOT / 'photos/白鱲.webp'
+MANIFEST = ROOT / 'hkf-env.json'
+CONSENT_KEY = 'hk-fishing-analytics-consent'
+if MANIFEST.is_file():
+    ios = json.loads(MANIFEST.read_text())
+    CONSENT_KEY = f'hkf:v2:{ios["env"]}:{ios["ref"]}:device:{CONSENT_KEY}'
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -34,7 +40,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin + '/') else r.abort())
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.add_init_script("localStorage.setItem('hk-fishing-analytics-consent','no'); localStorage.setItem('sw-cleared-v106','1');")
+    page.add_init_script(f"localStorage.setItem({json.dumps(CONSENT_KEY)},'no'); localStorage.setItem('sw-cleared-v106','1');")
     page.goto(origin + '/index.html')
     page.evaluate("""() => {
       state.user = {id:'web-offline-fixture'};

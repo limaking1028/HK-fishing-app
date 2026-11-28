@@ -44,6 +44,12 @@ def now(page, hour=10):
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
 
 
+def set_contrast_time(page, hour):
+    now(page, hour)
+    # Let Chromium paint the new sky before sampling the composited card.
+    page.wait_for_timeout(1200)
+
+
 def step(page, number, selector):
     expect(page.locator('#tut-count')).to_have_text(f'{number}/7')
     expect(page.locator(selector).first).to_have_class(re.compile('tut-target'))
@@ -164,7 +170,7 @@ def success(page, baseline=False):
     shot(page, 'success-ineligible-outofhk')
     ratios = []
     for hour in (10,20):
-        now(page, hour)
+        set_contrast_time(page, hour)
         ratio = measure_glass_contrast(page, '.success-note-warning > span')[0]
         assert ratio >= 4.5, ratio
         ratios.append(round(ratio,2))
@@ -209,7 +215,7 @@ def ended(page):
     card = page.locator('.trip-detail-header.trip-ended-card')
     expect(card).to_have_css('background-image', re.compile(r'linear-gradient.*trip-ended-hero.webp'))
     for hour, sky in ((10,'day'),(20,'night')):
-        now(page,hour)
+        set_contrast_time(page, hour)
         shot(page, 'trip-ended-'+sky)
         values = {name:round(measure_glass_contrast(page, name)[0],2) for name in SUMMARY}
         assert min(values.values()) >=4.5, values
@@ -248,7 +254,7 @@ def species(page):
     shot(page, 'species-chosen-common', chosen)
     rgb = []
     for hour in (10,20):
-        now(page,hour)
+        set_contrast_time(page, hour)
         rgb.append(round(measure_glass_contrast(page, '.sp-detail-info, .sp-change-btn')[0],2))
     assert min(rgb)>=4.5,rgb
     now(page)
