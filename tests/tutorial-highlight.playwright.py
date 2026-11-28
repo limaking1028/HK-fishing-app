@@ -65,8 +65,9 @@ def check_target(pg, step):
     pg.evaluate('tutorialPaint()')
     pg.wait_for_function("tutorialTarget().classList.contains('tut-target')")
     names = ['quick-fish', 'method', 'bait', 'start', 'photo', 'species', 'submit']
-    if pg.viewport_size['width'] == 390 or (pg.viewport_size['width'] == 360 and step in (1, 2, 4, 7)):
-        suffix = '-360' if pg.viewport_size['width'] == 360 else ''
+    size = pg.viewport_size
+    if size == {'width': 390, 'height': 844} or (size == {'width': 360, 'height': 740} and step in (1, 2, 4, 7)):
+        suffix = '-360' if size['width'] == 360 else ''
         shot(pg, f'tutorial-{step}of7-{names[step-1]}{suffix}')
 
 
