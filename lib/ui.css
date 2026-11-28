@@ -39,6 +39,8 @@
   --ui-hero-image: url('../assets/lau-fau-shan.webp');
   --ui-hero-alternate: url('../assets/record-hero.webp');
   --ui-stats-glass: linear-gradient(180deg, rgb(255 255 255 / .24), rgb(230 248 249 / .18) 160%);
+  --ui-stats-card: rgb(255 255 255 / .54);
+  --ui-stats-blur: blur(2px);
   --ui-stats-inset: rgb(230 248 249 / .14);
   --ui-record-glass: rgb(255 255 255 / .30);
   --ui-danger: #9b2525;
@@ -1053,7 +1055,14 @@ html.ui-no-blur .modal-overlay {
 .ms-card .ms-sub { margin-block-end: var(--ui-space-3); }
 .ms-kpi { text-align: center; padding: var(--ui-space-3) var(--ui-space-2); }
 .ms-fish-area .ms-kpi { background-color: var(--ui-stats-inset); box-shadow: none; }
-.ms-fish-area > .ms-card { background-color: var(--glass-bg); }
+.ms-fish-area > .ms-card {
+  background-color: var(--ui-stats-card);
+  -webkit-backdrop-filter: var(--ui-stats-blur);
+  backdrop-filter: var(--ui-stats-blur);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --ui-stats-card: var(--glass-bg); --ui-stats-blur: none; }
+}
 .ms-kpi b { display: block; }
 .ms-row {
   display: grid;
@@ -1069,7 +1078,7 @@ html.ui-no-blur .modal-overlay {
 .ms-val { text-align: end; }
 .ms-bar, .ms-col span.c { display: block; background: var(--ui-teal); }
 .ms-bar { height: 100%; border-radius: inherit; }
-.ms-cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ui-space-1); min-height: 130px; }
+.ms-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--ui-space-1); min-height: 130px; }
 .ms-col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: var(--ui-space-1); }
 .ms-col i, .ms-col em { font-style: normal; }
 .ms-col i { font-weight: 800; color: var(--ui-teal); }
@@ -1080,6 +1089,7 @@ html.ui-no-blur .modal-overlay {
 .ms-chip b { margin-inline-start: var(--ui-space-1); color: var(--ui-teal); }
 .ms-two > div { flex: 1; min-width: min(100%, 110px); }
 .ms-two h4 { margin: 0 0 var(--ui-space-2); }
+.ms-pro summary { font-weight: 800; min-height: var(--ui-target); align-content: center; cursor: pointer; }
 .ms-pro ul { padding-inline-start: var(--ui-space-6); }
 .ms-pro .btn { background: var(--glass-bg-strong); color: var(--ui-teal); }
 .ms-empty { text-align: center; padding: var(--ui-space-6) var(--ui-space-3); color: var(--ui-muted); }
@@ -1711,7 +1721,7 @@ html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
 
 html.ui-glass-strong :is(#view-home, #view-my, .ui-strong-stage)
   :is(.ui-glass-strong-card, .ui-entry-tile, .ui-home-summary, .my-sub-tabs, .biggest-card, .stat-card,
-      .pokedex-progress-box, .ms-fish-area > .ms-card, .guest-login-prompt) {
+      .pokedex-progress-box, .guest-login-prompt) {
   -webkit-backdrop-filter: var(--glass-strong-filter);
   backdrop-filter: var(--glass-strong-filter);
 }
@@ -1729,6 +1739,9 @@ html.ui-glass-strong :is(#view-my, .ui-strong-stage) .stats-row .stat-card::befo
   border-radius: inherit;
   background: var(--glass-strong-dark-bg);
   pointer-events: none;
+}
+html.ui-glass-strong {
+  --ui-stats-card: rgb(8 38 56 / .34);
 }
 html.ui-glass-strong #view-my .ms-fish-area .ms-kpi {
   background-color: var(--glass-strong-kpi);
@@ -1857,6 +1870,8 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
   --glass-strong-hero-glaze: none;
   --glass-strong-metric: var(--glass-strong-solid);
   --glass-strong-kpi: var(--glass-strong-solid);
+  --ui-stats-card: var(--glass-strong-solid);
+  --ui-stats-blur: none;
   --glass-strong-sheet: var(--glass-strong-solid);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1868,6 +1883,8 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
     --glass-strong-hero-glaze: none;
     --glass-strong-metric: var(--glass-strong-solid);
     --glass-strong-kpi: var(--glass-strong-solid);
+    --ui-stats-card: var(--glass-strong-solid);
+    --ui-stats-blur: none;
     --glass-strong-sheet: var(--glass-strong-solid);
   }
 }
@@ -1880,6 +1897,8 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
     --glass-strong-hero-glaze: none;
     --glass-strong-metric: var(--glass-strong-solid);
     --glass-strong-kpi: var(--glass-strong-solid);
+    --ui-stats-card: var(--glass-strong-solid);
+    --ui-stats-blur: none;
     --glass-strong-sheet: var(--glass-strong-solid);
   }
 }

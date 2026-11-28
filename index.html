@@ -4698,11 +4698,17 @@ function getMyStatsHTML() {
 
   // 每月
   const mMax = Math.max(1, ...r.monthly.map(m => m.n));
-  h += '<section class="ms-card ui-glass-card"><h3>每月魚獲</h3><p class="ms-sub">最近 6 個月</p>'
-    + '<div class="ms-cols" role="img" aria-label="' + r.monthly.map(m => m.label + ' ' + m.n + ' 條').join('，') + '">'
-    + r.monthly.map(m => '<div class="ms-col" title="' + m.label + '：' + m.n + ' 條"><i>' + (m.n || '') + '</i>'
-      + '<span class="c" style="height:' + (m.n ? Math.max(4, Math.round(m.n / mMax * 88)) : 0) + 'px"></span><em>' + m.label + '</em></div>').join('')
-    + '</div></section></div>';
+  h += '<section class="ms-card ui-glass-card"><h3>每月魚獲</h3>';
+  if (r.monthly.length) {
+    h += '<p class="ms-sub">最近 6 個月內魚獲最多嘅 ' + r.monthly.length + ' 個月</p>'
+      + '<div class="ms-cols" role="img" aria-label="' + r.monthly.map(m => m.label + ' ' + m.n + ' 條').join('，') + '">'
+      + r.monthly.map(m => '<div class="ms-col" title="' + m.label + '：' + m.n + ' 條"><i>' + m.n + '</i>'
+        + '<span class="c" style="height:' + Math.max(4, Math.round(m.n / mMax * 88)) + 'px"></span><em>' + m.label + '</em></div>').join('')
+      + '</div>';
+  } else {
+    h += '<p class="ms-sub">最近 6 個月未有魚獲記錄。</p>';
+  }
+  h += '</section></div>';
 
   // 時段
   if (r.timedCount) {
@@ -4716,7 +4722,7 @@ function getMyStatsHTML() {
   }
   // 魚種
   if (r.species.length) {
-    h += '<section class="ms-card ui-glass-card"><h3>最常釣到嘅魚種</h3><p class="ms-sub">共 ' + r.speciesCount + ' 種 · 灰色係最大一條</p>'
+    h += '<section class="ms-card ui-glass-card"><h3>最常釣到嘅魚種</h3><p class="ms-sub">共 ' + r.species.length + ' 種 · 灰色係最大一條</p>'
       + msBarRows(r.species, { markBest: true, extra: x => kg(x.maxKg) }) + '</section>';
   }
   // 釣法同魚餌
@@ -4732,11 +4738,11 @@ function getMyStatsHTML() {
 const INTEREST_KEY = 'hk_interest_adv_v1';
 function msProCard() {
   let done = false; try { done = !!localStorage.getItem(INTEREST_KEY); } catch (e) {}
-  return '<section class="ms-card ms-pro ui-glass-card ui-glass-dark"><h3>進階分析（開發緊）</h3>'
+  return '<details class="ms-card ms-pro ui-glass-card ui-glass-dark"><summary>進階分析（開發緊）</summary>'
     + '<ul><li>潮汐、天氣、月相同你中魚嘅關係</li><li>你專屬嘅最佳出釣時間同釣點</li><li>出釣前預測今日適唔適合</li><li>每月個人釣魚報告</li></ul>'
     + (done ? '<div class="ms-done">已登記，多謝你嘅意見！</div>'
             : '<button type="button" class="btn" onclick="openInterest()">我有興趣</button>')
-    + '</section>';
+    + '</details>';
 }
 function openInterest() {
   if (!state.user) { toast('請先登入'); return; }
