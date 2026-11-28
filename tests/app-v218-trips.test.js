@@ -43,6 +43,25 @@ test('missing weights still count as catches without contributing to totals or r
   assert.equal(stats.species.find(x => x.name === fish.species).maxKg, null);
 });
 
+test('stats show up to three leading spots and species and the busiest months in date order', () => {
+  const catches = [
+    ['2026-06', '泥鯭', '甲', 2],
+    ['2026-07', '黑鱲', '乙', 5],
+    ['2026-09', '火點', '丙', 3],
+    ['2026-11', '石狗公', '丁', 7],
+    ['2026-05', '黃腳鱲', '戊', 1]
+  ].flatMap(([month, species, spot, count]) =>
+    Array.from({ length: count }, () => ({ isMine: true, date: month + '-01', species, spot }))
+  );
+  const compute = rows => myStats.compute(rows, [], { nowMs: start });
+  const stats = compute(catches);
+  assert.deepEqual(stats.spots.map(x => x.name), ['丁', '乙', '丙']);
+  assert.deepEqual(stats.species.map(x => x.name), ['石狗公', '黑鱲', '火點']);
+  assert.deepEqual(stats.monthly.map(x => [x.key, x.n]), [['2026-07', 5], ['2026-09', 3], ['2026-11', 7]]);
+  assert.deepEqual(compute(catches.slice(0, 2)).monthly, [{ key: '2026-06', label: '6月', n: 2 }]);
+  assert.deepEqual(compute([]).monthly, []);
+});
+
 test('leaderboard accepts omitted weight, rejects zero and negative weights', () => {
   const data = { hasPhoto: true, photoAgeSec: 120, latitude: 22.28, longitude: 114.15, date: '2026-11-28', species: '泥鯭' };
   const check = c => leaderboard.check(c, '2026-11-28');

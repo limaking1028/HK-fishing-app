@@ -271,6 +271,9 @@ def exercise(browser, origin, size):
     assert result[0] >= 4.5, result
     capture_page_top(page, 'trip-gps')
     trips.get_by_role('button', name='取消').click()
+    active_view(page, 'home')
+    expect(trips.locator('.start-trip-btn')).to_have_count(0)
+    page.evaluate('goToTripsHome()')
     expect(trips.locator('.start-trip-btn')).to_be_visible()
     expect(trips.locator('.trip-card, .trip-empty')).to_have_count(0)
 

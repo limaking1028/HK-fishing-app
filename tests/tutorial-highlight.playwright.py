@@ -18,7 +18,13 @@ URL = f'http://127.0.0.1:{server.server_port}'
 SHOT_DIR = os.environ.get('SHOT_DIR')
 
 def check_target(pg, step, sub=None):
-    pg.wait_for_timeout(250)
+    pg.wait_for_function("""() => {
+      const el = tutorialTarget(), card = document.getElementById('tut-card');
+      if (!el?.classList.contains('tut-target') || getComputedStyle(el).outlineColor !== 'rgb(255, 224, 102)') return false;
+      const r = card.getBoundingClientRect();
+      const vv = window.visualViewport, top = vv?.offsetTop || 0;
+      return r.top >= top && r.bottom <= top + (vv?.height || innerHeight);
+    }""")
     actual = pg.evaluate('''() => {
       const target = tutorialTarget(), card = document.getElementById('tut-card');
       const r = target && target.getBoundingClientRect(), c = card.getBoundingClientRect();
@@ -27,6 +33,7 @@ def check_target(pg, step, sub=None):
         count:document.querySelectorAll('.tut-target').length,
         correct:!!target && target.classList.contains('tut-target'),
         old:!!document.querySelector('#tut-d1,#tut-d2,#tut-d3,#tut-d4,#tut-ring'),
+        inView:r && r.top >= (vv ? vv.offsetTop : 0) && r.bottom <= (vv ? vv.offsetTop + vv.height : innerHeight),
         hint:document.getElementById('tut-hint').textContent === tutorialHint(),
         visible:!card.hidden && c.top >= (vv ? vv.offsetTop : 0) && c.bottom <= (vv ? vv.offsetTop + vv.height : innerHeight),
         overlap:r && r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top,
@@ -39,6 +46,8 @@ def check_target(pg, step, sub=None):
     assert actual['count'] == 1 and actual['correct'] and not actual['old'], actual
     assert actual['outline'] == '3px' and actual['color'] == 'rgb(255, 224, 102)', actual
     assert actual['hint'] and actual['visible'] and actual['dim'] and not actual['overlap'], actual
+    if step == 8:
+        assert actual['inView'], actual
     pg.evaluate('''() => {
       document.getElementById('main').scrollBy(0, 45);
       window.scrollBy(0, 45); document.scrollingElement.scrollTop += 20;
@@ -198,9 +207,14 @@ with sync_playwright() as p:
         check_blocked_uploads(pg)
         choose_upload(pg, '#view-record .photo-upload', 'catch-photo', action, photo)
         check_target(pg, 7)
+        submit = pg.locator('#view-record button[onclick="submitCatch()"]')
+        submit.evaluate("el => el.style.display = 'none'")
         choose_upload(pg, '#proof-upload', 'catch-proof', action, photo)
+        pg.wait_for_function('state.tutorial.step === 8')
+        assert not submit.evaluate("el => el.classList.contains('tut-target')")
+        submit.evaluate("el => el.style.display = ''")
         check_target(pg, 8)
-        pg.locator('#view-record button[onclick="submitCatch()"]').click()
+        submit.click()
         pg.wait_for_timeout(100)
         assert pg.locator('#tut-done').is_visible()
         assert pg.locator('#tut-card').is_hidden()

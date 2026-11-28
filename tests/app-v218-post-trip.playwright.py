@@ -24,6 +24,7 @@ P2 = runpy.run_path(str(Path(__file__).with_name('ui-p2.playwright.py')))
 ACTIVE_VIEW = P2['active_view']
 NOW = datetime.fromisoformat('2026-11-15T11:30:00+08:00')
 REMINDER = '你嘅行程仲進行緊，記得完咗撳結束'
+DENIED_HINT = '請到設定 › 通知 › 釣港 開啟通知，離開 App 1 小時後先收到行程提醒'
 PROOF_HINT = '重量王者：行程結束後 5 小時內補重量同磅相（審核後上榜）'
 RULES = [
     '即場影魚相，30 分鐘內上載，香港範圍；同一張相只計一次，只計列表內魚種。',
@@ -110,7 +111,10 @@ def configure_ios(page):
       window.Capacitor = {{isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {{
         App: {{addListener(name, fn) {{if (name === 'appStateChange') window.fixtureAppState = fn;}}}},
         LocalNotifications: {{
-          checkPermissions: async () => ({{display:fixtureNativePermission}}),
+          checkPermissions: async () => {{
+            fixtureNativeLog.push(['check', fixtureNativePermission]);
+            return {{display:fixtureNativePermission}};
+          }},
           requestPermissions: async () => {{
             fixtureNativeLog.push(['request']);
             fixtureNativePermission = 'denied';
@@ -182,11 +186,23 @@ def gps_picker(page):
     expect(toggle.locator('.trip-today-moon')).to_have_text(f'{moon["emoji"]} {moon["name"]}')
     trips.locator('#trip-method-select').select_option('路亞')
     trips.locator('#trip-bait-select').select_option('麵包')
+    if IOS:
+        page.evaluate("""() => {
+          HKF.local.setItem('hkf-trip-notification-asked', '1');
+          const find = dbFindOpenTrip;
+          dbFindOpenTrip = async () => {
+            dbFindOpenTrip = find;
+            await new Promise(resolve => { window.releaseFixtureTripCheck = resolve; });
+            return find();
+          };
+        }""")
     start.click()
-    ACTIVE_VIEW(page, 'record')
-    assert page.evaluate("fixtureWrites.fishing_trips[0].started_at === '2026-11-15T02:45:00.000Z' && state.tripPickingStartAt === null")
     if IOS:
         page.wait_for_function("fixtureNativeLog.filter(c => c[0] === 'request').length === 1")
+        assert page.evaluate('fixtureWrites.fishing_trips.length === 0')
+        page.evaluate('releaseFixtureTripCheck()')
+    ACTIVE_VIEW(page, 'record')
+    assert page.evaluate("fixtureWrites.fishing_trips[0].started_at === '2026-11-15T02:45:00.000Z' && state.tripPickingStartAt === null")
     page.locator('.atb-actions').get_by_role('button', name='編輯').click()
     expect(trips.locator('.trip-today strong')).to_have_text('10:45')
     expect(toggle).to_have_count(0)
@@ -206,6 +222,9 @@ def record_catch(page):
     expect(record.locator('.catch-defaults')).not_to_have_attribute('open', '')
     expect(record.locator('#gps-btn')).to_be_hidden()
     expect(record.locator('#catch-weight')).to_be_hidden()
+    notes = record.locator('.catch-defaults #catch-notes')
+    expect(notes).to_have_count(1)
+    expect(notes).to_be_hidden()
     summary = record.locator('.catch-defaults > summary')
     moon = page.evaluate('Astro.getMoonPhase(new Date()).name')
     expect(summary).to_contain_text(f'示範釣點 · 路亞 · 麵包 · 11月15日 11:30')
@@ -226,6 +245,8 @@ def record_catch(page):
     summary.click()
     expect(record.locator('#gps-btn')).to_be_visible()
     expect(record.locator('#catch-method')).to_be_visible()
+    expect(notes).to_be_visible()
+    notes.fill('示範備註')
     record.locator('#catch-method').select_option('手絲')
     record.locator('#catch-bait').select_option('其他')
     record.locator('#custom-bait').fill('示範釣餌')
@@ -269,6 +290,7 @@ def record_catch(page):
     payload = page.evaluate("fixtureWrites.catches.find(c => c.operation === 'upsert')")
     assert [payload.get(k, 'not sent') for k in ('weight','weight_kg','weight_input','weight_unit')] == [None]*4
     assert isinstance(payload['trip_id'], str)
+    assert payload['notes'] == '示範備註'
     expect(page.locator('.atb-meta')).to_contain_text('未填重量')
     return photo
 
@@ -328,7 +350,7 @@ def supplement(page, at, photo):
     page.clock.set_fixed_time(at + timedelta(minutes=1))
     page.evaluate("openMyTrips()")
     card = trips.locator('.trip-card')
-    expect(card).to_contain_text('補資料剩 4 小時 59 分')
+    expect(card).to_contain_text('15/11 10:45 補資料剩 4 小時 59 分')
     screenshot(page, '06-ended-trip-countdown')
     card.click()
     row = trips.locator('button.trip-catch-mini')
@@ -396,15 +418,10 @@ def auto_end_and_no_spot(page):
     page.locator('#view-home .ui-quick-action').click()
     trips = ACTIVE_VIEW(page, 'trips')
     expect(trips.locator('#trip-gps-status')).to_contain_text('示範釣點')
-    if IOS:
-        page.evaluate("fixtureNativePermission = 'prompt'")
-        trips.get_by_role('button', name='開始行程').click()
-        ACTIVE_VIEW(page, 'record')
-        assert page.evaluate("fixtureNativePermission === 'prompt' && fixtureNativeLog.every(c => c[0] !== 'request')")
-        page.evaluate('endTrip(true)')
-        expect(trips.locator('.trip-ended-title')).to_be_visible()
-    else:
-        trips.get_by_role('button', name='取消').click()
+    expect(trips.locator('#trip-gps-btn')).to_be_visible()
+    trips.get_by_role('button', name='取消').click()
+    ACTIVE_VIEW(page, 'home')
+    expect(page.get_by_text('準備好去釣魚？', exact=True)).to_be_hidden()
     page.evaluate("""() => {
       state.formSuccess = false; state.selectedSpot = ''; state.customSpot = ''; state.selectedSpecies = null;
       state.catchLat = null; state.catchLng = null;
@@ -421,6 +438,44 @@ def auto_end_and_no_spot(page):
     expect(record.locator('.catch-defaults')).to_have_attribute('open', '')
 
 
+def ios_permission_cases(page):
+    page.evaluate("""() => {
+      const original = toast;
+      window.fixtureToastMessages = [];
+      toast = (message, duration) => {
+        fixtureToastMessages.push(message);
+        original(message, duration);
+      };
+    }""")
+    for status, native, requests, hints in (
+        ('granted', True, 0, 0),
+        ('denied', True, 0, 1),
+        ('prompt-with-rationale', True, 1, 0),
+        ('prompt', False, 0, 0),
+    ):
+        page.locator('#bottom-nav [data-view="home"]').click()
+        page.locator('#view-home .ui-quick-action').click()
+        trips = ACTIVE_VIEW(page, 'trips')
+        start = trips.get_by_role('button', name='開始行程')
+        expect(start).to_be_enabled()
+        page.evaluate("""({status, native}) => {
+          fixtureNativePermission = status;
+          window.Capacitor.isNativePlatform = () => native;
+          fixtureNativeLog.length = 0;
+          fixtureToastMessages.length = 0;
+        }""", {'status': status, 'native': native})
+        start.click()
+        ACTIVE_VIEW(page, 'record')
+        if hints:
+            expect(page.locator('#toast')).to_have_text(DENIED_HINT)
+        assert page.evaluate("fixtureNativeLog.filter(c => c[0] === 'request').length") == requests
+        assert page.evaluate("hint => fixtureToastMessages.filter(s => s === hint).length", DENIED_HINT) == hints
+        assert page.evaluate("fixtureNativeLog.some(c => c[0] === 'check')") == native
+        page.evaluate('endTrip(true)')
+        expect(trips.locator('.trip-ended-title')).to_be_visible()
+    page.evaluate('window.Capacitor.isNativePlatform = () => true')
+
+
 def exercise(browser, origin, size):
     page, check = P2['make_page'](browser, origin, size, configure=configure_ios)
     page.emulate_media(reduced_motion='reduce')
@@ -431,6 +486,8 @@ def exercise(browser, origin, size):
     at = reminders(page)
     supplement(page, at, photo)
     auto_end_and_no_spot(page)
+    if IOS:
+        ios_permission_cases(page)
     page.locator('#bottom-nav [data-view="leaderboard"]').click()
     page.get_by_role('button', name='上榜條件').click()
     dialog = page.get_by_role('dialog', name='上榜條件')

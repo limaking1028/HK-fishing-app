@@ -39,8 +39,6 @@
   --ui-hero-image: url('../assets/lau-fau-shan.webp');
   --ui-hero-alternate: url('../assets/record-hero.webp');
   --ui-stats-glass: linear-gradient(180deg, rgb(255 255 255 / .24), rgb(230 248 249 / .18) 160%);
-  --ui-stats-card: rgb(255 255 255 / .54);
-  --ui-stats-blur: blur(2px);
   --ui-stats-inset: rgb(230 248 249 / .14);
   --ui-record-glass: rgb(255 255 255 / .30);
   --ui-danger: #9b2525;
@@ -1063,12 +1061,12 @@ html.ui-no-blur .modal-overlay {
 .ms-kpi { text-align: center; padding: var(--ui-space-3) var(--ui-space-2); }
 .ms-fish-area .ms-kpi { background-color: var(--ui-stats-inset); box-shadow: none; }
 .ms-fish-area > .ms-card {
-  background-color: var(--ui-stats-card);
-  -webkit-backdrop-filter: var(--ui-stats-blur);
-  backdrop-filter: var(--ui-stats-blur);
+  background-color: var(--stats-card-bg, rgb(255 255 255 / .54));
+  -webkit-backdrop-filter: var(--stats-card-filter, blur(1.5px));
+  backdrop-filter: var(--stats-card-filter, blur(1.5px));
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root { --ui-stats-card: var(--glass-bg); --ui-stats-blur: none; }
+  :root { --stats-card-bg: var(--glass-bg); --stats-card-filter: none; }
 }
 .ms-kpi b { display: block; }
 .ms-row {
@@ -1199,16 +1197,16 @@ html.ui-no-blur .modal-overlay {
   cursor: pointer;
 }
 .sp-expand-btn { width: 100%; }
-#view-record .photo-upload {
+#view-record .photo-upload:not([hidden]) {
   display: block;
   width: calc(100% - 24px);
   min-height: 64px;
   margin-inline: auto;
-  border: 2px dashed;
+  border: 2px dashed var(--record-upload-border);
   transition: border-color .2s;
 }
-#view-record #catch-upload { border-color: var(--glass-strong-accent); }
-#view-record #proof-upload { border-color: #81b8c5; }
+#view-record #catch-upload { --record-upload-border: var(--glass-strong-accent); }
+#view-record #proof-upload { --record-upload-border: #81b8c5; }
 #view-record .success-screen { background: var(--glass-bg-strong); border-radius: var(--glass-radius-lg); }
 #view-record .record-next {
   display: block;
@@ -1216,12 +1214,10 @@ html.ui-no-blur .modal-overlay {
   max-width: 320px;
   margin: var(--ui-space-2) auto 0;
   border-radius: var(--glass-radius-pill);
+  --glass-strong-active: linear-gradient(140deg, #21754a, #0d5839);
+  background: var(--glass-strong-active);
 }
 #view-record :is(.record-next, #score-card-wrap [data-action="card-link"]) { min-height: 48px; }
-html.ui-glass-strong #view-record .record-next, #view-record .record-next {
-  background: linear-gradient(140deg, #21754a, #0d5839);
-  color: #fff;
-}
 .sp-expand-btn { margin-block: var(--ui-space-2); }
 .sp-expand-btn.open { background: var(--ui-teal); color: var(--ui-on-dark); }
 .sp-grid {
@@ -1769,7 +1765,7 @@ html.ui-glass-strong :is(#view-my, .ui-strong-stage) .stats-row .stat-card::befo
   pointer-events: none;
 }
 html.ui-glass-strong {
-  --ui-stats-card: rgb(8 38 56 / .34);
+  --stats-card-bg: rgb(8 38 56 / .34);
 }
 html.ui-glass-strong #view-my .ms-fish-area .ms-kpi {
   background-color: var(--glass-strong-kpi);
@@ -1898,8 +1894,8 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
   --glass-strong-hero-glaze: none;
   --glass-strong-metric: var(--glass-strong-solid);
   --glass-strong-kpi: var(--glass-strong-solid);
-  --ui-stats-card: var(--glass-strong-solid);
-  --ui-stats-blur: none;
+  --stats-card-bg: var(--glass-strong-solid);
+  --stats-card-filter: none;
   --glass-strong-sheet: var(--glass-strong-solid);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1911,8 +1907,8 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
     --glass-strong-hero-glaze: none;
     --glass-strong-metric: var(--glass-strong-solid);
     --glass-strong-kpi: var(--glass-strong-solid);
-    --ui-stats-card: var(--glass-strong-solid);
-    --ui-stats-blur: none;
+    --stats-card-bg: var(--glass-strong-solid);
+    --stats-card-filter: none;
     --glass-strong-sheet: var(--glass-strong-solid);
   }
 }
@@ -1925,8 +1921,8 @@ html.ui-glass-strong .ui-strong-section:not([open]) > .ui-strong-stage { display
     --glass-strong-hero-glaze: none;
     --glass-strong-metric: var(--glass-strong-solid);
     --glass-strong-kpi: var(--glass-strong-solid);
-    --ui-stats-card: var(--glass-strong-solid);
-    --ui-stats-blur: none;
+    --stats-card-bg: var(--glass-strong-solid);
+    --stats-card-filter: none;
     --glass-strong-sheet: var(--glass-strong-solid);
   }
 }
@@ -1936,6 +1932,7 @@ html.ui-glass-strong:has(.modal-overlay.show, #record-trip-dialog[open], #name-m
   #app > :is(#main, #header, #bottom-nav),
 html.ui-glass-strong:has(.modal-overlay.show) #name-modal {
   --glass-strong-filter: none;
+  --stats-card-filter: none;
 }
 html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))) {
   isolation: isolate;
@@ -2126,6 +2123,7 @@ html.ui-glass-strong #leaderboard-promo .lb-promo-card {
   background-image: var(--glass-strong-hero-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
   border-color: var(--glass-strong-highlight);
 }
+html.ui-glass-strong #view-leaderboard #lb-my-rank .login-link { color: var(--glass-strong-accent); }
 html.ui-glass-strong #view-leaderboard .lb-date-picker button:disabled {
   color: var(--glass-strong-muted);
   opacity: 1;
@@ -2357,7 +2355,7 @@ html.ui-glass-strong #view-record .input-suffix :is(.suffix, .weight-unit-select
 html.ui-glass-strong #view-record :is(.photo-upload, .sp-change-btn, .sp-expand-btn, #gps-btn) {
   background: var(--glass-strong-dark-bg);
   color: var(--glass-strong-accent);
-  border-color: var(--glass-strong-border);
+  border-color: var(--record-upload-border, var(--glass-strong-border));
 }
 html.ui-glass-strong #view-record :is(.sp-expand-btn.open, #gps-btn:not(:disabled):hover) {
   color: var(--glass-strong-text);

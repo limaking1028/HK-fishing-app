@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v218</title>
+  <title>釣港 v219</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -688,7 +688,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version">v218</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version">v219</span></div>
     <button type="button" class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></button>
   </header>
   <main id="main">
@@ -2634,6 +2634,10 @@ function submitCatch() {
     if (state.view === 'trips') renderTripsView();
   }
   renderRecordView();
+  if (state.view === 'record') {
+    document.getElementById('main').scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
 }
 function resetForm() {
   state.formSuccess = false;
@@ -3089,7 +3093,7 @@ async function startTrip({quick = false} = {}) {
   }
   // Route H+: 進入 picker 模式（GPS 自動檢測釣點）
   state.tripPicking = true;
-  state.tripPickingFromHome = quick;
+  state.tripPickingFromHome = quick && state.view === 'home';
   state.tripPickingSpot = '';
   state.tripPickingDetectedSpot = '';
   state.tripPickingStartAt = null;
@@ -4253,13 +4257,14 @@ function tutorialEnsure() {
 function tutorialClearHighlight() {
   document.querySelectorAll('.tut-target').forEach(function (el) { el.classList.remove('tut-target'); });
 }
+let tutorialPaintId = 0;
 function tutorialHide() {
+  ++tutorialPaintId;
   tutorialSetInteractionLock(false);
   tutorialClearHighlight();
   const layer = document.getElementById('tut-layer');
   if (layer) layer.hidden = true;
 }
-let tutorialPaintId = 0;
 function tutorialPaint() {
   if (!tutorialOn()) { tutorialHide(); return; }
   const paintId = ++tutorialPaintId;
@@ -4556,7 +4561,11 @@ function renderMyView() {
   if (state.mySubTab === 'stats') {
     view.innerHTML = subTabsHtml + myTripsLink + getMyStatsHTML();
     const canvas = view.querySelector('.stats-fish');
-    if (state.view === 'my' && canvas) statsFish = initPixelFish(canvas, { shapes: [5, 6], speed: 0.5 });
+    if (state.view === 'my' && canvas) {
+      statsFish = initPixelFish(canvas, {
+        shapes: [5, 6], colors: ['#72b4c0', '#82bec8'], speed: 0.5, initialPhase: 1.75
+      });
+    }
     return;
   }
   setTimeout(() => { paintFounderBanners(); paintMyFounder(); if (!Number.isInteger(state.founderNo) && state.user && Date.now() - (state.founderAt || 0) > 20000) { state.founderAt = Date.now(); loadMyFounder(); } }, 0);   // v174：記完第一條魚返嚟會攞到號
@@ -7074,7 +7083,7 @@ function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'my') stopMyFish();
   const entering = state.view !== name;
   if (entering) ++tripStartRequest;
-  if (name !== 'trips' && state.tripPickingFromHome) {
+  if (state.tripPickingFromHome && (name !== 'trips' || historyOnly)) {
     state.tripPicking = false;
     state.tripPickingFromHome = false;
   }
@@ -7109,7 +7118,7 @@ function switchView(name, {historyOnly = false} = {}) {
     headerTitle.innerHTML = (titles[name] || name)
       + (name === 'leaderboard' && (!SB_ENABLED || state.user)
         ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '')
-      + ' <span id="app-version">v218</span>';
+      + ' <span id="app-version">v219</span>';
   }
   renderView(name, entering);
   if (entering) {
