@@ -7,10 +7,10 @@ insert into auth.users (id, email)
 values ('21800000-0000-4000-8000-000000000001', 'v230-fish-a@example.invalid'),
        ('21800000-0000-4000-8000-000000000002', 'v230-fish-b@example.invalid'),
        ('21800000-0000-4000-8000-000000000003', 'v230-admin@example.invalid');
-insert into public.users (id, display_name)
-values ('21800000-0000-4000-8000-000000000001', 'v230 fixture A'),
-       ('21800000-0000-4000-8000-000000000002', 'v230 fixture B'),
-       ('21800000-0000-4000-8000-000000000003', 'v230 fixture admin')
+insert into public.users (id, email, display_name)
+values ('21800000-0000-4000-8000-000000000001', 'v230-fish-a@example.invalid', 'v230 fixture A'),
+       ('21800000-0000-4000-8000-000000000002', 'v230-fish-b@example.invalid', 'v230 fixture B'),
+       ('21800000-0000-4000-8000-000000000003', 'v230-admin@example.invalid', 'v230 fixture admin')
 on conflict (id) do update set display_name = excluded.display_name;
 insert into public.admins (user_id) values ('21800000-0000-4000-8000-000000000003');
 
@@ -62,8 +62,12 @@ begin
     (unweighed, no_proof, '21800000-0000-4000-8002-000000000004')) then
     raise exception 'Weight candidates must have positive weight and proof';
   end if;
-  if not exists (select 1 from public.lb_pending_ids() id where id = with_proof) then
-    raise exception 'Unapproved catch with weight and proof must be pending';
+  -- Check the underlying queue as the SQL Editor owner, including on installs
+  -- where the optional authenticated admin wrapper is absent.
+  if not exists (select 1 from public.lb_pending_ids() id where id = with_proof)
+     or exists (select 1 from public.lb_pending_ids() id
+                where id = '21800000-0000-4000-8002-000000000004') then
+    raise exception 'Pending queue must include only catches with weight and proof';
   end if;
   if public.lb_user_photo(uid_a) is null then
     raise exception 'Countable unweighed catches can represent a user';
@@ -93,11 +97,13 @@ select set_config('request.jwt.claims', '{"sub":"21800000-0000-4000-8000-0000000
 do $$
 begin
   if not public.is_admin() then raise exception 'Admin fixture was not recognized'; end if;
-  if not exists (select 1 from jsonb_array_elements(public.admin_lb_pending()) c
-      where c->>'id' = '21800000-0000-4000-8002-000000000003')
-     or exists (select 1 from jsonb_array_elements(public.admin_lb_pending()) c
-      where c->>'id' = '21800000-0000-4000-8002-000000000004') then
-    raise exception 'Admin queue must include only catches with weight and proof';
+  if to_regprocedure('public.admin_lb_pending()') is not null then
+    if not exists (select 1 from jsonb_array_elements(public.admin_lb_pending()) c
+        where c->>'id' = '21800000-0000-4000-8002-000000000003')
+       or exists (select 1 from jsonb_array_elements(public.admin_lb_pending()) c
+        where c->>'id' = '21800000-0000-4000-8002-000000000004') then
+      raise exception 'Admin queue must include only catches with weight and proof';
+    end if;
   end if;
 end;
 $$;
@@ -121,9 +127,9 @@ begin;
 insert into auth.users (id, email) values
   ('21800000-0000-4000-8000-000000000001', 'v230-fish-a@example.invalid'),
   ('21800000-0000-4000-8000-000000000003', 'v230-admin@example.invalid');
-insert into public.users (id, display_name) values
-  ('21800000-0000-4000-8000-000000000001', 'v230 fixture A'),
-  ('21800000-0000-4000-8000-000000000003', 'v230 fixture admin')
+insert into public.users (id, email, display_name) values
+  ('21800000-0000-4000-8000-000000000001', 'v230-fish-a@example.invalid', 'v230 fixture A'),
+  ('21800000-0000-4000-8000-000000000003', 'v230-admin@example.invalid', 'v230 fixture admin')
 on conflict (id) do update set display_name = excluded.display_name;
 insert into public.admins (user_id) values ('21800000-0000-4000-8000-000000000003');
 
