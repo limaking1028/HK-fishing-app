@@ -250,8 +250,8 @@ def exercise_leaderboard(browser, origin):
     expect(podium.locator('[data-rank="1"] .lb-champion-badge')).to_have_text('全港重量霸主')
     assert '全港重量霸主' not in page.evaluate('renderLeaderboardPromo.toString()')
     expect(promo).not_to_contain_text('全港重量霸主')
-    assert 'hk-fishing-v220' in (ROOT / 'sw.js').read_text()
-    expect(page.locator('#app-version')).to_have_text('v220')
+    assert 'hk-fishing-v221' in (ROOT / 'sw.js').read_text()
+    expect(page.locator('#app-version')).to_have_text('v221')
 
     page.set_viewport_size(NARROW)
     assert_leaderboard_controls(view)
@@ -347,9 +347,11 @@ def exercise_tide(browser, origin):
     page.evaluate('tidesLib.ready')
     card = page.locator('.tide-card[data-station="QUB"]')
     expect(card.locator('.tide-explorer')).to_have_attribute('data-source', 'hourly')
+    expect(card.locator('.tide-explorer')).to_have_attribute('data-motion', 'idle')
     screenshot(page, 'tide-today')
     card.get_by_role('button', name='聽日').click()
     expect(card.get_by_role('button', name='聽日')).to_have_attribute('aria-pressed', 'true')
+    expect(card.locator('.tide-explorer')).to_have_attribute('data-motion', 'idle')
     screenshot(page, 'tide-tomorrow')
     assert all('weather.gov.hk' not in url and 'data.gov.hk' not in url and 'supabase.co' not in url
                for url, _ in requests), requests
@@ -364,7 +366,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     exercise_styleguide(browser, origin)
     print('PASS styleguide: all tokens and components, fallback, zero API requests')
     exercise_leaderboard(browser, origin)
-    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v220')
+    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v221')
     exercise_tide(browser, origin)
     print('PASS guest tide: local hourly data, today and tomorrow, zero API requests')
     browser.close()

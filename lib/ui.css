@@ -529,7 +529,7 @@ html.ui-no-blur .modal-overlay {
 .tide-forecast-note, .tide-forecast-row, .tide-forecast-events, .tide-forecast-date .lbl { font-size: var(--ui-small); }
 .tide-card-area, .tide-card-next, .tide-card-advice .tide-advice-note, .tide-source,
 .tide-y-axis, .tide-card-now-trend.unknown, .tide-forecast-events .uk { color: var(--ui-muted); }
-.tide-card-name, .tide-card-forecast-title { color: var(--ui-text); font-size: var(--ui-body); }
+.tide-card-name, .tide-forecast-toggle-title { color: var(--ui-text); font-size: var(--ui-body); }
 .tide-card-est { color: var(--ui-orange); background: var(--ui-medal-gold); border-radius: var(--glass-radius-sm); }
 .tide-card-now-h { color: var(--ui-teal); }
 .tide-card-now-trend.rising, .tide-forecast-range.lg, .tide-forecast-range.none,
@@ -1136,7 +1136,7 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .ms-col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: var(--ui-space-1); }
 .ms-col i, .ms-col em { font-style: normal; }
 .ms-col i { font-weight: 800; color: var(--ui-teal); }
-.ms-col span.c { width: 70%; border-radius: var(--glass-radius-sm) var(--glass-radius-sm) 0 0; }
+.ms-col span.c { width: 28px; max-width: 40%; border-radius: var(--glass-radius-sm) var(--glass-radius-sm) 0 0; }
 .ms-col em { width: 100%; text-align: center; border-block-start: 1px solid var(--glass-line); }
 .ms-chips, .ms-two { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .ms-chip { background: var(--glass-bg-strong); padding: var(--ui-space-1) var(--ui-space-2); border-radius: var(--glass-radius-pill); }
@@ -1488,6 +1488,8 @@ button.trip-catch-mini { width: 100%; text-align: start; color: inherit; font: i
 .catch-review-status[data-status="rejected"] { color: #ffd5bb; }
 .catch-review-status[data-status="approved"] { color: #c0f5d3; }
 .supplement-time { color: var(--ui-muted); font-size: var(--ui-small); font-weight: 600; }
+.trip-card .supplement-time[data-urgency="open"] { color: #ffd54a; font-weight: 700; }
+.trip-card .supplement-time[data-urgency="soon"] { color: #ff9f43; font-weight: 700; }
 .supplement-time[hidden], .trip-catch-mini:disabled .supplement-action { display: none; }
 #catch-supplement {
   color: #f1faff;
@@ -1635,9 +1637,59 @@ button.trip-catch-mini { width: 100%; text-align: start; color: inherit; font: i
 .tide-card-next b { color: var(--ui-text); }
 #weather-panel > .tide-source.ui-glass-card { margin: var(--ui-space-3) 0 0; }
 .tide-card-legend.tide-source { margin: var(--ui-space-2) 0; }
-.tide-card-advice:not(:empty), .tide-card-forecast { border: 1px solid var(--glass-line); padding: var(--ui-space-2); }
+.tide-card-advice:not(:empty), .tide-card-forecast { border: 1px solid var(--glass-line); }
+.tide-card-advice:not(:empty), .tide-card-forecast .tide-collapse-inner { padding-inline: var(--ui-space-2); }
+.tide-card-advice:not(:empty) { padding-block: var(--ui-space-2); }
 .tide-card-advice:empty { display: none; }
-.tide-card-forecast-title { font-weight: 800; margin-block-end: var(--ui-space-1); }
+.tide-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); }
+.tide-card-toggle, .tide-forecast-toggle {
+  width: 100%;
+  min-height: var(--ui-target);
+  border: 0;
+  border-radius: var(--glass-radius-sm);
+  color: var(--ui-text);
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.tide-card-toggle { padding: 0; }
+.tide-card-toggle .tide-card-head { margin: 0; align-items: center; }
+.tide-card[data-open="true"] .tide-card-toggle { margin-block-end: var(--ui-space-2); }
+.tide-forecast-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  padding: var(--ui-space-2);
+}
+.tide-forecast-toggle-title { font-weight: 800; margin-inline-end: auto; }
+.tide-forecast-preview, .tide-card-summary { font-size: var(--ui-small); }
+.tide-chevron { display: inline-block; font-size: var(--ui-small); transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
+[aria-expanded="true"] > .tide-chevron,
+[aria-expanded="true"] .tide-card-meta > .tide-chevron { transform: rotate(180deg); }
+.tide-collapse, .tide-summary-collapse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transition: grid-template-rows .28s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .28s;
+}
+.tide-collapse,
+.tide-card[data-open="true"] .tide-summary-collapse { grid-template-rows: 0fr; visibility: hidden; }
+[data-open="true"] > .tide-collapse,
+.tide-summary-collapse { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.tide-collapse-inner, .tide-card-summary { min-height: 0; min-width: 0; overflow: hidden; }
+.tide-card-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--ui-space-2);
+  transition: opacity .28s;
+}
+.tide-card[data-open="true"] .tide-summary-collapse { transition-delay: 0s, .28s; }
+.tide-card[data-open="true"] .tide-card-summary { opacity: 0; }
+.tide-card-summary .tide-card-now-trend { font-size: inherit; }
+.tide-card-toggle:focus-visible, .tide-forecast-toggle:focus-visible { outline: 2px solid var(--ui-teal); outline-offset: -2px; }
+
 .tide-forecast-row {
   display: grid;
   grid-template-columns: minmax(45px, 23%) minmax(74px, 29%) minmax(0, 1fr);
@@ -1665,14 +1717,36 @@ button.trip-catch-mini { width: 100%; text-align: start; color: inherit; font: i
 .tide-explorer button { font: inherit; border: 1px solid var(--glass-line); padding: var(--ui-space-1) var(--ui-space-2); cursor: pointer; }
 .tide-explorer-days, .tide-explorer-interval { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); }
 .tide-explorer-days [data-now] { margin-inline-start: auto; }
-.tide-explorer-readout { font-weight: 750; padding-block: var(--ui-space-2); min-height: 36px; }
+.tide-explorer-readout { font-weight: 750; padding-block: var(--ui-space-2); min-height: 36px; transition-property: none; }
 .tide-chart-frame { display: flex; align-items: flex-start; }
 .tide-y-axis { position: relative; flex: 0 0 48px; height: 196px; }
 .tide-y-axis span { position: absolute; right: 5px; transform: translateY(-50%); white-space: nowrap; }
 .tide-chart { min-width: 0; flex: 1; overflow-x: auto; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .tide-chart-rail { position: relative; }
-.tide-read-line { position: absolute; top: 18px; bottom: 48px; width: 2px; background: var(--ui-tide-read-line); pointer-events: none; }
-.tide-hours { position: relative; display: flex; gap: var(--ui-space-1); padding-block: var(--ui-space-2); overflow-x: auto; touch-action: pan-x; }
+.tide-read-line { position: absolute; top: 18px; bottom: 48px; width: 2px; margin-inline-start: -1px; background: var(--ui-tide-read-line); pointer-events: none; }
+.tide-hours { position: relative; display: flex; gap: var(--ui-space-1); padding: var(--ui-space-2) 4px; overflow-x: auto; touch-action: pan-x; isolation: isolate; }
+.tide-hours::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--pill-w, 0px);
+  height: var(--pill-h, 0px);
+  z-index: -1;
+  border-radius: var(--glass-radius-sm);
+  background: var(--ui-teal);
+  transform-origin: left top;
+  transition-property: none;
+  transform: translate(var(--pill-x, 0px), var(--pill-y, 0px)) scale(var(--pill-sx, 1), var(--pill-sy, 1));
+  pointer-events: none;
+}
+.tide-hours button[aria-pressed="true"] { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .tide-hours button[aria-pressed="true"] { transform: scale(1.04); }
+  .tide-explorer[data-motion="animating"] .tide-hours button { transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+}
+.tide-explorer[data-motion="animating"] .tide-read-line,
+.tide-explorer[data-motion="animating"] .tide-hours::before { will-change: transform; }
+.tide-explorer[data-motion="animating"] .tide-explorer-readout { will-change: opacity; }
 .tide-hours button { flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; border-top-width: 3px; font-size: var(--ui-small); }
 .tide-hours button b { font-size: var(--ui-body); }
 .tide-hours .rising { border-top-color: var(--ui-tide-rise); }
@@ -2297,6 +2371,8 @@ html.ui-glass-strong #view-weather :is(.tide-explorer button[aria-pressed="true"
   border-color: var(--glass-strong-border);
   color: var(--glass-strong-text);
 }
+html.ui-glass-strong #view-weather .tide-hours::before { background: var(--glass-strong-active); }
+html.ui-glass-strong #view-weather .tide-hours button[aria-pressed="true"] { background: transparent; }
 html.ui-glass-strong #view-weather .weather-spinner { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
   html.ui-glass-strong #view-weather .weather-spinner { animation: weather-spin .8s linear infinite; }
