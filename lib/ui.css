@@ -1198,9 +1198,30 @@ html.ui-no-blur .modal-overlay {
   font-weight: 750;
   cursor: pointer;
 }
-#view-record .photo-upload, .sp-expand-btn { width: 100%; }
-#view-record .photo-upload { border-style: dashed; transition: border-color .2s; }
+.sp-expand-btn { width: 100%; }
+#view-record .photo-upload {
+  display: block;
+  width: calc(100% - 24px);
+  min-height: 64px;
+  margin-inline: auto;
+  border: 2px dashed;
+  transition: border-color .2s;
+}
+#view-record #catch-upload { border-color: var(--glass-strong-accent); }
+#view-record #proof-upload { border-color: #81b8c5; }
 #view-record .success-screen { background: var(--glass-bg-strong); border-radius: var(--glass-radius-lg); }
+#view-record .record-next {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: var(--ui-space-2) auto 0;
+  border-radius: var(--glass-radius-pill);
+}
+#view-record :is(.record-next, #score-card-wrap [data-action="card-link"]) { min-height: 48px; }
+html.ui-glass-strong #view-record .record-next, #view-record .record-next {
+  background: linear-gradient(140deg, #21754a, #0d5839);
+  color: #fff;
+}
 .sp-expand-btn { margin-block: var(--ui-space-2); }
 .sp-expand-btn.open { background: var(--ui-teal); color: var(--ui-on-dark); }
 .sp-grid {

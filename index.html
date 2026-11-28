@@ -359,8 +359,8 @@ button { touch-action: manipulation; }
   .int-opt input { width: 18px; height: 18px; accent-color: var(--teal); margin: 0; }
   .int-opt:has(input:checked) { border-color: var(--teal); background: var(--teal-pale); }
   .int-q { font-size: 13px; font-weight: 700; color: var(--gray-6); margin: 4px 0 6px; }
-  .success-screen { text-align: center; padding: 30px 20px; }
-  .success-circle { width: 72px; height: 72px; border-radius: 50%; background: var(--green); color: white; display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 16px; animation: popIn 0.3s ease; }
+  .success-screen { text-align: center; padding: 14px 16px; }
+  .success-circle { width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: white; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 6px; animation: popIn 0.3s ease; }
   @keyframes popIn { from { transform: scale(0); } 60% { transform: scale(1.1); } to { transform: scale(1); } }
   .success-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
   .success-sub { font-size: 14px; color: var(--gray-4); }
@@ -1296,7 +1296,7 @@ function genSampleCatches() {
 /* ===== State & Persistence ===== */
 const STORAGE_KEY = 'hk_fishing_catches_v5';
 const USERNAME_KEY = 'hk_fishing_username';
-let state = { view:'home', weatherTab:'tide', tripsHistoryOnly:false, mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
+let state = { view:'home', weatherTab:'tide', tripsHistoryOnly:false, mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingFromHome:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
 
 // 載入用戶 pin 嘅魚種（持久化）
 try {
@@ -1563,7 +1563,7 @@ function renderRecordView(entering = false) {
   state.photoAgeSec = null;
   if (state.formSuccess) {
     const oldWrap = document.getElementById('score-card-wrap'), keep = oldWrap && oldWrap.querySelector('.sc-box') ? oldWrap.innerHTML : '';   // v177：成績卡唔好消失再重建
-    view.innerHTML = '<div class="success-screen"><div class="success-circle">✓</div><div class="success-title">魚獲已記錄！</div><div class="success-sub">'+successEligLine()+'</div></div><div id="score-card-wrap" style="text-align:center;margin:8px 0 12px;"></div><button class="btn btn-primary mt-2" onclick="resetForm()">記錄下一條</button><button class="btn btn-outline mt-2" onclick="goToView(\'my\')">查看我的魚獲</button><button class="btn btn-outline mt-2" onclick="goToView(\'leaderboard\')">查看排行榜</button>'+(state.activeTrip ? '' : '<button class="btn btn-outline mt-2" onclick="goToView(\'trips\')">開始行程（下一條可以上數量／品種榜）</button>');   // v175
+    view.innerHTML = '<div class="success-screen"><div class="success-circle">✓</div><div class="success-title">魚獲已記錄！</div><div class="success-sub">'+successEligLine()+'</div></div><button type="button" class="btn btn-primary record-next" onclick="resetForm()">記錄下一條</button><div id="score-card-wrap" style="text-align:center;margin:8px 0 12px;"></div><button class="btn btn-outline mt-2" onclick="goToView(\'my\')">查看我的魚獲</button><button class="btn btn-outline mt-2" onclick="goToView(\'leaderboard\')">查看排行榜</button>'+(state.activeTrip ? '' : '<button class="btn btn-outline mt-2" onclick="goToView(\'trips\')">開始行程（下一條可以上數量／品種榜）</button>');   // v175
     { const w = document.getElementById('score-card-wrap'); if (w && keep) w.innerHTML = keep; }   // v177
     renderScoreCard(state.lastCatchId);
     return;
@@ -1706,8 +1706,8 @@ function renderRecordView(entering = false) {
     + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-date">日期</label><input type="date" class="form-input" id="catch-date" value="'+today+'" max="'+today+'" onchange="onDateChange()"></div><div class="form-group"><label class="form-label" for="catch-time">時間</label><input type="time" class="form-input" id="catch-time" value="'+nowTime+'" onchange="onDateChange()"></div></div>'
     + '</details>'
     + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-method">釣法</label><select class="form-select" id="catch-method" onchange="onMethodChange(this.value)">'+blankChoiceOptions(FISHING_METHODS, state.selectedMethod)+'</select><input type="text" class="form-input" id="custom-method" placeholder="輸入釣法名稱..." value="'+escapeHtml(state.customMethod || '')+'" oninput="state.customMethod=this.value;updateCatchDefaults()" style="margin-top:8px;display:'+(state.selectedMethod==='其他'?'block':'none')+';"></div><div class="form-group"><label class="form-label" for="catch-bait">釣餌</label><select class="form-select" id="catch-bait" onchange="onBaitChange(this.value)">'+blankChoiceOptions(BAIT_TYPES, state.selectedBait)+'</select><input type="text" class="form-input" id="custom-bait" placeholder="輸入釣餌名稱..." value="'+escapeHtml(state.customBait || '')+'" oninput="state.customBait=this.value;updateCatchDefaults()" style="margin-top:8px;display:'+(state.selectedBait==='其他'?'block':'none')+';"></div></div>'
-    + '</details>'
     + '<div class="form-group"><label class="form-label" for="catch-notes">備註</label><textarea class="form-textarea" id="catch-notes" placeholder="例如：黃昏流水好、風向、水溫等..."></textarea></div>'
+    + '</details>'
     + '<div id="test-mode-box"></div>'   // v160：管理員測試模式（普通用戶唔顯示）
     + '<div id="elig-box" class="elig-box"></div>'
     + '<button class="btn btn-primary" onclick="submitCatch()">送出魚獲記錄</button></section>';
@@ -2403,7 +2403,7 @@ function previewProof(input) {
   if (!file) { clearPhotoSelection('proof'); return; }
   setPhotoPreview('proof', file);
   updateEligibilityHint();
-  if (tutorialOn() && state.tutorial.step === 7) { state.tutorial.step = 8; setTimeout(tutorialPaint, 30); }
+  if (tutorialOn() && state.tutorial.step === 7) { state.tutorial.step = 8; tutorialPaint(); }
 }
 function previewPhoto(input) {
   const file = input.files[0];
@@ -2415,7 +2415,7 @@ function previewPhoto(input) {
   state.photoAgeSec = Math.round((Date.now() - (file.lastModified || 0)) / 1000);
   setPhotoPreview('catch', file);
   updateEligibilityHint();
-  if (tutorialOn() && state.tutorial.step === 6) { state.tutorial.step = 7; setTimeout(tutorialPaint, 30); }
+  if (tutorialOn() && state.tutorial.step === 6) { state.tutorial.step = 7; tutorialPaint(); }
 }
 
 function weightUnitOptionsHtml(sel) {
@@ -3029,6 +3029,7 @@ async function adoptOpenTrip(trip, msg) {
   const userId = state.user?.id;
   if (await checkTripAutoEnd(trip) || state.user?.id !== userId) return false;
   state.activeTrip = trip;
+  state.tripPickingFromHome = false;
   state.tripPicking = false; state.editingActiveTrip = false;
   window.tripsLib.saveActiveTrip(trip);
   window.tripsLib.startTimer(tickActiveTripBanner, 1000);
@@ -3044,6 +3045,7 @@ function goToTripsHome({picking = false} = {}) {
   state.tripDetailId = null;
   state.justEndedTripId = null;
   state.tripPicking = picking;
+  if (!picking) state.tripPickingFromHome = false;
   state.editingActiveTrip = false;
   goToView('trips');
   document.getElementById('main').scrollTop = 0;
@@ -3087,6 +3089,7 @@ async function startTrip({quick = false} = {}) {
   }
   // Route H+: 進入 picker 模式（GPS 自動檢測釣點）
   state.tripPicking = true;
+  state.tripPickingFromHome = quick;
   state.tripPickingSpot = '';
   state.tripPickingDetectedSpot = '';
   state.tripPickingStartAt = null;
@@ -3110,6 +3113,7 @@ function editActiveTrip() {
   // 預填當前行程的值，進入 picker 模式（用 tripPicking 但 flag 不同）
   state.tripPicking = true;
   // 從現有行程 spot 拆出主名稱（去除括號備註）
+  state.tripPickingFromHome = false;
   const activeSpotFull = state.activeTrip.spot || '';
   const mainSpot = activeSpotFull.split('（')[0].trim();
   state.tripPickingSpot = mainSpot;
@@ -3127,9 +3131,11 @@ function editActiveTrip() {
 }
 
 function cancelTripPick() {
-  var back = state.openRecordAfterTrip;
+  const back = state.openRecordAfterTrip;
+  const fromHome = state.tripPickingFromHome && !state.editingActiveTrip;
   state.openRecordAfterTrip = false;
   state.tripPicking = false;
+  state.tripPickingFromHome = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = '';
   state.tripPickingDetectedSpot = '';
@@ -3138,6 +3144,7 @@ function cancelTripPick() {
   state.tripPickingMethod = '';
   state.tripPickingBait = '';
   if (back) { switchView(back); return; }
+  if (fromHome) { goToView('home'); return; }
   renderTripsView();
 }
 function recordFirstFish() {
@@ -3439,6 +3446,7 @@ async function confirmStartTrip() {
   };
   // 清掉 picker 狀態
   state.tripPicking = false;
+  state.tripPickingFromHome = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = ''; state.tripPickingDetectedSpot = ''; state.tripPickingCustom = '';
   state.tripPickingStartAt = null;
@@ -3794,7 +3802,7 @@ function renderTripCard(trip) {
       + '<span class="trip-card-time">' + statusText + '</span>'
     + '</span>'
     + '<span class="trip-card-time">' + dateStr + ' ' + timeStr + '</span>'
-    + tripSupplementMarkup(trip)
+    + ' ' + tripSupplementMarkup(trip)
   + '</button>';
 }
 
@@ -4251,9 +4259,10 @@ function tutorialHide() {
   const layer = document.getElementById('tut-layer');
   if (layer) layer.hidden = true;
 }
-function tutorialPaint(tries) {
+let tutorialPaintId = 0;
+function tutorialPaint() {
   if (!tutorialOn()) { tutorialHide(); return; }
-  tries = tries || 0;
+  const paintId = ++tutorialPaintId;
   const layer = tutorialEnsure();
   layer.hidden = false;
   layer.dataset.step = String(state.tutorial.step);
@@ -4265,20 +4274,37 @@ function tutorialPaint(tries) {
   document.getElementById('tut-card').hidden = false;
   document.getElementById('tut-count').textContent = state.tutorial.step + '/8';
   document.getElementById('tut-hint').textContent = tutorialHint();
-  const el = tutorialTarget();
-  if (!el) { if (tries < 25) setTimeout(function () { tutorialPaint(tries + 1); }, 60); return; }
-  el.classList.add('tut-target');
-  try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) {}
-  requestAnimationFrame(function () {
-    if (!tutorialOn() || state.tutorial.step === 'done') return;
-    const now = tutorialTarget();
-    if (!now) return;
-    tutorialClearHighlight();
-    now.classList.add('tut-target');
-    const r = now.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) { if (tries < 25) setTimeout(function () { tutorialPaint(tries + 1); }, 60); return; }
-    tutorialPlace(now);
-  });
+
+  const { step, sub } = state.tutorial;
+  const current = () => tutorialOn() && tutorialPaintId === paintId
+    && state.tutorial.step === step && state.tutorial.sub === sub;
+  const laidOut = r => r.width > 2 && r.height > 2;
+  function waitForTarget(tries) {
+    if (!current()) return;
+    const retry = () => { if (tries < 25) setTimeout(() => waitForTarget(tries + 1), 60); };
+    const el = tutorialTarget();
+    if (!el?.isConnected || !laidOut(el.getBoundingClientRect())) { retry(); return; }
+    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    requestAnimationFrame(() => {
+      if (!current()) return;
+      const previous = el.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        if (!current()) return;
+        const rect = el.getBoundingClientRect();
+        const viewport = window.visualViewport;
+        const top = viewport?.offsetTop || 0;
+        const bottom = top + (viewport?.height || window.innerHeight);
+        const stable = ['top', 'left', 'width', 'height'].every(key => Math.abs(rect[key] - previous[key]) < 1);
+        if (el !== tutorialTarget() || !laidOut(rect) || !stable || rect.top < top || rect.bottom > bottom) {
+          retry();
+          return;
+        }
+        tutorialPlace(el);
+        el.classList.add('tut-target');
+      });
+    });
+  }
+  waitForTarget(0);
 }
 // Only position the hint card after layout/resize; the highlight belongs to the element.
 function tutorialPlace(el) {
@@ -5158,7 +5184,7 @@ async function renderScoreCard(id, wrapId) {
 }
 function scoreCardShell() {   // v177：掣喺上面，卡固定高度
   return '<div style="width:100%;max-width:320px;margin:0 auto 10px;display:flex;flex-direction:column;gap:8px;">'
-    + '<button class="btn btn-primary" style="background:#25D366;border-color:#25D366;" data-action="card-link">分享連結（WhatsApp）</button>'
+    + '<button class="btn btn-outline" data-action="card-link">分享連結（WhatsApp）</button>'
     + '<div style="display:flex;gap:6px;">'
     + '<button class="btn btn-outline" style="flex:1;padding:10px 4px;font-size:14px;white-space:nowrap;" data-action="card-wa">分享圖片</button>'
     + '<button class="btn btn-outline" style="flex:1;padding:10px 4px;font-size:14px;white-space:nowrap;" data-action="card-save">儲存</button></div></div>'
@@ -7048,6 +7074,10 @@ function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'my') stopMyFish();
   const entering = state.view !== name;
   if (entering) ++tripStartRequest;
+  if (name !== 'trips' && state.tripPickingFromHome) {
+    state.tripPicking = false;
+    state.tripPickingFromHome = false;
+  }
   if (entering && state.view === 'home') {
     document.getElementById('main').prepend(document.getElementById('active-trip-banner'));
   }
