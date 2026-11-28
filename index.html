@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v222</title>
+  <title>釣港 v223</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -251,8 +251,6 @@ button { touch-action: manipulation; }
   #app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--gray-1); position: relative; display: flex; flex-direction: column; }
   #header { background: linear-gradient(135deg, var(--teal-dark), var(--teal)); color: white; padding: 14px 18px; text-align: center; font-size: 17px; font-weight: 700; position: sticky; top: 0; z-index: 100; letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(10,110,122,0.3); display: flex; align-items: center; justify-content: space-between; }
   .header-title { flex: 1; min-width: 0; text-align: center; }
-  .header-settings { font-size: 13px; font-weight: 600; opacity: 0.9; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 4px; flex-shrink: 0; max-width: 46%; }
-  .header-edit { font-size: 13px; font-weight: 800; line-height: 1.2; background: rgba(255,255,255,.18); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: flex-end; justify-content: center; }
   .modal-overlay.show { display: flex; }
   .modal-sheet { background: white; border-radius: 16px 16px 0 0; width: 100%; max-width: 500px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); animation: slideUp 0.25s ease; max-height: 92vh; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -690,8 +688,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version">v222</span></div>
-    <button type="button" class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></button>
+    <div class="header-title" id="header-title"></div>
   </header>
   <main id="main">
     <!-- Route H: 進行中行程 banner（無行程時隱藏） — 永遠黏在 main 頂部，跨所有 view 顯示 -->
@@ -1327,6 +1324,7 @@ function genSampleCatches() {
 /* ===== State & Persistence ===== */
 const STORAGE_KEY = 'hk_fishing_catches_v5';
 const USERNAME_KEY = 'hk_fishing_username';
+const APP_VERSION = 'v223';
 let state = { view:'home', weatherTab:'tide', tideOpenStation:null, tideForecastOpen:{}, tripsHistoryOnly:false, mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingFromHome:false, tripPickingFromRecord:false, tripPickingFromView:'', skipRecordTripDialogOnce:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
 
 // 載入用戶 pin 嘅魚種（持久化）
@@ -1505,7 +1503,7 @@ async function sendFeedback() {
   if (!text) { msg.style.color = '#dc2626'; msg.textContent = '請先輸入內容'; return; }
   btn.disabled = true; msg.style.color = 'var(--gray-5)'; msg.textContent = '送出中…';
   try {
-    const ver = (document.getElementById('app-version') || {}).textContent || '';
+    const ver = APP_VERSION;
     const { error } = await sb.from('feedback').insert({
       user_id: state.user.id, category: _fbCat, message: text.slice(0, 1000),
       app_version: ver.trim().slice(0, 20), user_agent: (navigator.userAgent || '').slice(0, 300)
@@ -1957,14 +1955,7 @@ function renderSpeciesSelector() {
     const nameHtml = `<span class="sp-name">${name}</span>`;
     const pinMark = isPinned ? '<span class="sp-pin-mark" role="img" aria-label="已收藏">★</span>' : '';
     const content = detail
-      ? `<span class="sp-detail-photo">${iconHtml}${pinMark}</span>
-        <span class="sp-detail-info">
-          ${nameHtml}
-          ${rarityLabels[f.rarity] ? `<span class="sp-detail-rarity rarity-${f.rarity}">${rarityLabels[f.rarity]}</span>` : ''}
-          ${f.sci ? `<span class="sp-detail-row"><b>學名</b> ${escapeHtml(f.sci)}</span>` : ''}
-          ${f.habitat ? `<span class="sp-detail-row"><b>棲息</b> ${escapeHtml(f.habitat)}</span>` : ''}
-          ${f.desc ? `<span class="sp-detail-desc">${escapeHtml(f.desc)}</span>` : ''}
-        </span>`
+      ? `${nameHtml}<span class="sp-detail-photo">${iconHtml}${pinMark}</span>`
       : `<span class="sp-icon">${iconHtml}</span>${nameHtml}`;
     return `<button type="button" class="sp-card ui-glass-card ${isSelected ? 'selected' : ''} ${isPinned ? 'pinned' : ''} ${isCustom ? 'custom-species' : ''}${detail ? ' sp-card-detail' : ''}" data-species="${name}"${pinControls}>
       ${content}
@@ -4061,22 +4052,17 @@ function renderTripDetailView(id) {
       const iconHtml = catchThumbHtml(c, { klass: 'catch-thumb-mini' });
       const tcWd = weightDisplay(c);
       const supplement = catchSupplementInfo(c, trip);
-      const status = tripsLib.catchReviewStatus(c);
-      const needsSupplement = status === 'supplement';
-      const reviewLabel = { pending: '等待審核', rejected: '審核未通過', approved: '已上榜' }[status];
       const row = supplement.open ? 'button' : 'div';
       html += '<' + row + ' class="trip-catch-mini ui-glass-card"'
-        + (supplement.open ? ' type="button" data-supplement-id="' + escapeHtml(c.id) + '"' : '')
-        + (supplement.open && !needsSupplement ? ' data-supplement-deadline="' + supplement.deadline + '"' : '') + '>'
+        + (supplement.open ? ' type="button"' + supplement.controlAttrs : '') + '>'
         + '<span class="trip-catch-mini-icon trip-catch-thumb">' + iconHtml + '</span>'
         + '<span class="trip-catch-mini-info">'
           + '<span class="trip-catch-mini-species">' + escapeHtml(c.species) + '</span>'
           + '<span class="trip-catch-mini-meta">' + (c.time || c.date) + (c.spot ? ' · ' + escapeHtml(c.spot) : '') + '</span>'
         + '</span>'
         + '<span class="trip-catch-mini-weight">' + tcWd.value + (tcWd.unit ? ' ' + tcWd.unit : '')
-        + (needsSupplement
-          ? (supplement.open ? '<span class="supplement-action">補資料</span>' : '') + supplement.html
-          : reviewLabel ? '<span class="catch-review-status" data-status="' + status + '">' + reviewLabel + '</span>' : '')
+        + (supplement.open ? '<span class="' + supplement.actionClass + '">' + supplement.action + '</span>' : '')
+        + supplement.reviewHtml + supplement.html
         + '</span>'
       + '</' + row + '>';
     });
@@ -4146,14 +4132,27 @@ function tripSupplementMarkup(trip) {
 }
 
 function catchSupplementInfo(c, trip = tripForCatch(c)) {
+  const status = tripsLib.catchReviewStatus(c);
+  const reviewLabel = { pending: '等待審核', rejected: '審核未通過', approved: '已上榜' }[status];
+  if (reviewLabel) {
+    return { open: false, html: '', reviewHtml: '<span class="catch-review-status" data-status="' + status + '">' + reviewLabel + '</span>' };
+  }
   if (tutorialOn() || !state.user || !c.isMine || c.isDemo || c.imported || c.userId !== state.user.id) {
-    return { open: false, html: '' };
+    return { open: false, html: '', reviewHtml: '' };
   }
   const deadline = tripsLib.supplementDeadlineMs(c, trip);
+  const open = Number.isFinite(deadline) && deadline >= Date.now() && !c.unsynced && !String(c.id).startsWith('temp-');
+  const missing = tripsLib.catchMissingFields(c);
+  const missingHtml = open && missing.length
+    ? '<span class="supplement-missing">' + missing.map(field => '欠' + field).join('・') + '</span>'
+    : '';
   return {
-    deadline,
-    open: Number.isFinite(deadline) && deadline >= Date.now() && !c.unsynced && !String(c.id).startsWith('temp-'),
-    html: supplementTimeMarkup(deadline, c.weight == null || !c.length || !c.proofPath)
+    open,
+    action: missing.length ? '補資料' : '修改',
+    actionClass: missing.length ? 'supplement-action' : 'supplement-edit',
+    controlAttrs: ' data-supplement-id="' + escapeHtml(c.id) + '" data-supplement-deadline="' + deadline + '"',
+    html: missingHtml + (missing.length ? supplementTimeMarkup(deadline, true) : ''),
+    reviewHtml: ''
   };
 }
 
@@ -4161,18 +4160,18 @@ function refreshSupplementCountdowns() {
   const now = Date.now();
   for (const el of document.querySelectorAll('[data-supplement-deadline]')) {
     const left = Number(el.dataset.supplementDeadline) - now;
-    if (el.matches('button.trip-catch-mini')) {
+    if (el.matches('button[data-supplement-id]')) {
       el.disabled = left < 0;
+      if (!el.matches('.trip-catch-mini')) {
+        el.hidden = el.disabled;
+        const missing = el.nextElementSibling;
+        if (missing?.matches('.supplement-missing')) missing.hidden = el.disabled;
+      }
       continue;
     }
     el.hidden = left < 0 && !el.hasAttribute('data-show-closed');
     el.dataset.urgency = tripsLib.supplementUrgency(left);
     el.textContent = tripsLib.supplementLeftText(left);
-    const control = el.closest('button[data-supplement-id]') || el.previousElementSibling;
-    if (left < 0 && control?.matches('[data-supplement-id]')) {
-      if (control.contains(el)) control.disabled = true;
-      else control.hidden = true;
-    }
   }
 }
 setInterval(refreshSupplementCountdowns, 60000);
@@ -4201,8 +4200,10 @@ function openCatchSupplement(id) {
 }
 
 document.addEventListener('click', e => {
-  const button = e.target.closest('[data-supplement-id]');
-  if (button && !tutorialOn()) openCatchSupplement(button.dataset.supplementId);
+  const button = e.target.closest('button[data-supplement-id]');
+  if (!button || button.disabled) return;
+  const c = state.catches.find(c => String(c.id) === button.dataset.supplementId);
+  if (c && catchSupplementInfo(c).open) openCatchSupplement(button.dataset.supplementId);
 });
 
 async function saveCatchSupplement(event) {
@@ -4212,6 +4213,11 @@ async function saveCatchSupplement(event) {
   const button = event.currentTarget.querySelector('button[type="submit"]');
   const c = state.catches.find(c => String(c.id) === dialog.dataset.catchId && c.userId === state.user.id);
   if (!c || button.disabled) return;
+  if (!catchSupplementInfo(c).open) {
+    dialog.close();
+    toast('已截止，補唔到資料');
+    return;
+  }
   let fields;
   const weightInput = document.getElementById('supplement-weight');
   const unit = document.getElementById('supplement-unit').value;
@@ -4228,7 +4234,6 @@ async function saveCatchSupplement(event) {
   button.disabled = true;
   let saved = false;
   try {
-    if (!catchSupplementInfo(c).open) throw new Error('supplement_window_closed');
     if (Object.keys(patch).length) {
       const { error } = await sb.from('catches').update(patch).eq('id', c.id).eq('user_id', c.userId).select('id').single();
       if (error) throw error;
@@ -4236,6 +4241,8 @@ async function saveCatchSupplement(event) {
     }
     if (proof) {
       if (state.user?.id !== c.userId) return;
+      const current = state.catches.find(entry => entry.id === c.id);
+      if (!current || !catchSupplementInfo(current).open) throw new Error('supplement_window_closed');
       await uploadCatchProof(proof, c.id, c.userId);
       saved = true;
     }
@@ -4300,10 +4307,13 @@ async function loadFounderRemaining() {
   try { if (!sb) return; const r = await sb.rpc('founder_remaining'); if (!r.error && Number.isInteger(r.data)) { state.founderRemaining = r.data; paintFounderBanners(); } } catch (e) {}
 }
 function founderTag(no) { return Number.isInteger(no) && no > 0 ? '<span class="founder-badge" title="創始釣友">創始釣友 #' + no + '</span>' : ''; }
+function accountName() { return SB_ENABLED && !state.user ? '登入' : getUserName(); }
+function paintAccountName() {
+  document.querySelectorAll('.my-account-name').forEach(el => { el.textContent = accountName(); });
+}
 function paintMyFounder() {
-  const el = document.getElementById('founder-badge'); const no = state.founderNo;
-  if (el) { el.textContent = Number.isInteger(no) ? '#' + no : ''; el.hidden = !Number.isInteger(no); el.title = Number.isInteger(no) ? '創始釣友 #' + no : ''; }
-  document.querySelectorAll('.my-founder-slot').forEach(x => { x.innerHTML = Number.isInteger(no) ? '<div style="text-align:center;margin:0 0 10px;">' + founderTag(no) + '</div>' : ''; });
+  const badge = founderTag(state.user ? state.founderNo : null);
+  document.querySelectorAll('.my-account-founder').forEach(el => { el.innerHTML = badge; });
 }
 async function loadMyFounder() {
   try { if (!sb || !state.user) return; const r = await sb.rpc('my_founder_no'); if (!r.error) { state.founderNo = Number.isInteger(r.data) ? r.data : null; paintMyFounder(); } } catch (e) {}
@@ -4714,6 +4724,11 @@ function renderMyView() {
   stopMyFish();
   const view = document.getElementById('view-my');
   // Route F: 子 tab 切換（魚獲記錄 / 魚種圖鑑）
+  const accountHtml = '<div class="my-account-bar ui-glass-card">'
+    + '<span class="my-account-name">' + escapeHtml(accountName()) + '</span>'
+    + '<span class="my-account-founder">' + founderTag(state.user ? state.founderNo : null) + '</span>'
+    + '<button type="button" class="my-settings-btn" onclick="openNameDialog()">設定</button></div>';
+  const versionHtml = '<p class="my-version">釣港 ' + APP_VERSION + '</p>';
   const subTabsHtml = '<div class="my-sub-tabs ui-seg" role="group" aria-label="我的分頁">'
     + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='log'?'active':'')+'" aria-pressed="'+(state.mySubTab==='log')+'" onclick="setMySubTab(\'log\')">魚獲記錄</button>'
     + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='pokedex'?'active':'')+'" aria-pressed="'+(state.mySubTab==='pokedex')+'" onclick="setMySubTab(\'pokedex\')">魚種圖鑑</button>'
@@ -4722,11 +4737,11 @@ function renderMyView() {
   const myTripsLink = '<button type="button" class="ui-glass-card ui-view-link" onclick="openMyTrips()">'
     + '<span aria-hidden="true">◷</span> 我的行程 <span class="ui-link-chevron" aria-hidden="true">›</span></button>';
   if (state.mySubTab === 'pokedex') {
-    view.innerHTML = subTabsHtml + myTripsLink + getPokedexHTML();
+    view.innerHTML = accountHtml + subTabsHtml + myTripsLink + getPokedexHTML() + versionHtml;
     return;
   }
   if (state.mySubTab === 'stats') {
-    view.innerHTML = subTabsHtml + myTripsLink + getMyStatsHTML();
+    view.innerHTML = accountHtml + subTabsHtml + myTripsLink + getMyStatsHTML() + versionHtml;
     const canvas = view.querySelector('.stats-fish');
     if (state.view === 'my' && canvas) {
       statsFish = initPixelFish(canvas, {
@@ -4807,8 +4822,8 @@ function renderMyView() {
     + '<button type="button" class="collapsible-header ui-glass-card" aria-expanded="'+recExpanded+'" onclick="toggleSection(\''+recKey+'\')"><span class="collapsible-title">全部記錄（'+filtered.length+' 條）</span><span class="collapsible-arrow" aria-hidden="true">▶</span></button>'
     + '<div class="collapsible-content">' + listHtml + '</div>'
     + '</div>';
-  view.innerHTML = subTabsHtml + myTripsLink + splitPromptHtml()
-    + '<div><div class="my-founder-slot"></div><div class="founder-banner-slot"></div></div>'
+  view.innerHTML = accountHtml + subTabsHtml + myTripsLink + splitPromptHtml()
+    + '<div class="founder-banner-slot"></div>'
     + '<div class="stats-row">' + statsFishHTML()
     + '<div class="stat-card ui-glass-card"><div class="stat-value">'+totalCatches+'</div><div class="stat-label">總魚獲</div></div>'
     + '<div class="stat-card ui-glass-card"><div class="stat-value">'+weightDisplay({weight: totalWeightKg}).value+'<span class="stat-unit">'+weightDisplay({weight: totalWeightKg}).unit+'</span></div><div class="stat-label">總重量</div></div>'
@@ -4818,7 +4833,7 @@ function renderMyView() {
     + biggestRecordHtml(biggest)
     + '<div class="filter-row"><button class="filter-chip '+(state.myFilter==='all'?'active':'')+'" onclick="setMyFilter(\'all\')">全部</button><button class="filter-chip '+(state.myFilter==='month'?'active':'')+'" onclick="setMyFilter(\'month\')">本月</button><button class="filter-chip '+(state.myFilter==='quarter'?'active':'')+'" onclick="setMyFilter(\'quarter\')">本季</button></div>'
     + speciesGroupHtml
-    + allRecordsHtml;
+    + allRecordsHtml + versionHtml;
   if (state.view === 'my') {
     statsFish = initPixelFish(view.querySelector('.stats-fish'), {
       shapes: [0], scale: 1.5, initialPhase: Math.PI / 2, verticalRange: .16
@@ -4979,7 +4994,7 @@ async function sendInterest() {
   btn.disabled = true; msg.style.color = 'var(--gray-5)'; msg.textContent = '送出中…';
   const text = ('【進階分析興趣登記】\n想要：' + (feats.join('、') || '未揀') + '\n收費：' + (price || '未揀') + (note ? '\n其他：' + note : '')).slice(0, 1000);
   try {
-    const ver = (document.getElementById('app-version') || {}).textContent || '';
+    const ver = APP_VERSION;
     const { error } = await sb.from('feedback').insert({
       user_id: state.user.id, category: 'idea', message: text,
       app_version: ver.trim().slice(0, 20), user_agent: (navigator.userAgent || '').slice(0, 300)
@@ -5023,7 +5038,10 @@ function renderCatchCard(c, rankings) {
   const unsyncedTag = c.unsynced ? '<span class="catch-tag catch-unsynced" title="未同步到雲端,將在網絡恢復時自動補傳">未同步</span>' : '';
   const wd = weightDisplay(c);
   const supplement = catchSupplementInfo(c);
-  return '<div class="catch-card ui-glass-card"><div class="catch-card-top"><div class="catch-fish-icon">'+iconHtml+'</div><div class="catch-info"><div class="catch-species">'+escapeHtml(c.species)+'</div><div class="catch-meta">'+escapeHtml(c.spot)+' · '+formatDate(c.date)+' '+escapeHtml(c.time||'')+'</div></div><div class="catch-weight-badge"><div class="catch-weight">'+wd.value+'</div><div class="catch-weight-unit">'+wd.unit+'</div>'+((c.weightUnit && c.weightInput!=null && weightLib.isUnit(c.weightUnit) && c.weightUnit!==weightLib.getPref())?'<div class="catch-weight-unit" style="opacity:.7">（輸入 '+weightLib.format(c.weight,c.weightUnit).text+'）</div>':'')+'</div></div><div class="catch-card-bottom">'+rankBadges+unsyncedTag+(c.length?'<span class="catch-tag">'+c.length+'cm</span>':'')+'<span class="catch-tag">'+escapeHtml(c.method)+'</span><span class="catch-tag">'+escapeHtml(c.bait)+'</span>'+eligBadge(c)+(supplement.open ? '<button type="button" class="catch-tag supplement-action" data-supplement-id="' + escapeHtml(c.id) + '">補資料</button>' : '')+supplement.html+'<button type="button" class="catch-tag share-btn" data-share-id="'+escapeHtml(c.id)+'">分享</button>'+(c.isMine && !c.imported?'<button type="button" class="catch-tag" data-del-id="'+escapeHtml(c.id)+'">刪除</button>':'')+'</div>'+(c.notes?'<div class="catch-notes">'+escapeHtml(c.notes)+'</div>':'')+'</div>';
+  const supplementButton = supplement.open
+    ? '<button type="button" class="catch-tag ' + supplement.actionClass + '"' + supplement.controlAttrs + '>' + supplement.action + '</button>'
+    : '';
+  return '<div class="catch-card ui-glass-card"><div class="catch-card-top"><div class="catch-fish-icon">'+iconHtml+'</div><div class="catch-info"><div class="catch-species">'+escapeHtml(c.species)+'</div><div class="catch-meta">'+escapeHtml(c.spot)+' · '+formatDate(c.date)+' '+escapeHtml(c.time||'')+'</div></div><div class="catch-weight-badge"><div class="catch-weight">'+wd.value+'</div><div class="catch-weight-unit">'+wd.unit+'</div>'+((c.weightUnit && c.weightInput!=null && weightLib.isUnit(c.weightUnit) && c.weightUnit!==weightLib.getPref())?'<div class="catch-weight-unit" style="opacity:.7">（輸入 '+weightLib.format(c.weight,c.weightUnit).text+'）</div>':'')+'</div></div><div class="catch-card-bottom">'+rankBadges+unsyncedTag+(c.length?'<span class="catch-tag">'+c.length+'cm</span>':'')+'<span class="catch-tag">'+escapeHtml(c.method)+'</span><span class="catch-tag">'+escapeHtml(c.bait)+'</span>'+(supplement.reviewHtml || eligBadge(c))+supplementButton+supplement.html+'<button type="button" class="catch-tag share-btn" data-share-id="'+escapeHtml(c.id)+'">分享</button>'+(c.isMine && !c.imported?'<button type="button" class="catch-tag" data-del-id="'+escapeHtml(c.id)+'">刪除</button>':'')+'</div>'+(c.notes?'<div class="catch-notes">'+escapeHtml(c.notes)+'</div>':'')+'</div>';
 }
 /* ===== 名稱管理 ===== */
 let settingsBackPending = false;
@@ -5031,7 +5049,7 @@ function refreshSettingsUI() {
   document.getElementById('settings-current-name').textContent = getUserName();
   document.getElementById('settings-current-unit').textContent = weightLib.NAMES[weightLib.getPref()];
   document.getElementById('pref-weight-unit').value = weightLib.getPref();
-  document.getElementById('settings-version').textContent = '釣港 ' + document.getElementById('app-version').textContent.trim();
+  document.getElementById('settings-version').textContent = '釣港 ' + APP_VERSION;
   refreshAnalyticsToggleUI();
   window.pushLib?.refresh();
 }
@@ -5079,7 +5097,7 @@ async function saveName() {
   const ok = await setUserName(document.getElementById('name-input').value);
   const name = getUserName();
   if (!ok) return; // 更新失敗時保持對話框開啟
-  document.getElementById('header-username').textContent = getUserName();
+  paintAccountName();
   closeSettingsNameDialog();
   refreshSettingsUI();
   renderAll();
@@ -7444,14 +7462,13 @@ function switchView(name, {historyOnly = false} = {}) {
     if (active) btn.setAttribute('aria-current', 'page');
     else btn.removeAttribute('aria-current');
   });
-  const titles = {home:'釣港', record:'記錄魚獲', my:'我的魚獲', trips:historyOnly ? '我的行程' : '釣魚行程',
+  const titles = {home:'', record:'記錄魚獲', my:'我的魚獲', trips:historyOnly ? '我的行程' : '釣魚行程',
     leaderboard:'排行榜', map:'釣點地圖', weather:'天氣潮汐', shops:'漁具店・船家'};
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) {
-    headerTitle.innerHTML = (titles[name] || name)
+    headerTitle.innerHTML = (titles[name] ?? name)
       + (name === 'leaderboard' && (!SB_ENABLED || state.user)
-        ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '')
-      + ' <span id="app-version">v222</span>';
+        ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '');
   }
   renderView(name, entering);
   if (entering) {
@@ -7511,7 +7528,7 @@ function renderGuestLoginPrompt(name) {
 function enterGuestMode(view = 'home') {
   setupGlobalHandlers();
   showApp();
-  const u = document.getElementById('header-username'); if (u) u.textContent = '登入';
+  paintAccountName();
   if (view === 'weather') state.weatherTab = 'tide';
   switchView(view);
 }
@@ -8046,7 +8063,7 @@ async function init() {
       state.catches = await loadCatches();
     }
     setupGlobalHandlers();
-    document.getElementById('header-username').textContent = getUserName();
+    paintAccountName();
     loadMyFounder();   // v174
     maybeShowConsentModal();   // v175：登入後先問
     checkSharedCatch();
@@ -8150,7 +8167,7 @@ async function completeSignInInner(userProfile) {
   document.getElementById('header').style.display = '';
   document.getElementById('bottom-nav').style.display = '';
   document.getElementById('main').style.display = '';
-  document.getElementById('header-username').textContent = getUserName();
+  paintAccountName();
   loadMyFounder();   // v174
   setupGlobalHandlers();
   checkSharedCatch();

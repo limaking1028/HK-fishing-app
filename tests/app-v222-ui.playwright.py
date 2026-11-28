@@ -240,22 +240,24 @@ def species(page):
     common.click()
     chosen = picker.locator('.sp-card-detail')
     expect(chosen.locator('.sp-name')).to_have_text('泥鯭')
-    expect(chosen.locator('.sp-detail-rarity')).to_have_text('常見')
-    expect(chosen.locator('.sp-detail-info')).to_contain_text('學名 Siganus fuscescens')
-    expect(chosen.locator('.sp-detail-info')).to_contain_text('棲息 淺水礁區·碼頭')
-    expect(chosen.locator('.sp-detail-desc')).to_have_text('群居，背鰭有毒刺')
+    expect(chosen.locator('.sp-detail-rarity, .sp-detail-row, .sp-detail-desc, .sp-detail-info')).to_have_count(0)
+    expect(chosen).to_have_css('background-image', re.compile('lau-fau-shan.webp'))
+    assert not any(label in chosen.inner_text() for label in ('學名', '棲息', '常見'))
     expect(chosen.locator('img')).to_be_visible()
     assert chosen.locator('img').evaluate("el=>el.complete && el.naturalWidth > 0")
     bounds = chosen.locator('.sp-detail-photo').bounding_box()
     assert bounds['width'] >= (130 if page.viewport_size['width']==390 else 115), bounds
     assert abs(bounds['width']/bounds['height'] - 16/9)<.03, bounds
+    gap = chosen.evaluate("""el => el.querySelector('.sp-detail-photo').getBoundingClientRect().top
+      - el.querySelector('.sp-name').getBoundingClientRect().bottom""")
+    assert 8 <= gap <= 10, gap
     change = picker.get_by_role('button',name='更改魚種')
     hot = assert_hit(page, change)
     shot(page, 'species-chosen-common', chosen)
     rgb = []
     for hour in (10,20):
         set_contrast_time(page, hour)
-        rgb.append(round(measure_glass_contrast(page, '.sp-detail-info, .sp-change-btn')[0],2))
+        rgb.append(round(measure_glass_contrast(page, '.sp-card-detail .sp-name, .sp-change-btn')[0],2))
     assert min(rgb)>=4.5,rgb
     now(page)
     chosen.locator('.sp-detail-photo').hover()
@@ -271,7 +273,8 @@ def species(page):
     change.click()
     assert common.bounding_box()['height'] == 102
     page.evaluate("selectSpeciesByName('牛廣GT')")
-    expect(chosen.locator('.sp-detail-rarity')).to_have_text('稀有')
+    expect(chosen.locator('.sp-name')).to_have_text('牛廣GT')
+    expect(chosen.locator('.sp-detail-rarity')).to_have_count(0)
     shot(page, 'species-chosen-rare', chosen)
     change.click()
     page.evaluate("selectSpeciesByName('其他')")
@@ -280,12 +283,15 @@ def species(page):
     expect(picker.locator('#custom-species')).to_be_visible()
     shot(page, 'species-chosen-custom', picker.locator('.sp-chosen'))
     change.click()
-    page.evaluate("""const species = FISH_SPECIES.find(f=>f.name==='泥鯭');
-      const {habitat,desc}=species; species.habitat=undefined; species.desc='';
+    page.evaluate("""() => {
+      const species = FISH_SPECIES.find(f=>f.name==='泥鯭');
+      const photo = species.photo;
+      species.photo = null;
       selectSpeciesByName('泥鯭');
-      Object.assign(species,{habitat,desc});""")
-    expect(chosen.locator('.sp-detail-row')).to_have_count(1)
-    expect(chosen.locator('.sp-detail-desc')).to_have_count(0)
+      species.photo = photo;
+    }""")
+    expect(chosen.locator('.sp-detail-photo .sp-icon-emoji')).to_be_visible()
+    expect(chosen.locator('.sp-detail-row, .sp-detail-desc, .sp-detail-rarity')).to_have_count(0)
     assert 'undefined' not in chosen.inner_text()
     shot(page, 'species-chosen-missing-fields', chosen)
     print(f'PASS species: photo {bounds["width"]:.2f}px, change hit {hot}, contrast {rgb}, hold and Shift+F10')

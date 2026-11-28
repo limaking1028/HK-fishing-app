@@ -367,6 +367,7 @@ def trip_returns_and_urgency(page):
     contrast = [check_contrast(page, '.trip-card .supplement-time')]
     card.click()
     row = view.locator('button.trip-catch-mini')
+    expect(row.locator('.supplement-missing')).to_have_text('欠重量・欠長度・欠磅相')
     expect(row.locator('.supplement-time')).not_to_have_css('color', 'rgb(255, 213, 74)')
     row.click()
     sheet = page.get_by_role('dialog', name='補資料')

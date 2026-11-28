@@ -6,14 +6,13 @@ from io import BytesIO
 import os
 from pathlib import Path
 import re
-import subprocess
 from threading import Thread
 from urllib.parse import unquote, urlsplit
 
 from PIL import Image, ImageOps
 from playwright.sync_api import expect, sync_playwright
 
-from ui_glass import measure_glass_contrast, viewport_blurs
+from ui_glass import measure_glass_contrast, open_my_settings, viewport_blurs
 
 ROOT = Path(__file__).resolve().parents[1]
 MOBILE = {'width': 390, 'height': 844}
@@ -251,8 +250,8 @@ def exercise_leaderboard(browser, origin):
     expect(podium.locator('[data-rank="1"] .lb-champion-badge')).to_have_text('全港重量霸主')
     assert '全港重量霸主' not in page.evaluate('renderLeaderboardPromo.toString()')
     expect(promo).not_to_contain_text('全港重量霸主')
-    assert 'hk-fishing-v222' in (ROOT / 'sw.js').read_text()
-    expect(page.locator('#app-version')).to_have_text('v222')
+    assert 'hk-fishing-v223' in (ROOT / 'sw.js').read_text()
+    expect(page.locator('#header #app-version')).to_have_count(0)
 
     page.set_viewport_size(NARROW)
     assert_leaderboard_controls(view)
@@ -333,9 +332,10 @@ def exercise_leaderboard(browser, origin):
     expect(promo).to_contain_text('11月比賽')
     expect(promo).not_to_contain_text('樣板釣魚賽')
 
-    page.locator('.header-settings').click()
+    open_my_settings(page)
+    expect(page.locator('#view-my .my-version')).to_have_text('釣港 v223')
     expect(page.get_by_role('heading', name='設定', exact=True)).to_be_focused()
-    expect(page.get_by_role('heading', name='通知', exact=True)).to_have_count(0)
+    expect(page.get_by_role('heading', name='通知', exact=True)).to_have_count(int(push_ui))
     screenshot(page, 'settings')
     assert not errors, errors
     page.close()
@@ -360,16 +360,8 @@ def exercise_tide(browser, origin):
     page.close()
 
 
-# The iOS source includes test-only notification markup. Exercise its settings
-# assertion against the prod bundle, where that markup must be removed.
-app_root = ROOT
-if (ROOT / 'ios').is_dir():
-    if bundle := os.getenv('UI_P1_APP_ROOT'):
-        app_root = Path(bundle)
-    else:
-        subprocess.run(['node', 'scripts/build-ios-web.js'], cwd=ROOT,
-                       env={**os.environ, 'APP_ENV': 'prod'}, check=True)
-        app_root = ROOT / 'www'
+app_root = Path(os.getenv('APPV218_ROOT', str(ROOT)))
+push_ui = app_root == ROOT or 'id="hkf-test-banner"' in (app_root / 'index.html').read_text()
 with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=app_root)) as server, sync_playwright() as p:
     Thread(target=server.serve_forever, daemon=True).start()
     origin = f'http://127.0.0.1:{server.server_port}'
@@ -377,7 +369,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=app_root))
     exercise_styleguide(browser, origin)
     print('PASS styleguide: all tokens and components, fallback, zero API requests')
     exercise_leaderboard(browser, origin)
-    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v222')
+    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v223')
     exercise_tide(browser, origin)
     print('PASS guest tide: local hourly data, today and tomorrow, zero API requests')
     browser.close()

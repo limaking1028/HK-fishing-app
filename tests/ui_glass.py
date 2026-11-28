@@ -7,6 +7,11 @@ import re
 from PIL import Image
 
 
+def open_my_settings(page):
+    page.evaluate("switchView('my')")
+    page.locator('#view-my.active .my-settings-btn').click()
+
+
 def viewport_blurs(page):
     return page.evaluate("""() => {
       const inside = r => r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth &&

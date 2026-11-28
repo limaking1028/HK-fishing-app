@@ -13,12 +13,14 @@ const android = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) Chrome/131.0.0.0 Mobil
 
 function device(userAgent, { touches = 0, referrer = '', twa, standalone = false, capacitor, authLib } = {}) {
   const storage = new Map(twa ? [['twa', twa]] : []);
+  const session = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
   const module = { exports: {} };
   runInNewContext(source, {
     module,
     navigator: { userAgent, maxTouchPoints: touches },
     document: { referrer },
-    sessionStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+    sessionStorage: session,
+    HKF: { session },
     window: { Capacitor: capacitor, authLib, matchMedia: query => ({ matches: query === '(display-mode: standalone)' && standalone }) },
   });
   return module.exports;

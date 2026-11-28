@@ -10,7 +10,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-from ui_glass import measure_glass_contrast
+from ui_glass import measure_glass_contrast, open_my_settings
 
 V219 = runpy.run_path(str(Path(__file__).with_name('app-v219-ui.playwright.py')))
 V218 = V219['V218']
@@ -86,9 +86,9 @@ def check_backgrounds(page):
             if sky == 'day' and route in ('my', 'trips'):
                 capture(page, {'my': '03-my-catches', 'trips': '06-trips'}[route])
             if page.viewport_size['width'] == 390:
-                result = measure_glass_contrast(page, f'#header-title, #header .header-settings, #view-{route} h2')
+                result = measure_glass_contrast(page, f'#header-title, .my-account-bar, .my-version, #view-{route} h2')
                 assert result[0] >= 4.5, (route, sky, result)
-        page.locator('#header .header-settings').click()
+        open_my_settings(page)
         settings = page.locator('#name-modal')
         expect(settings).to_be_visible()
         assert_scene(settings, sky)
@@ -211,10 +211,10 @@ def check_reviews(page):
     expect(incomplete.locator('.supplement-action')).to_have_text('補資料')
     expect(incomplete.locator('.supplement-time')).to_contain_text('補資料剩')
     for key, label in (('pending', '等待審核'), ('rejected', '審核未通過')):
-        row = trips.locator(f'[data-supplement-id="review-{key}"]')
-        expect(row).to_be_enabled()
-        expect(row.locator(f'.catch-review-status[data-status="{key}"]')).to_have_text(label)
-        expect(row.locator('.supplement-time, .supplement-action')).to_have_count(0)
+        row = trips.locator('div.trip-catch-mini').filter(has=page.locator(f'[data-status="{key}"]'))
+        expect(row.locator('.catch-review-status')).to_have_text(label)
+        expect(trips.locator(f'[data-supplement-id="review-{key}"]')).to_have_count(0)
+        expect(row.locator('.supplement-time, .supplement-action, .supplement-edit')).to_have_count(0)
     expect(trips.locator('[data-status="approved"]')).to_have_count(0)
     if page.viewport_size['width'] == 390:
         result = measure_glass_contrast(page, '#view-trips .catch-review-status', whole_view=True)
@@ -226,7 +226,9 @@ def check_reviews(page):
       state.catches[1].eligibleReason = 'photo_not_fresh';
       renderTripsView();
     }""")
-    expect(trips.locator('[data-supplement-id="review-pending"] .catch-review-status')).to_have_count(0)
+    reopened = trips.locator('button[data-supplement-id="review-pending"]')
+    expect(reopened.locator('.catch-review-status')).to_have_count(0)
+    expect(reopened.locator('.supplement-missing')).to_have_text('欠長度')
 
 
 def check_home_catches(page):
