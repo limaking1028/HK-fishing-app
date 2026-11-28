@@ -212,7 +212,8 @@ def record_and_trip(page):
     whatsapp = record.get_by_role('button', name='分享連結（WhatsApp）')
     n, w = nxt.bounding_box(), whatsapp.bounding_box()
     assert n['y'] + n['height'] <= w['y'] and n['height'] == w['height'] and n['width'] == w['width']
-    assert card.bounding_box()['height'] < 140
+    assert card.bounding_box()['height'] <= 72
+    expect(record.locator('.success-note')).to_be_visible()
     expect(nxt).to_have_class(re.compile('btn-primary'))
     expect(nxt).to_have_css('background-image', re.compile(r'rgb\(33, 117, 74\)'))
     expect(whatsapp).to_have_class(re.compile('btn-outline'))

@@ -37,6 +37,8 @@ VIS = "[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=
 def run(p, entry, withCatch, withTally=False):
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block', is_mobile=True, has_touch=True)
     pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    images = []
+    pg.on('response', lambda response: images.append(response.status) if response.url.endswith('/assets/trip-ended-hero.webp') else None)
     pg.route('**/*', lambda r, *_: r.abort() if 'supabase.co' in r.request.url else r.continue_())
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(2500)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(800)
@@ -53,6 +55,9 @@ def run(p, entry, withCatch, withTally=False):
     if before: b.close(); return
     act = pg.evaluate("[...document.querySelectorAll('.view.active')].map(v=>v.id)")
     check(act == ['view-trips'], name + ': 得一個 active view = view-trips ' + str(act))
+    summary = pg.locator('.trip-detail-header.trip-ended-card')
+    bg = summary.evaluate("el => getComputedStyle(el).backgroundImage")
+    check('trip-ended-hero.webp' in bg and 'linear-gradient' in bg and 200 in images, name + ': historical hero loaded with gradient')
     txt = pg.inner_text('#view-trips')
     check('行程已結束' in txt, name + ': 標題「行程已結束」')
     check('總時長' in txt and '總魚獲' in txt and '總重量' in txt and (('個魚種' in txt) == withCatch), name + ': 總時長／總魚獲／總重量（有魚先有魚種數）')

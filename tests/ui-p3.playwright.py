@@ -62,7 +62,11 @@ def audit_view(page, view, name, *, primary):
       for (const el of view.querySelectorAll('button, [role=button], img[data-zoom], input:not([type=hidden],[type=file]), select, textarea')) {
         if (!shown(el)) continue;
         const {width, height} = el.getBoundingClientRect();
-        if (Math.min(width, height) < 43.9) problems.push(issue(el, [width, height]));
+        // These compact controls use a positioned pseudo-element as part of the hit area.
+        const hit = el.matches('.sp-chosen-detail .sp-change-btn, .success-rules-link')
+          ? parseFloat(getComputedStyle(el, '::after').height) : 0;
+        const hitHeight = Math.max(height, hit || 0);
+        if (Math.min(width, hitHeight) < 43.9) problems.push(issue(el, [width, hitHeight]));
       }
       for (const el of view.querySelectorAll(primary)) {
         if (!shown(el)) continue;
@@ -294,7 +298,7 @@ def test_weather(page, check):
 def exercise(browser, origin, size):
     page, check = make_page(browser, origin, size)
     active_view(page, 'home')
-    assert page.title() == '釣港 v221'
+    assert page.title() == '釣港 v222'
     page.emulate_media(reduced_motion='reduce')
     page.route(UPLOAD, lambda route: route.fulfill(path=ROOT / 'photos/黑鱲.webp'))
     page.evaluate("""tileFixture => {
@@ -324,7 +328,7 @@ def exercise(browser, origin, size):
 
 
 if __name__ == '__main__':
-    assert (ROOT / 'sw.js').read_text().startswith("const CACHE = 'hk-fishing-v221'")
+    assert (ROOT / 'sw.js').read_text().startswith("const CACHE = 'hk-fishing-v222'")
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=ROOT)) as server, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
