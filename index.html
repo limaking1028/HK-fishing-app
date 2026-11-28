@@ -4757,7 +4757,7 @@ function getMyStatsHTML() {
   }
   // 魚種
   if (r.species.length) {
-    h += '<section class="ms-card ui-glass-card"><h3>最常釣到嘅魚種</h3><p class="ms-sub">共 ' + r.species.length + ' 種 · 灰色係最大一條</p>'
+    h += '<section class="ms-card ui-glass-card"><h3>最常釣到嘅魚種</h3><p class="ms-sub">共 ' + r.speciesCount + ' 種 · 灰色係最大一條</p>'
       + msBarRows(r.species, { markBest: true, extra: x => kg(x.maxKg) }) + '</section>';
   }
   // 釣法同魚餌
