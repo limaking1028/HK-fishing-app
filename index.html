@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v219</title>
+  <title>釣港 v220</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -688,7 +688,7 @@ button { touch-action: manipulation; }
 <div id="app">
   <div id="login-screen"></div>
   <header id="header">
-    <div class="header-title" id="header-title">釣港 <span id="app-version">v219</span></div>
+    <div class="header-title" id="header-title">釣港 <span id="app-version">v220</span></div>
     <button type="button" class="header-settings" onclick="openNameDialog()"><span id="header-username">我</span><span id="founder-badge" class="founder-badge" hidden></span> <span class="header-edit">設定</span></button>
   </header>
   <main id="main">
@@ -728,6 +728,13 @@ button { touch-action: manipulation; }
     </button>
   </nav>
 
+  <dialog id="catch-preview" role="dialog" aria-modal="true" aria-label="魚獲相片預覽">
+    <figure>
+      <img alt="">
+      <figcaption><strong></strong><time></time></figcaption>
+      <form method="dialog"><button type="submit" autofocus aria-label="關閉">關閉</button></form>
+    </figure>
+  </dialog>
   <dialog class="ui-glass-card" id="record-trip-dialog" aria-labelledby="record-trip-dialog-title">
     <p id="record-trip-dialog-title">開啟行程記錄將有更多釣魚數據分析</p>
     <form method="dialog" class="modal-btns">
@@ -1296,7 +1303,7 @@ function genSampleCatches() {
 /* ===== State & Persistence ===== */
 const STORAGE_KEY = 'hk_fishing_catches_v5';
 const USERNAME_KEY = 'hk_fishing_username';
-let state = { view:'home', weatherTab:'tide', tripsHistoryOnly:false, mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingFromHome:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
+let state = { view:'home', weatherTab:'tide', tripsHistoryOnly:false, mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingFromHome:false, tripPickingFromRecord:false, skipRecordTripDialogOnce:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
 
 // 載入用戶 pin 嘅魚種（持久化）
 try {
@@ -1557,6 +1564,8 @@ const recordGlassSize = new ResizeObserver(([entry]) => {
 });
 
 function renderRecordView(entering = false) {
+  const skipTripDialog = entering && state.skipRecordTripDialogOnce;
+  if (entering) state.skipRecordTripDialogOnce = false;
   recordGlassSize.disconnect();
   const view = document.getElementById('view-record');
   releasePhotoPreviews();
@@ -1720,7 +1729,7 @@ function renderRecordView(entering = false) {
   const speciesSelector = view.querySelector('#species-selector');
   bindSpeciesPicker(speciesSelector);
   recordGlassSize.observe(speciesSelector);
-  if (entering && !state.activeTrip && !tutorialOn()) {
+  if (entering && !skipTripDialog && !state.activeTrip && !tutorialOn()) {
     document.getElementById('record-trip-dialog').showModal();
   }
 }
@@ -3034,6 +3043,7 @@ async function adoptOpenTrip(trip, msg) {
   if (await checkTripAutoEnd(trip) || state.user?.id !== userId) return false;
   state.activeTrip = trip;
   state.tripPickingFromHome = false;
+  state.tripPickingFromRecord = false;
   state.tripPicking = false; state.editingActiveTrip = false;
   window.tripsLib.saveActiveTrip(trip);
   window.tripsLib.startTimer(tickActiveTripBanner, 1000);
@@ -3049,7 +3059,10 @@ function goToTripsHome({picking = false} = {}) {
   state.tripDetailId = null;
   state.justEndedTripId = null;
   state.tripPicking = picking;
-  if (!picking) state.tripPickingFromHome = false;
+  if (!picking) {
+    state.tripPickingFromHome = false;
+    state.tripPickingFromRecord = false;
+  }
   state.editingActiveTrip = false;
   goToView('trips');
   document.getElementById('main').scrollTop = 0;
@@ -3094,6 +3107,7 @@ async function startTrip({quick = false} = {}) {
   // Route H+: 進入 picker 模式（GPS 自動檢測釣點）
   state.tripPicking = true;
   state.tripPickingFromHome = quick && state.view === 'home';
+  state.tripPickingFromRecord = quick && state.view === 'record';
   state.tripPickingSpot = '';
   state.tripPickingDetectedSpot = '';
   state.tripPickingStartAt = null;
@@ -3118,6 +3132,7 @@ function editActiveTrip() {
   state.tripPicking = true;
   // 從現有行程 spot 拆出主名稱（去除括號備註）
   state.tripPickingFromHome = false;
+  state.tripPickingFromRecord = false;
   const activeSpotFull = state.activeTrip.spot || '';
   const mainSpot = activeSpotFull.split('（')[0].trim();
   state.tripPickingSpot = mainSpot;
@@ -3137,9 +3152,11 @@ function editActiveTrip() {
 function cancelTripPick() {
   const back = state.openRecordAfterTrip;
   const fromHome = state.tripPickingFromHome && !state.editingActiveTrip;
+  const fromRecord = state.tripPickingFromRecord && !state.editingActiveTrip;
   state.openRecordAfterTrip = false;
   state.tripPicking = false;
   state.tripPickingFromHome = false;
+  state.tripPickingFromRecord = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = '';
   state.tripPickingDetectedSpot = '';
@@ -3148,6 +3165,11 @@ function cancelTripPick() {
   state.tripPickingMethod = '';
   state.tripPickingBait = '';
   if (back) { switchView(back); return; }
+  if (fromRecord) {
+    state.skipRecordTripDialogOnce = true;
+    goToView('record');
+    return;
+  }
   if (fromHome) { goToView('home'); return; }
   renderTripsView();
 }
@@ -3451,6 +3473,7 @@ async function confirmStartTrip() {
   // 清掉 picker 狀態
   state.tripPicking = false;
   state.tripPickingFromHome = false;
+  state.tripPickingFromRecord = false;
   state.editingActiveTrip = false;
   state.tripPickingSpot = ''; state.tripPickingDetectedSpot = ''; state.tripPickingCustom = '';
   state.tripPickingStartAt = null;
@@ -3880,17 +3903,23 @@ function renderTripDetailView(id) {
       const iconHtml = catchThumbHtml(c, { klass: 'catch-thumb-mini' });
       const tcWd = weightDisplay(c);
       const supplement = catchSupplementInfo(c, trip);
+      const status = tripsLib.catchReviewStatus(c);
+      const needsSupplement = status === 'supplement';
+      const reviewLabel = { pending: '等待審核', rejected: '審核未通過', approved: '已上榜' }[status];
       const row = supplement.open ? 'button' : 'div';
       html += '<' + row + ' class="trip-catch-mini ui-glass-card"'
-        + (supplement.open ? ' type="button" data-supplement-id="' + escapeHtml(c.id) + '"' : '') + '>'
+        + (supplement.open ? ' type="button" data-supplement-id="' + escapeHtml(c.id) + '"' : '')
+        + (supplement.open && !needsSupplement ? ' data-supplement-deadline="' + supplement.deadline + '"' : '') + '>'
         + '<span class="trip-catch-mini-icon trip-catch-thumb">' + iconHtml + '</span>'
         + '<span class="trip-catch-mini-info">'
           + '<span class="trip-catch-mini-species">' + escapeHtml(c.species) + '</span>'
           + '<span class="trip-catch-mini-meta">' + (c.time || c.date) + (c.spot ? ' · ' + escapeHtml(c.spot) : '') + '</span>'
         + '</span>'
         + '<span class="trip-catch-mini-weight">' + tcWd.value + (tcWd.unit ? ' ' + tcWd.unit : '')
-        + (supplement.open ? '<span class="supplement-action">補資料</span>' : '')
-        + supplement.html + '</span>'
+        + (needsSupplement
+          ? (supplement.open ? '<span class="supplement-action">補資料</span>' : '') + supplement.html
+          : reviewLabel ? '<span class="catch-review-status" data-status="' + status + '">' + reviewLabel + '</span>' : '')
+        + '</span>'
       + '</' + row + '>';
     });
   } else if (!(justEnded && tallyTotal(trip.id))) {
@@ -3961,6 +3990,7 @@ function catchSupplementInfo(c, trip = tripForCatch(c)) {
   }
   const deadline = tripsLib.supplementDeadlineMs(c, trip);
   return {
+    deadline,
     open: Number.isFinite(deadline) && deadline >= Date.now() && !c.unsynced && !String(c.id).startsWith('temp-'),
     html: supplementTimeMarkup(deadline, c.weight == null || !c.length || !c.proofPath)
   };
@@ -3970,6 +4000,10 @@ function refreshSupplementCountdowns() {
   const now = Date.now();
   for (const el of document.querySelectorAll('[data-supplement-deadline]')) {
     const left = Number(el.dataset.supplementDeadline) - now;
+    if (el.matches('button.trip-catch-mini')) {
+      el.disabled = left < 0;
+      continue;
+    }
     el.hidden = left < 0 && !el.hasAttribute('data-show-closed');
     el.textContent = tripsLib.supplementLeftText(left);
     const control = el.closest('button[data-supplement-id]') || el.previousElementSibling;
@@ -4636,7 +4670,7 @@ function renderMyView() {
   } else {
     listHtml = filtered.map(c => renderCatchCard(c, myRankings)).join('');
   }
-  allRecordsHtml = '<div class="collapsible '+(recExpanded?'expanded':'')+'">'
+  allRecordsHtml = '<div id="my-all-records" class="collapsible '+(recExpanded?'expanded':'')+'">'
     + '<button type="button" class="collapsible-header ui-glass-card" aria-expanded="'+recExpanded+'" onclick="toggleSection(\''+recKey+'\')"><span class="collapsible-title">全部記錄（'+filtered.length+' 條）</span><span class="collapsible-arrow" aria-hidden="true">▶</span></button>'
     + '<div class="collapsible-content">' + listHtml + '</div>'
     + '</div>';
@@ -4770,8 +4804,10 @@ function getMyStatsHTML() {
 }
 
 /* 進階分析興趣登記：用戶主動撳先會送出（寫入意見箱），唔會自動追蹤 */
+const SHOW_ADVANCED_ANALYSIS = false;
 const INTEREST_KEY = 'hk_interest_adv_v1';
 function msProCard() {
+  if (!SHOW_ADVANCED_ANALYSIS) return '';
   let done = false; try { done = !!localStorage.getItem(INTEREST_KEY); } catch (e) {}
   return '<details class="ms-card ms-pro ui-glass-card ui-glass-dark"><summary>進階分析（開發緊）</summary>'
     + '<ul><li>潮汐、天氣、月相同你中魚嘅關係</li><li>你專屬嘅最佳出釣時間同釣點</li><li>出釣前預測今日適唔適合</li><li>每月個人釣魚報告</li></ul>'
@@ -5948,9 +5984,9 @@ function openLbRules() {
     overlay.addEventListener('keydown', event => { if (event.key === 'Escape') closeLbRules(); });
     document.body.appendChild(overlay);
     overlay.innerHTML = '<div class="modal-sheet"><h3>上榜條件</h3><p class="lb-rules">'
-      + '即場影魚相，30 分鐘內上載，香港範圍；同一張相只計一次，只計列表內魚種。<br>'
-      + '數量王者同品種王者：行程入面記錄嘅魚獲就計。<br>'
-      + '重量王者：行程結束後 5 小時內補重量同磅相。<br>'
+      + '1. 即場影魚相，30 分鐘內上載，香港範圍；同一張相只計一次，只計列表內魚種。<br>'
+      + '2. 數量王者同品種王者：行程入面記錄嘅魚獲就計。<br>'
+      + '3. 重量王者：行程結束後 5 小時內補重量同磅相。<br>'
       + '<small>品種王者每個新魚種第一次要管理員睇相審核一次。日期唔可以係未來或者早過 7 日前。重量王者經管理員審核後先上榜。</small><br>'
       + '<span>由系統自動判定，唔達標嘅魚獲仍會保存喺「我的魚獲」。排行榜只顯示名稱、魚種、重量同日期，唔會顯示釣點。</span>'
       + '</p><button type="button" class="login-link" onclick="closeLbRules()">關閉</button></div>';
@@ -6912,6 +6948,59 @@ function homeWeatherCondition(now, station) {
   return homeWeatherIcon(kind) + '<span>' + escapeHtml(weatherConditionText(code, isNight)) + '</span>';
 }
 
+function openMyAllRecords() {
+  state.mySubTab = 'log';
+  state.myFilter = 'all';
+  state.ui.expandedSections.allRecords = true;
+  switchView('my');
+  requestAnimationFrame(() => {
+    if (state.view !== 'my') return;
+    const records = document.getElementById('my-all-records');
+    if (!records) return;
+    const headerBottom = document.getElementById('header').getBoundingClientRect().bottom;
+    records.style.setProperty('--records-header-bottom', headerBottom + 'px');
+    records.scrollIntoView({ block: 'start' });
+  });
+}
+
+const homeCatchPreview = document.getElementById('catch-preview');
+let homeCatchPreviewSource;
+let homeCatchPreviewTouch;
+function openHomeCatchPreview(button) {
+  if (state.view !== 'home' || homeCatchPreview.open) return;
+  const c = state.catches.find(c => String(c.id) === button.dataset.catchId && c.isMine && !c.isDemo);
+  if (!c || !/^https:\/\//.test(c.photoUrl || '')) return;
+  const image = homeCatchPreview.querySelector('img');
+  image.src = c.photoUrl;
+  image.alt = c.species;
+  homeCatchPreview.querySelector('strong').textContent = c.species;
+  homeCatchPreview.querySelector('time').textContent = c.date ? formatDate(c.date + 'T00:00:00') : '—';
+  homeCatchPreviewSource = button;
+  homeCatchPreview.showModal();
+}
+
+homeCatchPreview.addEventListener('click', event => {
+  if (event.target === homeCatchPreview) homeCatchPreview.close();
+});
+homeCatchPreview.addEventListener('touchstart', event => {
+  homeCatchPreviewTouch = event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+homeCatchPreview.addEventListener('touchcancel', () => { homeCatchPreviewTouch = null; });
+homeCatchPreview.addEventListener('touchend', event => {
+  const start = homeCatchPreviewTouch;
+  homeCatchPreviewTouch = null;
+  const end = event.changedTouches[0];
+  if (!start || end?.identifier !== start.identifier) return;
+  const dy = end.clientY - start.clientY;
+  if (dy > 60 && dy > Math.abs(end.clientX - start.clientX)) homeCatchPreview.close();
+}, { passive: true });
+homeCatchPreview.addEventListener('close', () => {
+  homeCatchPreview.querySelector('img').removeAttribute('src');
+  homeCatchPreviewTouch = null;
+  homeCatchPreviewSource?.focus({ preventScroll: true });
+  homeCatchPreviewSource = null;
+});
+
 function homeCatchListHtml() {
   if (SB_ENABLED && !state.user) return '<div class="ui-glass-card ui-home-empty">'
     + '<p>登入後就會見到你自己嘅魚獲</p><button type="button" class="btn btn-primary" onclick="renderLoginScreen()">登入</button></div>';
@@ -6922,11 +7011,11 @@ function homeCatchListHtml() {
   return '<div class="ui-home-catches">' + recent.map(c => {
     const photo = c.photoUrl ? catchThumbHtml(c, {klass:'ui-home-catch-image', zoom:false})
       : (window.fishIconSvg ? window.fishIconSvg(c.species, 80) : '🐟');
-    return '<button type="button" class="ui-glass-card ui-home-catch" onclick="switchView(\'my\')">'
+    return '<button type="button" class="ui-glass-card ui-home-catch" data-catch-id="' + escapeHtml(String(c.id)) + '" onclick="openHomeCatchPreview(this)">'
       + '<span class="ui-home-catch-photo">' + photo + '</span><strong>' + escapeHtml(c.species) + '</strong>'
       + '<span>' + escapeHtml(fmtWeight(c.weight)) + '</span>'
       + '<time>' + escapeHtml(c.date || '—') + '</time></button>';
-  }).join('') + '</div>';
+  }).join('') + '<button type="button" class="ui-glass-card ui-home-more" onclick="openMyAllRecords()">更多 <span class="ui-link-chevron" aria-hidden="true">›</span></button></div>';
 }
 
 function renderHomeView() {
@@ -7061,21 +7150,17 @@ window.addEventListener('popstate', () => {
 
 const STRONG_GLASS_VIEWS = new Set(['home', 'my', 'record', 'trips', 'leaderboard', 'map', 'weather', 'shops']);
 
-let leaderboardSkyTimer;
-function updateLeaderboardSky() {
-  clearTimeout(leaderboardSkyTimer);
+let appSkyTimer;
+function updateAppSky() {
+  clearTimeout(appSkyTimer);
   const app = document.getElementById('app');
-  if (state.view !== 'leaderboard') {
-    delete app.dataset.lbSky;
-    return;
-  }
   const now = new Date();
   const hour = now.getHours();
   app.dataset.lbSky = hour >= 6 && hour < 18 ? 'day' : 'night';
-  leaderboardSkyTimer = setTimeout(updateLeaderboardSky, 60000 - now.getSeconds() * 1000 - now.getMilliseconds());
+  appSkyTimer = setTimeout(updateAppSky, 60000 - now.getSeconds() * 1000 - now.getMilliseconds());
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && state.view === 'leaderboard') updateLeaderboardSky();
+  if (!document.hidden) updateAppSky();
 });
 
 function switchView(name, {historyOnly = false} = {}) {
@@ -7083,9 +7168,10 @@ function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'my') stopMyFish();
   const entering = state.view !== name;
   if (entering) ++tripStartRequest;
-  if (state.tripPickingFromHome && (name !== 'trips' || historyOnly)) {
+  if ((state.tripPickingFromHome || state.tripPickingFromRecord) && (name !== 'trips' || historyOnly)) {
     state.tripPicking = false;
     state.tripPickingFromHome = false;
+    state.tripPickingFromRecord = false;
   }
   if (entering && state.view === 'home') {
     document.getElementById('main').prepend(document.getElementById('active-trip-banner'));
@@ -7097,7 +7183,7 @@ function switchView(name, {historyOnly = false} = {}) {
   if (name !== 'record') document.getElementById('record-trip-dialog').close();
   if (name !== 'trips' && state.justEndedTripId) { state.justEndedTripId = null; state.tripDetailId = null; }
   state.view = name;
-  updateLeaderboardSky();
+  updateAppSky();
   document.documentElement.classList.toggle('ui-glass-strong', STRONG_GLASS_VIEWS.has(name));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const viewEl = document.getElementById('view-'+name);
@@ -7118,7 +7204,7 @@ function switchView(name, {historyOnly = false} = {}) {
     headerTitle.innerHTML = (titles[name] || name)
       + (name === 'leaderboard' && (!SB_ENABLED || state.user)
         ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '')
-      + ' <span id="app-version">v219</span>';
+      + ' <span id="app-version">v220</span>';
   }
   renderView(name, entering);
   if (entering) {

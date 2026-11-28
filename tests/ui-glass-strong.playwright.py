@@ -99,9 +99,9 @@ def verify_theme(page, view):
     page.wait_for_function("""() => {
       const app = document.getElementById('app'), photo = getComputedStyle(app, '::before');
       const main = getComputedStyle(document.getElementById('main'));
-      const image = app.dataset.lbSky ? 'leaderboard-' + app.dataset.lbSky + '.webp' : 'record-hero.webp';
+      const image = 'leaderboard-' + app.dataset.lbSky + '.webp';
       return photo.position === 'fixed' && photo.backgroundImage.includes(image) &&
-        photo.backgroundSize.includes('cover') && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+        photo.backgroundSize.includes('100% auto') && photo.backgroundPosition.includes('50% 0%') && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
         main.backgroundColor === 'rgba(0, 0, 0, 0)' && main.backgroundImage === 'none';
     }""")
     assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth')
@@ -155,7 +155,7 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴', version='v219'):
+def wait_home(page, *, reading='晴', version='v220'):
     home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
@@ -512,7 +512,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
-    version = 'v216' if baseline else 'v219'
+    version = 'v216' if baseline else 'v220'
 
     def route_view(name):
         return active_view(page, name, version=version)
@@ -552,8 +552,12 @@ def capture_routes(browser, origin, size, *, baseline=False):
     capture('settings')
     if not baseline:
         expect(page.locator('html')).to_have_class(THEME)
-        scene = settings.evaluate('el => [getComputedStyle(el).position, getComputedStyle(el).backgroundImage]')
-        assert scene[0] == 'fixed' and 'record-hero.webp' in scene[1]
+        assert settings.evaluate("""el => {
+          const style = getComputedStyle(el);
+          return style.position === 'fixed' && style.backgroundSize.includes('100% auto') &&
+            style.backgroundPosition.includes('50% 0%') &&
+            style.backgroundImage.includes('leaderboard-' + el.closest('#app').dataset.lbSky + '.webp');
+        }""")
         frosted_surface(settings.locator('.settings-bar'))
         assert_unblurred(settings.locator('.settings-row'))
         verify_controls(settings, '.settings-row, .settings-back, .settings-toggle')
@@ -630,7 +634,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     capture('weather-day')
     if not baseline:
         page.clock.set_fixed_time(datetime.fromisoformat('2026-11-15T21:30:00+08:00'))
-        page.evaluate("switchWeatherTab('weather')")
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange')); switchWeatherTab('weather')")
         expect(weather.locator('[data-weather="moon"]').first).to_be_visible()
         expect(weather.locator('.weather-card-desc').first).to_have_text('天晴（夜間）')
         audit(weather, 'weather-night', svg=True, repeats='.weather-card')

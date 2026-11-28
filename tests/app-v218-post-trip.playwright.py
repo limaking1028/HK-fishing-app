@@ -27,9 +27,9 @@ REMINDER = '你嘅行程仲進行緊，記得完咗撳結束'
 DENIED_HINT = '請到設定 › 通知 › 釣港 開啟通知，離開 App 1 小時後先收到行程提醒'
 PROOF_HINT = '重量王者：行程結束後 5 小時內補重量同磅相（審核後上榜）'
 RULES = [
-    '即場影魚相，30 分鐘內上載，香港範圍；同一張相只計一次，只計列表內魚種。',
-    '數量王者同品種王者：行程入面記錄嘅魚獲就計。',
-    '重量王者：行程結束後 5 小時內補重量同磅相。',
+    '1. 即場影魚相，30 分鐘內上載，香港範圍；同一張相只計一次，只計列表內魚種。',
+    '2. 數量王者同品種王者：行程入面記錄嘅魚獲就計。',
+    '3. 重量王者：行程結束後 5 小時內補重量同磅相。',
     '品種王者每個新魚種第一次要管理員睇相審核一次。日期唔可以係未來或者早過 7 日前。重量王者經管理員審核後先上榜。',
     '由系統自動判定，唔達標嘅魚獲仍會保存喺「我的魚獲」。排行榜只顯示名稱、魚種、重量同日期，唔會顯示釣點。',
 ]
@@ -373,9 +373,11 @@ def supplement(page, at, photo):
         fixtureWrites.fishing_trips.some(c => c.total_weight_kg === 0.65 && !('ended_at' in c))""")
     page.clock.set_fixed_time(at + timedelta(hours=4, minutes=1))
     page.evaluate("refreshSupplementCountdowns()")
-    expect(row).to_contain_text('補資料剩 59 分')
+    expect(row.locator('.catch-review-status')).to_have_text('等待審核')
+    expect(row.locator('.supplement-action, .supplement-time')).to_have_count(0)
     row.click()
     expect(sheet).to_be_visible()
+    expect(sheet.locator('#catch-supplement-countdown')).to_have_text('補資料剩 59 分')
     sheet.locator('#supplement-length').fill('26')
     page.evaluate('window.rejectFixtureSupplement = true')
     sheet.get_by_role('button', name='儲存').click()
@@ -384,7 +386,10 @@ def supplement(page, at, photo):
     page.wait_for_function("!document.querySelector('#catch-supplement button[type=submit]').disabled")
     page.evaluate("""() => {
       window.rejectFixtureSupplement = false;
-      fixtureRows.catches.push({...fixtureRows.catches[0], id:'fixture-unweighed', weight:null,
+      const reviewed = fixtureRows.catches[0];
+      fixtureRows.catches.push({...reviewed, id:'fixture-excluded',
+        leaderboard_eligible:false, ineligible_reason:'admin_excluded'});
+      fixtureRows.catches.push({...reviewed, id:'fixture-unweighed', weight:null,
         weight_kg:null, weight_input:null, weight_unit:null, proof_path:null, length:null});
     }""")
     page.clock.set_fixed_time(at + timedelta(hours=5, minutes=1))
@@ -392,6 +397,11 @@ def supplement(page, at, photo):
     expect(card).to_contain_text('已截止')
     card.click()
     expect(trips.locator('.trip-catch-mini').filter(has_text='未填重量')).to_contain_text('已截止')
+    expect(trips.locator('[data-status="rejected"]')).to_have_text('審核未通過')
+    expect(trips.locator('[data-status="pending"]')).to_have_text('等待審核')
+    for complete in trips.locator('.trip-catch-mini').filter(has=trips.locator('.catch-review-status')).all():
+        expect(complete.locator('.supplement-action, .supplement-time')).to_have_count(0)
+    expect(trips.get_by_text('已上榜', exact=True)).to_have_count(0)
     expect(trips.locator('button.trip-catch-mini')).to_have_count(0)
     assert 'NaN' not in trips.inner_text()
     screenshot(page, '08-supplement-closed', trips.locator('.trip-catch-mini').filter(has_text='已截止'))
