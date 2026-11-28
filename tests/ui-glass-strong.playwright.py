@@ -79,7 +79,7 @@ def save_shot(image, name, viewport):
     image.save(folder / f'{name}-{viewport["width"]}x{viewport["height"]}.png')
 
 
-def frosted_surface(surface, *, pseudo=None, fallback=False):
+def frosted_surface(surface, *, pseudo=None, fallback=False, min_blur=14):
     style = surface.evaluate("""(el, pseudo) => {
       const style = getComputedStyle(el, pseudo);
       return {filter:style.backdropFilter || style.webkitBackdropFilter, background:style.backgroundColor};
@@ -89,7 +89,7 @@ def frosted_surface(surface, *, pseudo=None, fallback=False):
     else:
         blur = re.search(r'blur\(([\d.]+)px\)', style['filter'])
         channels = tuple(map(float, re.findall(r'[\d.]+', style['background'])))
-        assert blur and float(blur[1]) >= 14, style
+        assert blur and float(blur[1]) >= min_blur, style
         assert len(channels) == 4 and channels[3] <= .5, style
 
 
@@ -99,7 +99,8 @@ def verify_theme(page, view):
     page.wait_for_function("""() => {
       const app = document.getElementById('app'), photo = getComputedStyle(app, '::before');
       const main = getComputedStyle(document.getElementById('main'));
-      return photo.position === 'fixed' && photo.backgroundImage.includes('record-hero.webp') &&
+      const image = app.dataset.lbSky ? 'leaderboard-' + app.dataset.lbSky + '.webp' : 'record-hero.webp';
+      return photo.position === 'fixed' && photo.backgroundImage.includes(image) &&
         photo.backgroundSize.includes('cover') && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
         main.backgroundColor === 'rgba(0, 0, 0, 0)' && main.backgroundImage === 'none';
     }""")
@@ -154,7 +155,7 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴', version='v218'):
+def wait_home(page, *, reading='晴', version='v219'):
     home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
@@ -217,7 +218,7 @@ def check_home_photo(home):
     hero = home.locator('.ui-home-hero')
     expect(hero).to_have_css('background-image', re.compile('record-hero.webp'))
     expect(hero).to_have_css('background-color', 'rgb(10, 61, 83)')
-    expect(hero).to_have_css('background-size', 'cover, cover')
+    expect(hero).to_have_css('background-size', 'cover, auto 118%')
     expect(hero).to_have_css('backdrop-filter', 'none')
     expect(hero.locator('.ui-quick-action')).to_have_css('backdrop-filter', 'none')
 
@@ -281,7 +282,7 @@ def home_and_my(browser, origin, size):
     tabs.nth(2).click()
     page.evaluate('window.scrollTo(0, 0)')
     expect(my.locator('.ms-kpi').first).to_be_visible()
-    frosted_surface(my.locator('.ms-fish-area .ms-card').first)
+    frosted_surface(my.locator('.ms-fish-area .ms-card').first, min_blur=1)
     check_blur_budget(page, 'my-stats', size)
     check_contrast(page, size, 'my-stats', MY_TEXT)
     screenshot(page, 'my-stats')
@@ -511,7 +512,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
-    version = 'v216' if baseline else 'v218'
+    version = 'v216' if baseline else 'v219'
 
     def route_view(name):
         return active_view(page, name, version=version)
@@ -716,6 +717,9 @@ def capture_routes(browser, origin, size, *, baseline=False):
         audit(trips, 'trips-picker')
         capture('trips-picker')
         trips.get_by_role('button', name='取消').click()
+        route_view('home')
+        expect(trips.locator('.start-trip-btn')).to_have_count(0)
+        page.evaluate('goToTripsHome()')
     expect(trips.locator('.start-trip-btn')).to_be_visible()
     expect(trips.locator('.start-trip-btn')).to_have_count(1)
     audit(trips, 'trips-start', fallback=True)

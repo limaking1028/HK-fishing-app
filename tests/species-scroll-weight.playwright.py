@@ -28,7 +28,10 @@ def run(p, flow, species):
         pg.evaluate("goToView('record')")
         pg.locator("#record-trip-dialog button[autofocus]").click()
     pg.wait_for_timeout(800)
-    pg.fill('#catch-notes', '測試備註') if pg.locator('#catch-notes').count() else None
+    if pg.locator('#catch-notes').count():
+        pg.locator('.catch-defaults > summary').click()
+        pg.fill('#catch-notes', '測試備註')
+        pg.locator('.catch-defaults > summary').click()
     method = pg.evaluate("(document.getElementById('catch-method')||{}).value||null")
     pg.click('.sp-expand-btn'); pg.wait_for_timeout(400)
     card = pg.locator(f'.sp-card[data-species="{species}"]'); card.scroll_into_view_if_needed(); pg.wait_for_timeout(300)
