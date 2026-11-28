@@ -43,7 +43,7 @@ test('missing weights still count as catches without contributing to totals or r
   assert.equal(stats.species.find(x => x.name === fish.species).maxKg, null);
 });
 
-test('stats show up to three leading spots and species and the busiest months in date order', () => {
+test('stats show up to three leading spots and species and the latest calendar months', () => {
   const catches = [
     ['2026-06', '泥鯭', '甲', 2],
     ['2026-07', '黑鱲', '乙', 5],
@@ -57,9 +57,40 @@ test('stats show up to three leading spots and species and the busiest months in
   const stats = compute(catches);
   assert.deepEqual(stats.spots.map(x => x.name), ['丁', '乙', '丙']);
   assert.deepEqual(stats.species.map(x => x.name), ['石狗公', '黑鱲', '火點']);
-  assert.deepEqual(stats.monthly.map(x => [x.key, x.n]), [['2026-07', 5], ['2026-09', 3], ['2026-11', 7]]);
-  assert.deepEqual(compute(catches.slice(0, 2)).monthly, [{ key: '2026-06', label: '6月', n: 2 }]);
-  assert.deepEqual(compute([]).monthly, []);
+  assert.deepEqual(stats.monthly.map(x => [x.key, x.n]), [['2026-09', 3], ['2026-10', 0], ['2026-11', 7]]);
+  const empty = [
+    { key: '2026-09', label: '9月', n: 0 },
+    { key: '2026-10', label: '10月', n: 0 },
+    { key: '2026-11', label: '11月', n: 0 }
+  ];
+  assert.deepEqual(compute(catches.slice(0, 2)).monthly, empty);
+  assert.deepEqual(compute([]).monthly, empty);
+  assert.deepEqual(compute(catches.filter(c => c.date.startsWith('2026-11'))).monthly,
+    [empty[0], empty[1], { ...empty[2], n: 7 }]);
+});
+
+test('monthly catches use the Hong Kong calendar across years and exclude demos and other owners', () => {
+  const own = { isMine: true };
+  const rows = [
+    { ...own, date: '2026-11-15' },
+    { ...own, date: '2026-12-01' },
+    { ...own, date: '2026-12-31' },
+    { ...own, date: '2027-01-01', isDemo: true },
+    { date: '2027-01-01', isMine: false }
+  ];
+  const stats = myStats.compute(rows, [], { nowMs: Date.parse('2026-12-31T16:00:00Z') });
+  assert.deepEqual(stats.monthly, [
+    { key: '2026-11', label: '11月', n: 1 },
+    { key: '2026-12', label: '12月', n: 2 },
+    { key: '2027-01', label: '1月', n: 0 }
+  ]);
+});
+
+test('supplement urgency changes immediately below an hour and after expiration', () => {
+  for (const [left, urgency] of [[-1, 'closed'], [0, 'soon'], [HOUR - 1, 'soon'],
+    [HOUR, 'open'], [5 * HOUR - 60000, 'open']]) {
+    assert.equal(trips.supplementUrgency(left), urgency);
+  }
 });
 
 test('leaderboard accepts omitted weight, rejects zero and negative weights', () => {

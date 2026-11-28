@@ -8,7 +8,13 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 origin=f'http://127.0.0.1:{server.server_port}'
+def wait_tide_motion(pg):
+ pg.wait_for_function("Array.from(document.querySelectorAll('.tide-explorer')).every(e=>e.dataset.motion==='idle')")
+
 def visible_event_labels_fit(chart, change_day=None):
+ # The reduced-motion branch still checks geometry in the very same tick.
+ if change_day is None:
+  wait_tide_motion(chart.page)
  failures=chart.evaluate("""(e,day)=>{
    if(day!==null)e.closest('.tide-explorer').querySelector('[data-day="'+day+'"]').click();
    const clip=e.getBoundingClientRect();return [...e.querySelectorAll('.tide-event-label')].map(label=>{
@@ -63,6 +69,7 @@ with sync_playwright() as p:
   assert chart.locator('.tide-date-tick').count()==3
   assert chart.locator('.tide-date-tick').first.text_content()=='11/15（日）'
   card.locator('[data-now]').click()
+  wait_tide_motion(pg)
   assert pg.evaluate("ms=>new Date(Number(ms)).getMinutes()",card.locator('.tide-hours [aria-pressed="true"]').get_attribute('data-ms'))==0
   assert card.locator('.tide-forecast-row').count()==5
   assert chart.evaluate("e=>getComputedStyle(e).touchAction")=='pan-x pan-y'
@@ -91,6 +98,7 @@ with sync_playwright() as p:
   tile=card.locator('.tide-hours button').nth(40);tile.click()
   assert ex.get_attribute('data-selected')==tile.get_attribute('data-ms')
   assert line.evaluate('el=>el.style.left')!=initial_line
+  wait_tide_motion(pg)
   card.locator('.tide-hours').evaluate('e=>e.scrollLeft=0');pg.wait_for_timeout(250)
   card.locator('.tide-hours').evaluate('e=>e.scrollLeft=900');pg.wait_for_timeout(200)
   assert card.locator('.tide-hours [aria-pressed="true"]').count()==1
@@ -99,6 +107,7 @@ with sync_playwright() as p:
    card.locator(f'[data-day="{day}"]').click()
    assert pg.evaluate("ms=>new Date(Number(ms)).getDate()",ex.get_attribute('data-selected'))==15+day
    assert line.evaluate('el=>el.style.left')!=previous_line
+   wait_tide_motion(pg)
    tick=chart.locator('.tide-date-tick').nth(day)
    assert tick.is_visible()
    assert tick.text_content()==f'11/{15+day}（{"日一二三四五六"[(day)%7]}）'
@@ -140,7 +149,7 @@ with sync_playwright() as p:
    assert len(geometry)==12 and all(item['valid'] for item in geometry),(day_index,geometry)
    for day in [0,1,2]:
     pg.evaluate("day=>document.querySelectorAll('.tide-explorer').forEach(e=>e.querySelector('[data-day=\"'+day+'\"]').click())",day)
-    pg.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    wait_tide_motion(pg)
     for station_chart in pg.locator('.tide-chart').all():
      assert visible_event_labels_fit(station_chart),(day_index,day,station_chart.evaluate("e=>e.closest('.tide-card').dataset.station"))
 
