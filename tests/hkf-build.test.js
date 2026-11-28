@@ -30,10 +30,10 @@ test('both iOS bundles parse, all files scan, original web and Android sources u
       assert.equal(html.includes('id="'+id+'"'),env==='test',id);
     }
     assert.equal(/<section class="settings-group">\s*<h2>通知<\/h2>/.test(html),env==='test');
-    for(const file of ['assets/record-hero.webp','assets/lau-fau-shan.webp','lib/ui.css','lib/share-download.js','lib/push.js']) {
+    for(const file of ['assets/record-hero.webp','assets/lau-fau-shan.webp','assets/leaderboard-day.webp','assets/leaderboard-night.webp','lib/ui.css','lib/share-download.js','lib/push.js']) {
       assert.ok(fs.statSync(path.join(root,'www',file)).size>0,file);
     }
-    assert.match(fs.readFileSync(path.join(root,'www/sw.js'),'utf8'),/const CACHE = CACHE_PREFIX \+ 'hk-fishing-v218';/);
+    assert.match(fs.readFileSync(path.join(root,'www/sw.js'),'utf8'),/const CACHE = CACHE_PREFIX \+ 'photos-v199';/);
     assert.ok(html.includes('src="./lib/push.js"'));
     assert.equal((html.match(/HKF.createClient\(/g)||[]).length,2);
     {
