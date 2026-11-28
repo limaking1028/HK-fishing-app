@@ -2033,6 +2033,9 @@ html.ui-glass-strong #app[data-lb-sky="day"] > #name-modal {
 }
 html.ui-glass-strong #app[data-lb-sky="day"] > #name-modal {
   --lb-scene-height: 177.68vw;
+}
+html.ui-glass-strong #app[data-lb-sky="day"] > #name-modal,
+html.ui-glass-strong #app[data-lb-sky="day"]:has(> #main > #view-trips.active .trip-ended-title)::before {
   --lb-scene-top: .72;
   --lb-scene-tint: .52;
 }
