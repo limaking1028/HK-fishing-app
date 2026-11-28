@@ -3435,8 +3435,16 @@ async function confirmStartTrip() {
     return;
   }
 
-  // 開新行程前再查一次資料庫，避免另一部機同時開。
   const userId = state.user?.id;
+  if (!userId) return;
+  const startAt = state.tripPickingStartAt ?? Date.now();
+  if (document.getElementById('trip-start-error')?.textContent || !validTripStart(startAt)) {
+    toast('請揀而家至 6 小時前嘅時間（香港）');
+    return;
+  }
+  const reminderPermission = requestTripReminderPermission();
+
+  // 開新行程前再查一次資料庫，避免另一部機同時開。
   const request = tripStartRequest;
   const stillPicking = () => state.user?.id === userId && state.tripPicking && tripStartRequest === request;
   const open = await dbFindOpenTrip().catch(() => ({error: true}));
@@ -3445,11 +3453,6 @@ async function confirmStartTrip() {
   if (open.trip && await adoptOpenTrip(open.trip, '你已有一個未結束嘅行程，已帶你返去。請先結束佢')) return;
 
   if (!stillPicking()) return;
-  const startAt = state.tripPickingStartAt ?? Date.now();
-  if (document.getElementById('trip-start-error')?.textContent || !validTripStart(startAt)) {
-    toast('請揀而家至 6 小時前嘅時間（香港）');
-    return;
-  }
   const trip = await dbAddTrip({
     started_at: new Date(startAt).toISOString(),
     spot: fullSpot,
@@ -3479,7 +3482,6 @@ async function confirmStartTrip() {
   window.tripsLib.saveActiveTrip(state.activeTrip);
   window.tripsLib.startTimer(tickActiveTripBanner, 1000);
   renderActiveTripBanner();
-  requestTripReminderPermission();
   toast('行程已開始：' + fullSpot);
   // v141：背景記低開始時嘅環境（唔阻住用戶）
   { const t0 = state.activeTrip, at0 = new Date(trip.started_at).getTime() || Date.now();
@@ -3490,6 +3492,11 @@ async function confirmStartTrip() {
   state.openRecordAfterTrip = false;
   switchView('record');
   renderRecordView();
+  reminderPermission.then(status => {
+    if (status === 'denied' && reminderTrip()?.id === trip.id) {
+      toast('請到設定 › 通知 › 釣港 開啟通知，離開 App 1 小時後先收到行程提醒');
+    }
+  });
 }
 
 let tripEndInFlight = null;
@@ -3606,8 +3613,7 @@ async function showTripReturnReminder() {
 }
 
 const TRIP_NOTIFICATION_ID = 2180;
-const TRIP_NOTIFICATION_ASKED = 'hkf-trip-notification-asked';
-let askedTripNotification = false;
+let tripPermissionRequest;
 let nativeTripAppActive = true;
 let nativeTripReminderJob = Promise.resolve();
 let hasNativeTripAppListener = false;
@@ -3625,18 +3631,14 @@ async function nativeTripPermission() {
 async function requestTripReminderPermission() {
   const notifications = nativeTripNotifications();
   if (!notifications) return;
-  const trip = reminderTrip();
-  if (!trip) return;
-  const status = await nativeTripPermission();
-  if (status === 'granted' || askedTripNotification || reminderTrip()?.id !== trip.id) return;
-  try {
-    if (localStorage.getItem(TRIP_NOTIFICATION_ASKED)) return;
-    localStorage.setItem(TRIP_NOTIFICATION_ASKED, '1');
-  } catch (_) {}
-  askedTripNotification = true;
-  if (status === 'prompt') {
-    try { await notifications.requestPermissions(); } catch (_) {}
-  }
+  tripPermissionRequest ??= (async () => {
+    const status = await nativeTripPermission();
+    if (status !== 'granted' && status !== 'denied') {
+      try { await notifications.requestPermissions(); } catch (_) {}
+    }
+    return status;
+  })().finally(() => { tripPermissionRequest = null; });
+  return tripPermissionRequest;
 }
 
 function cancelNativeTripReminder() {
