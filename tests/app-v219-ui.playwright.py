@@ -148,8 +148,7 @@ def stats(page):
         ('最常釣到嘅魚種', ['石狗公', '黑鱲', '火點']),
     ):
         section = my.locator('.ms-card').filter(has=page.get_by_role('heading', name=heading))
-        if heading == '最常釣到嘅魚種':
-            expect(section.locator('.ms-sub')).to_contain_text('共 4 種')
+        expect(section.locator('p.ms-sub')).to_have_count(0)
         expect(section.locator('.ms-row')).to_have_count(3)
         for row, name in zip(section.locator('.ms-name').all(), names):
             expect(row).to_contain_text(name)
@@ -224,7 +223,7 @@ def record_and_trip(page):
     page.evaluate('endTrip(true)')
     expect(trips.locator('.trip-ended-title')).to_be_visible()
     page.evaluate('openMyTrips()')
-    expect(trips.locator('.trip-card')).to_contain_text(re.compile(r'\d\d:\d\d 補資料剩'))
+    expect(ACTIVE_VIEW(page, 'my').locator('.my-trip-history .trip-card')).to_contain_text(re.compile(r'\d\d:\d\d 補資料剩'))
     screenshot(page, '11-trip-countdown')
 
 
