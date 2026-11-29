@@ -925,7 +925,6 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 #main:has(> #view-my.active) { background: var(--ui-ocean); }
 #view-my { color: var(--ui-text); font-size: var(--ui-body); }
 #view-my .founder-badge { font-size: var(--ui-small); }
-#view-my .founder-banner { background: var(--ui-medal-gold); color: var(--ui-text); border-color: var(--glass-border); border-radius: var(--glass-radius-md); }
 .my-account-bar {
   display: flex;
   flex-wrap: wrap;
@@ -2392,11 +2391,6 @@ html.ui-glass-strong #view-my .stats-row .stat-card {
   text-align: center;
 }
 html.ui-glass-strong #view-my .stats-row .stat-value { font-size: clamp(var(--ui-number), 7vw, 34px); }
-html.ui-glass-strong #view-my .founder-banner {
-  background: var(--glass-strong-dark-bg);
-  color: var(--glass-strong-text);
-  border-color: var(--glass-strong-border);
-}
 html.ui-glass-strong #view-my :is(.founder-badge, .rank-badge, .verified-badge) {
   color: var(--ui-deep);
   text-shadow: none;

@@ -250,7 +250,7 @@ def exercise_leaderboard(browser, origin):
     expect(podium.locator('[data-rank="1"] .lb-champion-badge')).to_have_text('全港重量霸主')
     assert '全港重量霸主' not in page.evaluate('renderLeaderboardPromo.toString()')
     expect(promo).not_to_contain_text('全港重量霸主')
-    assert 'hk-fishing-v225' in (ROOT / 'sw.js').read_text()
+    assert 'hk-fishing-v226' in (ROOT / 'sw.js').read_text()
     expect(page.locator('#header #app-version')).to_have_count(0)
 
     page.set_viewport_size(NARROW)
@@ -333,7 +333,7 @@ def exercise_leaderboard(browser, origin):
     expect(promo).not_to_contain_text('樣板釣魚賽')
 
     open_my_settings(page)
-    expect(page.locator('#view-my .my-version')).to_have_text('釣港 v225')
+    expect(page.locator('#view-my .my-version')).to_have_text('釣港 v226')
     expect(page.get_by_role('heading', name='設定', exact=True)).to_be_focused()
     expect(page.get_by_role('heading', name='通知', exact=True)).to_have_count(0)
     screenshot(page, 'settings')
@@ -367,7 +367,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=os.getenv(
     exercise_styleguide(browser, origin)
     print('PASS styleguide: all tokens and components, fallback, zero API requests')
     exercise_leaderboard(browser, origin)
-    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v225')
+    print('PASS leaderboard and settings: 360 px, 15px dates, like pills, photo framing, contrast, units, rank, promo, privacy, v226')
     exercise_tide(browser, origin)
     print('PASS guest tide: local hourly data, today and tomorrow, zero API requests')
     browser.close()

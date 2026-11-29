@@ -1496,7 +1496,7 @@ async function annSave(ev){
 }
 /* ---------- v139：操作記錄 ---------- */
 async function vLeaderboardPromo(){
-  const [sponsor,contest]=await Promise.all([rpc('admin_get_leaderboard_sponsor'),rpc('admin_get_leaderboard_contest')]);
+  const [sponsor,contest,showRecruit]=await Promise.all([rpc('admin_get_leaderboard_sponsor'),rpc('admin_get_leaderboard_contest'),loadSponsorRecruit()]);
   if(S.tab!=='lbpromo')return;
   const field=(key,label,value,type='text',max=80)=>'<div><label class="f" for="lb-'+key+'">'+label+'</label>'
     +'<input id="lb-'+key+'" name="'+key+'" type="'+type+'" maxlength="'+max+'" value="'+esc(value??'')+'" style="width:100%"></div>';
@@ -1513,7 +1513,7 @@ async function vLeaderboardPromo(){
     +'<button class="btn" type="button" id="lb-prize-remove" onclick="removePrizeImage(this.form)" hidden>移除相片</button></div>'
     +date('sponsor_start','開始（香港時間）',s.starts_at)+date('sponsor_end','結束（香港時間）',s.ends_at)
     +'<p class="hint">'+(s.shop_name && Date.parse(s.starts_at)<=Date.now() && Date.now()<=Date.parse(s.ends_at)?'贊助生效中':'贊助未生效')+'</p>'
-    +'<div><button class="btn pri" type="submit">儲存贊助</button></div></form></section>'
+    +'<div><button class="btn pri" type="submit">儲存贊助</button></div></form>'+sponsorRecruitForm(showRecruit)+'</section>'
     +'<section class="card" style="margin-top:12px"><h2>比賽預告</h2><form onsubmit="lbPromoSave(event,\'contest\')" oninput="updateContestPreview()" style="display:grid;gap:10px">'
     +'<label><input type="checkbox" name="visible"'+(c.visible?' checked':'')+'> 顯示比賽預告</label>'
     +field('title','標題',c.title)+field('subtitle','副題',c.subtitle,'text',200)
@@ -1522,6 +1522,35 @@ async function vLeaderboardPromo(){
     +'<div><button class="btn pri" type="submit">儲存比賽預告</button></div></form></section>';
   previewPrizeImage($('lb-prize-file').form);
   updateContestPreview();
+}
+
+async function loadSponsorRecruit(){
+  try{return (await rpc('get_show_sponsor_recruit'))!==false;}
+  catch(_){return true;}
+}
+
+function sponsorRecruitForm(show){
+  return '<form onsubmit="saveSponsorRecruit(event)" style="display:grid;gap:10px;margin-top:12px">'
+    +'<label><input type="checkbox" name="show_sponsor_recruit"'+(show?' checked':'')+'> 冇贊助時顯示招募贊助商</label>'
+    +'<div><button type="submit" class="btn pri">儲存招募設定</button></div></form>';
+}
+
+async function saveSponsorRecruit(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const checkbox=form.elements.show_sponsor_recruit;
+  const button=form.querySelector('[type="submit"]');
+  if(button.disabled)return;
+  const show=checkbox.checked;
+  button.disabled=checkbox.disabled=true;
+  try{
+    await rpc('admin_set_show_sponsor_recruit',{p_show:show});
+    toast('已儲存招募贊助商設定');
+  }catch(e){
+    toast(e.message==='forbidden'?'你冇權限改排行榜宣傳':'儲存失敗，請稍後再試');
+  }finally{
+    button.disabled=checkbox.disabled=false;
+  }
 }
 
 function updateContestPreview(){
@@ -1642,7 +1671,7 @@ async function lbPromoSave(event,kind){
   }
 }
 
-const AUDIT_ACT={sponsor_on:['設定排行榜贊助','ok'],sponsor_off:['關閉排行榜贊助',''],contest_on:['開啟比賽預告','ok'],contest_off:['關閉比賽預告',''],exclude_catch:['排除魚獲','bad'],approve_lb_catch:['批准上榜','ok'],restore_catch:['恢復魚獲','ok'],ban_user:['停用帳戶','bad'],unban_user:['恢復帳戶','ok'],review_approved:['批准審核','ok'],review_rejected:['拒絕審核','bad'],review_pending:['撤銷審核',''],feedback_done:['意見已處理','ok'],feedback_new:['意見重開',''],exclude_user_catches:['排除用戶全部魚獲','bad'],restore_user_catches:['恢復用戶全部魚獲','ok'],delete_user_records:['永久刪除用戶紀錄','bad'],admin_add:['設為管理員','warn'],admin_remove:['移除管理員',''],announcement_on:['開啟公告','warn'],announcement_off:['關閉公告',''],founder_revoke:['取消創始編號','bad']};
+const AUDIT_ACT={sponsor_recruit_on:['顯示招募贊助商','ok'],sponsor_recruit_off:['隱藏招募贊助商',''],sponsor_on:['設定排行榜贊助','ok'],sponsor_off:['關閉排行榜贊助',''],contest_on:['開啟比賽預告','ok'],contest_off:['關閉比賽預告',''],exclude_catch:['排除魚獲','bad'],approve_lb_catch:['批准上榜','ok'],restore_catch:['恢復魚獲','ok'],ban_user:['停用帳戶','bad'],unban_user:['恢復帳戶','ok'],review_approved:['批准審核','ok'],review_rejected:['拒絕審核','bad'],review_pending:['撤銷審核',''],feedback_done:['意見已處理','ok'],feedback_new:['意見重開',''],exclude_user_catches:['排除用戶全部魚獲','bad'],restore_user_catches:['恢復用戶全部魚獲','ok'],delete_user_records:['永久刪除用戶紀錄','bad'],admin_add:['設為管理員','warn'],admin_remove:['移除管理員',''],announcement_on:['開啟公告','warn'],announcement_off:['關閉公告',''],founder_revoke:['取消創始編號','bad']};
 async function vAudit(){
   let rows;
   try{rows=await rpc('admin_audit_list',{p_limit:200});}
