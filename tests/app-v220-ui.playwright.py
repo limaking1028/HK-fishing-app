@@ -228,7 +228,9 @@ def check_reviews(page):
     }""")
     reopened = trips.locator('button[data-supplement-id="review-pending"]')
     expect(reopened.locator('.catch-review-status')).to_have_count(0)
-    expect(reopened.locator('.supplement-missing')).to_have_text('欠長度')
+    expect(reopened.locator('.catch-not-ranked')).to_have_text('不計排行榜')
+    expect(reopened.locator('.supplement-edit')).to_have_text('修改')
+    expect(reopened.locator('.supplement-missing, .supplement-time')).to_have_count(0)
 
 
 def check_home_catches(page):

@@ -868,6 +868,7 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 }
 .ui-home-catch time { color: var(--ui-muted); font-size: var(--ui-small); }
 .ui-home-catch-photo {
+  margin: var(--ui-space-1);
   display: grid;
   place-items: center;
   aspect-ratio: 2 / 1;
@@ -962,6 +963,12 @@ html:has(#catch-preview[open]) { overflow: hidden; }
   text-align: center;
 }
 .my-sub-tabs { margin-block-end: var(--ui-space-2); }
+.my-sub-tabs .my-sub-tab {
+  padding-inline: 0;
+  font-size: var(--ui-small);
+  white-space: nowrap;
+}
+.my-trip-history .section-title { color: var(--ui-text); }
 .stats-row, .ms-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1377,6 +1384,11 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .sp-icon-emoji { font-size: var(--ui-number); }
 .sp-chosen { display: flex; align-items: center; gap: var(--ui-space-2); }
 .sp-chosen-detail { position: relative; }
+#view-record .record-species-card.ui-glass-card {
+  background-image: linear-gradient(rgb(3 24 40 / .76), rgb(3 24 40 / .6)), url('../assets/lau-fau-shan.webp');
+  background-position: center;
+  background-size: cover;
+}
 #view-record .sp-chosen-detail .sp-card-detail {
   width: 100%;
   height: auto;
@@ -1387,9 +1399,8 @@ html:has(#catch-preview[open]) { overflow: hidden; }
   gap: var(--ui-space-2);
   padding: var(--ui-space-2);
   text-align: start;
-  background-image: linear-gradient(rgb(3 24 40 / .68), rgb(3 24 40 / .5)), url('../assets/lau-fau-shan.webp');
-  background-position: center;
-  background-size: cover;
+  background-image: none;
+  background-color: rgb(3 24 40 / .24);
   color: var(--ui-on-dark);
 }
 .sp-chosen-detail .sp-detail-photo {
@@ -1578,8 +1589,8 @@ button.trip-today {
 .trip-catch-mini-info > span { display: block; }
 .trip-catch-mini-weight { color: var(--ui-teal); text-align: end; }
 button.trip-catch-mini { width: 100%; text-align: start; color: inherit; font: inherit; cursor: pointer; }
-.trip-catch-mini :is(.supplement-action, .supplement-edit, .supplement-missing, .supplement-time) { display: block; }
-:is(.trip-catch-mini, #view-my .catch-card) :is(.supplement-edit, .supplement-missing) {
+.trip-catch-mini :is(.supplement-action, .supplement-edit, .supplement-missing, .supplement-time, .catch-not-ranked) { display: block; }
+:is(.trip-catch-mini, #view-my .catch-card) :is(.supplement-edit, .supplement-missing, .catch-not-ranked) {
   color: var(--ui-muted);
   font-size: var(--ui-small);
 }
@@ -1610,7 +1621,49 @@ button.trip-catch-mini { width: 100%; text-align: start; color: inherit; font: i
 #catch-supplement .form-label { color: inherit; }
 #catch-supplement .supplement-time, #catch-supplement .record-help { color: #cbe4ed; }
 #catch-supplement .supplement-time { margin-bottom: var(--ui-space-3); }
-#catch-supplement .weight-unit-select { align-self: stretch; height: auto; min-height: var(--ui-target); }
+#catch-supplement .supplement-weight-field {
+  align-items: stretch;
+  background: var(--glass-strong-field-bg);
+  color: var(--glass-strong-field-text);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--glass-radius-sm);
+}
+#catch-supplement .supplement-weight-field:focus-within {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+#catch-supplement :is(#supplement-weight, #supplement-unit) {
+  min-width: 0;
+  min-height: var(--ui-target);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  text-shadow: none;
+}
+#catch-supplement #supplement-weight { flex: 1; height: auto; font-size: 16px; }
+.supplement-unit-wrap { position: relative; display: flex; }
+#catch-supplement #supplement-unit {
+  appearance: none;
+  -webkit-appearance: none;
+  height: auto;
+  padding-inline: var(--ui-space-2) calc(var(--ui-space-3) + 12px);
+}
+.supplement-unit-wrap::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: var(--ui-space-3);
+  inset-block-start: 50%;
+  width: 6px;
+  height: 6px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
 #catch-supplement::backdrop { background: rgba(7, 23, 34, .55); }
 #supplement-proof { max-width: 100%; }
 
@@ -2330,7 +2383,7 @@ html.ui-glass-strong #view-my > .stats-row { order: 1; }
 html.ui-glass-strong #view-my > :is(.filter-row, .collapsible) { order: 2; }
 html.ui-glass-strong :is(#view-my, .ui-strong-stage) .biggest-card {
   background-color: var(--glass-strong-dark-bg);
-  background-image: var(--glass-strong-hero-glaze), linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg));
+  background-image: var(--glass-strong-hero-glaze);
   border-color: var(--glass-strong-highlight);
 }
 html.ui-glass-strong #view-my .biggest-card-body { gap: var(--ui-space-3); }

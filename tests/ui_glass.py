@@ -112,6 +112,11 @@ def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, s
               const dockAction = nav?.querySelector('.ui-nav-primary .nav-icon')?.getBoundingClientRect();
               const visibleAroundDock = r => !dockAction || r.bottom <= dockAction.top ||
                 r.right <= dockAction.left || r.left >= dockAction.right;
+              const tripBanner = document.querySelector('#active-trip-banner .active-trip-banner');
+              const bannerBox = tripBanner?.getBoundingClientRect();
+              const visibleAroundBanner = (r, el) => !bannerBox || tripBanner.contains(el) ||
+                r.bottom <= bannerBox.top || r.top >= bannerBox.bottom ||
+                r.right <= bannerBox.left || r.left >= bannerBox.right;
               const clipCache = new WeakMap();
               const clip = el => {
                 if (!el || el === document.body) return viewport;
@@ -160,7 +165,8 @@ def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, s
                   range.selectNodeContents(node);
                   const rects = (inSvg ? [box] : [...range.getClientRects()])
                     .filter(r => r.width >= 1 && r.height >= 1 && r.top >= top - 1 && r.bottom <= bottom + 1 &&
-                      r.left >= left - 1 && r.right <= right + 1 && (sheet || chrome || visibleAroundDock(r)))
+                      r.left >= left - 1 && r.right <= right + 1 &&
+                      (sheet || chrome || (visibleAroundDock(r) && visibleAroundBanner(r, el))))
                     .map(r => [Math.max(left, r.left), Math.max(top, r.top), Math.min(right, r.right), Math.min(bottom, r.bottom)]);
                   if (rects.length) candidates.set(node, {
                     name:el.id || [...el.classList].join('.') || match.id || [...match.classList].join('.') || el.tagName,

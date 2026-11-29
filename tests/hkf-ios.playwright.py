@@ -24,7 +24,7 @@ with sync_playwright() as p:
             return r.abort()
         page.route('**/*',route)
         page.goto(origin+'/index.html')
-        assert page.title() == '釣港 v223'
+        assert page.title() == '釣港 v224'
         try: page.wait_for_selector('.login-subtitle',timeout=10000)
         except Exception:
             print('BOOT DIAGNOSTIC', errors, page.locator('body').inner_text()[-1200:]); raise
