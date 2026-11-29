@@ -349,13 +349,13 @@ def supplement(page, at, photo):
     expect(trips.locator('.trip-ended-title')).to_have_text('行程已結束')
     page.clock.set_fixed_time(at + timedelta(minutes=1))
     page.evaluate("openMyTrips()")
-    card = trips.locator('.trip-card')
+    card = ACTIVE_VIEW(page, 'my').locator('.my-trip-history .trip-card')
     expect(card).to_contain_text('15/11 10:45 補資料剩 4 小時 59 分')
     screenshot(page, '06-ended-trip-countdown')
     card.click()
     row = trips.locator('button.trip-catch-mini')
     expect(row).to_contain_text('未填重量')
-    expect(row.locator('.supplement-missing')).to_have_text('欠重量・欠長度・欠磅相')
+    expect(row.locator('.supplement-missing')).to_have_text('欠重量・欠磅相')
     expect(row).to_contain_text('補資料剩 4 小時 59 分')
     sheet = page.get_by_role('dialog', name='補資料')
     row.click()
@@ -400,7 +400,7 @@ def supplement(page, at, photo):
       const reviewed = fixtureRows.catches[0];
       fixtureRows.catches.push({...reviewed, id:'fixture-excluded',
         leaderboard_eligible:false, ineligible_reason:'admin_excluded'});
-      fixtureRows.catches.push({...reviewed, id:'fixture-unweighed', weight:null,
+      fixtureRows.catches.push({...reviewed, id:'fixture-unweighed', weight:null, leaderboard_eligible:true,
         weight_kg:null, weight_input:null, weight_unit:null, proof_path:null, length:null});
     }""")
     page.clock.set_fixed_time(at + timedelta(hours=5, minutes=1))
@@ -419,6 +419,7 @@ def supplement(page, at, photo):
 
     page.locator('#bottom-nav [data-view="my"]').click()
     my = ACTIVE_VIEW(page, 'my')
+    my.get_by_role('button', name='魚獲記錄').click()
     expect(my.locator('.catch-card').filter(has_text='未填重量')).to_contain_text('已截止')
     assert 'NaN' not in my.inner_text()
 

@@ -111,9 +111,9 @@ test('supplement missing fields use the same checks for complete and partial cat
     [{ weight: NaN }, ['重量']],
     [{ weight: Infinity }, ['重量']],
     [{ weight: '0.65' }, ['重量']],
-    [{ length: 0 }, ['長度']],
+    [{ length: 0 }, []],
     [{ proofPath: '' }, ['磅相']],
-    [{ weight: undefined, length: undefined, proofPath: undefined }, ['重量', '長度', '磅相']],
+    [{ weight: undefined, length: undefined, proofPath: undefined }, ['重量', '磅相']],
   ]) {
     assert.deepEqual(trips.catchMissingFields({ ...complete, ...fields }), missing);
   }

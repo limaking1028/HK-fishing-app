@@ -155,7 +155,7 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴', version='v223'):
+def wait_home(page, *, reading='晴', version='v224'):
     home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
@@ -250,7 +250,7 @@ def home_and_my(browser, origin, size):
     page.evaluate('renderHomeView()')
     wait_home(page)
     page.evaluate("""() => {
-      sessionStorage.setItem('hkf-split-dismissed', '1');
+      (window.HKF?.session || sessionStorage).setItem('hkf-split-dismissed', '1');
       state.founderNo = 1;
       state.founderRemaining = 98;
     }""")
@@ -282,7 +282,7 @@ def home_and_my(browser, origin, size):
     check_contrast(page, size, 'my-pokedex', MY_TEXT)
     screenshot(page, 'my-pokedex')
 
-    tabs.nth(2).click()
+    tabs.get_by_text('我的統計', exact=True).click()
     page.evaluate('window.scrollTo(0, 0)')
     expect(my.locator('.ms-kpi').first).to_be_visible()
     frosted_surface(my.locator('.ms-fish-area .ms-card').first, min_blur=1)
@@ -515,7 +515,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
-    version = 'v216' if baseline else 'v223'
+    version = 'v216' if baseline else 'v224'
 
     def route_view(name):
         return active_view(page, name, version=version)
@@ -534,7 +534,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page.wait_for_function('state.catches.some(c => c.id === "newest")')
     capture('home-day')
     page.evaluate("""() => {
-      sessionStorage.setItem('hkf-split-dismissed', '1');
+      (window.HKF?.session || sessionStorage).setItem('hkf-split-dismissed', '1');
       state.founderNo = 1;
       state.founderRemaining = 98;
     }""")
@@ -742,9 +742,10 @@ def capture_routes(browser, origin, size, *, baseline=False):
         expect(trips.locator('.trip-card, .trip-empty')).to_have_count(0)
         verify_controls(trips, 'button')
         page.evaluate('openMyTrips()')
-        focus_section(trips.locator('.trip-card').first)
+        history = route_view('my').locator('.my-trip-history')
+        focus_section(history.locator('.trip-card').first)
         capture('trips-history')
-        trips.locator('.trip-card').first.click()
+        history.locator('.trip-card').first.click()
         expect(trips.locator('.trip-detail-title')).to_have_text('示範已結束行程')
         audit(trips, 'trips-detail')
         capture('trips-detail')
@@ -756,13 +757,11 @@ def capture_routes(browser, origin, size, *, baseline=False):
 
     nav.locator('[data-view="home"]').click()
     wait_home(page, version=version).get_by_role('button', name='我的行程').click()
-    trips = route_view('trips')
-    expect(trips.locator('.start-trip-btn')).to_have_count(0)
-    audit(trips, 'my-trips', repeats='.trip-card')
+    history = route_view('trips' if baseline else 'my')
+    expect(history.locator('.start-trip-btn')).to_have_count(0)
+    audit(history, 'my-trips', repeats='.trip-card')
     capture('my-trips')
     if not baseline:
-        trips.get_by_role('button', name='‹ 返回').click()
-        route_view('my')
         exercise_active_banner(page, size, capture)
         score_card = exercise_dialogs(page, size, capture)
         verify_route_fallbacks(page, size)
@@ -971,7 +970,7 @@ def scrolling_performance(browser, origin):
     measure_scroll('record')
     nav.locator('[data-view="home"]').click()
     wait_home(page).get_by_role('button', name='我的行程').click()
-    expect(active_view(page, 'trips').locator('.trip-card')).to_have_count(25)
+    expect(active_view(page, 'my').locator('.my-trip-history .trip-card')).to_have_count(25)
     measure_scroll('trip-history')
 
     page.evaluate("state.catches = state.catches.filter(catchItem => !catchItem.id.startsWith('perf-'))")

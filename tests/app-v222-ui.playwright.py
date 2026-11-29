@@ -224,8 +224,9 @@ def ended(page):
     expect(page.locator('.trip-empty')).to_contain_text('這次行程還沒有魚獲')
     shot(page, 'trip-ended-0catch')
     page.get_by_role('button',name='← 返回行程列表').click()
-    expect(page.locator('#header-title')).to_contain_text('我的行程')
-    page.locator('.trip-card').click()
+    my = P2['active_view'](page, 'my')
+    expect(my.locator('.my-sub-tab.active')).to_have_text('我的行程')
+    my.locator('.trip-card').click()
     expect(page.locator('.trip-ended-card')).to_have_count(0)
     assert 'trip-ended-hero.webp' not in page.locator('.trip-detail-header').evaluate("el=>getComputedStyle(el).backgroundImage")
     shot(page, 'trip-history-detail')
@@ -241,7 +242,9 @@ def species(page):
     chosen = picker.locator('.sp-card-detail')
     expect(chosen.locator('.sp-name')).to_have_text('泥鯭')
     expect(chosen.locator('.sp-detail-rarity, .sp-detail-row, .sp-detail-desc, .sp-detail-info')).to_have_count(0)
-    expect(chosen).to_have_css('background-image', re.compile('lau-fau-shan.webp'))
+    expect(picker.locator('..').locator('..')).to_have_class(re.compile('record-species-card'))
+    expect(page.locator('.record-species-card')).to_have_css('background-image', re.compile('lau-fau-shan.webp'))
+    expect(chosen).to_have_css('background-image', 'none')
     assert not any(label in chosen.inner_text() for label in ('學名', '棲息', '常見'))
     expect(chosen.locator('img')).to_be_visible()
     assert chosen.locator('img').evaluate("el=>el.complete && el.naturalWidth > 0")
@@ -312,7 +315,7 @@ def entries(page):
       }).observe(trips,{childList:true,subtree:true});
     }""")
     for entry,view in (('my-empty','my'),('map-empty','map'),('success','record'),('ended','trips')):
-        page.evaluate(f"""state.activeTrip=null; state.catches=[]; state.trips=[{TRIP}]; state.formSuccess=false;""")
+        page.evaluate(f"""state.activeTrip=null; state.catches=[]; state.trips=[{TRIP}]; state.formSuccess=false; state.mySubTab='log';""")
         if entry=='success':
             page.evaluate('state.formSuccess=true')
         if entry=='ended':
@@ -332,9 +335,9 @@ def entries(page):
         if entry in ('my-empty','map-empty'):
             shot(page, {'my-empty':'empty-record-gps','map-empty':'map-empty-gps'}[entry])
         trips.get_by_role('button',name='取消').click()
-        result=P2['active_view'](page,view)
+        result=P2['active_view'](page, 'my' if entry=='ended' else view)
         if entry=='ended':
-            expect(page.locator('#header-title')).to_contain_text('我的行程')
+            expect(result.locator('.my-sub-tab.active')).to_have_text('我的行程')
             expect(result.locator('.trip-card')).to_be_visible()
         else:
             expect(button).to_be_visible()
@@ -355,7 +358,7 @@ def entries(page):
     record=P2['active_view'](page,'record')
     expect(record.locator('#catch-upload')).to_be_visible()
     expect(record.locator('.success-screen')).to_have_count(0)
-    page.evaluate("state.catches=[]; switchView('my')")
+    page.evaluate("state.catches=[]; state.mySubTab='log'; switchView('my')")
     page.get_by_role('button',name='記錄第一條魚').click()
     expect(page.locator('#view-trips.active')).to_contain_text('行程進行中')
     expect(page.locator('#view-trips #trip-gps-btn')).to_have_count(0)
