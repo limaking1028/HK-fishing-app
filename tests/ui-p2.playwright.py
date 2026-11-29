@@ -461,9 +461,11 @@ def exercise_signed_in(browser, origin, size):
     nav.get_by_role('button', name='我的').click()
     active_view(page, 'my').get_by_role('button', name='我的行程').click()
     expect(banner.get_by_role('button', name='加魚')).to_be_visible()
+    page.locator('#view-my.active .my-trip-history .trip-card').first.click()
+    expect(active_view(page, 'trips').locator('.trip-detail-title')).to_have_text('示範已結束行程')
     banner.get_by_role('button', name='編輯').click()
     expect(active_view(page, 'trips').locator('#trip-gps-btn')).to_be_visible()
-    assert page.evaluate('!state.tripDetailFromMy && !!state.activeTrip')
+    assert page.evaluate('!state.tripDetailFromMy && !state.tripDetailId && !!state.activeTrip')
     page.evaluate("startTutorial()")
     expect(page.locator('#view-home .ui-quick-action.tut-target')).to_be_visible()
     assert not check['errors'] and not check['supabase'], check['errors']
