@@ -113,7 +113,8 @@ function transform(file, source, manifest) {
     s = s.replace(/^.*切換到新項目.*$/m, '// Environment supplied by iOS build manifest.');
     s = storage(s);
     // First synchronous script validates the manifest before app code can run.
-    s = replace(s, '<head>', '<head>\n<script>window.HKF_BUILD=' + JSON.stringify({env:manifest.env,ref:manifest.ref,pushUi}) + ';</script>\n<script src="./hkf-env.js"></script>\n<script src="./lib/hkf-runtime.js"></script>');
+    const appVersion = s.match(/const APP_VERSION = '([^']+)';/)[1];
+    s = replace(s, '<head>', '<head>\n<script>window.HKF_BUILD=' + JSON.stringify({env:manifest.env,ref:manifest.ref,pushUi}) + ';</script>\n<script src="./hkf-env.js"></script>\n<script src="./lib/hkf-runtime.js?v=' + appVersion + '"></script>');
   } else if (file === 'lib/auth.js') {
     s = replace(s, "const IOS_AUTH_REDIRECT = 'app.hkfishing.ios://auth-callback';", 'const IOS_AUTH_REDIRECT = ' + JSON.stringify('app.hkfishing.ios://' + (test ? 'auth-test-callback' : 'auth-callback')) + ';');
     s = replace(s, "if (!url || url.indexOf(IOS_AUTH_REDIRECT) !== 0) return false;", `if (!url) return false;
@@ -129,7 +130,7 @@ function transform(file, source, manifest) {
     }
     s = storage(s);
   } else if (file === 'sw.js') {
-    s = replace(s, "const CACHE = 'hk-fishing-v225';", `const CACHE_PREFIX = 'hkf:${manifest.env}:${manifest.ref}:';\nconst CACHE = CACHE_PREFIX + 'photos-v199';`);
+    s = replace(s, "const CACHE = 'hk-fishing-v226';", `const CACHE_PREFIX = 'hkf:${manifest.env}:${manifest.ref}:';\nconst CACHE = CACHE_PREFIX + 'photos-v199';`);
     s = replace(s, 'keys.filter(k => k !== CACHE)', 'keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE)');
     s = replace(s, 'caches.match(e.request, { ignoreSearch: true })', 'caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }))');
   } else if (file.endsWith('.js')) s = storage(s);

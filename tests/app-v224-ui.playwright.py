@@ -41,7 +41,7 @@ def trip_tab(page):
     home.get_by_role('button', name='我的行程', exact=True).click()
     my = P2['active_view'](page, 'my')
     expect(my.locator('.my-account-bar')).to_be_visible()
-    expect(my.locator('.my-version')).to_have_text('釣港 v225')
+    expect(my.locator('.my-version')).to_have_text('釣港 v226')
     expect(my.locator('.ui-view-link, .start-trip-btn')).to_have_count(0)
     tabs = my.locator('.my-sub-tab')
     expect(tabs).to_have_text(TAB_LABELS)

@@ -39,7 +39,7 @@ def run(p, mode):
     check(yg < yguest < yem, t + '次序：主掣 → 訪客入口 → 用電郵登入／註冊')
     check(pg.inner_text('#auth-email-toggle').strip() == '用電郵登入／註冊 ›', t + '電郵連結文字')
     check(not vis('#auth-pw-email') and not vis('#auth-pw-pass'), t + '電郵表格預設收埋')
-    check(pg.locator('.founder-banner-slot').count() == 1, t + '創始釣友橫額位保留')
+    check(pg.locator('.founder-banner-slot').count() == 0, t + '登入頁冇創始釣友名額橫額')
     html = pg.content()
     for bad in ['發送登入連結', '改用電郵驗證碼登入', '免費', '亦可用電郵驗證碼']:
         check(bad not in html, t + f'冇「{bad}」')

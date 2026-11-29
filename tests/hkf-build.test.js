@@ -11,8 +11,8 @@ test('both iOS bundles parse, all files scan, original web and Android sources u
   for(const env of ['test','prod']){
     const r=build(env);assert.equal(r.status,0,r.stderr);
     const html=fs.readFileSync(path.join(root,'www/index.html'),'utf8');
-    assert.match(html,/<title>釣港 v225<\/title>/);
-    assert.match(html,/const APP_VERSION = 'v225';/);
+    assert.match(html,/<title>釣港 v226<\/title>/);
+    assert.match(html,/const APP_VERSION = 'v226';/);
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'www/hkf-env.json')));assert.equal(manifest.env,env);
     for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if(m[1].trim()&&!m[0].includes('application/json'))new vm.Script(m[1]);
     for(const f of fs.readdirSync(path.join(root,'www/lib')).filter(name=>name.endsWith('.js'))){
@@ -36,7 +36,7 @@ test('both iOS bundles parse, all files scan, original web and Android sources u
       assert.ok(fs.statSync(path.join(root,'www',file)).size>0,file);
     }
     assert.match(fs.readFileSync(path.join(root,'www/sw.js'),'utf8'),/const CACHE = CACHE_PREFIX \+ 'photos-v199';/);
-    assert.ok(html.includes('src="./lib/push.js"'));
+    assert.ok(html.includes('src="./lib/push.js?v=v226"'));
     assert.equal((html.match(/HKF.createClient\(/g)||[]).length,2);
     {
       const forbidden=env==='test'?'lucizjohiycxdynrkjus':'qyijyrcbzalvqiautvjf';
