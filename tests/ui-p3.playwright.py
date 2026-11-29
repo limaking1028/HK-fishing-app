@@ -298,7 +298,7 @@ def test_weather(page, check):
 def exercise(browser, origin, size):
     page, check = make_page(browser, origin, size)
     active_view(page, 'home')
-    assert page.title() == '釣港 v222'
+    assert page.title() == '釣港 v223'
     page.emulate_media(reduced_motion='reduce')
     page.route(UPLOAD, lambda route: route.fulfill(path=ROOT / 'photos/黑鱲.webp'))
     page.evaluate("""tileFixture => {
@@ -328,8 +328,8 @@ def exercise(browser, origin, size):
 
 
 if __name__ == '__main__':
-    assert (ROOT / 'sw.js').read_text().startswith("const CACHE = 'hk-fishing-v222'")
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=ROOT)) as server, sync_playwright() as p:
+    assert (ROOT / 'sw.js').read_text().startswith("const CACHE = 'hk-fishing-v223'")
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=os.getenv('APPV218_ROOT', str(ROOT)))) as server, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()

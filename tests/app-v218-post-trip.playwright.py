@@ -105,6 +105,7 @@ def configure_ios(page):
     owner = P2['PROFILE']['id']
     page.add_init_script(f"""
       localStorage.setItem({json.dumps(prefix + owner + ':hkf-tutorial-seen')}, '1');
+      localStorage.setItem({json.dumps(prefix + owner + ':hk-push-asked%3A' + owner)}, '1');
       localStorage.setItem({json.dumps(prefix + 'device:hk-fishing-analytics-consent')}, 'no');
       window.fixtureNativeLog = [];
       window.fixtureNativePermission = 'prompt';
@@ -355,6 +356,7 @@ def supplement(page, at, photo):
     card.click()
     row = trips.locator('button.trip-catch-mini')
     expect(row).to_contain_text('未填重量')
+    expect(row.locator('.supplement-missing')).to_have_text('欠重量・欠長度・欠磅相')
     expect(row).to_contain_text('補資料剩 4 小時 59 分')
     sheet = page.get_by_role('dialog', name='補資料')
     row.click()
@@ -373,9 +375,19 @@ def supplement(page, at, photo):
         fixtureWrites.fishing_trips.some(c => c.total_weight_kg === 0.65 && !('ended_at' in c))""")
     page.clock.set_fixed_time(at + timedelta(hours=4, minutes=1))
     page.evaluate("refreshSupplementCountdowns()")
-    expect(row.locator('.catch-review-status')).to_have_text('等待審核')
-    expect(row.locator('.supplement-action, .supplement-time')).to_have_count(0)
-    row.click()
+    locked = trips.locator('div.trip-catch-mini').filter(has_text='等待審核')
+    expect(locked.locator('.catch-review-status')).to_have_text('等待審核')
+    expect(locked.locator('.supplement-action, .supplement-edit, .supplement-time')).to_have_count(0)
+    expect(row).to_have_count(0)
+    locked.click()
+    expect(sheet).to_be_hidden()
+    page.evaluate("""async () => {
+      const reviewed = fixtureRows.catches[0];
+      fixtureRows.catches.push({...reviewed, id:'fixture-retry', length:null, leaderboard_eligible:false});
+      state.catches = await dbLoadCatches();
+      renderTripsView();
+    }""")
+    trips.locator('[data-supplement-id="fixture-retry"]').click()
     expect(sheet).to_be_visible()
     expect(sheet.locator('#catch-supplement-countdown')).to_have_text('補資料剩 59 分')
     sheet.locator('#supplement-length').fill('26')
@@ -400,7 +412,7 @@ def supplement(page, at, photo):
     expect(trips.locator('[data-status="rejected"]')).to_have_text('審核未通過')
     expect(trips.locator('[data-status="pending"]')).to_have_text('等待審核')
     for complete in trips.locator('.trip-catch-mini').filter(has=trips.locator('.catch-review-status')).all():
-        expect(complete.locator('.supplement-action, .supplement-time')).to_have_count(0)
+        expect(complete.locator('.supplement-action, .supplement-edit, .supplement-time')).to_have_count(0)
     expect(trips.get_by_text('已上榜', exact=True)).to_have_count(0)
     expect(trips.locator('button.trip-catch-mini')).to_have_count(0)
     assert 'NaN' not in trips.inner_text()

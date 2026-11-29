@@ -95,7 +95,7 @@ def home_and_leaderboard(page):
         expect(lb.locator('#leaderboard-promo .lb-promo-card')).to_be_visible()
         expect(lb.locator('#leaderboard-promo')).to_have_css('background-image', 'none')
         if shot:
-            assert measure_glass_contrast(page, '#header-title, #header .header-settings, #lb-my-rank .login-link')[0] >= 4.5
+            assert measure_glass_contrast(page, '#header-title, .my-account-bar, .my-version, #lb-my-rank .login-link')[0] >= 4.5
             screenshot(page, shot)
     page.locator('#bottom-nav [data-view="home"]').click()
     ACTIVE_VIEW(page, 'home')
