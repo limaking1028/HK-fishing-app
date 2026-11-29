@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=115">
   <link rel="icon" type="image/png" href="icon-192.png?v=115">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v224</title>
+  <title>釣港 v225</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -1009,9 +1009,20 @@ async function sbLogout() {
   renderLoginScreen();
 }
 
+async function dbLoadApprovedCatchIds() {
+  try {
+    const { data, error } = await withTimeout(sb.rpc('lb_my_approved_catch_ids'), 2500, '載入已上榜魚獲');
+    return new Set(!error && Array.isArray(data) ? data : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
 async function dbLoadCatches() {
   if (!sb || !state.user) return null;
-  const { data, error } = await sb.from('catches').select('*').or(`user_id.eq.${state.user.id},user_id.is.null`).order('date', { ascending: false });
+  const userId = state.user.id;
+  const approvedIdsPromise = dbLoadApprovedCatchIds();
+  const { data, error } = await sb.from('catches').select('*').or(`user_id.eq.${userId},user_id.is.null`).order('date', { ascending: false });
   if (error) throw error;
   const userIds = [...new Set((data || []).filter(c => c.user_id).map(c => c.user_id))];
   let userMap = {};
@@ -1019,8 +1030,9 @@ async function dbLoadCatches() {
     const { data: users } = await sb.from('users').select('id, display_name').in('id', userIds);
     (users || []).forEach(u => userMap[u.id] = u);
   }
+  const approvedIds = await approvedIdsPromise;
   return (data || []).map(c => {
-    const isMine = c.user_id === state.user.id;
+    const isMine = c.user_id === userId && state.user?.id === userId;
     const isDemo = c.user_id === null;
     const owner = isDemo ? null : userMap[c.user_id];
     return {
@@ -1032,6 +1044,7 @@ async function dbLoadCatches() {
       spot: c.spot, spotArea: c.spot_area || '', date: c.date, time: c.time ? c.time.slice(0, 5) : '',
       method: c.method, bait: c.bait, verified: c.verified, notes: c.notes || '', isMine, isDemo,
       eligible: (c.leaderboard_eligible === undefined ? null : c.leaderboard_eligible), eligibleReason: c.ineligible_reason || null,
+      lbApproved: isMine && approvedIds.has(c.id),
       photoAgeSec: c.photo_age_sec != null ? c.photo_age_sec : null,
       latitude: c.latitude || null, longitude: c.longitude || null,
       locationAccuracy: c.location_accuracy || null, locationSource: c.location_source || null,
@@ -1324,7 +1337,7 @@ function genSampleCatches() {
 /* ===== State & Persistence ===== */
 const STORAGE_KEY = 'hk_fishing_catches_v5';
 const USERNAME_KEY = 'hk_fishing_username';
-const APP_VERSION = 'v224';
+const APP_VERSION = 'v225';
 let state = { view:'home', weatherTab:'tide', tideOpenStation:null, tideForecastOpen:{}, tripDetailFromMy:false, mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingFromHome:false, tripPickingFromRecord:false, tripPickingFromView:'', skipRecordTripDialogOnce:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
 
 // 載入用戶 pin 嘅魚種（持久化）

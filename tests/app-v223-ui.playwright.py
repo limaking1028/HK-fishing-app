@@ -60,7 +60,7 @@ def header(page, route):
     expect(title).to_have_css('text-align', 'center')
     expect(page.locator('#header .header-settings, #app-version')).to_have_count(0)
     assert page.evaluate("""() => {
-      const versionText = document.body.innerText.match(/v224/g) || [];
+      const versionText = document.body.innerText.match(/v225/g) || [];
       const footer = document.querySelector('#view-my.active .my-version');
       return versionText.length === (footer ? 1 : 0);
     }""")
@@ -98,12 +98,12 @@ def headers_and_account(page):
         settings_button = account.get_by_role('button', name='設定')
         assert min(settings_button.bounding_box()[key] for key in ('width', 'height')) >= 44
         footer = my.locator('.my-version')
-        expect(footer).to_have_text('釣港 v224')
+        expect(footer).to_have_text('釣港 v225')
         assert footer.evaluate('el => el === el.parentElement.lastElementChild')
         open_my_settings(page)
         settings = page.locator('#name-modal')
         expect(settings.get_by_role('heading', name='設定')).to_be_focused()
-        expect(settings.locator('#settings-version')).to_have_text('釣港 v224')
+        expect(settings.locator('#settings-version')).to_have_text('釣港 v225')
         if label == '魚種圖鑑':
             page.evaluate('history.back()')
         else:
