@@ -11,8 +11,8 @@ test('both iOS bundles parse, all files scan, original web and Android sources u
   for(const env of ['test','prod']){
     const r=build(env);assert.equal(r.status,0,r.stderr);
     const html=fs.readFileSync(path.join(root,'www/index.html'),'utf8');
-    assert.match(html,/<title>釣港 v224<\/title>/);
-    assert.match(html,/const APP_VERSION = 'v224';/);
+    assert.match(html,/<title>釣港 v225<\/title>/);
+    assert.match(html,/const APP_VERSION = 'v225';/);
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'www/hkf-env.json')));assert.equal(manifest.env,env);
     for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if(m[1].trim()&&!m[0].includes('application/json'))new vm.Script(m[1]);
     for(const f of fs.readdirSync(path.join(root,'www/lib')).filter(name=>name.endsWith('.js'))){
