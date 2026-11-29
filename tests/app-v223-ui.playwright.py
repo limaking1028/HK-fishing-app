@@ -25,9 +25,10 @@ TITLES = {
 }
 LOCKED = {'pending': '等待審核', 'rejected': '審核未通過', 'approved': '已上榜'}
 MISSING = {
-    '三項未填': '欠重量・欠長度・欠磅相', '只欠長度': '欠長度',
+    '重量磅相未填': '欠重量・欠磅相',
     '只欠重量': '欠重量', '只欠磅相': '欠磅相',
 }
+INELIGIBLE = ['只欠長度', '冇即場相', '名單外魚種']
 ACTIONS = '.supplement-time, .supplement-missing, .supplement-action, .supplement-edit'
 TIME = datetime.fromisoformat('2026-11-28T10:00:00+08:00')
 proof = BytesIO()
@@ -59,7 +60,7 @@ def header(page, route):
     expect(title).to_have_css('text-align', 'center')
     expect(page.locator('#header .header-settings, #app-version')).to_have_count(0)
     assert page.evaluate("""() => {
-      const versionText = document.body.innerText.match(/v223/g) || [];
+      const versionText = document.body.innerText.match(/v224/g) || [];
       const footer = document.querySelector('#view-my.active .my-version');
       return versionText.length === (footer ? 1 : 0);
     }""")
@@ -87,7 +88,7 @@ def headers_and_account(page):
             assert banner.bounding_box()['y'] + banner.bounding_box()['height'] <= page.locator('#header').bounding_box()['y']
 
     my = header(page, 'my')
-    for label in ('魚獲記錄', '魚種圖鑑', '我的統計'):
+    for label in ('魚獲記錄', '魚種圖鑑', '我的行程', '我的統計'):
         my.get_by_role('button', name=label, exact=True).click()
         account = my.locator('.my-account-bar.ui-glass-card')
         tabs = my.locator('.my-sub-tabs')
@@ -97,12 +98,12 @@ def headers_and_account(page):
         settings_button = account.get_by_role('button', name='設定')
         assert min(settings_button.bounding_box()[key] for key in ('width', 'height')) >= 44
         footer = my.locator('.my-version')
-        expect(footer).to_have_text('釣港 v223')
+        expect(footer).to_have_text('釣港 v224')
         assert footer.evaluate('el => el === el.parentElement.lastElementChild')
         open_my_settings(page)
         settings = page.locator('#name-modal')
         expect(settings.get_by_role('heading', name='設定')).to_be_focused()
-        expect(settings.locator('#settings-version')).to_have_text('釣港 v223')
+        expect(settings.locator('#settings-version')).to_have_text('釣港 v224')
         if label == '魚種圖鑑':
             page.evaluate('history.back()')
         else:
@@ -134,7 +135,7 @@ def headers_and_account(page):
             score = measure_glass_contrast(page, sel)
             assert score[0] >= 4.5, (hour, score)
             print(f'PASS {hour}:00 {sel} contrast {score[0]:.2f}:1')
-    print('PASS 8 headers, leaderboard rules, 3 account tabs, settings Back/history and version footer')
+    print('PASS 8 headers, leaderboard rules, 4 account tabs, settings Back/history and version footer')
 
 
 def fish_cards(page, size):
@@ -170,7 +171,7 @@ def fish_cards(page, size):
     print(f'PASS {size[0]}px fish layout, photo {photo["width"]:.2f}×{photo["height"]:.2f}')
 
 
-def check_reviews(page, check):
+def check_reviews(page, check, *, capture=shot, check_dialog=None):
     page.clock.set_fixed_time(TIME)
     page.evaluate(V218['STORE'])
     page.evaluate("""async () => {
@@ -179,16 +180,18 @@ def check_reviews(page, check):
       const trip = {id:'v223-fixture-trip', spot:'示範釣點', user_id:state.user.id, started_at:started, ended_at:ended};
       fixtureRows.fishing_trips.push(trip);
       const base = {trip_id:trip.id, user_id:trip.user_id, date:'2026-11-28', time:'09:00',
-        spot:'示範釣點', created_at:started, leaderboard_eligible:false, weight_kg:0.65, length:22,
+        spot:'示範釣點', created_at:started, leaderboard_eligible:null, weight_kg:0.65, length:22,
         proof_path:trip.user_id+'/fixture.jpg'};
       fixtureRows.catches.push(
-        {...base,id:'three',species:'三項未填',weight_kg:null,length:null,proof_path:null,leaderboard_eligible:true},
-        {...base,id:'length',species:'只欠長度',length:null},
+        {...base,id:'three',species:'重量磅相未填',weight_kg:null,length:null,proof_path:null,leaderboard_eligible:true},
+        {...base,id:'length',species:'只欠長度',length:null,leaderboard_eligible:false,ineligible_reason:'outside_hk'},
+        {...base,id:'no-photo',species:'冇即場相',proof_path:null,weight_kg:null,leaderboard_eligible:false,ineligible_reason:'no_photo'},
+        {...base,id:'non-listed',species:'名單外魚種',proof_path:null,leaderboard_eligible:false,ineligible_reason:'species_not_listed'},
         {...base,id:'weight',species:'只欠重量',weight_kg:null},
         {...base,id:'proof',species:'只欠磅相',proof_path:null},
         {...base,id:'edit',species:'資料齊全'},
         {...base,id:'pending',species:'待審示範',leaderboard_eligible:true,length:null},
-        {...base,id:'rejected',species:'未通過示範',ineligible_reason:'admin_excluded'},
+        {...base,id:'rejected',species:'未通過示範',leaderboard_eligible:false,ineligible_reason:'admin_excluded'},
         {...base,id:'approved',species:'已上榜示範'}
       );
       state.trips = await dbLoadTrips();
@@ -232,6 +235,18 @@ def check_reviews(page, check):
         expect(sheet).to_be_visible()
         page.keyboard.press('Escape')
         expect(sheet).to_be_hidden()
+        for name in INELIGIBLE:
+            personal = page.locator(row_selector).filter(has_text=name)
+            expect(personal.locator('.catch-not-ranked')).to_have_text('不計排行榜')
+            expect(personal.locator('.supplement-edit')).to_have_text('修改')
+            expect(personal.locator('.supplement-action, .supplement-missing, .supplement-time, [data-urgency], .catch-review-status, .verified-badge')).to_have_count(0)
+            expect(personal).not_to_contain_text('未計排行榜')
+            (personal if view == 'trips' else personal.locator('.supplement-edit')).click()
+            expect(sheet).to_be_visible()
+            if check_dialog and view == 'trips' and name == INELIGIBLE[0]:
+                check_dialog(page, sheet)
+            page.keyboard.press('Escape')
+            expect(sheet).to_be_hidden()
         for status, label in LOCKED.items():
             mark = page.locator(row_selector).filter(has=page.locator(f'[data-status="{status}"]'))
             expect(mark.locator('.catch-review-status')).to_have_text(label)
@@ -239,11 +254,9 @@ def check_reviews(page, check):
             assert mark.evaluate("el => el.tagName === 'DIV' && el.tabIndex === -1 && !el.hasAttribute('data-supplement-id')")
             mark.locator('.catch-review-status').click()
             expect(sheet).to_be_hidden()
-        shot(page, view + '-supplement-missing', page.locator(row_selector).filter(has_text='只欠長度'))
-        shot(page, view + '-edit-and-review-locks', page.locator(row_selector).filter(has=page.locator('[data-status="pending"]')))
-        if view == 'my':
-            shot(page, 'my-supplement-proof', page.locator(row_selector).filter(has_text='只欠磅相'))
-            shot(page, 'my-approved-review', page.locator(row_selector).filter(has=page.locator('[data-status="approved"]')))
+        capture(page, view + '-non-ranking-edit', page.locator(row_selector).filter(has_text='只欠長度'))
+        capture(page, view + '-missing-weight', page.locator(row_selector).filter(has_text='只欠重量'))
+        capture(page, view + '-review-locks', page.locator(row_selector).filter(has=page.locator('[data-status="pending"]')))
 
     page.evaluate("""() => {
       for (const id of ['pending','rejected','approved']) {
@@ -279,14 +292,14 @@ def check_reviews(page, check):
     sheet.locator('#supplement-unit').select_option('g')
     sheet.locator('#supplement-proof').set_input_files(PHOTO)
     sheet.get_by_role('button', name='儲存').click()
-    c = page.locator('#my-all-records .catch-card').filter(has_text='三項未填')
+    c = page.locator('#my-all-records .catch-card').filter(has_text='重量磅相未填')
     expect(c.locator('.catch-review-status')).to_have_text('等待審核')
     expect(c.locator(ACTIONS + ', [data-supplement-id]')).to_have_count(0)
     assert page.evaluate("""state.catches.some(c=>c.id==='three' && c.weight===0.65 && c.proofPath && !c.length)
       && fixtureWrites.catches.some(c=>c.weight_kg===0.65)
       && fixtureWrites.photos.some(p=>p.bucket==='catch-proof')""")
     expect(page.locator('#toast.show')).to_have_count(0, timeout=6000)
-    shot(page, 'save-to-pending-without-length', c)
+    capture(page, 'save-to-pending-without-length', c)
 
     page.clock.set_fixed_time(TIME + timedelta(hours=4, seconds=1))
     page.evaluate('refreshSupplementCountdowns()')
@@ -294,9 +307,12 @@ def check_reviews(page, check):
     expect(page.locator('#my-all-records [data-supplement-id="length"]')).to_be_hidden()
     page.evaluate("openMyTrips(); openTripDetail('v223-fixture-trip')")
     expect(page.locator('#view-trips button.trip-catch-mini')).to_have_count(0)
-    expect(page.locator('#view-trips .trip-catch-mini').filter(has_text='只欠長度')).to_contain_text('已截止')
+    expired = page.locator('#view-trips .trip-catch-mini').filter(has_text='只欠長度')
+    expect(expired.locator('.catch-not-ranked')).to_have_text('不計排行榜')
+    expect(expired.locator(ACTIONS)).to_have_count(0)
+    expect(page.get_by_text('欠長度', exact=True)).to_have_count(0)
     assert not [request for request in check['requests'][start:] if request[0] != '127.0.0.1']
-    print('PASS both lists: four missing fixtures, edit, three locked states, save-to-lock, expiry and guarded clicks/submit')
+    print('PASS both lists: three missing fixtures, three ineligible reasons, edit, three locked states, save-to-lock, expiry and guarded clicks/submit')
 
 
 def guest(browser, origin):

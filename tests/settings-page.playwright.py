@@ -50,7 +50,7 @@ with sync_playwright() as p:
  assert headings==expected,headings
  rect=page.bounding_box();top=28 if test_bundle else 0
  assert rect['x']==0 and rect['y']==top and rect['width']==390 and rect['height']==844-top
- assert pg.locator('#settings-version').inner_text()=='釣港 v223'
+ assert pg.locator('#settings-version').inner_text()=='釣港 v224'
  if ios:
   # Real env() emulation plus the transform's matching variables: safe area counted once.
   cdp=ctx.new_cdp_session(pg)

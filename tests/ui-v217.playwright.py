@@ -241,7 +241,7 @@ def exercise(browser, origin, size):
     nav = page.locator('#bottom-nav')
     nav.locator('[data-view=home]').click()
     home.get_by_role('button', name='我的行程', exact=True).click()
-    trips = active_view(page, 'trips')
+    trips = active_view(page, 'my').locator('.my-trip-history')
     expect(trips.get_by_text('示範已結束行程')).to_be_visible()
     expect(trips.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
     capture_page_top(page, 'trip-history')
