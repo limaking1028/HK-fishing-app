@@ -7444,7 +7444,7 @@ function switchView(name, {fromMyTripHistory = false} = {}) {
   if (entering && state.view === 'home') {
     document.getElementById('main').prepend(document.getElementById('active-trip-banner'));
   }
-  if (state.tripDetailFromMy && name !== 'trips') state.tripDetailId = null;
+  if (state.tripDetailFromMy && !fromMyTripHistory && !state.justEndedTripId) state.tripDetailId = null;
   state.tripDetailFromMy = name === 'trips' && fromMyTripHistory;
   syncSubviewHistory(subviewParent(name));
   if (name !== 'weather') clearTimeout(tideMidnightTimer);
