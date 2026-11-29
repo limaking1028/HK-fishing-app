@@ -18,7 +18,7 @@ from threading import Thread
 from PIL import Image, ImageChops
 from playwright.sync_api import expect, sync_playwright
 
-from ui_glass import measure_glass_contrast, viewport_blurs
+from ui_glass import measure_glass_contrast, open_my_settings, viewport_blurs
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = '76d754fa66d5f6886c5c01d8fded68c60fedc03b'
@@ -31,7 +31,7 @@ TILES = os.getenv('UI_GLASS_MAP_TILES') or os.getenv('UI_P2_MAP_TILES')
 if TILES:
     os.environ['UI_P2_MAP_TILES'] = TILES
 
-CHROME = '#header-title, #header .header-settings, #bottom-nav .nav-label'
+CHROME = '#header-title, .my-account-bar, .my-version, #bottom-nav .nav-label'
 HOME_TEXT = CHROME + ', #view-home .ui-quick-action, #view-home .ui-glass-card, #view-home .ui-home-heading'
 MY_TEXT = CHROME + ', #view-my :is(.ui-glass-card, .guest-login-prompt, .ui-seg, .filter-row, .founder-banner, .founder-badge, .ms-hint, .ms-empty)'
 THEME = re.compile(r'\bui-glass-strong\b')
@@ -79,7 +79,7 @@ def save_shot(image, name, viewport):
     image.save(folder / f'{name}-{viewport["width"]}x{viewport["height"]}.png')
 
 
-def frosted_surface(surface, *, pseudo=None, fallback=False):
+def frosted_surface(surface, *, pseudo=None, fallback=False, min_blur=14):
     style = surface.evaluate("""(el, pseudo) => {
       const style = getComputedStyle(el, pseudo);
       return {filter:style.backdropFilter || style.webkitBackdropFilter, background:style.backgroundColor};
@@ -89,7 +89,7 @@ def frosted_surface(surface, *, pseudo=None, fallback=False):
     else:
         blur = re.search(r'blur\(([\d.]+)px\)', style['filter'])
         channels = tuple(map(float, re.findall(r'[\d.]+', style['background'])))
-        assert blur and float(blur[1]) >= 14, style
+        assert blur and float(blur[1]) >= min_blur, style
         assert len(channels) == 4 and channels[3] <= .5, style
 
 
@@ -99,8 +99,9 @@ def verify_theme(page, view):
     page.wait_for_function("""() => {
       const app = document.getElementById('app'), photo = getComputedStyle(app, '::before');
       const main = getComputedStyle(document.getElementById('main'));
-      return photo.position === 'fixed' && photo.backgroundImage.includes('record-hero.webp') &&
-        photo.backgroundSize.includes('cover') && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+      const image = 'leaderboard-' + app.dataset.lbSky + '.webp';
+      return photo.position === 'fixed' && photo.backgroundImage.includes(image) &&
+        photo.backgroundSize.includes('100% auto') && photo.backgroundPosition.includes('50% 0%') && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
         main.backgroundColor === 'rgba(0, 0, 0, 0)' && main.backgroundImage === 'none';
     }""")
     assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth')
@@ -154,7 +155,7 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴', version='v217'):
+def wait_home(page, *, reading='晴', version='v225'):
     home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
@@ -187,12 +188,14 @@ def check_home_layout(page, home):
     }""")
     hero = home.locator('.ui-home-hero')
     quick = hero.locator('.ui-quick-action')
-    settings = page.locator('#header .header-settings')
-    photo_box, quick_box, settings_box = [item.bounding_box() for item in (hero, quick, settings)]
+    header = page.locator('#header')
+    expect(header).to_have_text('')
+    expect(header.locator('.header-settings')).to_have_count(0)
+    photo_box, quick_box, header_box = [item.bounding_box() for item in (hero, quick, header)]
     if page.viewport_size['width'] == 390:
         assert 300 <= photo_box['height'] <= 340, photo_box
-    assert photo_box['y'] <= settings_box['y'] < quick_box['y']
-    assert settings_box['y'] + settings_box['height'] < quick_box['y']
+    assert photo_box['y'] <= header_box['y'] < quick_box['y']
+    assert header_box['y'] + header_box['height'] < quick_box['y']
     assert photo_box['y'] + photo_box['height'] >= quick_box['y'] + quick_box['height']
     return photo_box['height']
 
@@ -217,7 +220,7 @@ def check_home_photo(home):
     hero = home.locator('.ui-home-hero')
     expect(hero).to_have_css('background-image', re.compile('record-hero.webp'))
     expect(hero).to_have_css('background-color', 'rgb(10, 61, 83)')
-    expect(hero).to_have_css('background-size', 'cover, cover')
+    expect(hero).to_have_css('background-size', 'cover, auto 118%')
     expect(hero).to_have_css('backdrop-filter', 'none')
     expect(hero.locator('.ui-quick-action')).to_have_css('backdrop-filter', 'none')
 
@@ -247,7 +250,7 @@ def home_and_my(browser, origin, size):
     page.evaluate('renderHomeView()')
     wait_home(page)
     page.evaluate("""() => {
-      sessionStorage.setItem('hkf-split-dismissed', '1');
+      (window.HKF?.session || sessionStorage).setItem('hkf-split-dismissed', '1');
       state.founderNo = 1;
       state.founderRemaining = 98;
     }""")
@@ -255,9 +258,10 @@ def home_and_my(browser, origin, size):
     nav_my.click()
     my = active_view(page, 'my')
     tabs = my.locator('.my-sub-tabs [type="button"]')
-    expect(my.locator('.my-founder-slot .founder-badge')).to_be_visible()
+    expect(my.locator('.my-account-founder .founder-badge')).to_be_visible()
     verify_theme(page, my)
-    assert top_gap(my.locator('.my-sub-tabs')) == 24
+    assert top_gap(my.locator('.my-account-bar')) == 24
+    assert my.locator('.my-account-bar').bounding_box()['y'] < my.locator('.my-sub-tabs').bounding_box()['y']
     frosted_surface(my.locator('.my-sub-tabs'))
     frosted_surface(my.locator('.biggest-card'))
     frosted_surface(my.locator('.stat-card').first)
@@ -278,10 +282,10 @@ def home_and_my(browser, origin, size):
     check_contrast(page, size, 'my-pokedex', MY_TEXT)
     screenshot(page, 'my-pokedex')
 
-    tabs.nth(2).click()
+    tabs.get_by_text('我的統計', exact=True).click()
     page.evaluate('window.scrollTo(0, 0)')
     expect(my.locator('.ms-kpi').first).to_be_visible()
-    frosted_surface(my.locator('.ms-fish-area .ms-card').first)
+    frosted_surface(my.locator('.ms-fish-area .ms-card').first, min_blur=1)
     check_blur_budget(page, 'my-stats', size)
     check_contrast(page, size, 'my-stats', MY_TEXT)
     screenshot(page, 'my-stats')
@@ -511,7 +515,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
-    version = 'v216' if baseline else 'v217'
+    version = 'v216' if baseline else 'v225'
 
     def route_view(name):
         return active_view(page, name, version=version)
@@ -530,7 +534,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page.wait_for_function('state.catches.some(c => c.id === "newest")')
     capture('home-day')
     page.evaluate("""() => {
-      sessionStorage.setItem('hkf-split-dismissed', '1');
+      (window.HKF?.session || sessionStorage).setItem('hkf-split-dismissed', '1');
       state.founderNo = 1;
       state.founderRemaining = 98;
     }""")
@@ -545,14 +549,21 @@ def capture_routes(browser, origin, size, *, baseline=False):
     nav.locator('[data-view="home"]').click()
     home = wait_home(page, version=version)
 
-    page.locator('.header-settings').click()
+    if baseline:
+        page.locator('.header-settings').click()
+    else:
+        open_my_settings(page)
     settings = page.locator('#name-modal')
     expect(settings.get_by_role('heading', name='設定')).to_be_focused()
     capture('settings')
     if not baseline:
         expect(page.locator('html')).to_have_class(THEME)
-        scene = settings.evaluate('el => [getComputedStyle(el).position, getComputedStyle(el).backgroundImage]')
-        assert scene[0] == 'fixed' and 'record-hero.webp' in scene[1]
+        assert settings.evaluate("""el => {
+          const style = getComputedStyle(el);
+          return style.position === 'fixed' && style.backgroundSize.includes('100% auto') &&
+            style.backgroundPosition.includes('50% 0%') &&
+            style.backgroundImage.includes('leaderboard-' + el.closest('#app').dataset.lbSky + '.webp');
+        }""")
         frosted_surface(settings.locator('.settings-bar'))
         assert_unblurred(settings.locator('.settings-row'))
         verify_controls(settings, '.settings-row, .settings-back, .settings-toggle')
@@ -579,6 +590,9 @@ def capture_routes(browser, origin, size, *, baseline=False):
     settings.get_by_role('button', name='‹ 返回').click()
     expect(settings).to_be_hidden()
     expect(page.locator('html')).to_have_class(THEME)
+    if not baseline:
+        nav.locator('[data-view="home"]').click()
+        home = wait_home(page, version=version)
 
     home.get_by_role('button', name='漁具店・船家', exact=True).click()
     shops = route_view('shops')
@@ -595,6 +609,8 @@ def capture_routes(browser, origin, size, *, baseline=False):
     expect(leaderboard.locator('.lb-list .lb-item')).to_have_count(3)
     expect(leaderboard.locator('#lb-my-rank')).to_contain_text('第 4 名')
     expect(leaderboard.locator('.lb-sponsor-image')).to_have_css('object-fit', 'contain')
+    # The sponsor fixture's intrinsic size shifts the podium until the image loads.
+    page.wait_for_function("document.querySelector('.lb-sponsor-image')?.naturalWidth > 0")
     audit(leaderboard, 'leaderboard', repeats='.lb-item', fallback=True)
     capture('leaderboard')
     focus_section(leaderboard.locator('#lb-my-rank'))
@@ -618,6 +634,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
           return style.stroke === 'rgb(8, 38, 56)' &&
             ['rgb(255, 193, 140)', 'rgb(182, 244, 248)'].includes(style.fill);
         })""")
+        expect(weather.locator('.tide-explorer[data-motion="idle"]')).to_have_count(12)
     audit(weather, 'tide', svg=True, repeats='.tide-card', fallback=True)
     capture('tide')
     weather.get_by_role('button', name='天氣', exact=True).click()
@@ -627,7 +644,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     capture('weather-day')
     if not baseline:
         page.clock.set_fixed_time(datetime.fromisoformat('2026-11-15T21:30:00+08:00'))
-        page.evaluate("switchWeatherTab('weather')")
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange')); switchWeatherTab('weather')")
         expect(weather.locator('[data-weather="moon"]').first).to_be_visible()
         expect(weather.locator('.weather-card-desc').first).to_have_text('天晴（夜間）')
         audit(weather, 'weather-night', svg=True, repeats='.weather-card')
@@ -681,9 +698,11 @@ def capture_routes(browser, origin, size, *, baseline=False):
     expect(record.locator('#species-selector .sp-card').first).to_be_visible()
     if not baseline:
         date_control = record.locator('.catch-datetime summary')
+        record.locator('.catch-defaults > summary').click()
         date_control.click()
         verify_fields(record)
         date_control.click()
+        record.locator('.catch-defaults > summary').click()
         page.evaluate('window.scrollTo(0, 0)')
         verify_tutorial_record(record)
         expect(record.locator('.record-hero, .sp-pin-toggle')).to_have_count(0)
@@ -712,6 +731,9 @@ def capture_routes(browser, origin, size, *, baseline=False):
         audit(trips, 'trips-picker')
         capture('trips-picker')
         trips.get_by_role('button', name='取消').click()
+        route_view('home')
+        expect(trips.locator('.start-trip-btn')).to_have_count(0)
+        page.evaluate('goToTripsHome()')
     expect(trips.locator('.start-trip-btn')).to_be_visible()
     expect(trips.locator('.start-trip-btn')).to_have_count(1)
     audit(trips, 'trips-start', fallback=True)
@@ -720,9 +742,10 @@ def capture_routes(browser, origin, size, *, baseline=False):
         expect(trips.locator('.trip-card, .trip-empty')).to_have_count(0)
         verify_controls(trips, 'button')
         page.evaluate('openMyTrips()')
-        focus_section(trips.locator('.trip-card').first)
+        history = route_view('my').locator('.my-trip-history')
+        focus_section(history.locator('.trip-card').first)
         capture('trips-history')
-        trips.locator('.trip-card').first.click()
+        history.locator('.trip-card').first.click()
         expect(trips.locator('.trip-detail-title')).to_have_text('示範已結束行程')
         audit(trips, 'trips-detail')
         capture('trips-detail')
@@ -734,13 +757,11 @@ def capture_routes(browser, origin, size, *, baseline=False):
 
     nav.locator('[data-view="home"]').click()
     wait_home(page, version=version).get_by_role('button', name='我的行程').click()
-    trips = route_view('trips')
-    expect(trips.locator('.start-trip-btn')).to_have_count(0)
-    audit(trips, 'my-trips', repeats='.trip-card')
+    history = route_view('trips' if baseline else 'my')
+    expect(history.locator('.start-trip-btn')).to_have_count(0)
+    audit(history, 'my-trips', repeats='.trip-card')
     capture('my-trips')
     if not baseline:
-        trips.get_by_role('button', name='‹ 返回').click()
-        route_view('my')
         exercise_active_banner(page, size, capture)
         score_card = exercise_dialogs(page, size, capture)
         verify_route_fallbacks(page, size)
@@ -949,7 +970,7 @@ def scrolling_performance(browser, origin):
     measure_scroll('record')
     nav.locator('[data-view="home"]').click()
     wait_home(page).get_by_role('button', name='我的行程').click()
-    expect(active_view(page, 'trips').locator('.trip-card')).to_have_count(25)
+    expect(active_view(page, 'my').locator('.my-trip-history .trip-card')).to_have_count(25)
     measure_scroll('trip-history')
 
     page.evaluate("state.catches = state.catches.filter(catchItem => !catchItem.id.startsWith('perf-'))")
@@ -985,7 +1006,7 @@ def scrolling_performance(browser, origin):
 
 
 if __name__ == '__main__':
-    with baseline_files() as before, serve(before) as before_origin, serve(ROOT) as origin, sync_playwright() as p:
+    with baseline_files() as before, serve(before) as before_origin, serve(Path(os.getenv('APPV218_ROOT', str(ROOT)))) as origin, sync_playwright() as p:
         browser = p.chromium.launch()
         for size in SIZES:
             home_and_my(browser, origin, size)

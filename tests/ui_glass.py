@@ -7,6 +7,11 @@ import re
 from PIL import Image
 
 
+def open_my_settings(page):
+    page.evaluate("switchView('my')")
+    page.locator('#view-my.active .my-settings-btn').click()
+
+
 def viewport_blurs(page):
     return page.evaluate("""() => {
       const inside = r => r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth &&
@@ -66,6 +71,8 @@ def ratio_at_background(foreground, background):
 
 def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, scroller=None, svg=False):
     """Hide glyphs and shadows while preserving backdrop filters, gradients and currentColor borders."""
+    # A toast can cover the sampled pixels while the underlying text still has a layout rectangle.
+    page.locator('#toast.show').wait_for(state='hidden')
     page.evaluate('document.fonts.ready.then(() => true)')
     scroll = page.locator(scroller) if scroller else None
     original_scroll = scroll.evaluate('el => el.scrollTop') if scroll else page.evaluate('scrollY')
@@ -93,6 +100,10 @@ def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, s
                 scroll_to(y)
             page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
             text = page.evaluate("""({selectors, overlay, svg}) => {
+              // Match screenshot(animations='disabled') before reading text bounds.
+              for (const animation of document.getAnimations()) {
+                if (Number.isFinite(animation.effect.getComputedTiming().endTime)) animation.finish();
+              }
               const header = document.getElementById('header'), nav = document.getElementById('bottom-nav');
               const sheet = overlay && document.querySelector(overlay);
               const viewport = {left:0, right:innerWidth, top:0, bottom:innerHeight};
@@ -101,6 +112,11 @@ def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, s
               const dockAction = nav?.querySelector('.ui-nav-primary .nav-icon')?.getBoundingClientRect();
               const visibleAroundDock = r => !dockAction || r.bottom <= dockAction.top ||
                 r.right <= dockAction.left || r.left >= dockAction.right;
+              const tripBanner = document.querySelector('#active-trip-banner .active-trip-banner');
+              const bannerBox = tripBanner?.getBoundingClientRect();
+              const visibleAroundBanner = (r, el) => !bannerBox || tripBanner.contains(el) ||
+                r.bottom <= bannerBox.top || r.top >= bannerBox.bottom ||
+                r.right <= bannerBox.left || r.left >= bannerBox.right;
               const clipCache = new WeakMap();
               const clip = el => {
                 if (!el || el === document.body) return viewport;
@@ -135,13 +151,22 @@ def measure_glass_contrast(page, selectors, *, whole_view=False, overlay=None, s
                   const top = sheet || chrome ? bounds.top : Math.max(bounds.top, bodyTop);
                   const bottom = sheet || chrome ? bounds.bottom : Math.min(bounds.bottom, bodyBottom);
                   if (box.bottom < top - 1 || box.top > bottom + 1 || box.right < left - 1 || box.left > right + 1) continue;
+                  // Chromium can report rectangles for descendants of a closed details.
+                  let concealed = false;
+                  for (let parent = el; parent; parent = parent.parentElement) {
+                    if (parent.parentElement?.matches('details:not([open])') && parent.tagName !== 'SUMMARY') {
+                      concealed = true;
+                      break;
+                    }
+                  }
                   const style = getComputedStyle(el);
-                  if (style.visibility !== 'visible' || !el.getClientRects().length) continue;
+                  if (concealed || style.visibility !== 'visible' || !el.getClientRects().length) continue;
                   const range = document.createRange();
                   range.selectNodeContents(node);
                   const rects = (inSvg ? [box] : [...range.getClientRects()])
                     .filter(r => r.width >= 1 && r.height >= 1 && r.top >= top - 1 && r.bottom <= bottom + 1 &&
-                      r.left >= left - 1 && r.right <= right + 1 && (sheet || chrome || visibleAroundDock(r)))
+                      r.left >= left - 1 && r.right <= right + 1 &&
+                      (sheet || chrome || (visibleAroundDock(r) && visibleAroundBanner(r, el))))
                     .map(r => [Math.max(left, r.left), Math.max(top, r.top), Math.min(right, r.right), Math.min(bottom, r.bottom)]);
                   if (rects.length) candidates.set(node, {
                     name:el.id || [...el.classList].join('.') || match.id || [...match.classList].join('.') || el.tagName,

@@ -60,7 +60,7 @@ def check_trip_home(page):
     assert start.bounding_box()['y'] + start.bounding_box()['height'] < page.locator('#bottom-nav').bounding_box()['y']
     assert page.locator('.trip-start-content').bounding_box()['y'] < photo.bounding_box()['y'] + photo.bounding_box()['height']
     expect(page.locator('#trip-gps-btn')).to_have_count(0)
-    assert page.evaluate('!state.tripPicking && !state.activeTrip && tripChecks === 0')
+    assert page.evaluate('!state.tripPicking && !state.activeTrip && tripChecks === 1')
 
 
 def check_fish(page):
@@ -148,11 +148,18 @@ def check_record_form(page):
 
     def check():
         expect(page.locator('#view-record .record-hero')).to_have_count(0)
-        expect(page.locator('#view-record #catch-weight')).to_be_visible()
+        weight = page.locator('#view-record #catch-weight')
+        weight_summary = page.locator('#view-record .catch-weight-later > summary')
+        expect(weight).to_be_hidden()
+        weight_summary.click()
+        expect(weight).to_be_visible()
+        weight_summary.click()
+        page.evaluate('window.scrollTo(0, 0)')
         assert page.locator('#app').evaluate("""app => {
           const scene = getComputedStyle(app, '::before');
-          return scene.position === 'fixed' && scene.backgroundSize.includes('cover') &&
-            scene.backgroundImage.includes('record-hero.webp');
+          return scene.position === 'fixed' && scene.backgroundSize.includes('100% auto') &&
+            scene.backgroundPosition.includes('50% 0%') &&
+            scene.backgroundImage.includes('leaderboard-' + app.dataset.lbSky + '.webp');
         }""")
         page.wait_for_function("""() => {
           const card = document.querySelector('.record-form-card');
@@ -164,7 +171,7 @@ def check_record_form(page):
             Math.abs(edge - (grid.getBoundingClientRect().top - card.getBoundingClientRect().top)) < 1;
         }""")
         expect(form).to_be_in_viewport()
-        assert form.evaluate('el => el === document.querySelector("#view-record").firstElementChild')
+        expect(page.locator('#view-record > .record-photos:first-child + .record-form-card')).to_have_count(1)
         expect(page.locator('#species-selector')).to_be_in_viewport()
 
     check()
@@ -190,6 +197,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
         if width == 390:
             capture(page, 'map')
         map_cta.click()
+        expect(page.locator('#trip-gps-btn')).to_be_visible()
+        expect(page.locator('.trip-start-photo, .start-trip-btn')).to_have_count(0)
+        assert page.evaluate('state.tripPicking && tripChecks === 1')
+        page.locator('#view-trips').get_by_role('button', name='取消').click()
+        expect(map_cta).to_be_visible()
+        assert page.evaluate("state.view === 'map' && !state.tripPickingFromView")
+        page.evaluate('goToTripsHome()')
         check_trip_home(page)
         if width in (375, 390):
             capture(page, 'trip-home')
@@ -205,18 +219,21 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
             page.get_by_role('button', name='快速釣魚').click()
             expect(page.locator('#trip-gps-btn')).to_be_visible()
             expect(page.locator('.start-trip-btn')).to_have_count(0)
-            assert page.evaluate('tripChecks === 1 && !state.activeTrip')
+            assert page.evaluate('tripChecks === 2 && !state.activeTrip')
             record.click()
             dialog.get_by_role('button', name='開啟行程').click()
             expect(dialog).to_be_hidden()
             expect(page.locator('#trip-gps-btn')).to_be_visible()
             expect(page.locator('.start-trip-btn')).to_have_count(0)
-            assert page.evaluate('tripChecks === 2 && !state.activeTrip')
+            assert page.evaluate('tripChecks === 3 && !state.activeTrip')
             capture(page, 'trip-after-dialog')
             page.evaluate('cancelTripPick()')
+            expect(page.locator('#view-record.active')).to_be_visible()
+            expect(dialog).to_be_hidden()
+            page.evaluate('goToTripsHome()')
             page.locator('.start-trip-btn').click()
             expect(page.locator('#trip-gps-btn')).to_be_visible()
-            assert page.evaluate('tripChecks === 3 && !state.activeTrip')
+            assert page.evaluate('tripChecks === 4 && !state.activeTrip')
             page.evaluate('cancelTripPick()')
         if width in (375, 390):
             check_record_form(page)

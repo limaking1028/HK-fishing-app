@@ -4,7 +4,7 @@ import http.server, threading, functools, os, sys
 from playwright.sync_api import sync_playwright
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 shots = os.environ.get('SHOT_DIR'); tag = os.environ.get('SHOT_TAG', 'x'); before = os.environ.get('BEFORE') == '1'
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root))
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=os.getenv('APPV218_ROOT', root)))
 srv.RequestHandlerClass.log_message = lambda *a: None
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 fails = []
@@ -21,8 +21,8 @@ SETUP = """((withCatch, withTally) => {
   state.activeTrip = {id:'t-test', spot:'西貢', method:'岸釣', bait:'蝦', startedAt:iso(now-95*60e3), start_time:iso(now-95*60e3)};
   window.tripsLib.saveActiveTrip(state.activeTrip);
   state.catches = withCatch ? [
-    {id:'c1', tripId:'t-test', species:'黑鱲', weight:0.6, length:28, spot:'西貢', date:new Date(now+8*3600e3).toISOString().slice(0,10), time:'10:05', createdAt:iso(now-30*60e3)},
-    {id:'c2', tripId:'t-test', species:'連尖', weight:0.3, length:20, spot:'西貢', date:new Date(now+8*3600e3).toISOString().slice(0,10), time:'10:40', createdAt:iso(now-10*60e3)}] : [];
+    {id:'c1', isMine:true, userId:state.user.id, tripId:'t-test', species:'黑鱲', weight:0.6, length:28, spot:'西貢', date:new Date(now+8*3600e3).toISOString().slice(0,10), time:'10:05', createdAt:iso(now-30*60e3)},
+    {id:'c2', isMine:true, userId:state.user.id, tripId:'t-test', species:'連尖', weight:0.3, length:20, spot:'西貢', date:new Date(now+8*3600e3).toISOString().slice(0,10), time:'10:40', createdAt:iso(now-10*60e3)}] : [];
   state.lastCatchId = withCatch ? 'c2' : null;
   const copy = Object.assign({}, state.activeTrip);
   state.trips = [copy].concat(ended);
@@ -37,6 +37,8 @@ VIS = "[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=
 def run(p, entry, withCatch, withTally=False):
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block', is_mobile=True, has_touch=True)
     pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    images = []
+    pg.on('response', lambda response: images.append(response.status) if response.url.endswith('/assets/trip-ended-hero.webp') else None)
     pg.route('**/*', lambda r, *_: r.abort() if 'supabase.co' in r.request.url else r.continue_())
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); pg.wait_for_timeout(2500)
     pg.click('text=唔登入，先睇潮汐同天氣'); pg.wait_for_timeout(800)
@@ -53,6 +55,9 @@ def run(p, entry, withCatch, withTally=False):
     if before: b.close(); return
     act = pg.evaluate("[...document.querySelectorAll('.view.active')].map(v=>v.id)")
     check(act == ['view-trips'], name + ': 得一個 active view = view-trips ' + str(act))
+    summary = pg.locator('.trip-detail-header.trip-ended-card')
+    bg = summary.evaluate("el => getComputedStyle(el).backgroundImage")
+    check('trip-ended-hero.webp' in bg and 'linear-gradient' in bg and 200 in images, name + ': historical hero loaded with gradient')
     txt = pg.inner_text('#view-trips')
     check('行程已結束' in txt, name + ': 標題「行程已結束」')
     check('總時長' in txt and '總魚獲' in txt and '總重量' in txt and (('個魚種' in txt) == withCatch), name + ': 總時長／總魚獲／總重量（有魚先有魚種數）')

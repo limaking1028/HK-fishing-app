@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-from ui_glass import measure_glass_contrast, viewport_blurs
+from ui_glass import measure_glass_contrast, open_my_settings, viewport_blurs
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -164,10 +164,15 @@ def screenshot(page, label):
                         animations='disabled', scale='css')
 
 
-def active_view(page, name, *, version='v217'):
+def active_view(page, name, *, version='v225'):
     view = page.locator(f'#view-{name}.active')
     expect(view).to_be_visible()
-    expect(page.locator('#app #app-version')).to_have_text(version)
+    if version == 'v225':
+        expect(page.locator('#app #app-version')).to_have_count(0)
+        if name == 'my' and view.locator('.my-account-bar').count():
+            expect(view.locator('.my-version')).to_have_text('釣港 v225')
+    else:
+        expect(page.locator('#app #app-version')).to_have_text(version)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
     return view
 
@@ -264,32 +269,36 @@ def exercise_signed_in(browser, origin, size):
     page.evaluate("setPrefWeightUnit('kg')")
     expect(cards.first).to_contain_text('1.21 公斤')
     cards.first.click()
+    active_view(page, 'home')
+    expect(page.locator('#catch-preview')).not_to_have_attribute('open', '')
+    home.get_by_role('button', name='更多', exact=True).click()
     active_view(page, 'my')
-    page.locator('.header-settings').click()
+    open_my_settings(page)
     expect(page.get_by_role('heading', name='設定')).to_be_focused()
     page.evaluate('history.back()')
     expect(page.locator('#name-modal')).to_be_hidden()
     my = active_view(page, 'my')
     expect(my.get_by_role('button', name='我的行程')).to_be_visible()
-    expect(my.locator('.my-sub-tab')).to_have_count(3)
+    expect(my.locator('.my-sub-tab')).to_have_count(4)
     screenshot(page, 'my-trips-entry')
     my.get_by_role('button', name='我的行程').click()
-    trips = active_view(page, 'trips')
-    expect(trips.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
-    expect(trips.get_by_text('示範已結束行程')).to_be_visible()
-    expect(trips.get_by_role('heading', name='我的行程', exact=True)).to_have_count(0)
-    expect(page.locator('#header-title')).to_contain_text('我的行程')
+    history = my.locator('.my-trip-history')
+    expect(my.locator('.my-sub-tab.active')).to_have_text('我的行程')
+    expect(my.locator('.start-trip-btn, #trip-gps-btn, .ui-view-link')).to_have_count(0)
+    expect(history.get_by_text('示範已結束行程')).to_be_visible()
+    expect(my.get_by_role('heading', name='我的行程', exact=True)).to_have_count(0)
+    expect(page.locator('#header-title')).to_have_text('我的魚獲')
     screenshot(page, 'trip-history')
-    trips.get_by_text('示範已結束行程').click()
+    history.get_by_text('示範已結束行程').click()
+    trips = active_view(page, 'trips')
     expect(trips.get_by_text('總時長')).to_be_visible()
     trips.get_by_role('button', name='← 返回行程列表').click()
-    expect(trips.locator('.start-trip-btn')).to_have_count(0)
-    trips.get_by_role('button', name='‹ 返回').click()
-    active_view(page, 'my')
+    expect(history.get_by_text('示範已結束行程')).to_be_visible()
     page.wait_for_function('!history.state?.hkfSubview')
-    my.get_by_role('button', name='我的行程').click()
+    history.locator('.trip-card').click()
+    active_view(page, 'trips')
     page.evaluate('history.back()')
-    active_view(page, 'my')
+    expect(active_view(page, 'my').locator('.my-sub-tab.active')).to_have_text('我的行程')
 
     for count, position in enumerate(('middle', 'lower-left'), start=1):
         nav.get_by_role('button', name='首頁').click()
@@ -312,11 +321,10 @@ def exercise_signed_in(browser, origin, size):
         screenshot(page, shot)
     nav.get_by_role('button', name='首頁').click()
     home.get_by_role('button', name='我的行程', exact=True).click()
-    trips = active_view(page, 'trips')
-    expect(trips.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
-    expect(trips.get_by_text('示範已結束行程')).to_be_visible()
-    trips.get_by_role('button', name='‹ 返回').click()
-    active_view(page, 'my')
+    my = active_view(page, 'my')
+    expect(my.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
+    expect(my.locator('.my-trip-history').get_by_text('示範已結束行程')).to_be_visible()
+    expect(my.locator('.my-sub-tab.active')).to_have_text('我的行程')
     nav.get_by_role('button', name='排行', exact=True).click()
     active_view(page, 'leaderboard')
     screenshot(page, 'nav-leaderboard')
@@ -334,7 +342,9 @@ def exercise_signed_in(browser, origin, size):
           const rect = el.getBoundingClientRect();
           const scene = getComputedStyle(el.parentElement, '::before');
           return getComputedStyle(el).backgroundImage === 'none' && scene.position === 'fixed' &&
-            scene.backgroundImage.includes('record-hero.webp') && scene.backgroundSize.includes('cover') &&
+            scene.backgroundImage.includes('leaderboard-' + el.parentElement.dataset.lbSky + '.webp') &&
+            scene.backgroundSize.split(', ').every(size => size === '100% auto') &&
+            scene.backgroundPosition.split(', ').every(position => position === '50% 0%') &&
             [150, 600].every(y => rect.top <= y && rect.bottom > y &&
               el.contains(document.elementFromPoint(5, y)));
         }""")
@@ -348,7 +358,7 @@ def exercise_signed_in(browser, origin, size):
 
     home.locator('.ui-summary-link').click(position={'x': 5, 'y': 5})
     weather = active_view(page, 'weather')
-    expect(weather.get_by_role('button', name='潮汐')).to_have_attribute('aria-pressed', 'true')
+    expect(weather.get_by_role('button', name='潮汐', exact=True)).to_have_attribute('aria-pressed', 'true')
     expect(weather.locator('.tide-card[data-station="QUB"]')).to_be_visible()
     assert len(viewport_blurs(page)) <= 3
     assert weather.locator('.tide-card').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
@@ -380,10 +390,14 @@ def exercise_signed_in(browser, origin, size):
     assert len(viewport_blurs(page)) <= 3
     assert weather.locator('.weather-card').evaluate_all("els => els.every(el => getComputedStyle(el).backdropFilter === 'none')")
     screenshot(page, 'weather-dashboard')
-    page.locator('.header-settings').click()
+    open_my_settings(page)
     expect(page.get_by_role('heading', name='設定')).to_be_focused()
     page.evaluate('history.back()')
     expect(page.locator('#name-modal')).to_be_hidden()
+    active_view(page, 'my')
+    page.locator('#bottom-nav [data-view="home"]').click()
+    active_view(page, 'home')
+    home.locator('.ui-summary-link').click()
     active_view(page, 'weather')
     page.evaluate('history.back()')
     active_view(page, 'home')
@@ -422,7 +436,7 @@ def exercise_signed_in(browser, origin, size):
     active_view(page, 'my').get_by_role('button', name='我的行程').click()
     page.evaluate("startTripAtStation('QUB')")
     expect(active_view(page, 'trips').locator('.start-trip-btn')).to_be_visible()
-    assert page.evaluate('!state.tripsHistoryOnly && !!state.tripPickingSpot')
+    assert page.evaluate('!state.tripDetailFromMy && !!state.tripPickingSpot')
     nav.get_by_role('button', name='記錄魚獲').click()
     page.locator('#record-trip-dialog').get_by_role('button', name='取消').click()
     active_view(page, 'record')
@@ -447,11 +461,13 @@ def exercise_signed_in(browser, origin, size):
     nav.get_by_role('button', name='我的').click()
     active_view(page, 'my').get_by_role('button', name='我的行程').click()
     expect(banner.get_by_role('button', name='加魚')).to_be_visible()
+    page.locator('#view-my.active .my-trip-history .trip-card').first.click()
+    expect(active_view(page, 'trips').locator('.trip-detail-title')).to_have_text('示範已結束行程')
     banner.get_by_role('button', name='編輯').click()
     expect(active_view(page, 'trips').locator('#trip-gps-btn')).to_be_visible()
-    assert page.evaluate('!state.tripsHistoryOnly && !!state.activeTrip')
+    assert page.evaluate('!state.tripDetailFromMy && !state.tripDetailId && !!state.activeTrip')
     page.evaluate("startTutorial()")
-    expect(page.locator('#view-trips .start-trip-btn.tut-target')).to_be_visible()
+    expect(page.locator('#view-home .ui-quick-action.tut-target')).to_be_visible()
     assert not check['errors'] and not check['supabase'], check['errors']
     page.close()
 
@@ -482,7 +498,7 @@ def exercise_empty_and_guest(browser, origin, size):
     expect(page.locator('#trip-gps-btn')).to_have_count(0)
     assert page.evaluate('geoCalls === 0 && !state.activeTrip')
     page.locator('#bottom-nav [data-view="home"]').click()
-    for label, destination in [('魚種圖鑑', 'my'), ('我的行程', 'trips'), ('我的統計', 'my')]:
+    for label, destination in [('魚種圖鑑', 'my'), ('我的行程', 'my'), ('我的統計', 'my')]:
         active_view(page, 'home').get_by_role('button', name=label, exact=True).click()
         expect(active_view(page, destination).locator('.guest-login-prompt')).to_be_visible()
         page.locator('#bottom-nav [data-view="home"]').click()
@@ -633,11 +649,11 @@ def exercise_entry_urls(browser, origin, size):
 
 
 if __name__ == '__main__':
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT)) as server, sync_playwright() as p:
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=os.getenv('APPV218_ROOT', str(ROOT)))) as server, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()
-        assert "const CACHE = 'hk-fishing-v217'" in (ROOT / 'sw.js').read_text()
+        assert "const CACHE = 'hk-fishing-v225'" in (ROOT / 'sw.js').read_text()
         for size in ((390, 844), (360, 740)):
             exercise_signed_in(browser, origin, size)
             exercise_empty_and_guest(browser, origin, size)

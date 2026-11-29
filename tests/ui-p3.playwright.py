@@ -62,7 +62,11 @@ def audit_view(page, view, name, *, primary):
       for (const el of view.querySelectorAll('button, [role=button], img[data-zoom], input:not([type=hidden],[type=file]), select, textarea')) {
         if (!shown(el)) continue;
         const {width, height} = el.getBoundingClientRect();
-        if (Math.min(width, height) < 43.9) problems.push(issue(el, [width, height]));
+        // These compact controls use a positioned pseudo-element as part of the hit area.
+        const hit = el.matches('.sp-chosen-detail .sp-change-btn, .success-rules-link')
+          ? parseFloat(getComputedStyle(el, '::after').height) : 0;
+        const hitHeight = Math.max(height, hit || 0);
+        if (Math.min(width, hitHeight) < 43.9) problems.push(issue(el, [width, hitHeight]));
       }
       for (const el of view.querySelectorAll(primary)) {
         if (!shown(el)) continue;
@@ -103,8 +107,8 @@ def test_personal(page):
     page.locator('#bottom-nav [data-view=my]').click()
     view = active_view(page, 'my')
     tabs = view.locator('.my-sub-tabs .ui-seg-btn')
-    expect(tabs).to_have_text(['魚獲記錄', '魚種圖鑑', '我的統計'])
-    for index, name in enumerate(('my-log', 'my-pokedex', 'my-stats')):
+    expect(tabs).to_have_text(['魚獲記錄', '魚種圖鑑', '我的行程', '我的統計'])
+    for index, name in ((0, 'my-log'), (1, 'my-pokedex'), (3, 'my-stats')):
         tabs.nth(index).click()
         for i, tab in enumerate(tabs.all()):
             expect(tab).to_have_attribute('aria-pressed', str(i == index).lower())
@@ -132,20 +136,20 @@ def test_personal(page):
 
 
 def test_trips_and_record(page):
-    trips = active_view(page, 'trips')
-    expect(trips.locator('.start-trip-btn')).to_have_count(0)
-    expect(trips.locator('.trip-card .trip-card-time').last).to_contain_text('14/11 09:00')
+    history = active_view(page, 'my')
+    expect(history.locator('.start-trip-btn')).to_have_count(0)
+    expect(history.locator('.trip-card .trip-card-time').last).to_contain_text('14/11 09:00')
     screenshot(page, 'trip-history')
-    audit_view(page, trips, 'trip-history', primary='.trip-card-title')
-    trips.locator('.trip-card').first.click()
+    audit_view(page, history, 'trip-history', primary='.trip-card-title')
+    history.locator('.trip-card').first.click()
+    trips = active_view(page, 'trips')
     screenshot(page, 'trip-detail')
     audit_view(page, trips, 'trip-detail', primary='.trip-detail-title, .trip-stat-num, .trip-catch-mini-species')
     page.evaluate("state.justEndedTripId = state.tripDetailId; renderTripsView()")
     expect(trips.get_by_role('heading', name='行程已結束')).to_be_visible()
     screenshot(page, 'trip-ended')
     trips.get_by_role('button', name='← 返回行程列表').click()
-    trips.get_by_role('button', name='‹ 返回').click()
-    active_view(page, 'my')
+    expect(active_view(page, 'my').locator('.my-sub-tab.active')).to_have_text('我的行程')
     page.evaluate('goToTripsHome()')
     expect(trips.locator('.start-trip-btn')).to_have_count(1)
     expect(trips.locator('#trip-gps-btn, .trip-card, .trip-empty')).to_have_count(0)
@@ -294,7 +298,7 @@ def test_weather(page, check):
 def exercise(browser, origin, size):
     page, check = make_page(browser, origin, size)
     active_view(page, 'home')
-    assert page.title() == '釣港 v217'
+    assert page.title() == '釣港 v225'
     page.emulate_media(reduced_motion='reduce')
     page.route(UPLOAD, lambda route: route.fulfill(path=ROOT / 'photos/黑鱲.webp'))
     page.evaluate("""tileFixture => {
@@ -324,8 +328,8 @@ def exercise(browser, origin, size):
 
 
 if __name__ == '__main__':
-    assert (ROOT / 'sw.js').read_text().startswith("const CACHE = 'hk-fishing-v217'")
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=ROOT)) as server, sync_playwright() as p:
+    assert (ROOT / 'sw.js').read_text().startswith("const CACHE = 'hk-fishing-v225'")
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=os.getenv('APPV218_ROOT', str(ROOT)))) as server, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()

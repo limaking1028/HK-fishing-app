@@ -3,7 +3,7 @@
 import http.server, threading, functools, os, sys, json
 from playwright.sync_api import sync_playwright
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root))
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=os.getenv('APPV218_ROOT', root)))
 srv.RequestHandlerClass.log_message = lambda *a: None
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 sbreq, meteo, fails = [], [], []
@@ -53,8 +53,10 @@ with sync_playwright() as p:
         check(prompt.get_by_role('link', name='iPhone 下載釣港 App').get_attribute('href') ==
               'https://apps.apple.com/hk/app/id6829719028', f'{v} -> desktop App Store link')
         check(prompt.get_by_role('button', name='已有帳戶？登入').is_visible(), f'{v} -> login remains available')
-    pg.click('.header-settings'); pg.wait_for_timeout(500)
-    check(pg.locator('#auth-google-btn').count() == 1, 'header 登入 -> login screen')
+    pg.locator('.nav-item[data-view="my"]').click()
+    pg.locator('#view-my .guest-login-prompt').get_by_role('button', name='已有帳戶？登入').click()
+    pg.wait_for_selector('#auth-google-btn')
+    check(pg.locator('#auth-google-btn').count() == 1, '我的 → 已有帳戶？登入 → login screen')
     after = sbreq[len(before):]
     b.close()
 print('supabase requests on initial load (pre-existing, aborted):', [u.split('?')[0].split('.co')[1] for u in before])

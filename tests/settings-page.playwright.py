@@ -5,7 +5,7 @@ root=pathlib.Path(__file__).resolve().parents[1]
 ios=(root/'ios').is_dir()
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*_): pass
-server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)))
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=os.getenv('APPV218_ROOT', str(root))))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 origin=f'http://127.0.0.1:{server.server_port}'
 mock="""window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:null}),from(){const b={select(){return b},eq(){return b},maybeSingle:async()=>({data:null})};return b}})};"""
@@ -21,15 +21,16 @@ with sync_playwright() as p:
  pg.goto(origin+'/index.html');pg.wait_for_timeout(150)
  pg.evaluate("""() => {
  state.user={id:'settings-fixture',display_name:'釣友阿明'};state.catches=[];state.trips=[];showApp();
- document.getElementById('header-username').textContent=getUserName();
+ state.founderNo=1;switchView('my');
  window.setUserName=async value=>{state.user.display_name=value;return true};
  window.renderAll=()=>{};window.renderView=()=>{};
  authLib.updatePassword=async()=>{window.passwordUpdates=(window.passwordUpdates||0)+1};
  if(window.pushLib){pushLib.init({sb,navigate(){}});pushLib.login(state.user.id)}
  }""")
- entry=pg.locator('.header-settings')
- assert '釣友阿明' in entry.inner_text() and '設定' in entry.inner_text() and '改名' not in entry.inner_text()
- assert entry.locator('#founder-badge').count()==1
+ entry=pg.locator('.my-settings-btn')
+ assert entry.inner_text()=='設定'
+ assert pg.locator('.my-account-name').inner_text()=='釣友阿明'
+ assert pg.locator('.my-account-founder .founder-badge').inner_text()=='創始釣友 #1'
  entry.click();page=pg.locator('#name-modal');assert page.is_visible()
  # This is the first pointer action in a fresh context; do not prime keyboard modality.
  back=page.locator('.settings-back')
@@ -45,7 +46,7 @@ with sync_playwright() as p:
  expected=['個人資料','使用偏好']+(['通知'] if ios else [])+['私隱','幫助','帳戶','資料管理']
  assert headings==expected,headings
  rect=page.bounding_box();assert rect['x']==0 and rect['y']==0 and rect['width']==390 and rect['height']==844
- assert pg.locator('#settings-version').inner_text()=='釣港 v217'
+ assert pg.locator('#settings-version').inner_text()=='釣港 v225'
  if ios:
   # Real env() emulation plus the transform's matching variables: safe area counted once.
   cdp=ctx.new_cdp_session(pg)
@@ -75,6 +76,7 @@ with sync_playwright() as p:
  pg.locator('#name-input').fill('新釣友');pg.locator('#settings-name-dialog').get_by_role('button',name='保存',exact=True).click()
  pg.wait_for_timeout(50);assert page.is_visible() and not pg.locator('#settings-name-dialog').is_visible()
  assert pg.locator('#settings-current-name').inner_text()=='新釣友'
+ assert pg.locator('.my-account-name').text_content()=='新釣友'
  pg.locator('#pref-weight-unit').select_option('jin');assert pg.locator('#settings-current-unit').inner_text()=='斤'
  toggle=pg.locator('#analytics-toggle-btn');assert not toggle.is_checked();toggle.check();assert pg.evaluate('getAnalyticsConsent()')
  page.locator('.settings-back').click();pg.wait_for_timeout(100);entry.click();assert toggle.is_checked()

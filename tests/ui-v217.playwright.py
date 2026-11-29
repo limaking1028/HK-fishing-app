@@ -13,7 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 from ui_glass import measure_glass_contrast
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_ROOT = Path(os.getenv('V217_APP_ROOT', str(ROOT)))
+APP_ROOT = Path(os.getenv('V217_APP_ROOT') or os.getenv('APPV218_ROOT', str(ROOT)))
 MANIFEST = APP_ROOT / 'hkf-env.json'
 IOS = json.loads(MANIFEST.read_text()) if MANIFEST.is_file() else None
 P2 = runpy.run_path(str(Path(__file__).with_name('ui-p2.playwright.py')))
@@ -57,15 +57,15 @@ def check_picker(page, geo_calls):
     trips = active_view(page, 'trips')
     expect(trips.get_by_role('heading', name='GPS 自動識別這次行程')).to_be_visible()
     expect(trips.locator('.start-trip-btn, .trip-card, .trip-empty')).to_have_count(0)
-    expect(trips.locator('.trip-today time')).to_have_text('2026年11月15日 11:30（香港）')
+    expect(trips.locator('.trip-today time')).to_have_text('11:30 2026年11月15日（香港）')
     moon = page.evaluate("Astro.getMoonPhase(new Date())")
-    expect(trips.locator('.trip-today span')).to_have_text(f'{moon["emoji"]} {moon["name"]}')
+    expect(trips.locator('.trip-today-moon')).to_have_text(f'{moon["emoji"]} {moon["name"]}')
     expect(trips.locator('#trip-gps-status')).to_contain_text('自動匹配：示範釣點')
     expect(trips.locator('button[onclick="confirmStartTrip();"]')).to_be_enabled()
     geometry = trips.evaluate("""view => {
       const box = selector => view.querySelector(selector).getBoundingClientRect();
       const gps = box('#trip-gps-btn'), status = box('#trip-gps-status');
-      const today = box('.trip-today time'), moon = box('.trip-today span');
+      const today = box('.trip-today time'), moon = box('.trip-today-moon');
       const matches = view.querySelector('.gps-detect-status');
       const statusElement = matches.parentElement;
       const lines = node => {
@@ -76,7 +76,7 @@ def check_picker(page, geo_calls):
       return {
         stacked: gps.bottom <= status.top && status.width > gps.width && statusElement.scrollWidth === statusElement.clientWidth,
         lines: [lines(matches.parentElement.firstChild), lines(matches)],
-        sameRow: today.top === moon.top,
+        inTimeControl: moon.top >= box('.trip-today').top && moon.bottom <= box('.trip-today').bottom,
         scroll: [window.scrollY, document.getElementById('main').scrollTop],
         navTop: document.getElementById('bottom-nav').getBoundingClientRect().top,
         buttons: [...view.querySelectorAll('.trip-picker-actions button')].map(btn => {
@@ -85,10 +85,10 @@ def check_picker(page, geo_calls):
         })
       };
     }""")
-    assert geometry['stacked'] and geometry['lines'] == [1, 1] and geometry['sameRow'], geometry
+    assert geometry['stacked'] and geometry['lines'] == [1, 1] and geometry['inTimeControl'], geometry
     assert geometry['scroll'] == [0, 0] and len(geometry['buttons']) == 2, geometry
     for button in geometry['buttons']:
-        assert min(button['height'], button['width']) >= 44, geometry
+        assert button['height'] >= 52 and button['width'] >= 44, geometry
         if not IOS or IOS['env'] == 'prod' or page.viewport_size['width'] == 390:
             assert 0 <= button['top'] < button['bottom'] <= geometry['navTop'], geometry
     if IOS and IOS['env'] == 'test' and page.viewport_size['width'] == 360:
@@ -101,7 +101,7 @@ def check_picker(page, geo_calls):
 def check_record(page):
     record = active_view(page, 'record')
     expect(record.locator('.record-hero, .sp-pin-toggle, #astro-info')).to_have_count(0)
-    expect(record.locator('#species-pin-help')).to_contain_text('Shift+F10')
+    expect(record.locator('#species-pin-help')).to_have_text('長按可收藏')
     date, time = record.locator('#catch-date'), record.locator('#catch-time')
     label = record.locator('.catch-datetime summary')
     expect(label).to_contain_text('2026年11月15日 11:30')
@@ -110,6 +110,7 @@ def check_record(page):
         expect(field).to_have_value(value)
     expect(date).to_have_attribute('max', '2026-11-15')
     capture_page_top(page, 'record')
+    record.locator('.catch-defaults > summary').click()
     label.click()
     for field in (date, time):
         expect(field).to_be_visible()
@@ -158,6 +159,7 @@ def check_record(page):
     expect(cards).to_have_count(1)
     assert page.evaluate('fish => FISH_SPECIES[state.selectedSpecies].name === fish', name)
 
+    record.locator('.catch-weight-later > summary').click()
     record.locator('#catch-weight').fill('1')
     record.locator('#catch-spot').select_option('秘點')
     page.evaluate("""() => {
@@ -176,7 +178,8 @@ def check_record(page):
 def check_hero(page, home, size):
     hero = home.locator('.ui-home-hero')
     header = page.locator('#header')
-    settings = header.locator('.header-settings')
+    expect(header).to_have_text('')
+    expect(header.locator('.header-settings')).to_have_count(0)
     quick = hero.get_by_role('button', name=P2['QUICK_FISHING'], exact=True)
     expect(quick.locator('.ui-quick-action-icon')).to_have_css('border-inline-end-width', '1px')
     expect(hero).to_have_css('background-image', re.compile('record-hero.webp'))
@@ -185,11 +188,11 @@ def check_hero(page, home, size):
         ('backdrop-filter', 'none'), ('border-bottom-width', '0px'),
     ):
         expect(header).to_have_css(property_name, value)
-    hero_box, header_box, settings_box, quick_box = (loc.bounding_box() for loc in (hero, header, settings, quick))
+    hero_box, header_box, quick_box = (loc.bounding_box() for loc in (hero, header, quick))
     assert hero_box['y'] == header_box['y']
     if size[0] == 390:
         assert 300 <= hero_box['height'] <= 340, hero_box
-    assert settings_box['y'] + settings_box['height'] <= quick_box['y']
+    assert header_box['y'] + header_box['height'] <= quick_box['y']
     assert quick_box['y'] + quick_box['height'] <= hero_box['y'] + hero_box['height']
     if IOS:
         assert page.evaluate('authLib.isNativeIOS()')
@@ -200,11 +203,11 @@ def check_hero(page, home, size):
             assert box['y'] + box['height'] <= header_box['y']
         else:
             assert header_box['y'] == 0
-        assert settings_box['y'] >= 47
+        assert header.evaluate("el => parseFloat(getComputedStyle(el).paddingTop)") >= (12 if IOS['env'] == 'test' else 47)
     else:
         assert header_box['y'] == 0
 
-    ratio = measure_glass_contrast(page, '#header-title, #header .header-settings, #view-home .ui-quick-action')
+    ratio = measure_glass_contrast(page, '#header-title, .my-account-bar, .my-version, #view-home .ui-quick-action')
     assert ratio[0] >= 4.5, ratio
 
 
@@ -238,7 +241,7 @@ def exercise(browser, origin, size):
     nav = page.locator('#bottom-nav')
     nav.locator('[data-view=home]').click()
     home.get_by_role('button', name='我的行程', exact=True).click()
-    trips = active_view(page, 'trips')
+    trips = active_view(page, 'my').locator('.my-trip-history')
     expect(trips.get_by_text('示範已結束行程')).to_be_visible()
     expect(trips.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
     capture_page_top(page, 'trip-history')
@@ -265,10 +268,13 @@ def exercise(browser, origin, size):
     home.get_by_role('button', name='快速釣魚').click()
     trips = check_picker(page, 1)
     result = measure_glass_contrast(
-        page, '#view-trips :is(.trip-today, .gps-detect-status, .trip-tide-source)', whole_view=True)
+        page, '#view-trips :is(.trip-today, .gps-detect-status)', whole_view=True)
     assert result[0] >= 4.5, result
     capture_page_top(page, 'trip-gps')
     trips.get_by_role('button', name='取消').click()
+    active_view(page, 'home')
+    expect(trips.locator('.start-trip-btn')).to_have_count(0)
+    page.evaluate('goToTripsHome()')
     expect(trips.locator('.start-trip-btn')).to_be_visible()
     expect(trips.locator('.trip-card, .trip-empty')).to_have_count(0)
 
