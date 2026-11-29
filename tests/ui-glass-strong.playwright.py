@@ -155,7 +155,7 @@ def verify_home_size(home):
     assert not failures, failures
 
 
-def wait_home(page, *, reading='晴', version='v225'):
+def wait_home(page, *, reading='晴', version='v226'):
     home = active_view(page, 'home', version=version)
     expect(home.locator('#home-summary [data-reading="temp"]')).to_have_text('24.2 °C')
     expect(home.locator('.ui-home-condition')).to_have_text(reading)
@@ -515,7 +515,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
     page, check = make_page(browser, origin, size)
     page.emulate_media(reduced_motion='reduce')
     images = {}
-    version = 'v216' if baseline else 'v225'
+    version = 'v216' if baseline else 'v226'
 
     def route_view(name):
         return active_view(page, name, version=version)
@@ -858,7 +858,7 @@ def verify_route_fallbacks(page, size):
             cdp.send('Emulation.setEmulatedMedia', {'features': []})
             # Apply the actual @supports declarations in Chromium, where backdrop-filter is supported.
             css = page.evaluate("""() => {
-              const sheet = [...document.styleSheets].find(s => s.href?.endsWith('/lib/ui.css'));
+              const sheet = [...document.styleSheets].find(s => s.href && new URL(s.href).pathname.endsWith('/lib/ui.css'));
               const fallback = [...sheet.cssRules].find(rule => rule instanceof CSSSupportsRule &&
                 rule.conditionText.startsWith('not') && [...rule.cssRules].some(r => r.selectorText === 'html.ui-glass-strong'));
               return [...fallback.cssRules].map(rule => rule.cssText).join(' ');
