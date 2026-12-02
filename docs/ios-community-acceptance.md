@@ -4,13 +4,19 @@
 
 ## 只供測試庫，等創辦人批准
 
-`migration-ios-community-test-only.sql` 新增非 API 公開 schema、RLS／撤銷直接讀寫權、只授權已登入角色嘅最小 RPC。部署前由創辦人核對專案 ref，確認 `catches`、`public.is_admin()` 同 `public.is_banned(uuid)` 基線，審核及只喺指定測試庫套用。未執行／未以 PostgreSQL 核對。無需新 Storage bucket：原始示範相由測試 `catch-photos` 讀取、唔寫入；App 重新編碼 PNG，SQL 拒絕帶 metadata 嘅 PNG chunks。公開副本係不含原相 URL 嘅私有 DB bytes，只由已登入原帖 RPC 讀取。撤回／下架清走公開副本及心得；新查詢唔再返回相片。已下載或截圖嘅副本無法收回。保留現有管理員角色，不賦權予一般用戶。
+`migration-ios-community-test-only.sql` 先由 PostgreSQL catalog 檢查當前資料庫嘅持久全庫標記；缺失或唔符會喺任何 schema／表／RPC／授權改動之前中止。會話內 `SET`、JWT 或 App 旗標一律唔算。只有獲批准後，資料庫擁有者先可以喺 Dashboard 核實連線屬 `qyijyrcbzalvqiautvjf`，另行為該庫設置 database-wide `app.fishport_community_project_ref=qyijyrcbzalvqiautvjf`（唔係 role 或 session 級），確認 `catches`、`public.is_admin()` 同 `public.is_banned(uuid)` 基線，再套用 migration。唔好喺正式庫設標記，亦唔好喺 migration 自行設標記。此次未執行任何 SQL。
+
+新增 `supabase/functions/community-catch-photo`，只接受隔離專案提供嘅執行環境，並經該專案 Auth 驗證登入。由後端按擁有權揀 `catch-photos` 原相，解碼 JPEG／非交錯 PNG，再將像素重新編碼成無來源 metadata 嘅 PNG；原相讀取但唔寫入。正式 App 現有嘅魚獲上相流程本身會儲存 JPEG；其他舊格式、損壞或超限相片唔會發帖。確認時 App 不傳相片 bytes 或原相 URL，只傳魚獲 ID、預覽指紋同心得；後端重讀原相，唔符預覽就要求重開。只有服務端角色可叫來源／寫入 RPC，普通帳號仍可按權限讀列表／原帖、舉報及撤回。管理員下架角色不變。
+
+呢個 Edge Function 係新增嘅隔離驗收前置，唔包含喺草稿 PR 更新嘅操作範圍。另行獲批後只可部署到指定測試專案；使用 Supabase 注入嘅 `SUPABASE_URL`、`SUPABASE_ANON_KEY` 同 `SUPABASE_SERVICE_ROLE_KEY`，唔將值加到 repo、App 或聊天。若因 JWT 簽署模式需要停用舊 Edge gateway 驗 JWT，只可針對此函式設定；函式本身仍必須成功通過 `/auth/v1/user` 才接受請求。此次未部署或連接任何後端。
+
+公開副本係不含原相 URL 嘅私有 DB bytes，只由已登入原帖 RPC 讀取。撤回／下架清走副本及心得；新查詢唔再返回相片。已下載或截圖嘅副本無法收回。
 
 公開只投影核准內容（魚種、現有重量、去 metadata 魚相、公開心得），另有帖 ID 同操作旗標；無釣點、座標、行程或私人備註。心得會拒絕常見數字座標格式同網址，唔會自動辨識所有文字地名或相片背景；試用只用無可辨認釣點嘅示範相及心得。位置欄位原資料不變；舊外部分享唔係新帖資料來源。
 
 ## iPhone 步驟（創辦人操作）
 
-1. 只喺創辦人核對並批准 SQL、且已套用到指定測試庫後，手動喺 Codemagic 揀 `codex/community-mvp-ios`，運行 `ios-testflight-test`，核對 `APP_ENV=test`、`hkf_test_environment` 同 test project ref。唔好用 `ios-testflight`。下載前確認 App 同正式包用相同 bundle ID，勿覆蓋需要保留嘅實機安裝。開 App 先確認黃底「測試環境」，如冇橫額即停。
+1. 只喺創辦人另行批准、且隔離庫已加標記、套用 SQL 及完成部署測試 Edge Function 後，手動喺 Codemagic 揀 `codex/community-mvp-ios`，運行 `ios-testflight-test`，核對 `APP_ENV=test`、`hkf_test_environment` 同 test project ref。唔好用 `ios-testflight`。下載前確認 App 同正式包用相同 bundle ID，勿覆蓋需要保留嘅實機安裝。開 App 先確認黃底「測試環境」，如冇橫額即停。
 2. 喺兩部裝置或兩個獨立測試會話，以普通示範帳號 A、B 登入。A 準備已同步自有魚獲，以示範魚相同虛構 GPS metadata；測無重量及已有重量兩種，私人備註及位置用示範值。「我的 → 全部記錄 → 分享到釣港」，檢查獨立預覽同選填心得、未調用舊分享連結；B 此時重新開「釣友魚獲」確認見唔到。關閉預覽再查 B 仍唔見。
 3. A 再開預覽並確認；B 開列表及「睇原帖」，核對核准欄位、預覽一致、公開相無原始 URL、相片 bytes 無 EXIF/GPS。以乾淨空白測試帳號檢查原帖係新帖資料；絕對唔查正式後端或打開舊 Worker。B 舉報一次；無撤回或下架按鈕，再開原帖無重複舉報按鈕。
 4. A 撳撤回；B 重新開列表，再試重讀同一原帖，兩者均無內容，冇社群相片 URL 可重用。A 私人魚獲相、重量及備註仍存在。確認撤回唔會改舊分享資料。
@@ -18,4 +24,4 @@
 
 ## 本機驗證界線
 
-`node --test tests/ios-community.test.js` 包括產物平台分流、PNG metadata chunk 清理、預覽零發帖、確認時欄位白名單、錯誤不洩露。隔離帳號、實機 WKWebView、RPC、管理員與撤回後讀取需按上面驗收，唔可以用 fixture 成功代替。未接遙測，無試用成效數據。
+`node --test tests/ios-community.test.js` 檢查產物分流、預覽零發帖、App 唔上載相片、錯誤不洩露同 SQL 防護合約（靜態）。`node --test tests/community-photo.test.mjs` 使用 `jpeg-js@0.4.4`、`pngjs@6.0.0`（可在獨立暫存目錄安裝並以 `NODE_PATH` 指向其 node_modules），以真編解碼檢驗示範 GPS metadata 清除、照片輸出可解碼、來源改變拒絕發帖，Auth／Storage／RPC HTTP 一律模擬。隔離帳號、實機 WKWebView、Deno 部署、真 SQL／RPC、管理員與撤回後讀取需按上面驗收，唔可以用 fixture 成功代替。未接遙測，無試用成效數據。

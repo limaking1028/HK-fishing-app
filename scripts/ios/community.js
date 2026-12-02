@@ -1,82 +1,30 @@
-/* iOS isolated-test community client. All authorization lives in the RPCs. */
+/* iOS isolated-test community client. The Edge Function owns photo derivation. */
 (function (root) {
   'use strict';
-  const MAX_PNG = 1024 * 1024;
   const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
   const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
-  const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
-  function stripPng(input) {
-    const bad = () => { throw new Error('魚相 PNG 無法處理'); };
-    if (!PNG.every((b, i) => input[i] === b)) bad();
-    const data = new DataView(input.buffer, input.byteOffset, input.byteLength);
-    const parts = [input.subarray(0, 8)];
-    let idat = false, ended = false, bytes = 8;
-    for (let i = 8; i + 12 <= input.length;) {
-      const n = data.getUint32(i), next = i + n + 12;
-      if (next > input.length) bad();
-      const chunk = String.fromCharCode(...input.subarray(i + 4, i + 8));
-      if (i === 8 ? chunk !== 'IHDR' || n !== 13 : chunk === 'IHDR') bad();
-      if (chunk === 'IHDR') {
-        const w = data.getUint32(i + 8), h = data.getUint32(i + 12);
-        if (!w || !h || Math.max(w, h) > 640) bad();
-      }
-      if (chunk === 'IDAT') idat = true;
-      if (chunk === 'IEND') {
-        if (!idat || n || next !== input.length) bad();
-        ended = true;
-      }
-      if (['IHDR','IDAT','IEND'].includes(chunk)) {
-        parts.push(input.subarray(i, next)); bytes += next - i;
-      } else if (!/^[a-z][A-Za-z]{3}$/.test(chunk)) bad();
-      i = next;
-    }
-    if (!ended || bytes > MAX_PNG) bad();
-    const result = new Uint8Array(bytes);
-    let offset = 0;
-    for (const part of parts) { result.set(part, offset); offset += part.length; }
-    return result;
-  }
-  function encode(bytes) {
-    let binary = '';
-    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    return btoa(binary);
-  }
-  async function cleanPhoto(raw, projectOrigin) {
-    const fail = () => new Error('未能安全處理魚相，未有發帖');
-    const url = new URL(raw);
-    if (url.origin !== projectOrigin || url.username || url.password || url.search || url.hash ||
-        !url.pathname.startsWith('/storage/v1/object/public/catch-photos/')) throw fail();
-    const res = await fetch(url, { credentials:'omit', redirect:'error', cache:'no-store', signal:AbortSignal.timeout(15000) });
-    if (!res.ok || !/^image\/(jpeg|png|webp)(?:;|$)/i.test(res.headers.get('Content-Type') || '')) throw fail();
-    const blob = await res.blob();
-    if (!blob.size || blob.size > 8 * 1024 * 1024) throw fail();
-    const local = URL.createObjectURL(blob);
-    try {
-      const img = await new Promise((resolve, reject) => {
-        const image = new Image();
-        const timer = setTimeout(() => reject(fail()), 7000);
-        image.onload = () => { clearTimeout(timer); resolve(image); };
-        image.onerror = () => { clearTimeout(timer); reject(fail()); };
-        image.src = local;
-      });
-      const scale = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      const ctx = canvas.getContext('2d', {alpha:false});
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const encoded = atob(canvas.toDataURL('image/png').split(',')[1]);
-      return encode(stripPng(Uint8Array.from(encoded, c => c.charCodeAt(0))));
-    } finally { URL.revokeObjectURL(local); }
-  }
   function captionValue(raw) {
     const caption = raw.trim();
     if ([...caption].length > 140 || /[\r\n]/.test(caption)) throw new Error('心得最多 140 字，不可換行');
     if (/https?:|www\.|[-+]?\d{1,3}\.\d+\s*[,，/ ]\s*[-+]?\d{1,3}\.\d+/i.test(caption)) throw new Error('心得唔可以包含網址或座標');
     return caption;
   }
-  function createClient(sb, prepare) {
+  function createClient(sb) {
+    async function photoCall(body) {
+      const errors = {auth:'請重新登入測試帳號',not_owned:'只可以分享自己已同步、有魚相嘅魚獲',
+        source_changed:'魚獲或魚相有更新，請關閉後重新預覽',already_posted:'呢條魚獲已發佈或已被下架',
+        photo_decode:'魚相讀唔到，未有發帖',photo_source:'搵唔到可用嘅原相，未有發帖',
+        photo_size:'魚相太大，未有發帖',content_invalid:'魚相或心得格式不符，未有發帖'};
+      const fallback='暫時未能使用釣友魚獲，請稍後再試';
+      let response;
+      try { response=await sb.functions.invoke('community-catch-photo',{body}); }
+      catch (_) { throw new Error(fallback); }
+      if (response.error) {
+        const detail=await response.error.context?.json?.().catch(()=>null);
+        throw new Error(Object.hasOwn(errors,detail?.error) ? errors[detail.error] : fallback);
+      }
+      return response.data;
+    }
     async function call(name, args = {}) {
       const errors = { CM001:'只可以分享自己已同步、有魚相嘅魚獲', CM002:'魚獲有更新，請關閉後重新預覽',
         CM003:'呢條魚獲已發佈或已被下架', CM004:'呢個帖已不可見或冇權限', CM005:'魚相或心得格式不符，未有發帖' };
@@ -89,17 +37,17 @@
     return {
       async preview(id) {
         if (!UUID.test(id)) throw new Error('魚獲未同步，暫時唔可以分享');
-        const row = await call('preview', {p_catch:id});
-        let photo;
-        try { photo = await prepare(row.photo_url); }
-        catch (_) { throw new Error('未能安全處理魚相，未有發帖'); }
-        if (typeof photo !== 'string' || photo.length > 1398104 || !B64.test(photo)) {
+        const row=await photoCall({action:'preview',catchId:id});
+        if (typeof row?.photo!=='string' || row.photo.length>1398104 || !B64.test(row.photo) || !/^[0-9a-f]{64}$/.test(row.revision)) {
           throw new Error('未能安全處理魚相，未有發帖');
         }
-        return {id, species:row.species, weight:row.weight, photoUrl:row.photo_url, photo};
+        return {id,species:row.species,weight:row.weight,photo:row.photo,revision:row.revision};
       },
-      publish: (draft, raw) => call('publish', {p_catch:draft.id, p_species:draft.species,
-        p_weight:draft.weight, p_source:draft.photoUrl, p_png:draft.photo, p_caption:captionValue(raw)}),
+      async publish(draft,raw) {
+        const post=await photoCall({action:'publish',catchId:draft.id,revision:draft.revision,caption:captionValue(raw)});
+        if (!UUID.test(post?.id)) throw new Error('未能確認發帖結果，請重新開啟列表');
+        return post.id;
+      },
       list: before => call('list', {p_before:before}),
       detail: id => call('detail', {p_post:id}),
       act: (kind, id) => call(kind, {p_post:id})
@@ -138,7 +86,7 @@
       const current=()=>dialog.open && ticket===generation && getUser()===user;
       const db=getDb();
       if (!db || !user) { view.status.textContent='請登入測試帳號'; return; }
-      const client=createClient(db, url=>cleanPhoto(url, root.HKF.manifest.url));
+      const client=createClient(db);
       view.status.textContent='載入中…';
       try { await operation(client,view,current); }
       catch (error) { if (current()) view.status.textContent=error.message; }
@@ -202,7 +150,7 @@
     document.addEventListener('visibilitychange',()=>{ if (!document.hidden && dialog.open && revalidate) revalidate(); });
     root.addEventListener('pagehide',()=>{invalidate(); if (dialog.open) dialog.close();});
   }
-  const api={stripPng,createClient,mount};
+  const api={createClient,mount};
   if (typeof module==='object' && module.exports) module.exports=api;
   else root.HKFCommunity=api;
 })(globalThis);

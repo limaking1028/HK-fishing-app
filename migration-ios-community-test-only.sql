@@ -5,6 +5,21 @@
 -- Community images are private DB bytes, not public Storage objects or signed URLs.
 begin;
 
+-- An administrator must provision the database-wide marker separately on the
+-- verified test project. Check persisted catalogue state, not session settings.
+do $test_database$
+begin
+  if not exists (
+    select 1 from pg_catalog.pg_db_role_setting s
+    join pg_catalog.pg_database d on d.oid = s.setdatabase
+    where d.datname = current_database() and s.setrole = 0
+      and 'app.fishport_community_project_ref=qyijyrcbzalvqiautvjf' = any(s.setconfig)
+  ) then
+    raise exception 'Missing or wrong FishPort test database marker; migration aborted';
+  end if;
+end;
+$test_database$;
+
 create schema fishport_community;
 revoke all on schema fishport_community from public, anon, authenticated;
 
@@ -76,13 +91,17 @@ begin
 end;
 $$;
 
-create function public.community_catch_preview(p_catch uuid) returns jsonb
+-- Only the test Edge Function may resolve the verified actor's source and publish.
+create function public.community_catch_source(p_actor uuid, p_catch uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare actor uuid := fishport_community.require_actor(); source public.catches%rowtype;
+declare source public.catches%rowtype;
 begin
-  select * into source from public.catches c where c.id=p_catch and c.user_id=actor;
+  if auth.role() is distinct from 'service_role' or p_actor is null or public.is_banned(p_actor) then
+    raise exception using errcode='CM004', message='Not authorized';
+  end if;
+  select * into source from public.catches c where c.id=p_catch and c.user_id=p_actor;
   if not found or source.photo_url is null or not starts_with(source.photo_url,
-    'https://qyijyrcbzalvqiautvjf.supabase.co/storage/v1/object/public/catch-photos/' || actor::text || '/') then
+    'https://qyijyrcbzalvqiautvjf.supabase.co/storage/v1/object/public/catch-photos/' || p_actor::text || '/') then
     raise exception using errcode='CM001', message='Catch not eligible';
   end if;
   if exists (select 1 from fishport_community.posts p where p.catch_id=p_catch and p.state in ('published','hidden')) then
@@ -92,12 +111,15 @@ begin
 end;
 $$;
 
-create function public.community_catch_publish(p_catch uuid, p_species text, p_weight numeric, p_source text, p_png text, p_caption text)
+create function public.community_catch_publish(p_actor uuid, p_catch uuid, p_species text, p_weight numeric, p_source text, p_png text, p_caption text)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare actor uuid := fishport_community.require_actor(); snapshot jsonb; photo_bytes bytea; new_id uuid; caption_text text := nullif(btrim(p_caption),'');
+declare snapshot jsonb; photo_bytes bytea; new_id uuid; caption_text text := nullif(btrim(p_caption),'');
 begin
-  perform 1 from public.catches c where c.id=p_catch and c.user_id=actor for share;
-  snapshot := public.community_catch_preview(p_catch);
+  if auth.role() is distinct from 'service_role' then
+    raise exception using errcode='CM004', message='Not authorized';
+  end if;
+  perform 1 from public.catches c where c.id=p_catch and c.user_id=p_actor for share;
+  snapshot := public.community_catch_source(p_actor,p_catch);
   if p_species is distinct from snapshot->>'species' or p_weight is distinct from (snapshot->>'weight')::numeric
     or p_source is distinct from snapshot->>'photo_url' then
     raise exception using errcode='CM002', message='Catch changed';
@@ -116,7 +138,7 @@ begin
     raise exception using errcode='CM005', message='Photo not allowed';
   end if;
   insert into fishport_community.posts(catch_id,owner_id,species,weight,caption,photo)
-    values(p_catch,actor,snapshot->>'species',(snapshot->>'weight')::numeric,caption_text,photo_bytes)
+    values(p_catch,p_actor,snapshot->>'species',(snapshot->>'weight')::numeric,caption_text,photo_bytes)
     returning id into new_id;
   return new_id;
 exception when unique_violation then
@@ -179,10 +201,12 @@ end;
 $$;
 
 revoke all on all functions in schema fishport_community from public, anon, authenticated;
-revoke all on function public.community_catch_preview(uuid), public.community_catch_publish(uuid,text,numeric,text,text,text),
-  public.community_catch_list(uuid), public.community_catch_detail(uuid), public.community_catch_withdraw(uuid),
+revoke all on function public.community_catch_source(uuid,uuid), public.community_catch_publish(uuid,uuid,text,numeric,text,text,text)
+  from public, anon, authenticated;
+grant execute on function public.community_catch_source(uuid,uuid), public.community_catch_publish(uuid,uuid,text,numeric,text,text,text)
+  to service_role;
+revoke all on function public.community_catch_list(uuid), public.community_catch_detail(uuid), public.community_catch_withdraw(uuid),
   public.community_catch_report(uuid), public.community_catch_hide(uuid) from public, anon, authenticated;
-grant execute on function public.community_catch_preview(uuid), public.community_catch_publish(uuid,text,numeric,text,text,text),
-  public.community_catch_list(uuid), public.community_catch_detail(uuid), public.community_catch_withdraw(uuid),
+grant execute on function public.community_catch_list(uuid), public.community_catch_detail(uuid), public.community_catch_withdraw(uuid),
   public.community_catch_report(uuid), public.community_catch_hide(uuid) to authenticated;
 commit;
