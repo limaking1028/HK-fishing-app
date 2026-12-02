@@ -4,7 +4,9 @@
 
 ## 只供測試庫，等創辦人批准
 
-`migration-ios-community-test-only.sql` 先由 PostgreSQL catalog 檢查當前資料庫嘅持久全庫標記；缺失或唔符會喺任何 schema／表／RPC／授權改動之前中止。會話內 `SET`、JWT 或 App 旗標一律唔算。只有獲批准後，資料庫擁有者先可以喺 Dashboard 核實連線屬 `qyijyrcbzalvqiautvjf`，另行為該庫設置 database-wide `app.fishport_community_project_ref=qyijyrcbzalvqiautvjf`（唔係 role 或 session 級），確認 `catches`、`public.is_admin()` 同 `public.is_banned(uuid)` 基線，再套用 migration。唔好喺正式庫設標記，亦唔好喺 migration 自行設標記。此次未執行任何 SQL。
+`migration-ios-community-test-only.sql` 先查目錄中由當前資料庫擁有者控制嘅 `fishport_test_guard` schema 標記。標記係 schema 註解，包含指定專案 ref 同當前資料庫 OID；缺失、唔匹配或操作者冇資料庫擁有者權限，都會喺任何社群 schema／表／RPC／授權改動前中止。唔再依賴託管 Supabase 拒絕嘅 `ALTER DATABASE ... SET`；會話 `SET`、JWT 或 App 旗標一律唔算。
+
+只可另行獲批後，由資料庫擁有者先喺 Dashboard 或 Management API 核實實際目標係 `qyijyrcbzalvqiautvjf`，以獨立步驟執行 `supabase/preflight/fishport-community-test-marker.sql`。呢個檔案唔係自動 migration；只建立一個無資料嘅專用 schema 同註解，撤銷一般 API 角色權限，遇上同名 schema 就停，唔覆寫。核對 schema 擁有者同註解後，確認 `catches`、`public.is_admin()` 同 `public.is_banned(uuid)` 基線，再套用主 migration。標記係防誤操作，並唔係 Supabase 專案身分證明；唔可以喺正式庫執行或將標記複製去正式庫。新方案未執行 SQL，亦未驗證實際託管庫可否建立標記。
 
 新增 `supabase/functions/community-catch-photo`，只接受隔離專案提供嘅執行環境，並經該專案 Auth 驗證登入。由後端按擁有權揀 `catch-photos` 原相，解碼 JPEG／非交錯 PNG，再將像素重新編碼成無來源 metadata 嘅 PNG；原相讀取但唔寫入。正式 App 現有嘅魚獲上相流程本身會儲存 JPEG；其他舊格式、損壞或超限相片唔會發帖。確認時 App 不傳相片 bytes 或原相 URL，只傳魚獲 ID、預覽指紋同心得；後端重讀原相，唔符預覽就要求重開。只有服務端角色可叫來源／寫入 RPC，普通帳號仍可按權限讀列表／原帖、舉報及撤回。管理員下架角色不變。
 

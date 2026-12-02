@@ -5,15 +5,17 @@
 -- Community images are private DB bytes, not public Storage objects or signed URLs.
 begin;
 
--- An administrator must provision the database-wide marker separately on the
--- verified test project. Check persisted catalogue state, not session settings.
+-- The database owner must provision the test marker separately. Read the
+-- owner-controlled schema comment from the catalogue, not session settings.
 do $test_database$
 begin
   if not exists (
-    select 1 from pg_catalog.pg_db_role_setting s
-    join pg_catalog.pg_database d on d.oid = s.setdatabase
-    where d.datname = current_database() and s.setrole = 0
-      and 'app.fishport_community_project_ref=qyijyrcbzalvqiautvjf' = any(s.setconfig)
+    select 1 from pg_catalog.pg_database d
+    join pg_catalog.pg_namespace n on n.nspname = 'fishport_test_guard' and n.nspowner = d.datdba
+    where d.datname = pg_catalog.current_database()
+      and pg_catalog.pg_has_role(current_user, d.datdba, 'USAGE')
+      and pg_catalog.obj_description(n.oid, 'pg_namespace') =
+        ('fishport:test-project=qyijyrcbzalvqiautvjf;database-oid=' || d.oid::text)
   ) then
     raise exception 'Missing or wrong FishPort test database marker; migration aborted';
   end if;

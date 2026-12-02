@@ -36,15 +36,30 @@ test('photo error fails closed and raw network error is not shown', async () => 
   await assert.rejects(client.preview(id), error => !error.message.includes('PRIVATE'));
 });
 
-test('SQL checks the database-level marker before changes; ordinary accounts cannot write photo bytes', () => {
+test('SQL checks the owner-controlled project marker bound to the current database before changes', () => {
   const sql = fs.readFileSync('migration-ios-community-test-only.sql','utf8');
+  const bootstrapPath = 'supabase/preflight/fishport-community-test-marker.sql';
   const guard = sql.split(/create schema/i)[0];
-  assert.match(guard, /pg_catalog\.pg_db_role_setting/i);
-  assert.match(guard, /setrole\s*=\s*0/i);
+  const marker = 'fishport:test-project=qyijyrcbzalvqiautvjf;database-oid=';
+  assert.match(guard, /pg_catalog\.obj_description\(n\.oid,\s*'pg_namespace'\)/i);
+  assert.match(guard, /n\.nspname\s*=\s*'fishport_test_guard'/i);
+  assert.match(guard, /n\.nspowner\s*=\s*d\.datdba/i);
   assert.match(guard, /current_database\(\)/i);
+  assert.match(guard, /pg_catalog\.pg_has_role\(current_user,\s*d\.datdba,\s*'USAGE'\)/i);
+  assert.ok(guard.includes(`'${marker}' || d.oid::text`));
   assert.match(guard, /raise exception/i);
-  assert.match(guard, /fishport_community_project_ref=qyijyrcbzalvqiautvjf/);
-  assert.doesNotMatch(guard, /current_setting|ALTER DATABASE|SET LOCAL/i);
+  assert.doesNotMatch(sql, /current_setting|ALTER DATABASE|SET LOCAL|create schema fishport_test_guard|comment on schema/i);
+  const bootstrap = fs.readFileSync(bootstrapPath,'utf8');
+  assert.match(bootstrap.split(/create schema/i)[0], /pg_catalog\.pg_has_role\(current_user,\s*database_owner,\s*'USAGE'\)/i);
+  assert.match(bootstrap, /CREATE SCHEMA fishport_test_guard AUTHORIZATION %I/i);
+  assert.match(bootstrap, /revoke all on schema fishport_test_guard from public, anon, authenticated, service_role/i);
+  assert.match(bootstrap, /COMMENT ON SCHEMA fishport_test_guard IS %L/i);
+  assert.ok(bootstrap.includes(`'${marker}' || database_oid::text`));
+  assert.doesNotMatch(bootstrap, /alter database|set local|create schema if not exists/i);
+});
+
+test('ordinary accounts cannot write photo bytes', () => {
+  const sql = fs.readFileSync('migration-ios-community-test-only.sql','utf8');
   assert.match(sql, /grant execute on function public\.community_catch_source[^;]+to service_role;/i);
   assert.doesNotMatch(sql, /grant execute[^;]+community_catch_publish[^;]+to authenticated;/i);
 });
