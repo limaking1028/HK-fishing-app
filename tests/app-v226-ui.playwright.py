@@ -204,7 +204,8 @@ def check_public_sponsor(page):
         return rpc(name, ...args);
       };
     }""")
-    page.locator('#bottom-nav [data-view="leaderboard"]').click()
+    page.locator('#bottom-nav [data-view="community"]').click()
+    page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
     view = P2['active_view'](page, 'leaderboard')
     page.wait_for_function('!leaderboardPromoRequest')
     promo = view.locator('#leaderboard-promo')
