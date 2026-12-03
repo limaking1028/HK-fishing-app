@@ -1,0 +1,417 @@
+"""Offline mobile acceptance for community navigation, publishing, interaction and moderation."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+import os
+from pathlib import Path
+import runpy
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+from ui_glass import measure_glass_contrast
+
+
+ROOT = Path(__file__).resolve().parents[1]
+P2 = runpy.run_path(str(Path(__file__).with_name('ui-p2.playwright.py')))
+SIZE = (390, 844)
+CATCH_ID = '91d39097-63b0-4fcd-973b-523ee1bc69cb'
+PRIVATE_PLACE = '測試用私人街名'
+FIXTURE = r"""({catchId, privatePlace}) => {
+  const original = sb.rpc;
+  let shared = false;
+  let blocked = false;
+  let liked = false;
+  let deletedOwn = false;
+  let deletedElsewhere = false;
+  const created = '2026-11-15T00:30:00Z';
+  const title = '海邊嘅第一課（測試故事）';
+  const safePhoto = '/photos/黃腳鱲.webp';
+  const post = {id:'post-fixture', name:'測試釣友', avatar:'🎣', founder_no:7, created_at:created,
+    species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', caption:'收竿前先等到嘅一口。', photo_url:safePhoto};
+  const story = {id:'story-fixture', title, category:'新手成長', cover_path:'fixture.jpg', author_nickname:'測試作者',
+    published_at:created, is_featured:true, species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', method:'手竿',
+    pull_quote:'最難學嘅，原來係耐心。',
+    body:'我第一次揸住支手竿去海邊，等咗成個朝早。直到收竿前，浮波終於沉咗一下。',
+    qa:[{question:'第一次落竿，有咩最難？', answer:'要學識等，亦要留意潮水變化。'}]};
+  let comments = ['第一條舊留言', '第二條留言', '最新留言'].reverse().map((body, index) => ({
+    id:'comment-'+index, name:'測試回覆者', body, mine:false
+  }));
+  let storyComments = [];
+  const discussion = (kind, mine = false) => {
+    const items = mine ? [] : kind === 'story' ? storyComments : comments;
+    return {likes:mine ? 0 : liked ? 4 : 3, liked:!mine && liked, comment_count:items.length, comments:items.slice(0,2)};
+  };
+  state.catches.push({
+    id:catchId, userId:state.user.id, isMine:true, weight:0.7257, species:'黃腳鱲', date:'2026-11-15',
+    spot:privatePlace, spotArea:'西貢', latitude:22.2851, longitude:114.2152, photoUrl:safePhoto
+  });
+  sb.storage = {from: bucket => ({
+    createSignedUrls: async paths => ({data:paths.map(path => ({path,signedUrl:'/assets/lau-fau-shan.webp'}))})
+  })};
+  let onPostRemoved;
+  sb.channel = () => ({
+    on(_type, event, callback) { if (event.event === 'post-removed') onPostRemoved = callback; return this; },
+    subscribe() { return this; }
+  });
+  sb.removeChannel = () => { onPostRemoved = undefined; };
+  window.communityDeleteElsewhere = () => { deletedElsewhere = true; onPostRemoved(); };
+  window.communityWrites = [];
+  window.communityShowFixtures = false;
+  sb.rpc = async (name, args = {}) => {
+    if (name === 'get_leaderboard_contest') return {data:{visible:true,title:'測試釣魚比賽'}};
+    if (name === 'get_show_sponsor_recruit') return {data:true};
+    if (!name.startsWith('community_')) return original(name, args);
+    const items = args.p_kind === 'story' ? storyComments : comments;
+    switch (name) {
+      case 'community_feed': return {data:[
+        ...(window.communityShowFixtures && !blocked && !deletedElsewhere ? [{...post, mine:false, discussion:discussion('post')}] : []),
+        ...(shared && !deletedOwn ? [{...post,id:'mine',mine:true,discussion:discussion('post', true)}] : [])
+      ]};
+      case 'community_visible_posts': return {data:args.p_ids.filter(id => id !== post.id || (!blocked && !deletedElsewhere))};
+      case 'community_story_list': return {data:window.communityShowFixtures ? [
+        story,
+        {...story,id:'story-two',title:'等到潮水轉（測試故事）',category:'出海經歷',is_featured:false},
+        {...story,id:'story-three',title:'收竿之前（測試故事）',category:'釣魚心得',is_featured:false}
+      ] : []};
+      case 'community_story': return {data:{...story,discussion:discussion('story')}};
+      case 'community_shared_catches': return {data:shared ? [catchId] : []};
+      case 'community_comments_page': return {data:items};
+      case 'community_discussion': return {data:discussion(args.p_kind)};
+    }
+    communityWrites.push([name,args]);
+    if (name === 'community_publish') {
+      if (args.p_caption === '過濾測試') return {error:{message:'COMMUNITY_BANNED_TEXT'}};
+      if (shared) throw Error('Duplicate client publication');
+      shared = true;
+      deletedOwn = false;
+      return {data:true};
+    }
+    if (name === 'community_set_like') liked = args.p_liked;
+    if (name === 'community_add_comment') {
+      if (args.p_body === '過濾測試') return {error:{message:'COMMUNITY_BANNED_TEXT'}};
+      items.unshift({id:'own-comment',name:'我',body:args.p_body,mine:true});
+    }
+    if (name === 'community_moderate') {
+      if (args.p_action === 'block') blocked = true;
+      if (args.p_action === 'delete' && args.p_kind === 'post') {
+        deletedOwn = true;
+        shared = false;
+      }
+      if (args.p_action === 'delete' && args.p_kind === 'comment') {
+        if (comments.some(item => item.id === args.p_id)) comments = comments.filter(item => item.id !== args.p_id);
+        else storyComments = storyComments.filter(item => item.id !== args.p_id);
+      }
+    }
+    return {data:null};
+  };
+}"""
+
+ADMIN_SDK = r"""
+let data = {
+  reports:[{id:'report', kind:'comment', target_id:'comment', content:'測試檢舉', reason:'offensive', created_at:'2026-11-15T08:00:00Z'}],
+  posts:[{id:'post', species:'黃腳鱲', public_area:'西貢', created_at:'2026-11-15T08:00:00Z'}],
+  stories:[]
+};
+window.adminCommunityWrites = [];
+window.supabase = {createClient: () => ({
+  auth:{getSession:async () => ({data:{session:{user:{id:'admin-fixture'}}}})},
+  storage:{from:bucket => ({
+    upload:async (path, file) => {adminCommunityWrites.push(['cover',bucket,file.type]);return {data:{path}};},
+    createSignedUrls:async paths => ({data:paths.map(path => ({path,signedUrl:'/assets/lau-fau-shan.webp'}))})
+  })},
+  rpc:async (name,args) => {
+    if (name === 'is_admin') return {data:true};
+    if (name === 'community_admin_page') return {data:structuredClone(data)};
+    if (name === 'community_comments_page') return {data:[{id:'comment',name:'測試回覆者',body:'測試留言'}]};
+    if (name.startsWith('community_')) adminCommunityWrites.push([name,args]);
+    if (name === 'community_moderate') {
+      if (args.p_action === 'dismiss') data.reports = [];
+      if (args.p_action === 'delete' && args.p_kind === 'post') data.posts = [];
+    }
+    if (name === 'community_admin_story_save') data.stories = [{...args.p_story,id:'story'}];
+    if (name === 'community_admin_unpublish') data.stories[0].is_published = false;
+    return {data:{}};
+  }
+})};
+"""
+
+
+def screenshot(page, name, target=None):
+    if folder := os.getenv('COMMUNITY_SHOTS'):
+        path = Path(folder)
+        path.mkdir(parents=True, exist_ok=True)
+        expect(page.locator('#toast.show')).to_have_count(0)
+        if target:
+            target.evaluate("element => element.scrollIntoView({block:'center', behavior:'instant'})")
+        else:
+            page.evaluate("window.scrollTo(0, 0); document.getElementById('main').scrollTop = 0")
+        page.screenshot(path=path / f'{name}-390x844.png', animations='disabled', scale='css')
+
+
+def configure_app(page):
+    # The generated bundle uses environment-scoped preferences and native flags.
+    if web_dir := os.getenv('COMMUNITY_APP_ROOT'):
+        manifest = Path(web_dir) / 'hkf-env.json'
+        if manifest.exists():
+            previous = os.environ.get('APPV218_ROOT')
+            os.environ['APPV218_ROOT'] = web_dir
+            try:
+                ios = runpy.run_path(str(Path(__file__).with_name('app-v218-post-trip.playwright.py')))
+                ios['configure_ios'](page)
+            finally:
+                if previous is None:
+                    os.environ.pop('APPV218_ROOT', None)
+                else:
+                    os.environ['APPV218_ROOT'] = previous
+
+
+def app_flow(browser, origin):
+    page, check = P2['make_page'](browser, origin, SIZE, configure=configure_app)
+    home = P2['active_view'](page, 'home')
+    nav = page.locator('#bottom-nav')
+    nav_labels = nav.locator('.nav-label')
+    expect(nav_labels).to_have_text(['首頁', '釣點', '記錄', '社群', '我的'])
+    expect(nav.locator('button').nth(2)).to_have_class('nav-item ui-nav-primary')
+    expect(home.locator('.ui-entry-tile')).to_have_text(['釣友故事', '我的行程', '我的統計', '漁具店・船家'])
+    page.evaluate(FIXTURE, {'catchId': CATCH_ID, 'privatePlace': PRIVATE_PLACE})
+    home.get_by_role('button', name='釣友故事', exact=True).click()
+    community = P2['active_view'](page, 'community')
+    tabs = community.get_by_role('group', name='社群分頁')
+    expect(tabs.get_by_role('button')).to_have_text(['動態', '釣友故事', '排行榜'])
+    expect(community.get_by_text('釣友故事即將推出')).to_be_visible()
+    nav.get_by_role('button', name='社群').click()
+    expect(community.get_by_text('暫時未有動態')).to_be_visible()
+    screenshot(page, '01-feed-empty')
+
+    page.evaluate('communityShowFixtures = true')
+    tabs.get_by_role('button', name='排行榜').click()
+    expect(community.locator('.lb-tabs')).to_be_visible()
+    expect(community.locator('.lb-period-row')).to_be_visible()
+    expect(community.get_by_role('heading', name='測試釣魚比賽')).to_be_visible()
+    expect(community.get_by_role('heading', name='招募贊助商')).to_be_visible()
+    expect(nav.get_by_role('button', name='社群')).to_have_attribute('aria-current', 'page')
+    page.locator('#lb-rules-info').click()
+    expect(page.locator('#lb-rules-modal')).to_be_visible()
+    page.locator('#lb-rules-modal').get_by_role('button', name='關閉').click()
+    expect(community.locator('#view-leaderboard')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
+    screenshot(page, '02-leaderboard')
+    empty_leaderboard = community.get_by_text('暫無排行榜數據', exact=False).last
+    expect(empty_leaderboard).to_be_visible()
+    if os.getenv('COMMUNITY_SHOTS'):
+        empty_leaderboard.scroll_into_view_if_needed()
+    screenshot(page, '11-leaderboard-empty', empty_leaderboard)
+    empty_leaderboard.scroll_into_view_if_needed()
+    assert measure_glass_contrast(page, '#view-leaderboard .empty-text')[0] >= 4.5
+    tabs.get_by_role('button', name='動態').click()
+    post = community.locator('.com-post')
+    expect(post).to_contain_text('創始釣友 #7')
+    expect(post).to_contain_text('3 小時前')
+    expect(post).to_contain_text('黃腳鱲 · 1.2 斤 · 西貢')
+    expect(post.get_by_role('img', name='黃腳鱲')).to_be_visible()
+    expect(post.locator('.com-comments li')).to_have_count(2)
+    screenshot(page, '03-feed')
+    post.get_by_role('button', name='睇全部留言').click()
+    expect(post.locator('.com-comments li')).to_have_count(3)
+    post.get_by_role('button', name='讚好 3').click()
+    expect(post.get_by_role('button', name='讚好 4')).to_have_attribute('aria-pressed', 'true')
+    post.get_by_role('button', name='留言 3').click()
+    field = post.get_by_role('textbox', name='留言（最多 50 字）')
+    expect(field).to_be_focused()
+    expect(field).to_have_css('color', 'rgb(16, 47, 64)')
+    assert field.evaluate("(el) => getComputedStyle(el, '::placeholder').color") == 'rgb(64, 87, 102)'
+    field.fill('今日喺西貢釣到魚')
+    screenshot(page, '09-feed-comment-typed', field)
+    field.fill('魚' * 51)
+    post.get_by_role('button', name='送出').click()
+    expect(post.get_by_role('alert')).to_have_text('最多可以寫 50 字。')
+    screenshot(page, '10-comment-too-long', post.get_by_role('alert'))
+    assert page.evaluate("communityWrites.filter(([name]) => name === 'community_add_comment').length") == 0
+    field.fill('過濾測試')
+    post.get_by_role('button', name='送出').click()
+    expect(post.get_by_role('alert')).to_contain_text('唔適合公開')
+    field.fill('🐟' * 50)
+    post.get_by_role('button', name='送出').click()
+    own_comment = post.locator('.com-comments li').filter(has_text='🐟' * 50)
+    expect(own_comment).to_be_visible()
+    own_comment.get_by_label('留言選單').click()
+    page.once('dialog', lambda confirmation: confirmation.accept())
+    own_comment.get_by_role('button', name='刪除').click()
+    expect(own_comment).to_have_count(0)
+    post.get_by_label('動態選單').click()
+    expect(post.get_by_role('button', name='封鎖此用戶')).to_be_visible()
+    post.locator('.com-byline .com-menu > div').evaluate(
+        "el => el.scrollIntoView({block:'center', behavior:'instant'})"
+    )
+    contrast = measure_glass_contrast(page, '.com-post .com-byline .com-menu[open] button')
+    assert contrast[0] >= 4.5, contrast
+    screenshot(page, '08-post-menu', post.locator('.com-byline .com-menu > div'))
+    post.get_by_role('button', name='檢舉').click()
+    report = page.get_by_role('dialog', name='檢舉內容')
+    report.get_by_label('檢舉原因').select_option('offensive')
+    report.get_by_role('button', name='送出檢舉').click()
+    expect(report).to_be_hidden()
+
+    tabs.get_by_role('button', name='釣友故事').click()
+    expect(community.get_by_text('100 個故事，已出 3 個')).to_be_visible()
+    chips = community.get_by_role('group', name='故事分類').get_by_role('button')
+    expect(chips).to_have_text(['難忘魚獲', '出海經歷', '新手成長', '釣魚心得'])
+    assert len(set(chips.evaluate_all('nodes => nodes.map(node => node.getBoundingClientRect().top)'))) == 1
+    expect(community.locator('.com-story-card')).to_have_count(3)
+    screenshot(page, '04-stories')
+    chips.first.click()
+    expect(community.get_by_text('呢個分類暫時未有故事')).to_be_visible()
+    expect(chips).to_have_count(4)
+    chips.nth(2).click()
+    community.get_by_role('button', name='海邊嘅第一課（測試故事）', exact=False).click()
+    story = community.locator('.com-article')
+    expect(story.get_by_role('heading', name='這次釣魚資料')).to_be_visible()
+    expect(story.locator('.com-facts dt')).to_have_text(['魚種', '重量', '地區', '釣法'])
+    expect(story.locator('.com-facts dd')).to_have_text(['黃腳鱲', '1.2 斤', '西貢', '手竿'])
+    expect(story).not_to_contain_text('閱讀')
+    expect(story.get_by_text('第一次落竿，有咩最難？')).to_be_visible()
+    screenshot(page, '05-story')
+    screenshot(page, '07-story-details', story.locator('.com-facts'))
+    expect(story.get_by_role('textbox')).to_have_css('color', 'rgb(16, 47, 64)')
+    story.get_by_role('textbox').fill('期待下一篇')
+    screenshot(page, '12-story-comment-typed', story.get_by_role('textbox'))
+    story.get_by_role('button', name='送出').click()
+    expect(story.get_by_text('期待下一篇')).to_be_visible()
+    page.get_by_role('button', name='返回釣友故事').click()
+    expect(community.get_by_text('100 個故事，已出 3 個')).to_be_visible()
+
+    nav.get_by_role('button', name='我的', exact=True).click()
+    my = P2['active_view'](page, 'my')
+    my.get_by_role('button', name='魚種圖鑑', exact=True).click()
+    expect(my.locator('.my-sub-tab.active')).to_have_text('魚種圖鑑')
+    my.get_by_role('button', name='魚獲記錄', exact=True).click()
+    my.locator('#my-all-records .collapsible-header').click()
+    share = my.locator(f'#my-all-records [data-com-share="{CATCH_ID}"]')
+    expect(share.locator('..').get_by_role('button', name='分享', exact=True)).to_be_visible()
+    share.click()
+    preview = page.get_by_role('dialog', name='分享到社群')
+    expect(preview.get_by_text('黃腳鱲 · 1.2 斤 · 西貢')).to_be_visible()
+    for private in [PRIVATE_PLACE, '22.2851', '114.2152']:
+        expect(preview).not_to_contain_text(private)
+    expect(preview.get_by_role('img', name='黃腳鱲')).to_be_visible()
+    screenshot(page, '06-share-preview')
+    preview.get_by_role('textbox').fill('魚' * 51)
+    preview.get_by_role('button', name='發佈').click()
+    expect(preview.get_by_role('alert')).to_have_text('最多可以寫 50 字。')
+    assert page.evaluate("communityWrites.filter(([name]) => name === 'community_publish').length") == 0
+    preview.get_by_role('textbox').fill('過濾測試')
+    preview.get_by_role('button', name='發佈').click()
+    expect(preview.get_by_role('alert')).to_contain_text('唔適合公開')
+    preview.get_by_role('textbox').fill('西貢試釣')
+    preview.get_by_role('button', name='發佈').click()
+    expect(share).to_have_text('已分享')
+    expect(share).to_be_disabled()
+    assert page.evaluate("communityWrites.filter(([name]) => name === 'community_publish')") == [
+        ['community_publish', {'p_catch': CATCH_ID, 'p_caption': '過濾測試'}],
+        ['community_publish', {'p_catch': CATCH_ID, 'p_caption': '西貢試釣'}]
+    ]
+
+    nav.get_by_role('button', name='社群').click()
+    own_post = community.locator('[data-post-id="mine"]')
+    own_post.get_by_label('動態選單').click()
+    expect(own_post.get_by_role('button', name='檢舉')).to_have_count(0)
+    page.once('dialog', lambda confirmation: confirmation.accept())
+    own_post.get_by_role('button', name='刪除').click()
+    expect(own_post).to_have_count(0)
+    nav.get_by_role('button', name='我的', exact=True).click()
+    expect(share).to_have_text('分享到社群')
+    expect(share).to_be_enabled()
+    share.click()
+    preview.get_by_role('button', name='發佈').click()
+    expect(share).to_have_text('已分享')
+    nav.get_by_role('button', name='社群').click()
+    expect(own_post).to_be_visible()
+    own_post.get_by_label('動態選單').click()
+    page.once('dialog', lambda confirmation: confirmation.accept())
+    own_post.get_by_role('button', name='刪除').click()
+    expect(own_post).to_have_count(0)
+    post.get_by_label('動態選單').click()
+    page.once('dialog', lambda confirmation: confirmation.accept())
+    post.get_by_role('button', name='封鎖此用戶').click()
+    expect(community.get_by_text('暫時未有動態')).to_be_visible()
+    page.evaluate("switchView('leaderboard')")
+    expect(tabs.get_by_role('button', name='排行榜')).to_have_attribute('aria-pressed', 'true')
+    assert not check['errors'] and not check['supabase'], check
+    page.close()
+
+    viewer, check = P2['make_page'](browser, origin, SIZE, configure=configure_app)
+    P2['active_view'](viewer, 'home')
+    viewer.evaluate(FIXTURE, {'catchId': CATCH_ID, 'privatePlace': PRIVATE_PLACE})
+    viewer.evaluate('communityShowFixtures = true')
+    viewer.locator('#bottom-nav').get_by_role('button', name='社群').click()
+    expect(viewer.locator('.com-post')).to_be_visible()
+    viewer.evaluate('communityDeleteElsewhere()')
+    expect(viewer.get_by_text('暫時未有動態')).to_be_visible()
+    viewer.evaluate('state.user = null; renderLoginScreen()')
+    expect(viewer.locator('#view-community')).to_be_empty()
+    assert not check['errors'] and not check['supabase'], check
+    viewer.close()
+
+
+def guest_flow(browser, origin):
+    page, check = P2['make_page'](browser, origin, SIZE, logged_in=False, configure=configure_app)
+    page.get_by_role('button', name='唔登入，先睇潮汐同天氣 →').click()
+    page.locator('#bottom-nav').get_by_role('button', name='社群').click()
+    community = P2['active_view'](page, 'community')
+    for label in ('動態', '釣友故事', '排行榜'):
+        community.get_by_role('button', name=label, exact=True).click()
+        expect(community.locator('.guest-login-prompt')).to_be_visible()
+    assert not check['errors'] and not check['supabase'], check
+    assert page.evaluate("rpcCalls.every(name => !name.startsWith('community_'))")
+    page.close()
+
+
+def admin_flow(browser, origin):
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, service_workers='block')
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(origin + '/')
+               else route.fulfill(body=ADMIN_SDK, content_type='application/javascript')
+               if '@supabase/supabase-js' in route.request.url else route.abort())
+    page.goto(origin + '/admin.html#community')
+    main = page.locator('main')
+    expect(main.get_by_role('heading', name='社群管理')).to_be_visible()
+    expect(main.get_by_text('測試檢舉', exact=True)).to_be_visible()
+    main.get_by_role('button', name='駁回檢舉').click()
+    page.get_by_role('button', name='確認', exact=True).click()
+    expect(main.get_by_text('暫時未有待處理檢舉')).to_be_visible()
+    main.get_by_role('button', name='新增故事').click()
+    form = main.locator('[data-admin-story]')
+    form.get_by_label('標題').fill('後台測試故事')
+    form.get_by_label('作者暱稱').fill('測試作者')
+    form.get_by_label('正文').fill('後台離線測試。')
+    form.get_by_label('重量（斤）').fill('1.2')
+    form.get_by_label('大概地區').select_option('西貢')
+    form.get_by_label('封面相片', exact=False).set_input_files(ROOT / 'photos/黃腳鱲.webp')
+    form.get_by_role('button', name='新增問答').click()
+    form.get_by_label('問題').fill('怎樣開始？')
+    form.get_by_label('答案').fill('由岸釣開始。')
+    form.get_by_role('button', name='發佈故事').click()
+    expect(main.get_by_text('後台測試故事', exact=True)).to_be_visible()
+    main.get_by_role('button', name='下架故事').click()
+    page.get_by_role('button', name='確認', exact=True).click()
+    expect(main.get_by_text('草稿／已下架', exact=False)).to_be_visible()
+    main.get_by_role('button', name='刪除動態').click()
+    page.get_by_role('button', name='確認', exact=True).click()
+    expect(main.get_by_text('暫時未有動態')).to_be_visible()
+    assert page.evaluate("adminCommunityWrites[1]") == ['cover', 'community-story-covers', 'image/jpeg']
+    assert not errors, errors
+    page.close()
+
+
+if __name__ == '__main__':
+    app_root = Path(os.getenv('COMMUNITY_APP_ROOT', ROOT))
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=app_root)) as app, \
+         ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=ROOT)) as admin, sync_playwright() as p:
+        for server in (app, admin):
+            Thread(target=server.serve_forever, daemon=True).start()
+        browser = p.chromium.launch()
+        app_flow(browser, f'http://127.0.0.1:{app.server_port}')
+        guest_flow(browser, f'http://127.0.0.1:{app.server_port}')
+        admin_flow(browser, f'http://127.0.0.1:{admin.server_port}')
+        browser.close()
+    print('PASS community v1 (390×844): app, guest, moderation and story publishing')

@@ -603,7 +603,11 @@ def capture_routes(browser, origin, size, *, baseline=False):
     shops.get_by_role('button', name='‹ 返回').click()
 
     seed_leaderboard(page)
-    nav.locator('[data-view="leaderboard"]').click()
+    if baseline:
+        nav.locator('[data-view="leaderboard"]').click()
+    else:
+        nav.locator('[data-view="community"]').click()
+        page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
     leaderboard = route_view('leaderboard')
     expect(leaderboard.locator('.lb-podium .lb-item')).to_have_count(3)
     expect(leaderboard.locator('.lb-list .lb-item')).to_have_count(3)
@@ -952,7 +956,8 @@ def scrolling_performance(browser, origin):
     my.get_by_role('button', name='魚種圖鑑').click()
     measure_scroll('my-pokedex')
 
-    nav.locator('[data-view="leaderboard"]').click()
+    nav.locator('[data-view="community"]').click()
+    page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
     expect(active_view(page, 'leaderboard').locator('.lb-item')).to_have_count(6)
     measure_scroll('leaderboard')
     nav.locator('[data-view="home"]').click()
