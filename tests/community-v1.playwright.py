@@ -8,6 +8,8 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
+from ui_glass import measure_glass_contrast
+
 
 ROOT = Path(__file__).resolve().parents[1]
 P2 = runpy.run_path(str(Path(__file__).with_name('ui-p2.playwright.py')))
@@ -66,7 +68,11 @@ FIXTURE = r"""({catchId, privatePlace}) => {
         ...(shared && !deletedOwn ? [{...post,id:'mine',mine:true,discussion:discussion('post', true)}] : [])
       ]};
       case 'community_visible_posts': return {data:args.p_ids.filter(id => id !== post.id || (!blocked && !deletedElsewhere))};
-      case 'community_story_list': return {data:window.communityShowFixtures ? [story] : []};
+      case 'community_story_list': return {data:window.communityShowFixtures ? [
+        story,
+        {...story,id:'story-two',title:'等到潮水轉（測試故事）',category:'出海經歷',is_featured:false},
+        {...story,id:'story-three',title:'收竿之前（測試故事）',category:'釣魚心得',is_featured:false}
+      ] : []};
       case 'community_story': return {data:{...story,discussion:discussion('story')}};
       case 'community_shared_catches': return {data:shared ? [catchId] : []};
       case 'community_comments_page': return {data:items};
@@ -77,6 +83,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
       if (args.p_caption === '過濾測試') return {error:{message:'COMMUNITY_BANNED_TEXT'}};
       if (shared) throw Error('Duplicate client publication');
       shared = true;
+      deletedOwn = false;
       return {data:true};
     }
     if (name === 'community_set_like') liked = args.p_liked;
@@ -86,7 +93,10 @@ FIXTURE = r"""({catchId, privatePlace}) => {
     }
     if (name === 'community_moderate') {
       if (args.p_action === 'block') blocked = true;
-      if (args.p_action === 'delete' && args.p_kind === 'post') deletedOwn = true;
+      if (args.p_action === 'delete' && args.p_kind === 'post') {
+        deletedOwn = true;
+        shared = false;
+      }
       if (args.p_action === 'delete' && args.p_kind === 'comment') {
         if (comments.some(item => item.id === args.p_id)) comments = comments.filter(item => item.id !== args.p_id);
         else storyComments = storyComments.filter(item => item.id !== args.p_id);
@@ -183,7 +193,15 @@ def app_flow(browser, origin):
     page.locator('#lb-rules-info').click()
     expect(page.locator('#lb-rules-modal')).to_be_visible()
     page.locator('#lb-rules-modal').get_by_role('button', name='關閉').click()
+    expect(community.locator('#view-leaderboard')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
     screenshot(page, '02-leaderboard')
+    empty_leaderboard = community.get_by_text('暫無排行榜數據', exact=False).last
+    expect(empty_leaderboard).to_be_visible()
+    if os.getenv('COMMUNITY_SHOTS'):
+        empty_leaderboard.scroll_into_view_if_needed()
+    screenshot(page, '11-leaderboard-empty', empty_leaderboard)
+    empty_leaderboard.scroll_into_view_if_needed()
+    assert measure_glass_contrast(page, '#view-leaderboard .empty-text')[0] >= 4.5
     tabs.get_by_role('button', name='動態').click()
     post = community.locator('.com-post')
     expect(post).to_contain_text('創始釣友 #7')
@@ -199,9 +217,14 @@ def app_flow(browser, origin):
     post.get_by_role('button', name='留言 3').click()
     field = post.get_by_role('textbox', name='留言（最多 50 字）')
     expect(field).to_be_focused()
+    expect(field).to_have_css('color', 'rgb(16, 47, 64)')
+    assert field.evaluate("(el) => getComputedStyle(el, '::placeholder').color") == 'rgb(64, 87, 102)'
+    field.fill('今日喺西貢釣到魚')
+    screenshot(page, '09-feed-comment-typed', field)
     field.fill('魚' * 51)
     post.get_by_role('button', name='送出').click()
     expect(post.get_by_role('alert')).to_have_text('最多可以寫 50 字。')
+    screenshot(page, '10-comment-too-long', post.get_by_role('alert'))
     assert page.evaluate("communityWrites.filter(([name]) => name === 'community_add_comment').length") == 0
     field.fill('過濾測試')
     post.get_by_role('button', name='送出').click()
@@ -216,6 +239,12 @@ def app_flow(browser, origin):
     expect(own_comment).to_have_count(0)
     post.get_by_label('動態選單').click()
     expect(post.get_by_role('button', name='封鎖此用戶')).to_be_visible()
+    post.locator('.com-byline .com-menu > div').evaluate(
+        "el => el.scrollIntoView({block:'center', behavior:'instant'})"
+    )
+    contrast = measure_glass_contrast(page, '.com-post .com-byline .com-menu[open] button')
+    assert contrast[0] >= 4.5, contrast
+    screenshot(page, '08-post-menu', post.locator('.com-byline .com-menu > div'))
     post.get_by_role('button', name='檢舉').click()
     report = page.get_by_role('dialog', name='檢舉內容')
     report.get_by_label('檢舉原因').select_option('offensive')
@@ -223,9 +252,11 @@ def app_flow(browser, origin):
     expect(report).to_be_hidden()
 
     tabs.get_by_role('button', name='釣友故事').click()
-    expect(community.get_by_text('100 個故事，已出 1 個')).to_be_visible()
+    expect(community.get_by_text('100 個故事，已出 3 個')).to_be_visible()
     chips = community.get_by_role('group', name='故事分類').get_by_role('button')
     expect(chips).to_have_text(['難忘魚獲', '出海經歷', '新手成長', '釣魚心得'])
+    assert len(set(chips.evaluate_all('nodes => nodes.map(node => node.getBoundingClientRect().top)'))) == 1
+    expect(community.locator('.com-story-card')).to_have_count(3)
     screenshot(page, '04-stories')
     chips.first.click()
     expect(community.get_by_text('呢個分類暫時未有故事')).to_be_visible()
@@ -240,11 +271,13 @@ def app_flow(browser, origin):
     expect(story.get_by_text('第一次落竿，有咩最難？')).to_be_visible()
     screenshot(page, '05-story')
     screenshot(page, '07-story-details', story.locator('.com-facts'))
+    expect(story.get_by_role('textbox')).to_have_css('color', 'rgb(16, 47, 64)')
     story.get_by_role('textbox').fill('期待下一篇')
+    screenshot(page, '12-story-comment-typed', story.get_by_role('textbox'))
     story.get_by_role('button', name='送出').click()
     expect(story.get_by_text('期待下一篇')).to_be_visible()
     page.get_by_role('button', name='返回釣友故事').click()
-    expect(community.get_by_text('100 個故事，已出 1 個')).to_be_visible()
+    expect(community.get_by_text('100 個故事，已出 3 個')).to_be_visible()
 
     nav.get_by_role('button', name='我的', exact=True).click()
     my = P2['active_view'](page, 'my')
@@ -281,6 +314,18 @@ def app_flow(browser, origin):
     own_post = community.locator('[data-post-id="mine"]')
     own_post.get_by_label('動態選單').click()
     expect(own_post.get_by_role('button', name='檢舉')).to_have_count(0)
+    page.once('dialog', lambda confirmation: confirmation.accept())
+    own_post.get_by_role('button', name='刪除').click()
+    expect(own_post).to_have_count(0)
+    nav.get_by_role('button', name='我的', exact=True).click()
+    expect(share).to_have_text('分享到社群')
+    expect(share).to_be_enabled()
+    share.click()
+    preview.get_by_role('button', name='發佈').click()
+    expect(share).to_have_text('已分享')
+    nav.get_by_role('button', name='社群').click()
+    expect(own_post).to_be_visible()
+    own_post.get_by_label('動態選單').click()
     page.once('dialog', lambda confirmation: confirmation.accept())
     own_post.get_by_role('button', name='刪除').click()
     expect(own_post).to_have_count(0)

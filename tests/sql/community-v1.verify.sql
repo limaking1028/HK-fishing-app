@@ -20,10 +20,17 @@ begin
   end loop;
 
   if not exists (
-    select 1 from pg_constraint
-    where conrelid = 'public.community_posts'::regclass and contype = 'u'
-      and pg_get_constraintdef(oid) = 'UNIQUE (catch_id)'
+    select 1 from pg_index
+    where indrelid = 'public.community_posts'::regclass and indisunique and indisvalid
+      and indnkeyatts = 1 and pg_get_indexdef(indexrelid, 1, true) = 'catch_id'
+      and pg_get_expr(indpred, indrelid) = '(deleted_at IS NULL)'
   ) then raise exception 'Duplicate catch publication is possible'; end if;
+
+  if exists (
+    select 1 from pg_index
+    where indrelid = 'public.community_posts'::regclass and indisunique
+      and indnkeyatts = 1 and pg_get_indexdef(indexrelid, 1, true) = 'catch_id' and indpred is null
+  ) then raise exception 'Deleted catch publications must not prevent sharing again'; end if;
 
   if exists (
     select 1 from information_schema.columns where table_schema = 'public' and table_name in ('community_posts','community_stories')

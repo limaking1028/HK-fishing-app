@@ -17,7 +17,7 @@ $$;
 
 create table public.community_posts (
   id uuid primary key default gen_random_uuid(),
-  catch_id uuid not null unique references public.catches(id) on delete cascade,
+  catch_id uuid not null references public.catches(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   species text not null,
   weight_kg numeric,
@@ -27,6 +27,7 @@ create table public.community_posts (
   created_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+create unique index community_posts_active_catch on public.community_posts (catch_id) where deleted_at is null;
 create index community_posts_feed on public.community_posts (created_at desc, id desc) where deleted_at is null;
 
 create table public.community_stories (
@@ -201,7 +202,7 @@ $$;
 create function public.community_shared_catches(p_ids uuid[])
 returns uuid[] language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(p.catch_id), '{}'::uuid[]) from public.community_posts p
-  where p.user_id = auth.uid() and p.catch_id = any(p_ids);
+  where p.user_id = auth.uid() and p.catch_id = any(p_ids) and p.deleted_at is null;
 $$;
 
 create function public.community_check_text(p_text text)
@@ -229,9 +230,9 @@ begin
   where c.id = p_catch and c.user_id = v_me and not c.is_test and not c.admin_excluded
     and c.photo_url ~ ('^https://[a-z0-9]+[.]supabase[.]co/storage/v1/object/public/catch-photos/' ||
                      v_me::text || '/[a-zA-Z0-9_./-]+$')
-  on conflict (catch_id) do nothing returning id into v_inserted;
+  on conflict (catch_id) where deleted_at is null do nothing returning id into v_inserted;
   if v_inserted is not null then return true; end if;
-  if exists (select 1 from public.community_posts p where p.catch_id = p_catch and p.user_id = v_me) then return false; end if;
+  if exists (select 1 from public.community_posts p where p.catch_id = p_catch and p.user_id = v_me and p.deleted_at is null) then return false; end if;
   raise exception 'COMMUNITY_CATCH_UNAVAILABLE';
 end;
 $$;
