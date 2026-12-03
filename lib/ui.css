@@ -2779,3 +2779,194 @@ html.ui-glass-strong #name-modal .settings-switch-track {
 }
 html.ui-glass-strong #name-modal .settings-toggle input:checked + .settings-switch-track { background: #0e6f7a; }
 html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
+
+/* Merchant directory */
+html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-shops.active):not(:has(> #main > #view-shops.active > .mer-detail))::before {
+  background: linear-gradient(rgb(3 24 40 / .28), rgb(3 24 40 / .4)),
+    url('../assets/merchant-bg.webp') center / cover no-repeat, #082638;
+}
+
+#view-shops :is(.mer-category, .mer-card, .mer-recruit, .mer-detail) {
+  min-width: 0;
+  color: var(--glass-strong-text);
+  background: var(--glass-strong-glaze) var(--glass-strong-dark-bg);
+  border: 1px solid var(--glass-strong-border);
+  box-shadow: var(--glass-strong-shadow);
+}
+
+#view-shops .mer-categories,
+#view-shops .mer-results,
+#view-shops .mer-filters {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+#view-shops .mer-categories {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--ui-space-4);
+}
+#view-shops .mer-filters:not(:empty) { margin-bottom: var(--ui-space-4); }
+
+#view-shops .mer-category {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(260px, 72vw, 300px);
+  overflow: hidden;
+  padding: clamp(12px, 4vw, 20px);
+  font: inherit;
+  font-size: clamp(16px, 5vw, var(--ui-heading));
+  font-weight: 800;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#view-shops .mer-category-photo,
+#view-shops .mer-category::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#view-shops .mer-category-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#view-shops .mer-category::after {
+  content: "";
+  background: linear-gradient(transparent 50%, rgb(3 18 30 / .92));
+}
+
+#view-shops .mer-category span {
+  position: relative;
+  z-index: 1;
+}
+
+#view-shops .mer-chips,
+#view-shops .mer-tags {
+  display: flex;
+  gap: var(--ui-space-2);
+}
+
+#view-shops .mer-tags { flex-wrap: wrap; }
+
+#view-shops .mer-chips {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#view-shops .mer-chips::-webkit-scrollbar { display: none; }
+
+#view-shops .mer-chip {
+  flex: none;
+  min-height: var(--ui-target);
+  padding-inline: var(--ui-space-3);
+  color: var(--glass-strong-text);
+  background: var(--glass-strong-dark-bg);
+  border: 1px solid var(--glass-strong-border);
+  border-radius: var(--glass-radius-pill);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#view-shops .mer-chip:focus-visible { outline-offset: -3px; }
+
+#view-shops .mer-chip[aria-pressed="true"] {
+  color: var(--glass-strong-field-text);
+  background: var(--glass-strong-accent);
+}
+
+#view-shops .mer-field {
+  display: grid;
+  gap: var(--ui-space-1);
+  color: var(--glass-strong-text);
+  font-weight: 700;
+}
+
+#view-shops .mer-field :is(select, input) {
+  width: 100%;
+  min-height: var(--ui-target);
+  padding: 8px 12px;
+  color: var(--glass-strong-field-text);
+  background: var(--glass-strong-field-bg);
+  border: 1px solid var(--glass-strong-border);
+  border-radius: var(--glass-radius-sm);
+  font: inherit;
+  font-size: 16px;
+}
+
+#view-shops .mer-card {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3);
+}
+
+#view-shops .mer-card-photo,
+#view-shops .mer-detail-photo {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  background: var(--glass-strong-solid);
+}
+
+#view-shops .mer-card-photo {
+  min-height: 118px;
+  height: 100%;
+  border-radius: var(--glass-radius-sm);
+}
+
+#view-shops :is(.mer-card-info, .mer-detail-info, .mer-recruit) {
+  display: grid;
+  gap: var(--ui-space-2);
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+
+#view-shops .mer-card-info h2,
+#view-shops .mer-recruit h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+#view-shops .mer-card-info p,
+#view-shops .mer-status {
+  margin: 0;
+  color: var(--glass-strong-muted);
+}
+
+#view-shops .mer-tags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#view-shops .mer-tags li {
+  padding: 2px 8px;
+  color: var(--glass-strong-accent);
+  border: 1px solid var(--glass-strong-border);
+  border-radius: var(--glass-radius-pill);
+  font-size: var(--ui-small);
+}
+
+#view-shops .mer-action {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--ui-target);
+  padding: 6px 10px;
+  text-align: center;
+  text-decoration: none;
+}
+
+#view-shops .mer-detail { padding: 0; overflow: hidden; }
+#view-shops .mer-detail-photo { aspect-ratio: 16 / 9; }
+#view-shops .mer-detail-info { padding: var(--ui-space-4); }
+#view-shops .mer-detail-info dl { display: grid; gap: var(--ui-space-3); margin: 0 0 var(--ui-space-2); }
+#view-shops .mer-detail-info dt { font-weight: 750; }
+#view-shops .mer-detail-info dd { color: var(--glass-strong-muted); white-space: pre-line; margin: var(--ui-space-1) 0 0; }
+#view-shops .mer-recruit { text-align: center; padding-block: 22px; }

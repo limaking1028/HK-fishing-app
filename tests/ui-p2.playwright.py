@@ -86,7 +86,7 @@ FIXTURE = """
         then: resolve => resolve({data:table === 'fishing_trips' ? tripsToRead : rows[table] || []}),
         insert: () => { tripQueries.push('insert'); return query; }
       };
-      for (const method of ['select', 'eq', 'or', 'order', 'is', 'limit', 'gte', 'in']) {
+      for (const method of ['select', 'eq', 'or', 'order', 'is', 'limit', 'gte', 'in', 'range']) {
         query[method] = (...args) => {
           if (table === 'fishing_trips' && method === 'is') {
             tripQueries.push(args[0]);
@@ -344,20 +344,19 @@ def exercise_signed_in(browser, origin, size):
     nav.get_by_role('button', name='首頁').click()
     home.get_by_role('button', name='漁具店・船家').click()
     shops = active_view(page, 'shops')
-    expect(shops).to_contain_text('即將推出：漁具店同出海船家目錄')
-    merchant = shops.get_by_role('link', name='商戶登記')
+    expect(shops.locator('.mer-category-photo')).to_have_count(2)
+    expect(shops.get_by_role('button', name='船家', exact=True)).to_be_visible()
+    shops.get_by_role('button', name='漁具店', exact=True).click()
+    merchant = shops.get_by_role('link', name='免費登記做商戶')
     expect(merchant).to_have_attribute('href', 'https://m.me/61595029872121')
     expect(merchant).to_have_attribute('target', '_blank')
     expect(merchant).to_have_attribute('rel', 'noopener')
-    expect(shops.locator('ul, ol, img')).to_have_count(0)
     if size == (360, 740):
         assert page.locator('#main').evaluate("""el => {
           const rect = el.getBoundingClientRect();
           const scene = getComputedStyle(el.parentElement, '::before');
           return getComputedStyle(el).backgroundImage === 'none' && scene.position === 'fixed' &&
-            scene.backgroundImage.includes('leaderboard-' + el.parentElement.dataset.lbSky + '.webp') &&
-            scene.backgroundSize.split(', ').every(size => size === '100% auto') &&
-            scene.backgroundPosition.split(', ').every(position => position === '50% 0%') &&
+            scene.backgroundImage.includes('merchant-bg.webp') && scene.backgroundSize.includes('cover') &&
             [150, 600].every(y => rect.top <= y && rect.bottom > y &&
               el.contains(document.elementFromPoint(5, y)));
         }""")
@@ -516,8 +515,11 @@ def exercise_empty_and_guest(browser, origin, size):
         expect(active_view(page, destination).locator('.guest-login-prompt')).to_be_visible()
         page.locator('#bottom-nav [data-view="home"]').click()
     active_view(page, 'home').get_by_role('button', name='漁具店・船家').click()
-    expect(active_view(page, 'shops').get_by_role('link', name='商戶登記')).to_be_visible()
-    active_view(page, 'shops').get_by_role('button', name='‹ 返回').click()
+    shops = active_view(page, 'shops')
+    shops.get_by_role('button', name='船家', exact=True).click()
+    expect(shops.get_by_role('link', name='免費登記做商戶')).to_be_visible()
+    shops.get_by_role('button', name='‹ 返回').click()
+    shops.get_by_role('button', name='‹ 返回').click()
     active_view(page, 'home').locator('.ui-summary-link').click()
     expect(active_view(page, 'weather').locator('.tide-card')).to_have_count(12)
     page.locator('#view-weather [data-tab="weather"]').click()

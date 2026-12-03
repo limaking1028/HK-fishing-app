@@ -99,9 +99,13 @@ def verify_theme(page, view):
     page.wait_for_function("""() => {
       const app = document.getElementById('app'), photo = getComputedStyle(app, '::before');
       const main = getComputedStyle(document.getElementById('main'));
-      const image = 'leaderboard-' + app.dataset.lbSky + '.webp';
+      const shops = app.querySelector('#view-shops.active:not(:has(> .mer-detail))');
+      const image = shops ? 'merchant-bg.webp' : 'leaderboard-' + app.dataset.lbSky + '.webp';
+      const sized = shops ? photo.backgroundSize.includes('cover')
+        : photo.backgroundSize.split(', ').every(size => size === '100%' || size === '100% auto')
+          && photo.backgroundPosition.includes('50% 0%');
       return photo.position === 'fixed' && photo.backgroundImage.includes(image) &&
-        photo.backgroundSize.includes('100% auto') && photo.backgroundPosition.includes('50% 0%') && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+        sized && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
         main.backgroundColor === 'rgba(0, 0, 0, 0)' && main.backgroundImage === 'none';
     }""")
     assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth')
@@ -560,7 +564,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
         expect(page.locator('html')).to_have_class(THEME)
         assert settings.evaluate("""el => {
           const style = getComputedStyle(el);
-          return style.position === 'fixed' && style.backgroundSize.includes('100% auto') &&
+          return style.position === 'fixed' && style.backgroundSize.split(', ').every(size => size === '100%' || size === '100% auto') &&
             style.backgroundPosition.includes('50% 0%') &&
             style.backgroundImage.includes('leaderboard-' + el.closest('#app').dataset.lbSky + '.webp');
         }""")
@@ -596,8 +600,11 @@ def capture_routes(browser, origin, size, *, baseline=False):
 
     home.get_by_role('button', name='漁具店・船家', exact=True).click()
     shops = route_view('shops')
-    expect(shops.get_by_role('link', name='商戶登記')).to_have_attribute('href', 'https://m.me/61595029872121')
-    expect(shops.locator('ul, ol, img')).to_have_count(0)
+    if baseline:
+        expect(shops.get_by_role('link', name='商戶登記')).to_have_attribute('href', 'https://m.me/61595029872121')
+        expect(shops.locator('ul, ol, img')).to_have_count(0)
+    else:
+        expect(shops.locator('.mer-category-photo')).to_have_count(2)
     audit(shops, 'shops', fallback=True)
     capture('shops')
     shops.get_by_role('button', name='‹ 返回').click()
@@ -845,7 +852,7 @@ def verify_route_fallbacks(page, size):
     selectors = {
         'home': '#home-summary', 'my': '.my-sub-tabs', 'leaderboard': '#lb-my-rank',
         'record': '.record-form-card', 'trips': '.trip-start-content', 'map': '.map-overlay',
-        'weather': '.ui-weather-tabs', 'shops': '.ui-shops-card',
+        'weather': '.ui-weather-tabs', 'shops': '.mer-category',
     }
     cdp = page.context.new_cdp_session(page)
     for reason in ('reduced-transparency', 'unsupported-filter'):
