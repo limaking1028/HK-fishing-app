@@ -125,6 +125,12 @@ def check_directory(browser, origin):
     assert directory.locator('.mer-hero').evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
     expect(shop).to_be_visible()
     expect(boat).to_be_visible()
+    shop_box = shop.bounding_box()
+    boat_box = boat.bounding_box()
+    assert shop_box and boat_box
+    assert abs(shop_box['y'] - boat_box['y']) < 1
+    assert shop_box['x'] + shop_box['width'] < boat_box['x']
+    assert abs(shop_box['width'] - boat_box['width']) < 1
     expect(search).to_have_count(0)
     expect(directory.locator('img')).to_have_count(1)
     expect(directory).not_to_contain_text('精選商戶')
@@ -142,8 +148,16 @@ def check_directory(browser, origin):
 
     shop.click()
     expect(title).to_have_text('漁具店')
-    chips = directory.get_by_role('group', name='地區').get_by_role('button')
+    chip_group = directory.get_by_role('group', name='地區')
+    chips = chip_group.get_by_role('button')
     expect(chips).to_have_text(['全部', '香港島', '九龍', '新界', '西貢', '屯門'])
+    expect(chip_group).to_have_css('overflow-x', 'auto')
+    assert chips.evaluate_all('buttons => new Set(buttons.map(button => button.offsetTop)).size === 1')
+    expect(chips.first).to_have_attribute('aria-pressed', 'true')
+    chips.last.click()
+    expect(chips.last).to_have_attribute('aria-pressed', 'true')
+    assert chip_group.evaluate('group => group.scrollLeft > 0')
+    chips.first.click()
     expect(chips.first).to_have_attribute('aria-pressed', 'true')
     expect_recruitment()
     shot(page, 'shop-empty')
