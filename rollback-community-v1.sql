@@ -32,11 +32,11 @@ drop function if exists public.community_target_visible(text, uuid);
 drop function if exists public.community_post_visible(public.community_posts);
 drop function if exists public.community_account_visible(uuid);
 drop function if exists public.community_check_text(text);
-drop function if exists public.community_public_area(text, text);
 
 drop table if exists public.community_reports;
 drop table if exists public.community_likes;
 drop table if exists public.community_comments;
 drop table if exists public.community_stories;
 drop table if exists public.community_posts;
+drop function if exists public.community_public_area(text, text);
 commit;
