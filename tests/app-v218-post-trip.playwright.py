@@ -510,7 +510,8 @@ def exercise(browser, origin, size):
     auto_end_and_no_spot(page)
     if IOS:
         ios_permission_cases(page)
-    page.locator('#bottom-nav [data-view="leaderboard"]').click()
+    page.locator('#bottom-nav [data-view="community"]').click()
+    page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
     page.get_by_role('button', name='上榜條件').click()
     dialog = page.get_by_role('dialog', name='上榜條件')
     expect(dialog).to_be_visible()
