@@ -2780,12 +2780,18 @@ html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
   font-size: var(--ui-body);
 }
 #view-community .com-tabs { margin-bottom: var(--ui-space-4); }
-html.ui-glass-strong #view-community :is(.lb-tabs, .lb-period-row, .lb-date-picker,
-                                      #lb-my-rank, #lb-past-champs, .lb-list .lb-item, #leaderboard-promo .lb-promo-card) {
-  background-color: var(--glass-strong-solid);
-}
+html.ui-glass-strong #view-community #view-leaderboard { background: transparent; }
 html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 #view-community .com-body { display: grid; gap: var(--ui-space-4); }
+#view-community .com-empty {
+  display: grid;
+  place-items: center;
+  min-block-size: 42vh;
+  text-align: center;
+  font-size: var(--ui-heading);
+  font-weight: 700;
+  color: var(--ui-text);
+}
 #view-community :is(.com-post, .com-article) { min-width: 0; padding: 0; }
 #view-community :is(.com-post-copy, .com-article-copy, .com-discussion) { padding: var(--ui-space-3); }
 #view-community .com-post-copy p { margin: var(--ui-space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -2836,9 +2842,10 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
   z-index: 2;
   display: grid;
   min-width: 132px;
-  background: var(--glass-bg-strong);
-  color: var(--ui-text);
-  border: 1px solid var(--glass-line);
+  background: var(--glass-strong-glaze),
+    linear-gradient(var(--glass-strong-dark-bg), var(--glass-strong-dark-bg)) var(--glass-strong-dark-bg);
+  color: var(--glass-strong-text);
+  border: 1px solid var(--glass-strong-border);
   border-radius: var(--glass-radius-sm);
   box-shadow: var(--glass-shadow);
 }
@@ -2883,6 +2890,8 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
   background: var(--glass-strong-field-bg);
   font: inherit;
 }
+#view-community .com-comment-form input { color: var(--glass-strong-field-text); }
+#view-community .com-comment-form input::placeholder { color: #405766; opacity: 1; }
 #view-community .com-comment-form .btn { width: auto; margin: 0; }
 .com-error { grid-column: 1 / -1; margin: 0; color: var(--ui-danger); }
 .com-error:empty { display: none; }
@@ -2890,11 +2899,13 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 #view-community .com-more { justify-self: center; width: auto; }
 #view-community .com-categories {
   display: flex;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: var(--ui-space-2);
   margin: var(--ui-space-3) 0;
 }
-#view-community .com-categories button { min-height: var(--ui-target); }
+#view-community .com-categories::-webkit-scrollbar { display: none; }
+#view-community .com-categories button { flex: 0 0 auto; white-space: nowrap; min-height: var(--ui-target); }
 #view-community .com-stories { display: grid; gap: var(--ui-space-3); }
 #view-community .com-story-card {
   width: 100%;

@@ -1,14 +1,13 @@
 -- 社群 v1 撤回。只可由主人批准後喺測試庫 qyijyrcbzalvqiautvjf 套用。
 -- 正式庫 lucizjohiycxdynrkjus 要另一次批准。Codex 唔准執行。
--- 撤回會刪社群資料。先備份所需內容；如要移除封面，先下架故事並經 Storage API 刪檔。
+-- 撤回會刪社群資料。先備份所需內容。
+-- 要移除 community-story-covers bucket 請用 Storage API／Dashboard。
 begin;
 
 drop policy if exists community_covers_admin_delete on storage.objects;
 drop policy if exists community_covers_admin_upload on storage.objects;
 drop policy if exists community_covers_admin_read on storage.objects;
 drop policy if exists community_covers_published on storage.objects;
-delete from storage.buckets b where b.id = 'community-story-covers'
-  and not exists (select 1 from storage.objects o where o.bucket_id = b.id);
 
 drop policy if exists community_realtime_receive on realtime.messages;
 drop trigger if exists community_post_removed on public.community_posts;
