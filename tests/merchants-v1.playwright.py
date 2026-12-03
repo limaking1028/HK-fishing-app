@@ -122,7 +122,7 @@ def check_directory(browser, origin):
     boat = directory.get_by_role('button', name='船家', exact=True)
     search = directory.get_by_role('searchbox')
     expect(title).to_have_text('漁具店・船家')
-    assert directory.locator('.mer-hero').evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
+    expect(directory.locator('.mer-hero')).to_have_count(0)
     expect(shop).to_be_visible()
     expect(boat).to_be_visible()
     shop_box = shop.bounding_box()
@@ -132,7 +132,25 @@ def check_directory(browser, origin):
     assert shop_box['x'] + shop_box['width'] < boat_box['x']
     assert abs(shop_box['width'] - boat_box['width']) < 1
     expect(search).to_have_count(0)
-    expect(directory.locator('img')).to_have_count(1)
+    assert 260 <= shop_box['height'] <= 300
+    assert abs(shop_box['height'] - boat_box['height']) < 1
+    for card, kind in ((shop, 'shop'), (boat, 'boat')):
+        expect(card).not_to_contain_text('›')
+        photo = card.locator('img')
+        expect(photo).to_have_attribute('src', f'./assets/merchant-entry-{kind}.webp')
+        expect(photo).to_have_css('object-fit', 'cover')
+        assert photo.evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
+    assert page.evaluate("""() => {
+        const scene = getComputedStyle(document.querySelector('#app'), '::before');
+        return scene.position === 'fixed' && scene.backgroundImage.includes('merchant-bg.webp')
+            && scene.backgroundSize.includes('cover');
+    }""")
+    assert page.evaluate("""async () => {
+        const image = new Image();
+        image.src = './assets/merchant-bg.webp';
+        await image.decode();
+        return image.naturalWidth > 0;
+    }""")
     expect(directory).not_to_contain_text('精選商戶')
     expect(directory).not_to_contain_text('最新優惠')
     expect(page.locator('#header img, #header svg')).to_have_count(0)

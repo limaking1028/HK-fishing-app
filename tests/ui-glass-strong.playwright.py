@@ -99,9 +99,13 @@ def verify_theme(page, view):
     page.wait_for_function("""() => {
       const app = document.getElementById('app'), photo = getComputedStyle(app, '::before');
       const main = getComputedStyle(document.getElementById('main'));
-      const image = 'leaderboard-' + app.dataset.lbSky + '.webp';
+      const shops = app.querySelector('#view-shops.active:not(:has(> .mer-detail))');
+      const image = shops ? 'merchant-bg.webp' : 'leaderboard-' + app.dataset.lbSky + '.webp';
+      const sized = shops ? photo.backgroundSize.includes('cover')
+        : photo.backgroundSize.split(', ').every(size => size === '100%' || size === '100% auto')
+          && photo.backgroundPosition.includes('50% 0%');
       return photo.position === 'fixed' && photo.backgroundImage.includes(image) &&
-        photo.backgroundSize.split(', ').every(size => size === '100%' || size === '100% auto') && photo.backgroundPosition.includes('50% 0%') && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+        sized && getComputedStyle(app).backgroundColor === 'rgba(0, 0, 0, 0)' &&
         main.backgroundColor === 'rgba(0, 0, 0, 0)' && main.backgroundImage === 'none';
     }""")
     assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth')
@@ -600,8 +604,7 @@ def capture_routes(browser, origin, size, *, baseline=False):
         expect(shops.get_by_role('link', name='商戶登記')).to_have_attribute('href', 'https://m.me/61595029872121')
         expect(shops.locator('ul, ol, img')).to_have_count(0)
     else:
-        expect(shops.locator('.mer-hero')).to_be_visible()
-        expect(shops.locator('.mer-category')).to_have_count(2)
+        expect(shops.locator('.mer-category-photo')).to_have_count(2)
     audit(shops, 'shops', fallback=True)
     capture('shops')
     shops.get_by_role('button', name='‹ 返回').click()

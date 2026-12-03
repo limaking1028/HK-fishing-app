@@ -2775,15 +2775,9 @@ html.ui-glass-strong #name-modal .settings-toggle input:checked + .settings-swit
 html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
 
 /* Merchant directory */
-#view-shops .mer-hero {
-  display: block;
-  width: 100%;
-  height: clamp(170px, 51vw, 270px);
-  object-fit: cover;
-  object-position: center 58%;
-  border: 1px solid var(--glass-strong-border);
-  border-radius: var(--glass-radius-lg);
-  box-shadow: var(--glass-strong-shadow);
+html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-shops.active):not(:has(> #main > #view-shops.active > .mer-detail))::before {
+  background: linear-gradient(rgb(3 24 40 / .28), rgb(3 24 40 / .4)),
+    url('../assets/merchant-bg.webp') center / cover no-repeat, #082638;
 }
 
 #view-shops :is(.mer-category, .mer-card, .mer-recruit, .mer-detail) {
@@ -2808,12 +2802,12 @@ html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
 #view-shops .mer-filters:not(:empty) { margin-bottom: var(--ui-space-4); }
 
 #view-shops .mer-category {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 82px;
-  gap: var(--ui-space-2);
-  padding-inline: clamp(12px, 4vw, 20px);
+  align-items: flex-end;
+  height: clamp(260px, 72vw, 300px);
+  overflow: hidden;
+  padding: clamp(12px, 4vw, 20px);
   font: inherit;
   font-size: clamp(16px, 5vw, var(--ui-heading));
   font-weight: 800;
@@ -2822,10 +2816,27 @@ html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
   cursor: pointer;
 }
 
-#view-shops .mer-category span[aria-hidden] {
-  color: var(--glass-strong-accent);
-  font-size: 28px;
-  line-height: 1;
+#view-shops .mer-category-photo,
+#view-shops .mer-category::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#view-shops .mer-category-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#view-shops .mer-category::after {
+  content: "";
+  background: linear-gradient(transparent 50%, rgb(3 18 30 / .92));
+}
+
+#view-shops .mer-category span {
+  position: relative;
+  z-index: 1;
 }
 
 #view-shops .mer-chips,
