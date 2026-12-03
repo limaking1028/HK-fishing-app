@@ -2780,7 +2780,10 @@ html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
   font-size: var(--ui-body);
 }
 #view-community .com-tabs { margin-bottom: var(--ui-space-4); }
-html.ui-glass-strong #view-community #lb-my-rank { background-color: var(--glass-strong-solid); }
+html.ui-glass-strong #view-community :is(.lb-tabs, .lb-period-row, .lb-date-picker,
+                                      #lb-my-rank, #lb-past-champs, .lb-list .lb-item, #leaderboard-promo .lb-promo-card) {
+  background-color: var(--glass-strong-solid);
+}
 html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 #view-community .com-body { display: grid; gap: var(--ui-space-4); }
 #view-community :is(.com-post, .com-article) { min-width: 0; padding: 0; }

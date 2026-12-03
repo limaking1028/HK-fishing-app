@@ -301,6 +301,8 @@ def app_flow(browser, origin):
     expect(viewer.locator('.com-post')).to_be_visible()
     viewer.evaluate('communityDeleteElsewhere()')
     expect(viewer.get_by_text('暫時未有動態')).to_be_visible()
+    viewer.evaluate('state.user = null; renderLoginScreen()')
+    expect(viewer.locator('#view-community')).to_be_empty()
     assert not check['errors'] and not check['supabase'], check
     viewer.close()
 
