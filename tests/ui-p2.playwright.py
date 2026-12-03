@@ -344,7 +344,7 @@ def exercise_signed_in(browser, origin, size):
     nav.get_by_role('button', name='首頁').click()
     home.get_by_role('button', name='漁具店・船家').click()
     shops = active_view(page, 'shops')
-    expect(shops.locator('.mer-hero')).to_be_visible()
+    expect(shops.locator('.mer-category-photo')).to_have_count(2)
     expect(shops.get_by_role('button', name='船家', exact=True)).to_be_visible()
     shops.get_by_role('button', name='漁具店', exact=True).click()
     merchant = shops.get_by_role('link', name='免費登記做商戶')
@@ -356,9 +356,7 @@ def exercise_signed_in(browser, origin, size):
           const rect = el.getBoundingClientRect();
           const scene = getComputedStyle(el.parentElement, '::before');
           return getComputedStyle(el).backgroundImage === 'none' && scene.position === 'fixed' &&
-            scene.backgroundImage.includes('leaderboard-' + el.parentElement.dataset.lbSky + '.webp') &&
-            scene.backgroundSize.split(', ').every(size => size === '100%' || size === '100% auto') &&
-            scene.backgroundPosition.split(', ').every(position => position === '50% 0%') &&
+            scene.backgroundImage.includes('merchant-bg.webp') && scene.backgroundSize.includes('cover') &&
             [150, 600].every(y => rect.top <= y && rect.bottom > y &&
               el.contains(document.elementFromPoint(5, y)));
         }""")
