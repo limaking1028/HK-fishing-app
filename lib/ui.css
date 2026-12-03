@@ -2801,7 +2801,10 @@ html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
   gap: var(--ui-space-3);
 }
 
-#view-shops .mer-categories { margin-top: var(--ui-space-4); }
+#view-shops .mer-categories {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--ui-space-4);
+}
 #view-shops .mer-filters:not(:empty) { margin-bottom: var(--ui-space-4); }
 
 #view-shops .mer-category {
@@ -2809,11 +2812,13 @@ html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
   align-items: center;
   justify-content: space-between;
   min-height: 82px;
-  padding-inline: 20px;
+  gap: var(--ui-space-2);
+  padding-inline: clamp(12px, 4vw, 20px);
   font: inherit;
-  font-size: var(--ui-heading);
+  font-size: clamp(16px, 5vw, var(--ui-heading));
   font-weight: 800;
   text-align: start;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -2826,11 +2831,21 @@ html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
 #view-shops .mer-chips,
 #view-shops .mer-tags {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--ui-space-2);
 }
 
+#view-shops .mer-tags { flex-wrap: wrap; }
+
+#view-shops .mer-chips {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#view-shops .mer-chips::-webkit-scrollbar { display: none; }
+
 #view-shops .mer-chip {
+  flex: none;
   min-height: var(--ui-target);
   padding-inline: var(--ui-space-3);
   color: var(--glass-strong-text);
@@ -2838,8 +2853,11 @@ html.ui-glass-strong #name-modal .settings-danger { color: #ffb3b3; }
   border: 1px solid var(--glass-strong-border);
   border-radius: var(--glass-radius-pill);
   font: inherit;
+  white-space: nowrap;
   cursor: pointer;
 }
+
+#view-shops .mer-chip:focus-visible { outline-offset: -3px; }
 
 #view-shops .mer-chip[aria-pressed="true"] {
   color: var(--glass-strong-field-text);
