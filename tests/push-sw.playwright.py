@@ -1,15 +1,14 @@
 """Offline push regression: no remote requests or real tokens/keys. python tests/push-sw.playwright.py"""
-import functools, http.server, pathlib, threading, subprocess
+import functools, http.server, pathlib, re, threading, subprocess
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parents[1]
 ios = (root/'ios').is_dir()
-base = subprocess.check_output(['git', 'show', ('b684600' if ios else 'origin/main') + ':sw.js'], cwd=root).decode()
+base = subprocess.check_output(['git', 'show', ('c03bc91' if ios else 'origin/main') + ':sw.js'], cwd=root).decode()
 current = (root/'sw.js').read_text()
-if ios:
-    assert base.startswith("const CACHE = 'hk-fishing-v216';")
-    assert current == base.replace("const CACHE = 'hk-fishing-v216';", "const CACHE = 'hk-fishing-v217';", 1)
-else:
-    assert current.startswith(base), 'Existing SW must be byte-for-byte unchanged'
+version = re.search(r"const APP_VERSION = '(v\d+)';", (root/'index.html').read_text()).group(1)
+cache_declaration = r"const CACHE = 'hk-fishing-v\d+';"
+assert current.startswith(f"const CACHE = 'hk-fishing-{version}';")
+assert current == re.sub(cache_declaration, f"const CACHE = 'hk-fishing-{version}';", base, count=1), 'Preserve the photo-only SW'
 
 # v216 synced the photo-only web worker. Keep exercising the previous push
 # worker's routing against its last iOS revision as well as the current worker.
