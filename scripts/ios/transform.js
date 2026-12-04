@@ -134,6 +134,34 @@ function transform(file, source, manifest) {
     s = replace(s, 'keys.filter(k => k !== CACHE)', 'keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE)');
     s = replace(s, 'caches.match(e.request, { ignoreSearch: true })', 'caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }))');
   } else if (file.endsWith('.js')) s = storage(s);
+  if (file === 'index.html' && communityEnabled(manifest)) s = community(s);
   return s;
 }
-module.exports = {transform};
+function communityEnabled({env, ref}) { return env === 'test' && ref === 'qyijyrcbzalvqiautvjf'; }
+function community(s) {
+  s = replace(s, '</head>', `<script src="./lib/hkf-community.js"></script>
+<style>
+#hkf-community { width:min(92vw,32rem); max-height:76dvh; margin:auto; padding:1rem; border:1px solid #527182; border-radius:1rem; background:#102d3c; color:white; overflow:auto; }
+#hkf-community::backdrop { background:#071723c4; }
+#hkf-community p { overflow-wrap:anywhere; margin:.5rem 0; }
+#hkf-community img { display:block; width:100%; max-height:35dvh; object-fit:contain; }
+#hkf-community input { width:100%; font-size:16px; min-height:44px; }
+#hkf-community button { min-height:44px; }
+#hkf-community article { padding:.5rem 0; border-bottom:1px solid #527182; }
+.hkf-community-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin:.75rem 0; }
+</style></head>`);
+  s = replace(s, '</body>', '<dialog id="hkf-community" aria-labelledby="hkf-community-title"></dialog></body>');
+  s = replace(s, "function renderMyView() {", `function communityOn() {
+  const cap = window.Capacitor;
+  return HKF.manifest.env === 'test' && cap?.isNativePlatform?.() && cap.getPlatform?.() === 'ios';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if (communityOn()) window.HKFCommunity.mount({getDb: () => sb, getUser: () => state.user?.id});
+});
+function renderMyView() {`);
+  s = replace(s, 'filtered.map(c => renderCatchCard(c, myRankings))', 'filtered.map(c => renderCatchCard(c, myRankings, communityOn() && !!state.user))');
+  s = replace(s, 'function renderCatchCard(c, rankings) {', 'function renderCatchCard(c, rankings, community = false) {');
+  s = replace(s, `>分享</button>'+(c.isMine`, `>分享</button>'+(community && c.isMine && !c.imported && c.photoUrl && /^[0-9a-f-]{36}$/i.test(c.id) ? '<button type="button" class="catch-tag" data-community-catch="'+escapeHtml(c.id)+'">分享到釣港</button>' : '')+(c.isMine`);
+  return replace(s, 'view.innerHTML = accountHtml + subTabsHtml + splitPromptHtml()', `view.innerHTML = accountHtml + subTabsHtml + (communityOn() && state.user ? '<button type="button" class="btn btn-outline" data-community-feed>釣友魚獲</button>' : '') + splitPromptHtml()`);
+}
+module.exports = {transform, communityEnabled};
