@@ -65,7 +65,11 @@ def check_backgrounds(page):
             page.evaluate('switchView', route)
             view = ACTIVE_VIEW(page, route)
             expect(app).to_have_attribute('data-lb-sky', sky)
-            assert_scene(app, sky, pseudo='::before', leaderboard=route == 'leaderboard')
+            if route == 'shops':
+                image, size = app.evaluate("el => {const style = getComputedStyle(el, '::before'); return [style.backgroundImage, style.backgroundSize];}")
+                assert 'merchant-bg.webp' in image and 'cover' in size, (image, size)
+            else:
+                assert_scene(app, sky, pseudo='::before', leaderboard=route == 'leaderboard')
             if route == 'home':
                 assert 'record-hero.webp' in view.locator('.ui-home-hero').evaluate(
                     'el => getComputedStyle(el).backgroundImage')

@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.evaluate("switchWeatherTab('weather')"); pg.wait_for_timeout(500)
     pg.locator('.nav-item[data-view="map"]').click(); pg.wait_for_timeout(500)
     check(pg.locator('#view-map .guest-login-prompt').count() == 1, '釣點 nav -> download prompt')
-    for v in ['my', 'trips', 'record', 'leaderboard']:
+    for v in ['my', 'trips', 'record', 'community']:
         if v == 'trips':
             pg.locator('.nav-item[data-view="home"]').click()
             pg.get_by_role('button', name='快速釣魚').click()

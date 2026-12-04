@@ -89,6 +89,7 @@
   <script src="./lib/weight.js?v=v226"></script>
   <!-- v109: 排行榜上榜條件 -->
   <script src="./lib/leaderboard.js?v=v226"></script>
+  <script src="./lib/community.js?v=v226"></script>
 <!-- Route D: 簡筆風魚類 SVG icon（取代 AI 生成 PNG） -->
   <script src="./lib/fish-icons.js?v=v226"></script>
   <!-- Route H: 行程計時器 / 格式化 -->
@@ -703,7 +704,7 @@ button { touch-action: manipulation; }
     <div id="view-record" class="view"></div>
     <div id="view-my" class="view"></div>
     <div id="view-trips" class="view"></div>
-    <div id="view-leaderboard" class="view"></div>
+    <div id="view-community" class="view"></div>
     <div id="view-map" class="view"></div>
     <div id="view-weather" class="view"></div>
     <div id="view-shops" class="view"></div>
@@ -718,8 +719,8 @@ button { touch-action: manipulation; }
     <button type="button" class="nav-item ui-nav-primary" data-view="record" aria-label="記錄魚獲">
       <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span><span class="nav-label">記錄</span>
     </button>
-    <button class="nav-item" data-view="leaderboard">
-      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span class="nav-label">排行</span>
+    <button type="button" class="nav-item" data-view="community">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m4 9v-2a5 5 0 0 0-3-4.6"/></svg></span><span class="nav-label">社群</span>
     </button>
     <button type="button" class="nav-item" data-view="my">
       <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg></span><span class="nav-label">我的</span>
@@ -4329,7 +4330,7 @@ async function loadMyFounder() {
 async function loadLbFounders(rows) {
   const ids = rows.map(r => r.catch_id || r.entry_id).filter(Boolean).slice(0, 200);
   if (!ids.length) return;
-  try { const r = await sb.rpc('lb_founder_nos', { p_ids: ids }); if (!r.error && r.data) { state.lbFounders = Object.assign(state.lbFounders || {}, r.data); if (state.view === 'leaderboard') renderLeaderboardView(); } } catch (e) {}
+  try { const r = await sb.rpc('lb_founder_nos', { p_ids: ids }); if (!r.error && r.data) { state.lbFounders = Object.assign(state.lbFounders || {}, r.data); if (community.leaderboardActive()) renderLeaderboardView(); } } catch (e) {}
 }
 
 /* ===== 新用戶教學（純練習：唔寫行程、魚獲、相片、排行榜）===== */
@@ -4842,6 +4843,7 @@ function renderMyView() {
     + '<div class="filter-row"><button class="filter-chip '+(state.myFilter==='all'?'active':'')+'" onclick="setMyFilter(\'all\')">全部</button><button class="filter-chip '+(state.myFilter==='month'?'active':'')+'" onclick="setMyFilter(\'month\')">本月</button><button class="filter-chip '+(state.myFilter==='quarter'?'active':'')+'" onclick="setMyFilter(\'quarter\')">本季</button></div>'
     + speciesGroupHtml
     + allRecordsHtml + versionHtml;
+  community.updateShareButtons(view);
   if (state.view === 'my') {
     statsFish = initPixelFish(view.querySelector('.stats-fish'), {
       shapes: [0], scale: 1.5, initialPhase: Math.PI / 2, verticalRange: .16
@@ -5049,7 +5051,7 @@ function renderCatchCard(c, rankings) {
   const supplementButton = supplement.open
     ? '<button type="button" class="catch-tag ' + supplement.actionClass + '"' + supplement.controlAttrs + '>' + supplement.action + '</button>'
     : '';
-  return '<div class="catch-card ui-glass-card"><div class="catch-card-top"><div class="catch-fish-icon">'+iconHtml+'</div><div class="catch-info"><div class="catch-species">'+escapeHtml(c.species)+'</div><div class="catch-meta">'+escapeHtml(c.spot)+' · '+formatDate(c.date)+' '+escapeHtml(c.time||'')+'</div></div><div class="catch-weight-badge"><div class="catch-weight">'+wd.value+'</div><div class="catch-weight-unit">'+wd.unit+'</div>'+((c.weightUnit && c.weightInput!=null && weightLib.isUnit(c.weightUnit) && c.weightUnit!==weightLib.getPref())?'<div class="catch-weight-unit" style="opacity:.7">（輸入 '+weightLib.format(c.weight,c.weightUnit).text+'）</div>':'')+'</div></div><div class="catch-card-bottom">'+rankBadges+unsyncedTag+(c.length?'<span class="catch-tag">'+c.length+'cm</span>':'')+'<span class="catch-tag">'+escapeHtml(c.method)+'</span><span class="catch-tag">'+escapeHtml(c.bait)+'</span>'+(supplement.statusHtml || eligBadge(c))+supplementButton+supplement.html+'<button type="button" class="catch-tag share-btn" data-share-id="'+escapeHtml(c.id)+'">分享</button>'+(c.isMine && !c.imported?'<button type="button" class="catch-tag" data-del-id="'+escapeHtml(c.id)+'">刪除</button>':'')+'</div>'+(c.notes?'<div class="catch-notes">'+escapeHtml(c.notes)+'</div>':'')+'</div>';
+  return '<div class="catch-card ui-glass-card"><div class="catch-card-top"><div class="catch-fish-icon">'+iconHtml+'</div><div class="catch-info"><div class="catch-species">'+escapeHtml(c.species)+'</div><div class="catch-meta">'+escapeHtml(c.spot)+' · '+formatDate(c.date)+' '+escapeHtml(c.time||'')+'</div></div><div class="catch-weight-badge"><div class="catch-weight">'+wd.value+'</div><div class="catch-weight-unit">'+wd.unit+'</div>'+((c.weightUnit && c.weightInput!=null && weightLib.isUnit(c.weightUnit) && c.weightUnit!==weightLib.getPref())?'<div class="catch-weight-unit" style="opacity:.7">（輸入 '+weightLib.format(c.weight,c.weightUnit).text+'）</div>':'')+'</div></div><div class="catch-card-bottom">'+rankBadges+unsyncedTag+(c.length?'<span class="catch-tag">'+c.length+'cm</span>':'')+'<span class="catch-tag">'+escapeHtml(c.method)+'</span><span class="catch-tag">'+escapeHtml(c.bait)+'</span>'+(supplement.statusHtml || eligBadge(c))+supplementButton+supplement.html+'<button type="button" class="catch-tag share-btn" data-share-id="'+escapeHtml(c.id)+'">分享</button>'+community.shareButton(c)+(c.isMine && !c.imported?'<button type="button" class="catch-tag" data-del-id="'+escapeHtml(c.id)+'">刪除</button>':'')+'</div>'+(c.notes?'<div class="catch-notes">'+escapeHtml(c.notes)+'</div>':'')+'</div>';
 }
 /* ===== 名稱管理 ===== */
 let settingsBackPending = false;
@@ -5769,7 +5771,7 @@ function fetchMyRank(type, period, anchor) {
     state.lbCache[key] = { at: Date.now(), rows: state.lbCache[key]?.rows };
   }).finally(() => {
     delete state.lbFetching[key];
-    if (state.view === 'leaderboard' && state.user) renderLeaderboardView();
+    if (community.leaderboardActive() && state.user) renderLeaderboardView();
   });
 }
 
@@ -5818,7 +5820,7 @@ async function toggleLbLike(board, target, liked) {
     if (error && error.code !== '23505') throw error;
   } catch (e) { toast('讚唔到：' + (e.message || e)); }
   await fetchLbRows(state.lbType, state.lbPeriod).catch(() => {});
-  if (state.view === 'leaderboard') renderLeaderboardView();
+  if (community.leaderboardActive()) renderLeaderboardView();
 }
 // 數量／品種王者代表相：只可以揀自己已上載（catch-photos）嘅魚獲相
 function openRepPicker() {
@@ -5841,7 +5843,7 @@ async function setRepPhoto(catchId) {
     if (/^(quantity|species)\|/.test(key)) delete state.lbCache[key];
   }
   await fetchLbRows(state.lbType, state.lbPeriod).catch(() => {});
-  if (state.view === 'leaderboard') renderLeaderboardView();
+  if (community.leaderboardActive()) renderLeaderboardView();
 }
 function prefetchLeaderboards(force) {
   if (!SB_ENABLED || !state.user || !sb || state.lbServerFailed) return Promise.resolve();
@@ -5937,7 +5939,7 @@ async function blockFromReport() {
     if (error) throw error;
     state.lbCache = {};
     msg.style.color = '#16a34a'; msg.textContent = '已封鎖';
-    setTimeout(() => { closeReport(); if (state.view === 'leaderboard') renderLeaderboardView(); }, 900);
+    setTimeout(() => { closeReport(); if (community.leaderboardActive()) renderLeaderboardView(); }, 900);
   } catch (e) { msg.style.color = '#dc2626'; msg.textContent = '封鎖失敗，請檢查網絡後再試'; btn.disabled = false; }
 }
 async function openBlockList() {
@@ -5998,7 +6000,7 @@ async function loadLeaderboardPromo() {
   } finally {
     if (leaderboardPromoRequest === request) {
       leaderboardPromoRequest = null;
-      if (state.view === 'leaderboard') renderLeaderboardPromo();
+      if (community.leaderboardActive()) renderLeaderboardPromo();
     }
   }
 }
@@ -6088,7 +6090,7 @@ function lbBoardData(type, period, anchor, useServer, primary = false) {
       state.lbCache[key] = { at: Date.now(), rows: hit?.rows || [], failed: true };
     }).finally(() => {
       delete state.lbFetching[key];
-      if (state.view === 'leaderboard' && state.user) renderLeaderboardView();
+      if (community.leaderboardActive() && state.user) renderLeaderboardView();
     });
   }
   if (!hit) return null;
@@ -7156,7 +7158,7 @@ function togglePokedexSpecies(name) {
 
 /* ===== 首頁 ===== */
 const homeShortcuts = [
-  ['魚種圖鑑', "state.mySubTab='pokedex';switchView('my')", '<path d="M4 3h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 2 3 3 0 0 0-2-2H4zM12 4v16M7 8h2m6 0h2M7 12h2m6 0h2"/>'],
+  ['釣友故事', "switchView('community',{communityTab:'stories'})", '<path d="M4 3h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 2 3 3 0 0 0-2-2H4zM12 4v16M7 8h2m6 0h2M7 12h2m6 0h2"/>'],
   ['我的行程', 'openMyTrips()', '<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-12 5h3"/>'],
   ['我的統計', "state.mySubTab='stats';switchView('my')", '<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'],
   ['漁具店・船家', "switchView('shops')", '<path d="M3 14h18l-3 5H6zM7 14V8h8l2 6M12 8V4m-9 18h18"/>']
@@ -7430,7 +7432,7 @@ window.addEventListener('popstate', () => {
   else if (parent) switchView(parent);
 });
 
-const STRONG_GLASS_VIEWS = new Set(['home', 'my', 'record', 'trips', 'leaderboard', 'map', 'weather', 'shops']);
+const STRONG_GLASS_VIEWS = new Set(['home', 'my', 'record', 'trips', 'community', 'map', 'weather', 'shops']);
 
 let appSkyTimer;
 function updateAppSky() {
@@ -7445,8 +7447,12 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) updateAppSky();
 });
 
-function switchView(name, {fromMyTripHistory = false} = {}) {
-  if (name !== 'leaderboard') { stopLeaderboardContestTimer(); closeLbRules(); }
+function switchView(name, {fromMyTripHistory = false, communityTab = 'feed'} = {}) {
+  if (name === 'leaderboard') {
+    name = 'community';
+    communityTab = 'leaderboard';
+  }
+  community.navigate(name === 'community' ? communityTab : null);
   if (name !== 'my') stopMyFish();
   const entering = state.view !== name;
   if (entering) ++tripStartRequest;
@@ -7481,12 +7487,10 @@ function switchView(name, {fromMyTripHistory = false} = {}) {
     else btn.removeAttribute('aria-current');
   });
   const titles = {home:'', record:'記錄魚獲', my:'我的魚獲', trips:fromMyTripHistory ? '我的行程' : '釣魚行程',
-    leaderboard:'排行榜', map:'釣點地圖', weather:'天氣潮汐', shops:'漁具店・船家'};
+    community:'社群', map:'釣點地圖', weather:'天氣潮汐', shops:'漁具店・船家'};
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) {
-    headerTitle.innerHTML = (titles[name] ?? name)
-      + (name === 'leaderboard' && (!SB_ENABLED || state.user)
-        ? ' <button type="button" id="lb-rules-info" aria-label="上榜條件" onclick="openLbRules()">ⓘ</button>' : '');
+    headerTitle.textContent = titles[name] ?? name;
   }
   renderView(name, entering);
   if (entering) {
@@ -7496,6 +7500,7 @@ function switchView(name, {fromMyTripHistory = false} = {}) {
 }
 function goToView(name) { switchView(name); }
 function renderView(name, entering = false) {
+  if (name === 'community') { community.render(); return; }
   if (name === 'home') { renderHomeView(); return; }
   if (name === 'weather') { renderWeatherView(); return; }
   if (name === 'shops') { renderShopsView(entering); return; }
@@ -7513,18 +7518,11 @@ function renderView(name, entering = false) {
     }
   }
   else if (name==='trips') renderTripsView();
-  else if (name==='leaderboard') {
-    state.lbServerFailed = false;
-    renderLeaderboardView();
-    loadLeaderboardPromo();
-  }
   else if (name==='map') renderMapView();
 }
 function renderAll() { renderView(state.view); }
 /* v187：訪客模式 */
-function renderGuestLoginPrompt(name) {
-  if (name === 'leaderboard') stopLeaderboardContestTimer();
-  const view = document.getElementById('view-' + name);
+function renderGuestLoginPrompt(name, view = document.getElementById('view-' + name)) {
   if (!view) return;
   if (name === 'my') stopMyFish();
   if (name === 'record') releasePhotoPreviews();
@@ -7601,6 +7599,7 @@ function openPrivacyPolicy(event) {
 }
 
 function renderLoginScreen() {
+  community.navigate(null);
   stopLeaderboardContestTimer();
   leaderboardPromo = null;
   leaderboardPromoRequest = null;
