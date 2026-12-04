@@ -149,6 +149,7 @@ def screenshot(page, name, target=None):
 
 
 def configure_app(page):
+    page.route('https://unpkg.com/**', lambda route: route.abort())
     # The generated bundle uses environment-scoped preferences and native flags.
     if web_dir := os.getenv('COMMUNITY_APP_ROOT'):
         manifest = Path(web_dir) / 'hkf-env.json'
@@ -163,6 +164,16 @@ def configure_app(page):
                     os.environ.pop('APPV218_ROOT', None)
                 else:
                     os.environ['APPV218_ROOT'] = previous
+
+
+def compose(field, text):
+    field.evaluate("""(el, text) => {
+      el.dispatchEvent(new CompositionEvent('compositionstart', {bubbles: true}));
+      el.value += text;
+      el.dispatchEvent(new InputEvent('input', {bubbles: true, isComposing: true, data: text}));
+      if (!el.value.endsWith(text)) throw Error('Composition was truncated before it ended');
+      el.dispatchEvent(new CompositionEvent('compositionend', {bubbles: true, data: text}));
+    }""", text)
 
 
 def app_flow(browser, origin):
@@ -219,12 +230,24 @@ def app_flow(browser, origin):
     expect(field).to_be_focused()
     expect(field).to_have_css('color', 'rgb(16, 47, 64)')
     assert field.evaluate("(el) => getComputedStyle(el, '::placeholder').color") == 'rgb(64, 87, 102)'
+    count = post.locator('.com-count')
+    expect(count).to_have_text('0/50')
     field.fill('今日喺西貢釣到魚')
+    expect(count).to_have_text('8/50')
     screenshot(page, '09-feed-comment-typed', field)
-    field.fill('魚' * 51)
-    post.get_by_role('button', name='送出').click()
-    expect(post.get_by_role('alert')).to_have_text('最多可以寫 50 字。')
-    screenshot(page, '10-comment-too-long', post.get_by_role('alert'))
+    field.fill('魚' * 49)
+    compose(field, '🐟魚')
+    expect(field).to_have_value('魚' * 49 + '🐟')
+    expect(count).to_have_text('50/50')
+    expect(count).to_have_class('com-count com-at-limit')
+    toast = page.locator('#toast.show')
+    expect(toast).to_have_text('已達 50 字上限')
+    toast_timer = toast.evaluate('el => el._timer')
+    field.press('Home')
+    field.press('X')
+    expect(field).to_have_value('魚' * 49 + '🐟')
+    assert toast.evaluate('el => el._timer') == toast_timer
+    screenshot(page, '10-comment-too-long', field)
     assert page.evaluate("communityWrites.filter(([name]) => name === 'community_add_comment').length") == 0
     field.fill('過濾測試')
     post.get_by_role('button', name='送出').click()
@@ -233,6 +256,7 @@ def app_flow(browser, origin):
     post.get_by_role('button', name='送出').click()
     own_comment = post.locator('.com-comments li').filter(has_text='🐟' * 50)
     expect(own_comment).to_be_visible()
+    expect(count).to_have_text('0/50')
     own_comment.get_by_label('留言選單').click()
     page.once('dialog', lambda confirmation: confirmation.accept())
     own_comment.get_by_role('button', name='刪除').click()
@@ -273,6 +297,7 @@ def app_flow(browser, origin):
     screenshot(page, '07-story-details', story.locator('.com-facts'))
     expect(story.get_by_role('textbox')).to_have_css('color', 'rgb(16, 47, 64)')
     story.get_by_role('textbox').fill('期待下一篇')
+    expect(story.locator('.com-count')).to_have_text('5/50')
     screenshot(page, '12-story-comment-typed', story.get_by_role('textbox'))
     story.get_by_role('button', name='送出').click()
     expect(story.get_by_text('期待下一篇')).to_be_visible()
@@ -287,27 +312,71 @@ def app_flow(browser, origin):
     my.locator('#my-all-records .collapsible-header').click()
     share = my.locator(f'#my-all-records [data-com-share="{CATCH_ID}"]')
     expect(share.locator('..').get_by_role('button', name='分享', exact=True)).to_be_visible()
+    page.evaluate("""() => {
+      const viewport = Object.assign(new EventTarget(), {height: innerHeight, offsetTop: 0});
+      Object.defineProperty(window, 'visualViewport', {configurable: true, value: viewport});
+    }""")
     share.click()
     preview = page.get_by_role('dialog', name='分享到社群')
     expect(preview.get_by_text('黃腳鱲 · 1.2 斤 · 西貢')).to_be_visible()
     for private in [PRIVATE_PLACE, '22.2851', '114.2152']:
         expect(preview).not_to_contain_text(private)
-    expect(preview.get_by_role('img', name='黃腳鱲')).to_be_visible()
+    photo = preview.get_by_role('img', name='黃腳鱲')
+    expect(photo).to_be_visible()
+    caption = preview.get_by_role('textbox')
+    publish = preview.get_by_role('button', name='發佈')
+    count = preview.locator('.com-count')
+    expect(count).to_have_text('0/50')
+    assert photo.bounding_box()['height'] > 96
     screenshot(page, '06-share-preview')
-    preview.get_by_role('textbox').fill('魚' * 51)
-    preview.get_by_role('button', name='發佈').click()
-    expect(preview.get_by_role('alert')).to_have_text('最多可以寫 50 字。')
+    caption.focus()
+    expect(photo).to_have_css('height', '80px')
+    expect(photo).to_have_css('object-fit', 'cover')
+    page.evaluate("""() => {
+      visualViewport.height = 300;
+      visualViewport.offsetTop = 100;
+      visualViewport.dispatchEvent(new Event('resize'));
+      visualViewport.offsetTop = 140;
+      visualViewport.dispatchEvent(new Event('scroll'));
+    }""")
+    for element in (preview, photo, caption, publish):
+        box = element.bounding_box()
+        assert box and 140 <= box['y'] < box['y'] + box['height'] <= 440, box
+    assert photo.bounding_box()['y'] < caption.bounding_box()['y']
+    page.context.grant_permissions(['clipboard-read', 'clipboard-write'], origin=origin)
+    page.evaluate('text => navigator.clipboard.writeText(text)', '魚' * 49 + '🐟魚')
+    caption.press('Control+v')
+    expect(caption).to_have_value('魚' * 49 + '🐟')
+    expect(count).to_have_text('50/50')
+    expect(count).to_have_class('com-count com-at-limit')
+    expect(preview.locator('#toast.show')).to_have_text('已達 50 字上限')
+    caption.blur()
+    expect(photo).to_have_css('height', '80px')
+    page.evaluate("""() => {
+      visualViewport.height = 190;
+      visualViewport.dispatchEvent(new Event('resize'));
+    }""")
+    assert preview.locator('.com-dialog-body').evaluate('el => el.scrollHeight > el.clientHeight')
+    assert publish.bounding_box()['y'] + publish.bounding_box()['height'] <= 330
+    page.evaluate("""() => {
+      visualViewport.height = innerHeight;
+      visualViewport.offsetTop = 0;
+      visualViewport.dispatchEvent(new Event('resize'));
+    }""")
+    assert photo.bounding_box()['height'] > 96
     assert page.evaluate("communityWrites.filter(([name]) => name === 'community_publish').length") == 0
-    preview.get_by_role('textbox').fill('過濾測試')
-    preview.get_by_role('button', name='發佈').click()
+    caption.fill('過濾測試')
+    publish.click()
     expect(preview.get_by_role('alert')).to_contain_text('唔適合公開')
-    preview.get_by_role('textbox').fill('西貢試釣')
-    preview.get_by_role('button', name='發佈').click()
+    caption.fill('魚' * 49)
+    compose(caption, '🐟魚')
+    expect(caption).to_have_value('魚' * 49 + '🐟')
+    publish.click()
     expect(share).to_have_text('已分享')
     expect(share).to_be_disabled()
     assert page.evaluate("communityWrites.filter(([name]) => name === 'community_publish')") == [
         ['community_publish', {'p_catch': CATCH_ID, 'p_caption': '過濾測試'}],
-        ['community_publish', {'p_catch': CATCH_ID, 'p_caption': '西貢試釣'}]
+        ['community_publish', {'p_catch': CATCH_ID, 'p_caption': '魚' * 49 + '🐟'}]
     ]
 
     nav.get_by_role('button', name='社群').click()

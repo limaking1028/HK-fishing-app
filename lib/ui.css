@@ -2969,6 +2969,13 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 #view-shops .mer-detail-info dl { display: grid; gap: var(--ui-space-3); margin: 0 0 var(--ui-space-2); }
 #view-shops .mer-detail-info dt { font-weight: 750; }
 #view-shops .mer-detail-info dd { color: var(--glass-strong-muted); white-space: pre-line; margin: var(--ui-space-1) 0 0; }
+#view-shops .mer-detail-info dd .mer-tags { white-space: normal; }
+#view-shops .mer-detail-info :is(.mer-updated, .mer-price-note) {
+  color: var(--glass-strong-muted);
+  font-size: var(--ui-small);
+}
+#view-shops .mer-detail-info .mer-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+#view-shops .mer-actions > a { flex: 1 1 auto; width: auto; margin: 0; }
 #view-shops .mer-recruit { text-align: center; padding-block: 22px; }
 
 /* 社群 */
@@ -3073,7 +3080,7 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 #view-community .com-comment-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;
   gap: var(--ui-space-2);
   margin-top: var(--ui-space-2);
 }
@@ -3086,10 +3093,21 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
   color: var(--ui-text);
   background: var(--glass-strong-field-bg);
   font: inherit;
+  font-size: 16px;
 }
 #view-community .com-comment-form input { color: var(--glass-strong-field-text); }
 #view-community .com-comment-form input::placeholder { color: #405766; opacity: 1; }
 #view-community .com-comment-form .btn { width: auto; margin: 0; }
+.com-text-field { position: relative; }
+.com-count {
+  display: block;
+  margin-top: 2px;
+  text-align: end;
+  color: var(--ui-muted);
+  font-size: var(--ui-small);
+}
+.com-count.com-at-limit { color: var(--ui-danger); font-weight: 700; }
+html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
 .com-error { grid-column: 1 / -1; margin: 0; color: var(--ui-danger); }
 .com-error:empty { display: none; }
 #view-community .com-link { text-decoration: underline; }
@@ -3151,3 +3169,40 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 .com-dialog .com-photo { margin-bottom: var(--ui-space-3); border-radius: var(--glass-radius-sm); }
 .com-dialog-actions { display: flex; gap: var(--ui-space-2); margin-top: var(--ui-space-3); }
 .com-dialog-actions > * { flex: 1; }
+.com-share-dialog[open] {
+  --com-height: var(--com-viewport-height, 100dvh);
+  --com-safe-top: env(safe-area-inset-top, 0px);
+  --com-safe-bottom: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  inset: calc(var(--com-viewport-top, 0px) + (var(--com-height) + var(--com-safe-top) - var(--com-safe-bottom)) / 2) 0 auto;
+  transform: translateY(-50%);
+  max-height: calc(var(--com-height) - var(--com-safe-top) - var(--com-safe-bottom) - 16px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.com-share-dialog > form { display: flex; flex-direction: column; min-height: 0; }
+.com-share-dialog :is(h2, .com-dialog-actions) { flex-shrink: 0; }
+.com-share-dialog .com-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.com-share-dialog textarea { display: block; resize: none; }
+.com-share-dialog :is(label, .com-text-field) { display: block; margin-bottom: 4px; }
+.com-share-preview { margin-bottom: var(--ui-space-3); overflow-wrap: anywhere; }
+.com-share-preview p { margin: 0; }
+.com-share-dialog:is(:has(textarea:focus), .com-viewport-reduced) .com-share-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.com-share-dialog:is(:has(textarea:focus), .com-viewport-reduced) .com-share-preview img {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  margin: 0;
+}
+.com-share-dialog > .toast, .com-text-field > .toast { position: absolute; }
+.com-share-dialog > .toast { top: 4px; bottom: auto; }
+.com-text-field > .toast { bottom: calc(100% + 4px); }
+.com-share-dialog > .toast:not(.show), .com-text-field > .toast:not(.show) {
+  transform: translate(-50%, 4px);
+}
