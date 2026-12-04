@@ -16,6 +16,7 @@ P2 = V218['P2']
 ROOT = V218['APP_ROOT']
 SHOTS = os.getenv('APPV226_SHOTS')
 VERSION = 'v226'
+ASSET_REVISIONS = {'community.js': 'tf104', 'merchants.js': 'tf104', 'ui.css': 'tf104'}
 ACTIVE = {'id': 'v226-active', 'user_id': P2['PROFILE']['id'], 'spot': '示範釣點',
           'started_at': '2026-11-15T02:30:00Z', 'ended_at': None}
 NO_BANNER = re.compile('頭 100|仲剩.*名額|釣港開幕')
@@ -31,11 +32,15 @@ SW_FIXTURE = """() => {
 }"""
 
 
+def versioned_asset(url):
+    return url.query == 'v=' + ASSET_REVISIONS.get(url.path.rsplit('/', 1)[-1], VERSION)
+
+
 def check_asset_source():
     html = (ROOT / 'index.html').read_text()
     assert f"const APP_VERSION = '{VERSION}';" in html
     assets = re.findall(r'''['"](\./lib/[\w-]+\.(?:js|css)(?:\?[^'"\s]+)?)['"]''', html)
-    assert assets and all(urlsplit(asset).query == f'v={VERSION}' for asset in assets), assets
+    assert assets and all(versioned_asset(urlsplit(asset)) for asset in assets), assets
     assert {'./lib/ui.css', './lib/tides.js', './lib/ui-styleguide.js'} <= {urlsplit(a).path for a in assets}
     assert re.findall(r"workers\.register\('([^']+)'\)", html) == [f'sw.js?v={VERSION}']
 
@@ -89,7 +94,7 @@ def assert_offline(check):
     assert not check['errors'] and not check['supabase'], check
     assets = check['assets']
     assert '/lib/trips.js' in {url.path for url in assets}, assets
-    assert all(url.query == f'v={VERSION}' for url in assets), assets
+    assert all(versioned_asset(url) for url in assets), assets
 
 
 def active_action(browser, origin, *, stale=False):
