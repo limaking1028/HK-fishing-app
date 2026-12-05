@@ -2070,7 +2070,8 @@ html.ui-glass-strong #view-my .ms-fish-area .ms-kpi {
 }
 
 html.ui-glass-strong :is(.view, .settings-page, .ui-strong-stage, .modal-sheet, #record-trip-dialog)
-  :is(.ui-seg .ui-seg-btn:is([aria-pressed="true"], .active), .filter-chip.active, .btn-primary) {
+  :is(.ui-seg .ui-seg-btn:is([aria-pressed="true"], .active), .filter-chip.active,
+      .com-feed-filter .filter-chip[aria-pressed="true"], .btn-primary) {
   background: var(--glass-strong-active);
   color: var(--glass-strong-text);
   box-shadow: var(--glass-strong-shadow);
@@ -3089,11 +3090,12 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 }
 #view-community .com-feed-filter .filter-chip {
   font-size: var(--ui-small);
+}
+html:not(.ui-glass-strong) #view-community .com-feed-filter .filter-chip {
   background: var(--glass-bg-strong);
   color: var(--ui-muted);
 }
-#view-community .com-feed-filter .filter-chip.active,
-#view-community .com-feed-filter .filter-chip[aria-pressed='true'] {
+html:not(.ui-glass-strong) #view-community .com-feed-filter .filter-chip:is(.active, [aria-pressed="true"]) {
   background: var(--ui-teal);
   color: var(--ui-on-dark);
 }
