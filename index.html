@@ -1542,8 +1542,8 @@ window.openFeedback = openFeedback; window.closeFeedback = closeFeedback; window
 /* ===== v138：用戶上傳嘅魚獲相，點擊放大查看 ===== */
 let photoZoomTrigger;
 let photoZoomAppHidden;
-function openPhotoZoom(url, alt, trigger, keyboard = false) {
-  if (!/^https:\/\//.test(url || '')) return;
+function openPhotoZoom(url, alt, trigger, keyboard = false, dialogLabel = '商戶相片') {
+  if (!/^https:\/\//i.test(url || '')) return;
   let ov = document.getElementById('photo-zoom');
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'photo-zoom';
@@ -1568,7 +1568,7 @@ function openPhotoZoom(url, alt, trigger, keyboard = false) {
   if (trigger) {
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
-    ov.setAttribute('aria-label', '商戶相片');
+    ov.setAttribute('aria-label', dialogLabel);
     ov.firstElementChild.focus();
     const app = document.getElementById('app');
     photoZoomAppHidden = app.getAttribute('aria-hidden');

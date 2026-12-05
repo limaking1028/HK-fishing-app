@@ -161,7 +161,7 @@
   padding: var(--ui-space-4);
 }
 .ui-hero-alt { --ui-hero-image: var(--ui-hero-alternate); }
-#lb-rules-info:focus-visible { outline: 2px solid var(--ui-on-dark); }
+#lb-rules-info:focus-visible { outline: 2px solid var(--ui-focus); }
 
 #view-leaderboard {
   min-width: 0;
@@ -170,10 +170,14 @@
   font-size: var(--ui-body);
 }
 #lb-rules-info {
+  display: block;
+  margin-inline-end: auto;
+  padding-inline: var(--ui-space-2);
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
+  font-size: var(--ui-small);
   cursor: pointer;
   min-width: var(--ui-target);
   min-height: var(--ui-target);
@@ -3292,6 +3296,13 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
   font-weight: 700;
 }
 #view-community :is(.com-story-body, .com-qa dd) { white-space: pre-wrap; overflow-wrap: anywhere; }
+#view-community .com-article-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+#view-community .com-article-row :is(p, button) { margin: 0; }
+#view-community :is(.com-demo, .com-facts-title, .com-facts dt) { color: var(--ui-accent-label); }
+#view-community .com-story-body figure { margin: var(--ui-space-3) 0; }
+#view-community .com-story-body button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+#view-community .com-story-body img { display: block; width: 100%; height: auto; border-radius: var(--glass-radius-sm); }
+#view-community .com-story-body figcaption { margin-top: var(--ui-space-1); color: var(--ui-muted); font-size: calc(var(--ui-small) * var(--hkf-text-scale, 1)); }
 #view-community .com-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
 #view-community .com-facts > div {
   padding: var(--ui-space-2);
@@ -3326,6 +3337,11 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+/* A keyboard-reduced visual viewport already excludes the home indicator. */
+.com-share-dialog.com-viewport-reduced[open] {
+  --com-safe-bottom: 0px;
+  --com-safe-top: max(0px, calc(env(safe-area-inset-top, 0px) - var(--com-viewport-top, 0px)));
 }
 .com-share-dialog > form { display: flex; flex-direction: column; min-height: 0; }
 .com-share-dialog :is(h2, .com-dialog-actions) { flex-shrink: 0; }
