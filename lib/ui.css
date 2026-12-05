@@ -46,6 +46,7 @@
   --ui-weather-good: #096032;
   --ui-weather-good-bg: #dcfce7;
   --ui-medal-gold-text: #ffd166;
+  --ui-accent-label: var(--ui-medal-gold-text);
   --ui-medal-gold: linear-gradient(155deg, #fff7d4, #f6c45c);
   --ui-medal-silver: linear-gradient(155deg, #fafdff, #c3dce8);
   --ui-medal-bronze: linear-gradient(155deg, #fff2e8, #e5b49b);
@@ -3028,11 +3029,15 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 }
 #view-shops .mer-detail-text .hkf-text-size { margin-bottom: 0; }
 #view-shops .mer-detail-info dl { display: grid; gap: var(--ui-space-3); margin: 0 0 var(--ui-space-2); }
-#view-shops .mer-detail-info dt { font-weight: 750; }
+#view-shops .mer-detail-info dt,
+#view-shops .mer-detail-note :is(h2, .mer-note-heading) {
+  color: var(--ui-accent-label);
+  font-weight: 750;
+}
 #view-shops .mer-detail-info dd { color: var(--glass-strong-muted); white-space: pre-line; margin: var(--ui-space-1) 0 0; }
 #view-shops .mer-detail-info dd .mer-tags { white-space: normal; }
 #view-shops .mer-detail-note { border-top: 1px solid var(--glass-strong-border); padding-top: var(--ui-space-3); }
-#view-shops .mer-detail-note h2 { margin: 0; font-size: inherit; font-weight: 750; }
+#view-shops .mer-detail-note h2 { margin: 0; font-size: inherit; }
 #view-shops .mer-detail-note p {
   margin: var(--ui-space-1) 0 var(--ui-space-2);
   color: var(--glass-strong-muted);
@@ -3089,6 +3094,7 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
   margin-bottom: var(--ui-space-3);
 }
 #view-community .com-feed-filter .filter-chip {
+  flex: 0 0 calc(100% / 3 - var(--ui-space-1));
   font-size: var(--ui-small);
 }
 html:not(.ui-glass-strong) #view-community .com-feed-filter .filter-chip {
@@ -3286,7 +3292,7 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
 }
 #view-community .com-facts dt { font-size: var(--ui-small); }
 #view-community .com-facts dd, #view-community .com-qa dd { margin: 0; }
-#view-community .com-qa dt { font-weight: 700; margin-top: var(--ui-space-2); }
+#view-community .com-qa dt { color: var(--ui-accent-label); font-weight: 700; margin-top: var(--ui-space-2); }
 .com-back { min-width: var(--ui-target); font-size: 23px; }
 .com-dialog {
   max-width: min(440px, calc(100vw - 32px));
