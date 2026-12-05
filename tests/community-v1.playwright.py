@@ -36,7 +36,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
   const additionalStories = Array.from({length:99}, (_, index) => {
     const issue = index + 2;
     return {...story, id:'story-' + issue, is_featured:false,
-      title: ['等到潮水轉（測試故事）', '收竿之前（測試故事）'][index] || '測試故事 ' + issue,
+      title: ['等到潮水轉（測試故事）', '收竿之前 ' + 'FishingStory'.repeat(5)][index] || '測試故事 ' + issue,
       category:index === 0 ? '出海經歷' : '釣魚心得',
       published_at:issue <= 3 ? created.replace('Z', `.00000${issue}Z`) :
         new Date(Date.parse(created) + issue * 86400000).toISOString()};
@@ -76,9 +76,17 @@ FIXTURE = r"""({catchId, privatePlace}) => {
         ...(shared && !deletedOwn ? [{...post,id:'mine',mine:true,discussion:discussion('post', true)}] : [])
       ]};
       case 'community_visible_posts': return {data:args.p_ids.filter(id => id !== post.id || (!blocked && !deletedElsewhere))};
-      case 'community_story_list': return {data:window.communityShowFixtures ? [
-        story, ...additionalStories.slice(0, (window.communityStoryCount ?? 3) - 1).reverse()
-      ] : []};
+      case 'community_story_list':
+        if (window.communityStoryDateCases) return {data:[
+          {...additionalStories[0], published_at:null},
+          {...additionalStories[1], published_at:'2026-15-99T00:30:00.123Z'},
+          {...additionalStories[2], published_at:created},
+          {...additionalStories[3], published_at:created},
+          {...additionalStories[4], published_at:'2026-11-14T00:30:00Z'}
+        ]};
+        return {data:window.communityShowFixtures ? [
+          story, ...additionalStories.slice(0, (window.communityStoryCount ?? 3) - 1).reverse()
+        ] : []};
       case 'community_story': return {data:{...story,discussion:discussion('story')}};
       case 'community_shared_catches': return {data:shared ? [catchId] : []};
       case 'community_comments_page': return {data:items};
@@ -282,7 +290,8 @@ def app_flow(browser, origin):
     expect(report).to_be_hidden()
 
     tabs.get_by_role('button', name='釣友故事').click()
-    expect(community.get_by_role('heading', name='一百個釣友的故事')).to_be_visible()
+    heading = community.get_by_role('heading', name='一百個釣友的故事')
+    expect(heading).to_be_visible()
     expect(community.get_by_text('100 個故事，已出', exact=False)).to_have_count(0)
     categories = community.get_by_role('group', name='故事分類')
     cards = community.locator('.com-story-card')
@@ -291,6 +300,13 @@ def app_flow(browser, origin):
     expect(categories).to_have_count(0)
     expect(featured).to_have_text('第一期')
     expect(community.locator('.com-stories .com-story-issue')).to_have_text(['第三期', '第二期'])
+    long_card = cards.filter(has_text='FishingStory' * 5)
+    issue = long_card.locator('.com-story-issue')
+    expect(issue).to_be_visible()
+    card_box, issue_box = long_card.bounding_box(), issue.bounding_box()
+    for position, size in (('x', 'width'), ('y', 'height')):
+        assert card_box[position] <= issue_box[position]
+        assert issue_box[position] + issue_box[size] <= card_box[position] + card_box[size]
     screenshot(page, '04-stories')
     community.get_by_role('button', name='海邊嘅第一課（測試故事）', exact=False).click()
     story = community.locator('.com-article')
@@ -318,9 +334,14 @@ def app_flow(browser, origin):
 
     load_stories(9)
     expect(categories).to_have_count(0)
+    title_box = heading.bounding_box()
+    title_gap = cards.first.bounding_box()['y'] - title_box['y'] - title_box['height']
     load_stories(10)
     chips = categories.get_by_role('button')
     expect(chips).to_have_text(['難忘魚獲', '出海經歷', '新手成長', '釣魚心得'])
+    title_box = heading.bounding_box()
+    assert title_gap > 0
+    assert abs(categories.bounding_box()['y'] - title_box['y'] - title_box['height'] - title_gap) <= 1
     assert len(set(chips.evaluate_all('nodes => nodes.map(node => node.getBoundingClientRect().top)'))) == 1
     chips.first.click()
     expect(community.get_by_text('呢個分類暫時未有故事')).to_be_visible()
@@ -334,6 +355,10 @@ def app_flow(browser, origin):
     load_stories(100)
     for issue, numeral in [(10, '十'), (11, '十一'), (20, '二十'), (21, '二十一'), (100, '一百')]:
         expect(community.locator(f'.com-story-card[data-id="story-{issue}"] .com-story-issue')).to_have_text(f'第{numeral}期')
+
+    page.evaluate('window.communityStoryDateCases = true')
+    load_stories(5)
+    expect(community.locator('.com-story-issue')).to_have_text(['第五期', '第四期', '第三期', '第二期', '第一期'])
 
     nav.get_by_role('button', name='我的', exact=True).click()
     my = P2['active_view'](page, 'my')

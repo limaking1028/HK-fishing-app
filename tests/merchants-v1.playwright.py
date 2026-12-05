@@ -130,7 +130,7 @@ def shot(page, name):
         page.screenshot(path=folder / f'{name}-390x844.png', animations='disabled', scale='css')
 
 
-def check_action_grid(directory, columns, rows):
+def check_action_grid(directory, columns, rows, *, single_line=False):
     actions = directory.locator('.mer-actions > a')
     expect(actions).to_have_count(columns * rows)
     boxes = [action.bounding_box() for action in actions.all()]
@@ -153,6 +153,20 @@ def check_action_grid(directory, columns, rows):
             text.left >= box.left - 1 && text.right <= box.right + 1 &&
             text.top >= box.top - 1 && text.bottom <= box.bottom + 1);
     })""")
+    if single_line:
+        for action in actions.all():
+            actual, one_line, line_count = action.evaluate("""link => {
+                const range = document.createRange();
+                range.selectNodeContents(link);
+                const lineCount = range.getClientRects().length;
+                const actual = link.scrollHeight;
+                const original = link.style.whiteSpace;
+                link.style.whiteSpace = 'nowrap';
+                const oneLine = link.scrollHeight;
+                link.style.whiteSpace = original;
+                return [actual, oneLine, lineCount];
+            }""")
+            assert actual <= one_line + 1 and line_count == 1, (action.inner_text(), actual, one_line, line_count)
 
 
 def check_directory(browser, origin):
@@ -254,7 +268,7 @@ def check_directory(browser, origin):
     page.evaluate('rows => merchantRows = rows', [
         dict(SHOP, id='older', name='測試舊商戶', created_at='2026-11-01'),
         dict(SHOP, id='inactive', name='已停用商戶', is_active=False),
-        BOAT, SHOP, dict(SHOP, id='other-region', region='九龍', name='九龍測試商戶', instagram_url=None),
+        BOAT, SHOP, dict(SHOP, id='other-region', region='九龍', name='九龍測試商戶', address=None),
         {'id': 'boat-other', 'type': 'boat', 'is_active': True, 'name': '第二艘測試船家',
          'region': '屯門', 'departure': '屯門碼頭', 'methods': ['拖釣'], 'created_at': '2026-11-14'},
     ])
@@ -310,7 +324,13 @@ def check_directory(browser, origin):
     directory.get_by_role('button', name='九龍', exact=True).click()
     directory.get_by_role('button', name='查看詳情').click()
     expect(title).to_have_text('九龍測試商戶')
-    check_action_grid(directory, columns=3, rows=1)
+    expect(directory.locator('.mer-actions > a')).to_have_text(['WhatsApp', 'Facebook', 'Instagram'])
+    check_action_grid(directory, columns=3, rows=1, single_line=True)
+    if SHOTS:
+        directory.locator('.mer-actions').evaluate("actions => actions.scrollIntoView({block: 'center', behavior: 'instant'})")
+        shot(page, 'shop-detail-three-actions')
+    page.set_viewport_size({'width': 375, 'height': 844})
+    check_action_grid(directory, columns=3, rows=1, single_line=True)
     page.set_viewport_size({'width': 320, 'height': 844})
     check_action_grid(directory, columns=3, rows=1)
     page.set_viewport_size({'width': 390, 'height': 844})
