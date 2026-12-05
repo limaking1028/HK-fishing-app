@@ -44,7 +44,8 @@ BOAT = {
     'id': 'fixture-boat', 'type': 'boat', 'is_active': True, 'name': '測試用船家',
     'region': '西貢', 'departure_pier': '西貢碼頭', 'methods': ['船釣'], 'created_at': '2026-11-14',
     'price_from': 1200, 'capacity': 8, 'trip_types': ['即日艇釣', '夜釣'], 'specialties': ['路亞'],
-    'facebook_url': 'http://example.com/boat', 'offer_text': BOAT_INFO,
+    'facebook_url': 'http://example.com/boat', 'instagram_url': 'https://www.instagram.com/fixture-boat/',
+    'offer_text': BOAT_INFO,
     'whatsapp': '+852 0000 0000', 'updated_at': '2026-11-15T20:00:00Z',
 }
 PUBLIC_FIXTURE = """
@@ -127,6 +128,31 @@ def shot(page, name):
         folder.mkdir(parents=True, exist_ok=True)
         expect(page.locator('.view.active.fade-in')).to_have_count(0)
         page.screenshot(path=folder / f'{name}-390x844.png', animations='disabled', scale='css')
+
+
+def check_action_grid(directory, columns, rows):
+    actions = directory.locator('.mer-actions > a')
+    expect(actions).to_have_count(columns * rows)
+    boxes = [action.bounding_box() for action in actions.all()]
+    for size in ('width', 'height'):
+        values = [box[size] for box in boxes]
+        assert max(values) - min(values) <= 1, boxes
+    for row in range(rows):
+        for column in range(columns):
+            box = boxes[row * columns + column]
+            assert abs(box['x'] - boxes[column]['x']) <= 1, boxes
+            assert abs(box['y'] - boxes[row * columns]['y']) <= 1, boxes
+    assert all(boxes[i]['x'] < boxes[i + 1]['x'] for i in range(columns - 1)), boxes
+    if rows > 1:
+        assert boxes[columns]['y'] >= boxes[0]['y'] + boxes[0]['height'], boxes
+    assert actions.evaluate_all("""links => links.every(link => {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const box = link.getBoundingClientRect();
+        return [...range.getClientRects()].every(text =>
+            text.left >= box.left - 1 && text.right <= box.right + 1 &&
+            text.top >= box.top - 1 && text.bottom <= box.bottom + 1);
+    })""")
 
 
 def check_directory(browser, origin):
@@ -228,7 +254,7 @@ def check_directory(browser, origin):
     page.evaluate('rows => merchantRows = rows', [
         dict(SHOP, id='older', name='測試舊商戶', created_at='2026-11-01'),
         dict(SHOP, id='inactive', name='已停用商戶', is_active=False),
-        BOAT, SHOP, dict(SHOP, id='other-region', region='九龍', name='九龍測試商戶'),
+        BOAT, SHOP, dict(SHOP, id='other-region', region='九龍', name='九龍測試商戶', instagram_url=None),
         {'id': 'boat-other', 'type': 'boat', 'is_active': True, 'name': '第二艘測試船家',
          'region': '屯門', 'departure': '屯門碼頭', 'methods': ['拖釣'], 'created_at': '2026-11-14'},
     ])
@@ -269,15 +295,26 @@ def check_directory(browser, origin):
     expect(directory.get_by_text(BOAT_SAFETY, exact=True)).to_have_count(0)
     expect(directory.locator('dl + .mer-detail-note + .mer-actions')).to_have_count(1)
     expect(directory.get_by_role('link', name='WhatsApp')).to_have_attribute('href', 'https://wa.me/85200000000')
-    expect(directory.get_by_role('link', name='FB', exact=True)).to_have_attribute('href', SHOP['facebook_url'])
-    expect(directory.get_by_role('link', name='IG', exact=True)).to_have_attribute('href', SHOP['instagram_url'])
-    maps = directory.get_by_role('link', name='Google Maps 導航')
+    expect(directory.get_by_role('link', name='Facebook', exact=True)).to_have_attribute('href', SHOP['facebook_url'])
+    expect(directory.get_by_role('link', name='Instagram', exact=True)).to_have_attribute('href', SHOP['instagram_url'])
+    maps = directory.get_by_role('link', name='店舖地址', exact=True)
     assert urlsplit(maps.get_attribute('href')).path == '/maps/search/'
     assert parse_qs(urlsplit(maps.get_attribute('href')).query) == {'api': ['1'], 'query': [SHOP['address']]}
     expect(directory.locator('iframe, .leaflet-container')).to_have_count(0)
-    shot(page, 'shop-detail')
+    check_action_grid(directory, columns=2, rows=2)
+    if SHOTS:
+        directory.locator('.mer-actions').evaluate("actions => actions.scrollIntoView({block: 'center', behavior: 'instant'})")
+        shot(page, 'shop-detail')
     back.click()
     expect(directory.get_by_role('button', name='西貢', exact=True)).to_have_attribute('aria-pressed', 'true')
+    directory.get_by_role('button', name='九龍', exact=True).click()
+    directory.get_by_role('button', name='查看詳情').click()
+    expect(title).to_have_text('九龍測試商戶')
+    check_action_grid(directory, columns=3, rows=1)
+    page.set_viewport_size({'width': 320, 'height': 844})
+    check_action_grid(directory, columns=3, rows=1)
+    page.set_viewport_size({'width': 390, 'height': 844})
+    back.click()
     back.click()
 
     boat.click()
@@ -294,8 +331,10 @@ def check_directory(browser, origin):
     expect(directory.locator('.mer-detail .mer-tags li')).to_have_text(['即日艇釣', '夜釣'])
     for text in ('地址', '營業時間', '主打'):
         expect(directory.get_by_text(text, exact=True)).to_have_count(0)
-    expect(directory.get_by_role('link', name='FB', exact=True)).to_have_count(0)
-    expect(directory.get_by_role('link', name='IG', exact=True)).to_have_count(0)
+    expect(directory.get_by_role('link', name='Facebook', exact=True)).to_have_count(0)
+    expect(directory.get_by_role('link', name='Instagram', exact=True)).to_have_attribute('href', BOAT['instagram_url'])
+    expect(directory.get_by_role('link', name='店舖地址', exact=True)).to_have_count(0)
+    check_action_grid(directory, columns=2, rows=1)
     boat_note = directory.locator('.mer-detail-note')
     expect(boat_note.get_by_role('heading', name='船家資料')).to_be_visible()
     boat_note_text = boat_note.locator('p')
