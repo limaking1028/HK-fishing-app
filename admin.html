@@ -415,17 +415,33 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 .trip-photo-row .btn{padding:4px}
 .trip-photo-row img{width:100px;height:76px;object-fit:cover;border-radius:6px}
 .trip-tally{margin-top:12px}
-#test-banner{position:fixed;z-index:101;inset:0 0 auto;min-height:44px;display:grid;place-items:center;background:#ffdc00;color:#171400;font-weight:800;font-size:18px}
-body.test-mode{padding-top:44px}
-.test-mode :is(.side,.mbar){top:44px}
-.test-mode .side{height:calc(100dvh - 44px)}
+.test-mode{--test-banner-h:44px;--admin-scroll-top:var(--test-banner-h);scroll-padding-top:var(--admin-scroll-top)}
+#test-banner{position:fixed;z-index:101;inset:0 0 auto;height:var(--test-banner-h);display:grid;place-items:center;white-space:nowrap;background:#ffdc00;color:#171400;font-weight:800;font-size:clamp(14px,4vw,18px)}
+.test-mode body{padding-top:var(--test-banner-h)}
+.test-mode :is(.side,.mbar){top:var(--test-banner-h)}
+.test-mode table.t th{top:var(--admin-scroll-top)}
+.test-mode .side{height:calc(100dvh - var(--test-banner-h))}
+.test-mode :is(.login,.shell){min-height:calc(100dvh - var(--test-banner-h))}
+.test-mode .skip:focus{top:calc(var(--test-banner-h) + 8px);z-index:102}
+/* Keep full table headers sticky relative to the page above the mobile card breakpoint. */
+@media (min-width:721px){
+  .test-mode .tw{overflow:visible}
+  .test-mode table.t{overflow-wrap:anywhere}
+}
+@media (max-width:1023px){
+  html.test-mode{--admin-scroll-top:calc(var(--test-banner-h) + 64px)}
+}
 .story-editor,.story-editor fieldset,.story-editor label:not(.check){display:grid;gap:6px;min-width:0}
 .story-editor fieldset{margin:0;border:0;padding:0;gap:14px}
 .story-editor .story-row{border:1px solid var(--bd);border-radius:var(--r-sm);padding:12px}
 .story-editor :is(select,input[type=number]){min-height:44px;padding:8px;color:var(--tx);background:var(--surface);border:1px solid var(--bd);border-radius:var(--r-sm)}
 .story-editor small{color:var(--mu);overflow-wrap:anywhere}
 .story-editor .story-row + .story-row{margin-top:10px}
-.story-editor .row{flex-wrap:wrap}
+.story-list-row,.story-editor .row,.story-editor .check{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.story-list-row{border-top:1px solid var(--bd);padding-top:10px;margin-top:10px;overflow-wrap:anywhere}
+.story-editor{margin-top:16px}
+.story-editor .check{min-height:44px;cursor:pointer}
+.story-editor :is(input,textarea,select){min-width:0;max-width:100%}
 .story-editor img{max-width:180px;max-height:120px;object-fit:contain}
 </style>
 </head>
@@ -472,14 +488,16 @@ body.test-mode{padding-top:44px}
 <script>
 const TEST_MODE=new URLSearchParams(location.search).get('env')==='test';
 const TEST_REF='qyijyrcbzalvqiautvjf';
+const TEST_SB_URL='https://qyijyrcbzalvqiautvjf.supabase.co';
+const TEST_SB_KEY='sb_publishable_3-1CNQktZDHBUMrFC47uYw_8YjTqScJ';
 if(TEST_MODE){
-  document.body.classList.add('test-mode');
+  document.documentElement.classList.add('test-mode');
   const banner=document.createElement('div');
   banner.id='test-banner';
   banner.textContent='測試模式：連接測試資料庫';
   document.body.prepend(banner);
 }
-const SB_URL=TEST_MODE?'https://'+TEST_REF+'.supabase.co':'https://lucizjohiycxdynrkjus.supabase.co';
+const SB_URL=TEST_MODE?TEST_SB_URL:'https://lucizjohiycxdynrkjus.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1Y2l6am9oaXljeGR5bnJranVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0NTA2MjgsImV4cCI6MjEwNjAyNjYyOH0.O_fpj_TK9d1zDHHc5SciYaQkB_-meuFfpbrIQbsJboU';
 function adminClient(key){
   const auth={persistSession:true,autoRefreshToken:true,storage:window.localStorage};
@@ -495,7 +513,7 @@ const fmt=t=>t?new Date(t).toLocaleString('sv-SE',{timeZone:'Asia/Hong_Kong'}).s
 const ago=t=>{if(!t)return'從未登入';const d=(Date.now()-new Date(t))/864e5;return d<1?'今日':d<2?'昨日':Math.floor(d)+' 日前';};
 const rt=c=>(window.lbLib&&lbLib.reasonText)?lbLib.reasonText(c):(c||'');
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);};
-async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw new Error(error.message||'發生錯誤');return data;}
+async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw Object.assign(new Error(error.message||'發生錯誤'),{code:error.code});return data;}
 const S={tab:'overview',detail:null,pending:0,fbNew:0,fbFilter:'new',photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,fbCat:'all',users:[],queue:[],updated:null,email:''};
 const TABS=[['overview','總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log']];
 
@@ -559,15 +577,17 @@ async function boot(){
   if(!session){showLogin(oauthError());return;}
   let ok=false;try{ok=await rpc('is_admin');}catch(e){ok=false;}
   if(!ok){$('app').innerHTML='<div class="login"><div class="card"><div class="brand"><img src="icon-192.png" alt=""><div><b>釣港 管理後台</b></div></div><h2>冇權限</h2><p class="hint" style="color:var(--mu)">呢個帳戶唔係管理員，或者資料庫（v112）未設定好。</p><button class="btn" onclick="logout()">登出</button></div></div>';return;}
-  if(TEST_MODE){
-    try {
-      const stories=await rpc('community_admin_story_list');
-      if(Array.isArray(stories) && !TABS.some(t=>t[0]==='stories')){
+  try {
+    const stories=await rpc('community_admin_story_list');
+    if(Array.isArray(stories)){
+      if(!TABS.some(t=>t[0]==='stories')){
         TABS.push(['stories','釣友故事','chat']);
         NAV_GROUPS.find(g=>g[0]==='管理')[1].push('stories');
       }
       if(location.hash==='#stories') S.initialStories=stories;
-    } catch { /* TEST can be opened before the community migration is installed. */ }
+    }
+  } catch(e){
+    if(!missingRPC(e)) console.warn('未能載入釣友故事分頁',e);
   }
   S.email=(session.user&&session.user.email)||'管理員';
   const h=(location.hash||'').replace('#','');if(TABS.some(t=>t[0]===h))S.tab=h;
@@ -655,7 +675,7 @@ async function vStories(){
   const stories=S.initialStories ?? await rpc('community_admin_story_list');
   delete S.initialStories;
   const {renderStories}=await import('./lib/admin-stories.js');
-  if(S.tab==='stories') renderStories({main:$('main'), stories, header, rpc, db:sb, ask, toast, reload:vStories});
+  if(S.tab==='stories') renderStories({main:$('main'), stories, header, rpc, db:sb, safeImg, ask, toast, reload:vStories});
 }
 async function go(tab,keep){
   if(tab==='trips'&&S.tab!=='trips')S.tripUser=null;
@@ -671,7 +691,7 @@ const empty=(icn,t,s)=>'<div class="empty">'+ic(icn)+'<b>'+esc(t)+'</b><span>'+e
 
 
 /* v199: read-only drilldown; no production database writes. */
-function missingRPC(e){return /PGRST202|could not find the function|function .*does not exist/i.test(e.message||'');}
+function missingRPC(e){return e.code==='PGRST202'||/PGRST202|could not find the function|function .*does not exist/i.test(e.message||'');}
 function usersDrill(filter){S.userFilter=filter||'all';S.userQ='';go('users');}
 function catchesDrill(f){S.catchFilters=f||{};go('catches');}
 function kpiOpen(key){if(S.kpiEdit)return;const actions={users:()=>usersDrill('all'),active:()=>usersDrill('active7'),catches:()=>catchesDrill({}),catches7:()=>catchesDrill({days:7}),trips:()=>go('trips'),photo:()=>catchesDrill({filter:'photo'}),eligible:()=>catchesDrill({filter:'ineligible'}),excluded:()=>catchesDrill({filter:'excluded'})};actions[key]();}
@@ -1804,22 +1824,20 @@ async function founderRevokeDetail(){   // v190：取消創始編號（號碼留
   catch(e){toast(/admin_revoke_founder|schema cache|Could not find/i.test(e.message)?'請先執行 migration-v190-founders-eligible-revoke.sql':(M[e.message]||e.message));}
 }
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(TABS.some(t=>t[0]===h)&&h!==S.tab&&$('main'))go(h);});
-async function startAdmin(){
+function startAdmin(){
   if(TEST_MODE){
     try {
-      // The iOS TEST build emits this public manifest with the selected project's key.
-      const response=await fetch('./hkf-env.json',{cache:'no-store'});
-      if(!response.ok) throw Error();
-      const manifest=await response.json();
-      if(manifest.env!=='test'||manifest.ref!==TEST_REF||manifest.url!==SB_URL) throw Error();
-      const key=manifest.anonKey;
-      if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)){
-        const claims=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+      if(TEST_SB_URL!=='https://'+TEST_REF+'.supabase.co' || typeof TEST_SB_KEY!=='string') throw Error();
+      if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(TEST_SB_KEY)){
+        const jwt=/^[\w-]+\.([\w-]+)\.[\w-]+$/.exec(TEST_SB_KEY);
+        if(!jwt) throw Error();
+        const payload=jwt[1].replace(/-/g,'+').replace(/_/g,'/');
+        const claims=JSON.parse(atob(payload.padEnd(Math.ceil(payload.length/4)*4,'=')));
         if(claims.role!=='anon'||claims.ref!==TEST_REF) throw Error();
       }
-      sb=adminClient(key);
+      sb=adminClient(TEST_SB_KEY);
     } catch {
-      $('app').textContent='未能載入 TEST 公開設定，請確認 hkf-env.json 來自測試版。';
+      $('app').textContent='TEST 公開設定無效，未能連接測試資料庫。';
       return;
     }
   }
