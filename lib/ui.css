@@ -2070,7 +2070,8 @@ html.ui-glass-strong #view-my .ms-fish-area .ms-kpi {
 }
 
 html.ui-glass-strong :is(.view, .settings-page, .ui-strong-stage, .modal-sheet, #record-trip-dialog)
-  :is(.ui-seg .ui-seg-btn:is([aria-pressed="true"], .active), .filter-chip.active, .btn-primary) {
+  :is(.ui-seg .ui-seg-btn:is([aria-pressed="true"], .active), .filter-chip.active,
+      .com-feed-filter .filter-chip[aria-pressed="true"], .btn-primary) {
   background: var(--glass-strong-active);
   color: var(--glass-strong-text);
   box-shadow: var(--glass-strong-shadow);
@@ -2921,6 +2922,54 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
   border-radius: var(--glass-radius-sm);
 }
 
+#view-shops .mer-photo-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+#view-shops .mer-card > .mer-photo-button {
+  height: 100%;
+  border-radius: var(--glass-radius-sm);
+}
+
+#photo-zoom.mer-photo-viewer {
+  padding: calc(64px + env(safe-area-inset-top) + var(--hkf-banner-height, 0px)) max(16px, env(safe-area-inset-right))
+    calc(64px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+#photo-zoom.mer-photo-viewer .pz-close {
+  right: max(12px, env(safe-area-inset-right));
+  padding: 0;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+  background: #202020;
+  font-size: 20px;
+  outline: none;
+}
+@supports selector(:focus-visible) {
+  #photo-zoom.mer-photo-viewer .pz-close:focus-visible { box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff; }
+}
+@supports not selector(:focus-visible) {
+  #photo-zoom.mer-photo-viewer.pz-keyboard .pz-close:focus { box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff; }
+}
+
+.hkf-text-size {
+  display: block;
+  margin: 0 0 var(--ui-space-2) auto;
+  font-size: var(--ui-small);
+}
+.hkf-text-size-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 #view-shops :is(.mer-card-info, .mer-detail-info, .mer-recruit) {
   display: grid;
   gap: var(--ui-space-2);
@@ -2966,6 +3015,18 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 #view-shops .mer-detail { padding: 0; overflow: hidden; }
 #view-shops .mer-detail-photo { aspect-ratio: 16 / 9; }
 #view-shops .mer-detail-info { padding: var(--ui-space-4); }
+#view-shops .mer-detail-text, #view-community .com-reading-text :is(.com-story-body, .com-qa) {
+  font-size: calc(100% * var(--hkf-text-scale, 1));
+}
+#view-shops .mer-detail-text {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-2);
+  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+#view-shops .mer-detail-text .hkf-text-size { margin-bottom: 0; }
 #view-shops .mer-detail-info dl { display: grid; gap: var(--ui-space-3); margin: 0 0 var(--ui-space-2); }
 #view-shops .mer-detail-info dt { font-weight: 750; }
 #view-shops .mer-detail-info dd { color: var(--glass-strong-muted); white-space: pre-line; margin: var(--ui-space-1) 0 0; }
@@ -2977,11 +3038,13 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
   color: var(--glass-strong-muted);
   line-height: 1.6;
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 #view-shops .mer-detail-info :is(.mer-updated, .mer-price-note) {
   color: var(--glass-strong-muted);
   font-size: var(--ui-small);
+}
+#view-shops .mer-detail-text :is(.mer-tags li, .mer-price-note) {
+  font-size: calc(var(--ui-small) * var(--hkf-text-scale, 1));
 }
 #view-shops .mer-actions {
   display: grid;
@@ -3020,6 +3083,22 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
   font-size: var(--ui-body);
 }
 #view-community .com-tabs { margin-bottom: var(--ui-space-4); }
+#view-community .com-feed-filter {
+  display: flex;
+  gap: var(--ui-space-1);
+  margin-bottom: var(--ui-space-3);
+}
+#view-community .com-feed-filter .filter-chip {
+  font-size: var(--ui-small);
+}
+html:not(.ui-glass-strong) #view-community .com-feed-filter .filter-chip {
+  background: var(--glass-bg-strong);
+  color: var(--ui-muted);
+}
+html:not(.ui-glass-strong) #view-community .com-feed-filter .filter-chip:is(.active, [aria-pressed="true"]) {
+  background: var(--ui-teal);
+  color: var(--ui-on-dark);
+}
 html.ui-glass-strong #view-community #view-leaderboard { background: transparent; }
 html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 #view-community .com-body { display: grid; gap: var(--ui-space-4); }
@@ -3033,6 +3112,11 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
   color: var(--ui-text);
 }
 #view-community :is(.com-post, .com-article) { min-width: 0; padding: 0; }
+#view-community .com-post[hidden] { display: none; }
+#view-community .com-post-highlight {
+  box-shadow: inset 0 0 0 3px #63e8db, var(--glass-strong-shadow);
+  scroll-margin-top: calc(72px + env(safe-area-inset-top) + var(--hkf-banner-height, 0px));
+}
 #view-community :is(.com-post-copy, .com-article-copy, .com-discussion) { padding: var(--ui-space-3); }
 #view-community .com-post-copy p { margin: var(--ui-space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 #view-community .com-byline {
@@ -3148,6 +3232,7 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
 .com-error:empty { display: none; }
 #view-community .com-link { text-decoration: underline; }
 #view-community .com-more { justify-self: center; width: auto; }
+#view-community .com-feed-hint { margin: 0; text-align: center; }
 #view-community #com-stories-title { margin-bottom: .83em; }
 #view-community .com-categories {
   display: flex;

@@ -25,7 +25,7 @@
   const key = (name, who = owner) => prefix + enc(who) + ':' + enc(name);
   const names = store => Array.from({length: store.length}, (_, i) => store.key(i));
   // Only keys with an explicit migration policy may read legacy values in prod.
-  const deviceKeys = new Set(['hk_fishing_weight_unit', 'wx_last_good_v1', 'maptiler_key', 'map_show_tide', 'hk-fishing-analytics-consent', 'hkf-seen', 'hkf-share-c', 'hkf-trip-notification-asked']);
+  const deviceKeys = new Set(['hk_fishing_weight_unit', 'wx_last_good_v1', 'maptiler_key', 'map_show_tide', 'hk-fishing-analytics-consent', 'hkf-seen', 'hkf-share-c', 'hkf-trip-notification-asked', 'hkf-text-size']);
   const userKeys = new Set(['hk_fishing_unsynced_v1', 'hk_fishing_catches_v5', 'hk_fishing_tallies_v1', 'hk_fishing_active_trip', 'hk_fishing_username', 'hk-fishing-pinned-species', 'hk_fishing_imported_v1', 'hkf-tutorial-seen']);
   function migrate(name) {
     if (m.env !== 'prod') return null;
