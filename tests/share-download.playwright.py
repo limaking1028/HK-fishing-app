@@ -157,6 +157,7 @@ def run(server):
                 page.locator('#record-trip-dialog').get_by_role('button', name='取消').click()
                 record = page.locator('#view-record.active')
                 expect(record.locator('#species-selector')).to_be_visible()
+                record.locator('.catch-weight-later summary').click()
                 expect(record.locator('#catch-weight')).to_be_visible()
                 page.locator('.nav-item[data-view="leaderboard"]').click()
                 expect(page.locator('#view-leaderboard')).to_contain_text('暫無排行榜數據')

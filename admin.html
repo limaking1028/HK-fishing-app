@@ -415,6 +415,18 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 .trip-photo-row .btn{padding:4px}
 .trip-photo-row img{width:100px;height:76px;object-fit:cover;border-radius:6px}
 .trip-tally{margin-top:12px}
+#test-banner{position:fixed;z-index:101;inset:0 0 auto;min-height:44px;display:grid;place-items:center;background:#ffdc00;color:#171400;font-weight:800;font-size:18px}
+body.test-mode{padding-top:44px}
+.test-mode :is(.side,.mbar){top:44px}
+.test-mode .side{height:calc(100dvh - 44px)}
+.story-editor,.story-editor fieldset,.story-editor label:not(.check){display:grid;gap:6px;min-width:0}
+.story-editor fieldset{margin:0;border:0;padding:0;gap:14px}
+.story-editor .story-row{border:1px solid var(--bd);border-radius:var(--r-sm);padding:12px}
+.story-editor :is(select,input[type=number]){min-height:44px;padding:8px;color:var(--tx);background:var(--surface);border:1px solid var(--bd);border-radius:var(--r-sm)}
+.story-editor small{color:var(--mu);overflow-wrap:anywhere}
+.story-editor .story-row + .story-row{margin-top:10px}
+.story-editor .row{flex-wrap:wrap}
+.story-editor img{max-width:180px;max-height:120px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -458,9 +470,23 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./lib/leaderboard.js"></script>
 <script>
-const SB_URL='https://lucizjohiycxdynrkjus.supabase.co';
+const TEST_MODE=new URLSearchParams(location.search).get('env')==='test';
+const TEST_REF='qyijyrcbzalvqiautvjf';
+if(TEST_MODE){
+  document.body.classList.add('test-mode');
+  const banner=document.createElement('div');
+  banner.id='test-banner';
+  banner.textContent='測試模式：連接測試資料庫';
+  document.body.prepend(banner);
+}
+const SB_URL=TEST_MODE?'https://'+TEST_REF+'.supabase.co':'https://lucizjohiycxdynrkjus.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1Y2l6am9oaXljeGR5bnJranVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0NTA2MjgsImV4cCI6MjEwNjAyNjYyOH0.O_fpj_TK9d1zDHHc5SciYaQkB_-meuFfpbrIQbsJboU';
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+function adminClient(key){
+  const auth={persistSession:true,autoRefreshToken:true,storage:window.localStorage};
+  if(TEST_MODE) auth.storageKey='hkf-admin-test-'+TEST_REF;
+  return window.supabase.createClient(SB_URL,key,{auth});
+}
+let sb=TEST_MODE?null:adminClient(SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,cls)=>'<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
@@ -496,7 +522,7 @@ $('lb').addEventListener('click',e=>{if(e.target.id==='lb')$('lb').close();});
 const GICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 function showLogin(msg){
   $('app').innerHTML='<div class="login"><div class="card"><div class="brand"><img src="icon-192.png" alt=""><div><b>釣港 管理後台</b><span>僅限管理員</span></div></div>'
-   +'<p class="hint" style="color:var(--mu);font-size:13px;margin:0 0 14px">同一部瀏覽器已登入 App 會自動沿用。用 Google 註冊嘅帳戶請撳「使用 Google 登入」。</p>'
+   +'<p class="hint" style="color:var(--mu);font-size:13px;margin:0 0 14px">'+(TEST_MODE?'請使用測試資料庫嘅管理員帳戶登入。':'同一部瀏覽器已登入 App 會自動沿用。')+'用 Google 註冊嘅帳戶請撳「使用 Google 登入」。</p>'
    +(msg?'<div class="alert" style="background:var(--bad-weak);color:var(--bad)" role="alert">'+esc(msg)+'</div>':'')
    +'<button type="button" class="btn gbtn" id="gbtn" onclick="doGoogle()">'+GICON+'使用 Google 登入</button>'
    +'<div class="or">或用電郵同密碼</div>'
@@ -513,7 +539,7 @@ async function doLogin(e){
 /* Google：整頁跳去 Google，返嚟 admin.html 後 supabase-js 會由網址讀取登入資料，boot() 再檢查管理員權限 */
 async function doGoogle(){
   const b=$('gbtn');if(b){b.disabled=true;b.lastChild.textContent='正在前往 Google…';}
-  const redirectTo=location.origin+location.pathname;
+  const redirectTo=location.origin+location.pathname+(TEST_MODE?'?env=test':'');
   const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
   if(error)showLogin(/provider is not enabled/i.test(error.message||'')?'Google 登入未啟用':'Google 登入失敗：'+(error.message||''));
 }
@@ -522,7 +548,7 @@ function oauthError(){
   const src=(location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,'');
   const p=new URLSearchParams(src);const m=p.get('error_description')||p.get('error');
   if(!m)return '';
-  history.replaceState(null,'',location.pathname);
+  history.replaceState(null,'',location.pathname+(TEST_MODE?'?env=test':''));
   return 'Google 登入失敗：'+m.replace(/\+/g,' ');
 }
 async function logout(){await sb.auth.signOut();showLogin();}
@@ -533,6 +559,16 @@ async function boot(){
   if(!session){showLogin(oauthError());return;}
   let ok=false;try{ok=await rpc('is_admin');}catch(e){ok=false;}
   if(!ok){$('app').innerHTML='<div class="login"><div class="card"><div class="brand"><img src="icon-192.png" alt=""><div><b>釣港 管理後台</b></div></div><h2>冇權限</h2><p class="hint" style="color:var(--mu)">呢個帳戶唔係管理員，或者資料庫（v112）未設定好。</p><button class="btn" onclick="logout()">登出</button></div></div>';return;}
+  if(TEST_MODE){
+    try {
+      const stories=await rpc('community_admin_story_list');
+      if(Array.isArray(stories) && !TABS.some(t=>t[0]==='stories')){
+        TABS.push(['stories','釣友故事','chat']);
+        NAV_GROUPS.find(g=>g[0]==='管理')[1].push('stories');
+      }
+      if(location.hash==='#stories') S.initialStories=stories;
+    } catch { /* TEST can be opened before the community migration is installed. */ }
+  }
   S.email=(session.user&&session.user.email)||'管理員';
   const h=(location.hash||'').replace('#','');if(TABS.some(t=>t[0]===h))S.tab=h;
   shell();
@@ -615,12 +651,18 @@ function loading(tab){ // 骨架形狀跟返每頁實際版面
     usage:kp(4)+two,promo:kp(4)+two,insights:kp(3)+two,users:sk('bar')+'<div class="sk-rows">'+sk('row',7)+'</div>',audit:'<div class="sk-rows">'+sk('row',8)+'</div>',cleanup:'<div class="sk-rows">'+sk('row',6)+'</div>',todo:'<div class="sk-rows">'+sk('row',6)+'</div>',tester:'<div class="sk-rows">'+sk('row',6)+'</div>',monitor:'<div class="sk-rows">'+sk('row',6)+'</div>',names:'<div class="sk-rows">'+sk('row',6)+'</div>',reports:'<div class="sk-rows">'+sk('row',6)+'</div>'};
   return '<div aria-busy="true" aria-label="載入中">'+(map[tab]||map.overview)+'</div>';
 }
+async function vStories(){
+  const stories=S.initialStories ?? await rpc('community_admin_story_list');
+  delete S.initialStories;
+  const {renderStories}=await import('./lib/admin-stories.js');
+  if(S.tab==='stories') renderStories({main:$('main'), stories, header, rpc, db:sb, ask, toast, reload:vStories});
+}
 async function go(tab,keep){
   if(tab==='trips'&&S.tab!=='trips')S.tripUser=null;
   if(keep!=='keep')S.detail=null;
   S.tab=tab;history.replaceState(null,'','#'+tab);renderNav();
   const m=$('main');m.classList.add('enter');clearTimeout(S.enterT);m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+loading(tab);
-  try{await ({overview:vOverview,catches:vCatches,trips:vTrips,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
+  try{await ({stories:vStories,overview:vOverview,catches:vCatches,trips:vTrips,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
   catch(e){m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+'<div class="card err" role="alert"><h2>載入失敗</h2><p class="hint" style="color:inherit">'+esc(e.message)+'</p><button class="btn" onclick="go(S.tab)">'+ic('refresh')+'再試一次</button></div>';}
   window.scrollTo({top:0,behavior:'instant'});
   S.enterT=setTimeout(()=>{const mm=$('main');if(mm)mm.classList.remove('enter');},900);
@@ -1762,7 +1804,28 @@ async function founderRevokeDetail(){   // v190：取消創始編號（號碼留
   catch(e){toast(/admin_revoke_founder|schema cache|Could not find/i.test(e.message)?'請先執行 migration-v190-founders-eligible-revoke.sql':(M[e.message]||e.message));}
 }
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(TABS.some(t=>t[0]===h)&&h!==S.tab&&$('main'))go(h);});
-boot();
+async function startAdmin(){
+  if(TEST_MODE){
+    try {
+      // The iOS TEST build emits this public manifest with the selected project's key.
+      const response=await fetch('./hkf-env.json',{cache:'no-store'});
+      if(!response.ok) throw Error();
+      const manifest=await response.json();
+      if(manifest.env!=='test'||manifest.ref!==TEST_REF||manifest.url!==SB_URL) throw Error();
+      const key=manifest.anonKey;
+      if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)){
+        const claims=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+        if(claims.role!=='anon'||claims.ref!==TEST_REF) throw Error();
+      }
+      sb=adminClient(key);
+    } catch {
+      $('app').textContent='未能載入 TEST 公開設定，請確認 hkf-env.json 來自測試版。';
+      return;
+    }
+  }
+  boot();
+}
+startAdmin();
 </script>
 </body>
 </html>
