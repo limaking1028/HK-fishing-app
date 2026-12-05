@@ -16,7 +16,7 @@ P2 = V218['P2']
 ROOT = V218['APP_ROOT']
 SHOTS = os.getenv('APPV226_SHOTS')
 VERSION = 'v226'
-ASSET_REVISIONS = dict.fromkeys(('community.js', 'merchants.js', 'text-size.js', 'ui.css'), 'polish1205')
+ASSET_REVISIONS = dict.fromkeys(('community.js', 'merchants.js', 'text-size.js', 'ui.css'), 'polish1205-review')
 ACTIVE = {'id': 'v226-active', 'user_id': P2['PROFILE']['id'], 'spot': '示範釣點',
           'started_at': '2026-11-15T02:30:00Z', 'ended_at': None}
 NO_BANNER = re.compile('頭 100|仲剩.*名額|釣港開幕')

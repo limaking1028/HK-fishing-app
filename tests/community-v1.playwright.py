@@ -77,9 +77,15 @@ FIXTURE = r"""({catchId, privatePlace}) => {
         const others = window.communityShowFixtures && !blocked && !deletedElsewhere
           ? [{...post, mine:false, discussion:discussion('post')}] : [];
         if (!window.communityPaginated) return {data:[...others, ...own]};
-        if (args.p_before_id === 'extra-19') return {data:own};
-        return {data:[...others, ...Array.from({length:19}, (_, index) => ({
-          ...others[0], id:'extra-' + (index + 1), can_delete:true
+        const page = args.p_before_id ? Number(args.p_before_id.split('-')[1]) + 1 : 0;
+        if (page) window.communityOlderCursors.push(args.p_before_id);
+        if (page === 1 && window.communityHoldOlderPage) {
+          await new Promise(resolve => { window.releaseCommunityOlderPage = resolve; });
+        }
+        if (page === window.communityPaginated) return {data:own};
+        return {data:[...others.map(item => page ? {...item, id:`extra-${page}-0`} : item),
+          ...Array.from({length:19}, (_, index) => ({
+          ...others[0], id:`extra-${page}-${index + 1}`, can_delete:true
         }))]};
       }
       case 'community_visible_posts': return {data:args.p_ids.filter(id => id !== post.id || (!blocked && !deletedElsewhere))};
@@ -340,16 +346,21 @@ def app_flow(browser, origin):
     expect(story.get_by_text('第一次落竿，有咩最難？')).to_be_visible()
     font = story.get_by_role('button', name='字體 A', exact=False)
     prose = story.locator('.com-story-body')
+    qa_answer = story.locator('.com-qa dd')
+    announcement = story.locator('.hkf-text-size-status[aria-live="polite"]')
     def font_px(element):
         return element.evaluate('element => parseFloat(getComputedStyle(element).fontSize)')
     normal_prose = font_px(prose)
+    normal_qa = font_px(qa_answer)
     story_heading = story.get_by_role('heading', level=1)
     heading_size = font_px(story_heading)
     expect(font).to_contain_text('標準')
     for level, scale in [('大', 1.15), ('特大', 1.30)]:
         font.click()
         expect(font).to_contain_text(level)
+        expect(announcement).to_have_text('目前字體：' + level)
         assert abs(font_px(prose) - normal_prose * scale) < 0.05
+        assert abs(font_px(qa_answer) - normal_qa * scale) < 0.05
         assert font_px(story_heading) == heading_size
     assert page.evaluate("(window.HKF?.local || localStorage).getItem('hkf-text-size')") == '130%'
     screenshot(page, 'polish-font-story', font)
@@ -364,7 +375,9 @@ def app_flow(browser, origin):
     page.get_by_role('button', name='返回釣友故事').click()
     cards.first.click()
     expect(font).to_contain_text('特大')
-    font.click()
+    page.get_by_role('button', name='返回釣友故事').click()
+    page.evaluate("(window.HKF?.local || localStorage).removeItem('hkf-text-size')")
+    cards.first.click()
     expect(font).to_contain_text('標準')
     assert font_px(prose) == normal_prose
     page.get_by_role('button', name='返回釣友故事').click()
@@ -492,6 +505,8 @@ def app_flow(browser, origin):
     expect(tabs.get_by_role('button', name='動態')).to_have_attribute('aria-pressed', 'true')
     own_post = community.locator('[data-post-id="mine"]')
     expect(own_post).to_have_class('com-post ui-glass-card com-post-highlight')
+    assert 'rgb(99, 232, 219) 0px 0px 0px 3px inset' in own_post.evaluate(
+        'el => getComputedStyle(el).boxShadow')
     expect(own_post.locator('time')).to_have_text('剛剛')
     expect(own_post.locator('header')).to_be_in_viewport()
     expect(all_posts).to_have_attribute('aria-pressed', 'true')
@@ -503,13 +518,35 @@ def app_flow(browser, origin):
     all_posts.click()
     expect(community.locator('.com-post:visible')).to_have_count(2)
     nav.get_by_role('button', name='我的', exact=True).click()
-    page.evaluate('window.communityPaginated = true')
+    page.evaluate('''() => {
+      window.communityPaginated = 1;
+      window.communityOlderCursors = [];
+    }''')
+    share.click()
+    expect(my_posts).to_have_attribute('aria-pressed', 'true')
+    expect(own_post).to_be_visible()
+    assert page.evaluate('communityOlderCursors') == ['extra-0-19']
+    nav.get_by_role('button', name='我的', exact=True).click()
+    page.evaluate('''() => {
+      window.communityPaginated = 4;
+      window.communityOlderCursors = [];
+      window.communityHoldOlderPage = true;
+    }''')
     share.click()
     expect(my_posts).to_have_attribute('aria-pressed', 'true')
     expect(community.locator('.com-post:visible')).to_have_count(0)
-    community.get_by_role('button', name='睇更多動態').click()
+    hint = community.get_by_text('最近載入嘅動態入面未有你嘅貼文，可以撳下面載入更早動態')
+    more = community.get_by_role('button', name='睇更多動態')
+    expect(hint).to_be_visible()
+    expect(more).to_be_disabled()
+    page.evaluate('releaseCommunityOlderPage()')
+    expect(more).to_be_enabled()
+    assert page.evaluate('communityOlderCursors') == ['extra-0-19', 'extra-1-19', 'extra-2-19']
+    expect(community.locator('.com-feed-hint + .com-more')).to_be_visible()
+    more.click()
     expect(community.locator('.com-post:visible')).to_have_count(1)
     expect(own_post).to_be_visible()
+    expect(hint).to_have_count(0)
     expect(community.locator('.com-post-highlight')).to_have_count(0)
     screenshot(page, 'polish-mine')
     own_post.get_by_label('動態選單').click()

@@ -3,6 +3,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 import os
 from pathlib import Path
+import re
 import runpy
 from threading import Thread
 from urllib.parse import parse_qs, urlsplit
@@ -193,17 +194,34 @@ def check_directory(browser, origin):
     search = directory.get_by_role('searchbox')
     viewer = page.get_by_role('dialog', name='商戶相片')
     close = viewer.get_by_role('button', name='關閉')
+    body = page.locator('body')
+    app = page.locator('#app')
 
-    def open_photo(name):
+    def open_photo(name, *, empty_alt=False):
         trigger = directory.get_by_role('button', name=f'放大相片：{name}')
-        assert trigger.locator('img').evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
+        photo = trigger.locator('img')
+        assert photo.evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
+        if empty_alt:
+            photo.evaluate("img => img.alt = ''")
         trigger.tap()
         expect(viewer).to_be_visible()
         expect(viewer).to_have_attribute('aria-modal', 'true')
+        expect(app).to_have_attribute('aria-hidden', 'true')
+        expect(body).to_have_class(re.compile(r'\bphoto-zoom-open\b'))
+        expect(body).to_have_css('overflow', 'hidden')
+        expect(page.locator('#main')).to_have_css('overflow', 'hidden')
         expect(viewer.get_by_role('img')).to_have_css('object-fit', 'contain')
+        expect(viewer.get_by_role('img')).to_have_css('touch-action', 'pinch-zoom')
+        expect(viewer.get_by_role('img')).to_have_attribute('alt', '商戶相片' if empty_alt else name)
         expect(close).to_have_text('✕')
         expect(close).to_be_focused()
+        expect(close).to_have_css('box-shadow', 'none')
         return trigger
+
+    def expect_viewer_closed():
+        expect(page.locator('#photo-zoom')).to_be_hidden()
+        expect(body).not_to_have_class(re.compile(r'\bphoto-zoom-open\b'))
+        expect(app).not_to_have_attribute('aria-hidden', 'true')
     expect(title).to_have_text('漁具店・船家')
     expect(directory.locator('.mer-hero')).to_have_count(0)
     expect(shop).to_be_visible()
@@ -346,18 +364,27 @@ def check_directory(browser, origin):
     back.click()
     expect(directory.get_by_role('button', name='西貢', exact=True)).to_have_attribute('aria-pressed', 'true')
     directory.get_by_role('button', name='九龍', exact=True).click()
-    trigger = open_photo('九龍測試商戶')
+    trigger = open_photo('九龍測試商戶', empty_alt=True)
     expect(title).to_have_text('漁具店')
+    expect(viewer.locator('.pz-backdrop')).to_have_css('touch-action', 'none')
+    assert viewer.locator('.pz-backdrop').evaluate(
+        "el => !el.dispatchEvent(new Event('touchmove', {bubbles:true, cancelable:true}))")
+    assert viewer.locator('img').evaluate(
+        "el => el.dispatchEvent(new Event('touchmove', {bubbles:true, cancelable:true}))")
+    viewer.get_by_role('img').tap()
+    expect(viewer).to_be_visible()
+    expect(close).not_to_be_focused()
     page.keyboard.press('Tab')
     expect(close).to_be_focused()
+    expect(close).not_to_have_css('box-shadow', 'none')
     page.keyboard.press('Escape')
-    expect(viewer).to_be_hidden()
+    expect_viewer_closed()
     expect(trigger).to_be_focused()
     directory.get_by_role('button', name='查看詳情').click()
     expect(title).to_have_text('九龍測試商戶')
     trigger = open_photo('九龍測試商戶')
     page.touchscreen.tap(10, 10)
-    expect(viewer).to_be_hidden()
+    expect_viewer_closed()
     expect(trigger).to_be_focused()
     expect(directory.locator('.mer-actions > a')).to_have_text(['WhatsApp', 'Facebook', 'Instagram'])
     check_action_grid(directory, columns=3, rows=1, single_line=True)
@@ -449,7 +476,24 @@ def check_directory(browser, origin):
     expect(safety_note).to_be_visible()
     expect(safety_note).to_have_text(BOAT_SAFETY)
     back.click()
-    back.click()
+
+    method.select_option('')
+    departure.select_option('西貢碼頭')
+    open_photo(BOAT['name'])
+    directory.locator('.ui-view-back').evaluate('button => button.click()')
+    expect_viewer_closed()
+    boat.click()
+    open_photo(BOAT['name'])
+    page.evaluate("switchView('home')")
+    expect_viewer_closed()
+    page.wait_for_function('!history.state?.hkfSubview && !subviewBackPending')
+    home.get_by_role('button', name='漁具店・船家', exact=True).click()
+    boat.click()
+    open_photo(BOAT['name'])
+    page.evaluate('history.back()')
+    expect(home).to_be_visible()
+    expect_viewer_closed()
+    home.get_by_role('button', name='漁具店・船家', exact=True).click()
 
     page.evaluate('row => merchantRows = Array.from({length: 19}, (_, i) => ({...row, id: String(i)}))', SHOP)
     shop.click()
