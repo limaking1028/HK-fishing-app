@@ -71,10 +71,17 @@ FIXTURE = r"""({catchId, privatePlace}) => {
     if (!name.startsWith('community_')) return original(name, args);
     const items = args.p_kind === 'story' ? storyComments : comments;
     switch (name) {
-      case 'community_feed': return {data:[
-        ...(window.communityShowFixtures && !blocked && !deletedElsewhere ? [{...post, mine:false, discussion:discussion('post')}] : []),
-        ...(shared && !deletedOwn ? [{...post,id:'mine',mine:true,discussion:discussion('post', true)}] : [])
-      ]};
+      case 'community_feed': {
+        const own = shared && !deletedOwn ? [{...post,id:'mine',name:'我',mine:true,
+          created_at:new Date().toISOString(),caption:'今日喺西貢釣到黃腳鱲。',discussion:discussion('post', true)}] : [];
+        const others = window.communityShowFixtures && !blocked && !deletedElsewhere
+          ? [{...post, mine:false, discussion:discussion('post')}] : [];
+        if (!window.communityPaginated) return {data:[...others, ...own]};
+        if (args.p_before_id === 'extra-19') return {data:own};
+        return {data:[...others, ...Array.from({length:19}, (_, index) => ({
+          ...others[0], id:'extra-' + (index + 1), can_delete:true
+        }))]};
+      }
       case 'community_visible_posts': return {data:args.p_ids.filter(id => id !== post.id || (!blocked && !deletedElsewhere))};
       case 'community_story_list':
         if (window.communityStoryWithGap) return {data:[
@@ -102,7 +109,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
       if (shared) throw Error('Duplicate client publication');
       shared = true;
       deletedOwn = false;
-      return {data:true};
+      return {data:!window.communityAlreadyPublished};
     }
     if (name === 'community_set_like') liked = args.p_liked;
     if (name === 'community_add_comment') {
@@ -158,12 +165,15 @@ def screenshot(page, name, target=None):
     if folder := os.getenv('COMMUNITY_SHOTS'):
         path = Path(folder)
         path.mkdir(parents=True, exist_ok=True)
-        expect(page.locator('#toast.show')).to_have_count(0)
+        polish = name.startswith('polish-')
+        if not polish:
+            expect(page.locator('#toast.show')).to_have_count(0)
         if target:
             target.evaluate("element => element.scrollIntoView({block:'center', behavior:'instant'})")
         else:
             page.evaluate("window.scrollTo(0, 0); document.getElementById('main').scrollTop = 0")
-        page.screenshot(path=path / f'{name}-390x844.png', animations='disabled', scale='css')
+        page.screenshot(path=path / f'{name}-390x844.png', animations='disabled', scale='css',
+                        style='#toast { visibility: hidden; }' if polish else None)
 
 
 def configure_app(page):
@@ -209,6 +219,15 @@ def app_flow(browser, origin):
     expect(tabs.get_by_role('button')).to_have_text(['動態', '釣友故事', '排行榜'])
     expect(community.get_by_text('釣友故事即將推出')).to_be_visible()
     nav.get_by_role('button', name='社群').click()
+    expect(community.get_by_text('暫時未有動態')).to_be_visible()
+    scope = community.get_by_role('group', name='動態篩選')
+    all_posts = scope.get_by_role('button', name='全部')
+    my_posts = scope.get_by_role('button', name='我的')
+    expect(all_posts).to_have_attribute('aria-pressed', 'true')
+    my_posts.click()
+    expect(my_posts).to_have_attribute('aria-pressed', 'true')
+    expect(community.get_by_text('你仲未發過貼文')).to_be_visible()
+    all_posts.click()
     expect(community.get_by_text('暫時未有動態')).to_be_visible()
     screenshot(page, '01-feed-empty')
 
@@ -319,6 +338,21 @@ def app_flow(browser, origin):
     expect(story.locator('.com-facts dd')).to_have_text(['黃腳鱲', '1.2 斤', '西貢', '手竿'])
     expect(story).not_to_contain_text('閱讀')
     expect(story.get_by_text('第一次落竿，有咩最難？')).to_be_visible()
+    font = story.get_by_role('button', name='字體 A', exact=False)
+    prose = story.locator('.com-story-body')
+    def font_px(element):
+        return element.evaluate('element => parseFloat(getComputedStyle(element).fontSize)')
+    normal_prose = font_px(prose)
+    story_heading = story.get_by_role('heading', level=1)
+    heading_size = font_px(story_heading)
+    expect(font).to_contain_text('標準')
+    for level, scale in [('大', 1.15), ('特大', 1.30)]:
+        font.click()
+        expect(font).to_contain_text(level)
+        assert abs(font_px(prose) - normal_prose * scale) < 0.05
+        assert font_px(story_heading) == heading_size
+    assert page.evaluate("(window.HKF?.local || localStorage).getItem('hkf-text-size')") == '130%'
+    screenshot(page, 'polish-font-story', font)
     screenshot(page, '05-story')
     screenshot(page, '07-story-details', story.locator('.com-facts'))
     expect(story.get_by_role('textbox')).to_have_css('color', 'rgb(16, 47, 64)')
@@ -327,6 +361,12 @@ def app_flow(browser, origin):
     screenshot(page, '12-story-comment-typed', story.get_by_role('textbox'))
     story.get_by_role('button', name='送出').click()
     expect(story.get_by_text('期待下一篇')).to_be_visible()
+    page.get_by_role('button', name='返回釣友故事').click()
+    cards.first.click()
+    expect(font).to_contain_text('特大')
+    font.click()
+    expect(font).to_contain_text('標準')
+    assert font_px(prose) == normal_prose
     page.get_by_role('button', name='返回釣友故事').click()
     expect(featured).to_have_text('第一期')
 
@@ -438,26 +478,55 @@ def app_flow(browser, origin):
     compose(caption, '🐟魚')
     expect(caption).to_have_value('魚' * 49 + '🐟')
     publish.click()
-    expect(share).to_have_text('已分享')
-    expect(share).to_be_disabled()
+    expect(share).to_have_text('已發社群')
+    expect(share).to_be_enabled()
+    expect(share.locator('..').get_by_role('button', name='分享', exact=True)).to_be_visible()
+    screenshot(page, 'polish-catch', share)
     assert page.evaluate("communityWrites.filter(([name]) => name === 'community_publish')") == [
         ['community_publish', {'p_catch': CATCH_ID, 'p_caption': '過濾測試'}],
         ['community_publish', {'p_catch': CATCH_ID, 'p_caption': '魚' * 49 + '🐟'}]
     ]
 
-    nav.get_by_role('button', name='社群').click()
+    share.click()
+    expect(nav.get_by_role('button', name='社群')).to_have_attribute('aria-current', 'page')
+    expect(tabs.get_by_role('button', name='動態')).to_have_attribute('aria-pressed', 'true')
     own_post = community.locator('[data-post-id="mine"]')
+    expect(own_post).to_have_class('com-post ui-glass-card com-post-highlight')
+    expect(own_post.locator('time')).to_have_text('剛剛')
+    expect(own_post.locator('header')).to_be_in_viewport()
+    expect(all_posts).to_have_attribute('aria-pressed', 'true')
+    expect(community.locator('.com-post:visible')).to_have_count(2)
+    my_posts.click()
+    expect(community.locator('.com-post:visible')).to_have_count(1)
+    expect(own_post.get_by_role('button', name='讚好 0')).to_be_visible()
+    expect(own_post.get_by_role('button', name='留言 0')).to_be_visible()
+    all_posts.click()
+    expect(community.locator('.com-post:visible')).to_have_count(2)
+    nav.get_by_role('button', name='我的', exact=True).click()
+    page.evaluate('window.communityPaginated = true')
+    share.click()
+    expect(my_posts).to_have_attribute('aria-pressed', 'true')
+    expect(community.locator('.com-post:visible')).to_have_count(0)
+    community.get_by_role('button', name='睇更多動態').click()
+    expect(community.locator('.com-post:visible')).to_have_count(1)
+    expect(own_post).to_be_visible()
+    expect(community.locator('.com-post-highlight')).to_have_count(0)
+    screenshot(page, 'polish-mine')
     own_post.get_by_label('動態選單').click()
     expect(own_post.get_by_role('button', name='檢舉')).to_have_count(0)
     page.once('dialog', lambda confirmation: confirmation.accept())
     own_post.get_by_role('button', name='刪除').click()
     expect(own_post).to_have_count(0)
+    expect(community.get_by_text('你仲未發過貼文')).to_be_visible()
+    page.evaluate('window.communityPaginated = false')
     nav.get_by_role('button', name='我的', exact=True).click()
     expect(share).to_have_text('分享到社群')
     expect(share).to_be_enabled()
     share.click()
+    page.evaluate('window.communityAlreadyPublished = true')
     preview.get_by_role('button', name='發佈').click()
-    expect(share).to_have_text('已分享')
+    expect(share).to_have_text('已發社群')
+    expect(page.locator('#toast')).to_have_text('呢條魚獲已發社群')
     nav.get_by_role('button', name='社群').click()
     expect(own_post).to_be_visible()
     own_post.get_by_label('動態選單').click()

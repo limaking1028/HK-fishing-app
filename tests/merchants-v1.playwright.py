@@ -173,6 +173,11 @@ def check_directory(browser, origin):
     def offline(page):
         V218['configure_ios'](page)
         page.route('https://unpkg.com/**', lambda route: route.abort())
+        page.route('**/storage/v1/object/public/merchant-photos/fixture-*.webp',
+                   lambda route: route.fulfill(path=ROOT / 'assets' /
+                                               route.request.url.split('/')[-1].replace('fixture-', 'merchant-entry-')))
+        page.route('**/storage/v1/object/public/merchant-photos/missing.webp',
+                   lambda route: route.fulfill(status=404, body=''))
 
     page, check = P2['make_page'](browser, origin, (390, 844), logged_in=False,
                                   configure=offline)
@@ -186,6 +191,19 @@ def check_directory(browser, origin):
     shop = directory.get_by_role('button', name='漁具店', exact=True)
     boat = directory.get_by_role('button', name='船家', exact=True)
     search = directory.get_by_role('searchbox')
+    viewer = page.get_by_role('dialog', name='商戶相片')
+    close = viewer.get_by_role('button', name='關閉')
+
+    def open_photo(name):
+        trigger = directory.get_by_role('button', name=f'放大相片：{name}')
+        assert trigger.locator('img').evaluate('img => img.decode().then(() => img.naturalWidth > 0)')
+        trigger.tap()
+        expect(viewer).to_be_visible()
+        expect(viewer).to_have_attribute('aria-modal', 'true')
+        expect(viewer.get_by_role('img')).to_have_css('object-fit', 'contain')
+        expect(close).to_have_text('✕')
+        expect(close).to_be_focused()
+        return trigger
     expect(title).to_have_text('漁具店・船家')
     expect(directory.locator('.mer-hero')).to_have_count(0)
     expect(shop).to_be_visible()
@@ -265,10 +283,13 @@ def check_directory(browser, origin):
     expect_recruitment()
     back.click()
 
+    photo_base = page.evaluate('SB_URL') + '/storage/v1/object/public/merchant-photos/'
     page.evaluate('rows => merchantRows = rows', [
-        dict(SHOP, id='older', name='測試舊商戶', created_at='2026-11-01'),
+        dict(SHOP, id='older', name='測試舊商戶', created_at='2026-11-01', photo_url=photo_base + 'missing.webp'),
         dict(SHOP, id='inactive', name='已停用商戶', is_active=False),
-        BOAT, SHOP, dict(SHOP, id='other-region', region='九龍', name='九龍測試商戶', address=None),
+        dict(BOAT, photo_url=photo_base + 'fixture-boat.webp'), SHOP,
+        dict(SHOP, id='other-region', region='九龍', name='九龍測試商戶', address=None,
+             photo_url=photo_base + 'fixture-shop.webp'),
         {'id': 'boat-other', 'type': 'boat', 'is_active': True, 'name': '第二艘測試船家',
          'region': '屯門', 'departure': '屯門碼頭', 'methods': ['拖釣'], 'created_at': '2026-11-14'},
     ])
@@ -293,6 +314,8 @@ def check_directory(browser, origin):
     expect(directory.get_by_text('尊享商戶', exact=True)).to_have_count(0)
     expect(directory.get_by_text('推薦商戶', exact=True)).to_have_count(0)
     expect(directory.locator('.mer-card-photo').first).to_have_attribute('src', './assets/merchant-placeholder.webp')
+    expect(directory.locator('.mer-card-photo').nth(1)).to_have_attribute('src', './assets/merchant-placeholder.webp')
+    expect(directory.get_by_role('button', name='放大相片', exact=False)).to_have_count(0)
     shot(page, 'shop-list')
     directory.get_by_role('button', name='查看詳情').first.click()
     expect(title).to_have_text(SHOP['name'])
@@ -307,7 +330,8 @@ def check_directory(browser, origin):
     expect(shop_note.locator('p')).to_have_text(SHOP['offer_text'])
     expect(directory.locator('.mer-safety')).to_have_count(0)
     expect(directory.get_by_text(BOAT_SAFETY, exact=True)).to_have_count(0)
-    expect(directory.locator('dl + .mer-detail-note + .mer-actions')).to_have_count(1)
+    expect(directory.locator('.mer-detail-text:has(dl + .mer-detail-note) + .mer-actions')).to_have_count(1)
+    expect(directory.get_by_role('button', name='放大相片', exact=False)).to_have_count(0)
     expect(directory.get_by_role('link', name='WhatsApp')).to_have_attribute('href', 'https://wa.me/85200000000')
     expect(directory.get_by_role('link', name='Facebook', exact=True)).to_have_attribute('href', SHOP['facebook_url'])
     expect(directory.get_by_role('link', name='Instagram', exact=True)).to_have_attribute('href', SHOP['instagram_url'])
@@ -322,8 +346,19 @@ def check_directory(browser, origin):
     back.click()
     expect(directory.get_by_role('button', name='西貢', exact=True)).to_have_attribute('aria-pressed', 'true')
     directory.get_by_role('button', name='九龍', exact=True).click()
+    trigger = open_photo('九龍測試商戶')
+    expect(title).to_have_text('漁具店')
+    page.keyboard.press('Tab')
+    expect(close).to_be_focused()
+    page.keyboard.press('Escape')
+    expect(viewer).to_be_hidden()
+    expect(trigger).to_be_focused()
     directory.get_by_role('button', name='查看詳情').click()
     expect(title).to_have_text('九龍測試商戶')
+    trigger = open_photo('九龍測試商戶')
+    page.touchscreen.tap(10, 10)
+    expect(viewer).to_be_hidden()
+    expect(trigger).to_be_focused()
     expect(directory.locator('.mer-actions > a')).to_have_text(['WhatsApp', 'Facebook', 'Instagram'])
     check_action_grid(directory, columns=3, rows=1, single_line=True)
     if SHOTS:
@@ -344,7 +379,16 @@ def check_directory(browser, origin):
     expect(method.locator('option')).to_have_text(['全部', '拖釣', '船釣'])
     departure.select_option('西貢碼頭')
     expect(directory.locator('.mer-card h2')).to_have_text(['測試用船家'])
+    trigger = open_photo(BOAT['name'])
+    expect(title).to_have_text('船家')
+    shot(page, 'polish-viewer')
+    close.tap()
+    expect(viewer).to_be_hidden()
+    expect(trigger).to_be_focused()
     directory.get_by_role('button', name='查看詳情').click()
+    trigger = open_photo(BOAT['name'])
+    close.tap()
+    expect(trigger).to_be_focused()
     for text in ('參考價', '以船家報價為準', '出發碼頭', '西貢碼頭', '出海類型', '可坐 8 人'):
         expect(directory.get_by_text(text, exact=True)).to_be_visible()
     expect(directory.locator('.mer-detail dd').filter(has_text='每位 $1,200 起')).to_be_visible()
@@ -367,7 +411,25 @@ def check_directory(browser, origin):
     expect(safety_note).to_be_visible()
     expect(safety_note).to_have_text(BOAT_SAFETY)
     expect(directory.locator('.mer-actions + .mer-safety + .mer-updated')).to_have_count(1)
+    fields = directory.locator('.mer-detail-text dl')
+    font = directory.get_by_role('button', name='字體 A', exact=False)
+    def font_px(element):
+        return element.evaluate('element => parseFloat(getComputedStyle(element).fontSize)')
+    normal_note, normal_fields = font_px(boat_note_text), font_px(fields)
+    expect(font).to_contain_text('標準')
+    for level, scale in [('大', 1.15), ('特大', 1.30)]:
+        font.click()
+        expect(font).to_contain_text(level)
+        assert abs(font_px(boat_note_text) - normal_note * scale) < 0.05
+        assert abs(font_px(fields) - normal_fields * scale) < 0.05
+    assert page.evaluate("(window.HKF?.local || localStorage).getItem('hkf-text-size')") == '130%'
     if SHOTS:
+        font.evaluate("""button => {
+            button.style.scrollMarginTop = '82px';
+            button.scrollIntoView({block: 'start'});
+            button.style.scrollMarginTop = '';
+        }""")
+        shot(page, 'polish-font-boat')
         boat_note.evaluate("note => note.scrollIntoView({block: 'start', behavior: 'instant'})")
         shot(page, 'boat-detail')
     back.click()
@@ -378,6 +440,7 @@ def check_directory(browser, origin):
     departure.select_option('')
     expect(directory.locator('.mer-card h2')).to_have_text(['第二艘測試船家'])
     directory.get_by_role('button', name='查看詳情').click()
+    expect(font).to_contain_text('特大')
     expect(directory.get_by_text('屯門碼頭', exact=True)).to_be_visible()
     for text in ('參考價', '以船家報價為準', '出海類型', '載客量', '主打'):
         expect(directory.get_by_text(text, exact=True)).to_have_count(0)
@@ -406,6 +469,14 @@ def check_directory(browser, origin):
     back.click()
     back.click()
     P2['active_view'](page, 'home')
+    page.reload()
+    page.get_by_role('button', name='唔登入，先睇潮汐同天氣 →').click()
+    page.evaluate(PUBLIC_FIXTURE)
+    page.evaluate('row => merchantRows = [row]', SHOP)
+    home.get_by_role('button', name='漁具店・船家', exact=True).click()
+    shop.click()
+    directory.get_by_role('button', name='查看詳情').click()
+    expect(font).to_contain_text('特大')
     assert not check['errors'] and not check['supabase'], check
     page.context.close()
 

@@ -2921,6 +2921,35 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
   border-radius: var(--glass-radius-sm);
 }
 
+#view-shops .mer-photo-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+#photo-zoom.mer-photo-viewer {
+  padding: calc(64px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    calc(64px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+#photo-zoom.mer-photo-viewer .pz-close {
+  right: max(12px, env(safe-area-inset-right));
+  padding: 0;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+  background: #202020;
+  font-size: 20px;
+}
+#photo-zoom.mer-photo-viewer .pz-close:focus { outline: 2px solid #fff; outline-offset: 2px; }
+
+.hkf-text-size {
+  display: block;
+  margin: 0 0 var(--ui-space-2) auto;
+  font-size: var(--ui-small);
+}
+
 #view-shops :is(.mer-card-info, .mer-detail-info, .mer-recruit) {
   display: grid;
   gap: var(--ui-space-2);
@@ -2966,6 +2995,14 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 #view-shops .mer-detail { padding: 0; overflow: hidden; }
 #view-shops .mer-detail-photo { aspect-ratio: 16 / 9; }
 #view-shops .mer-detail-info { padding: var(--ui-space-4); }
+#view-shops .mer-detail-text, #view-community .com-reading-text {
+  font-size: calc(100% * var(--hkf-text-scale, 1));
+}
+#view-shops .mer-detail-text {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+#view-shops .mer-detail-text .hkf-text-size { margin-bottom: 0; }
 #view-shops .mer-detail-info dl { display: grid; gap: var(--ui-space-3); margin: 0 0 var(--ui-space-2); }
 #view-shops .mer-detail-info dt { font-weight: 750; }
 #view-shops .mer-detail-info dd { color: var(--glass-strong-muted); white-space: pre-line; margin: var(--ui-space-1) 0 0; }
@@ -2982,6 +3019,9 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 #view-shops .mer-detail-info :is(.mer-updated, .mer-price-note) {
   color: var(--glass-strong-muted);
   font-size: var(--ui-small);
+}
+#view-shops .mer-detail-text :is(.mer-tags li, .mer-price-note) {
+  font-size: calc(var(--ui-small) * var(--hkf-text-scale, 1));
 }
 #view-shops .mer-actions {
   display: grid;
@@ -3020,6 +3060,12 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
   font-size: var(--ui-body);
 }
 #view-community .com-tabs { margin-bottom: var(--ui-space-4); }
+#view-community .com-feed-filter {
+  display: flex;
+  gap: var(--ui-space-1);
+  margin-bottom: var(--ui-space-3);
+}
+#view-community .com-feed-filter .filter-chip { font-size: var(--ui-small); }
 html.ui-glass-strong #view-community #view-leaderboard { background: transparent; }
 html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 #view-community .com-body { display: grid; gap: var(--ui-space-4); }
@@ -3033,6 +3079,12 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
   color: var(--ui-text);
 }
 #view-community :is(.com-post, .com-article) { min-width: 0; padding: 0; }
+#view-community .com-post[hidden] { display: none; }
+#view-community .com-post-highlight {
+  outline: 3px solid #63e8db;
+  outline-offset: -3px;
+  scroll-margin-top: calc(72px + env(safe-area-inset-top));
+}
 #view-community :is(.com-post-copy, .com-article-copy, .com-discussion) { padding: var(--ui-space-3); }
 #view-community .com-post-copy p { margin: var(--ui-space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 #view-community .com-byline {
