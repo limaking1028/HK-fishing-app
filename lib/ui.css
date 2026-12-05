@@ -3087,7 +3087,16 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
   gap: var(--ui-space-1);
   margin-bottom: var(--ui-space-3);
 }
-#view-community .com-feed-filter .filter-chip { font-size: var(--ui-small); }
+#view-community .com-feed-filter .filter-chip {
+  font-size: var(--ui-small);
+  background: var(--glass-bg-strong);
+  color: var(--ui-muted);
+}
+#view-community .com-feed-filter .filter-chip.active,
+#view-community .com-feed-filter .filter-chip[aria-pressed='true'] {
+  background: var(--ui-teal);
+  color: var(--ui-on-dark);
+}
 html.ui-glass-strong #view-community #view-leaderboard { background: transparent; }
 html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 #view-community .com-body { display: grid; gap: var(--ui-space-4); }
