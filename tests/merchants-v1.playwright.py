@@ -27,11 +27,20 @@ SHOP = {
     'specialties': ['磯釣', '魚餌'], 'price_from': 999,
     'updated_at': '2026-11-15T20:00:00Z',
 }
+BOAT_INFO = (
+    '🚤 船隻\n・最多 8 人\n\n'
+    '💰 收費\n・每位 $1,200 起\n\n'
+    '🕘 上落船時間\n・早上 8 點出發，下晝 4 點回程\n\n'
+    '🗺️ 釣點\n・西貢附近水域\n\n'
+    '✅ 已包\n・救生衣同魚餌\n\n'
+    '🧳 自備\n・釣竿同飲用水\n'
+    '<script>window.merchantNoteScriptRan = true</script>'
+)
 BOAT = {
     'id': 'fixture-boat', 'type': 'boat', 'is_active': True, 'name': '測試用船家',
     'region': '西貢', 'departure_pier': '西貢碼頭', 'methods': ['船釣'], 'created_at': '2026-11-14',
     'price_from': 1200, 'capacity': 8, 'trip_types': ['即日艇釣', '夜釣'], 'specialties': ['路亞'],
-    'facebook_url': 'http://example.com/boat',
+    'facebook_url': 'http://example.com/boat', 'offer_text': BOAT_INFO,
 }
 PUBLIC_FIXTURE = """
 () => {
@@ -246,8 +255,12 @@ def check_directory(browser, origin):
         expect(directory.get_by_text(text, exact=True)).to_be_visible()
     expect(directory.locator('.mer-detail .mer-tags li')).to_have_text(['磯釣', '魚餌'])
     expect(directory.locator('.mer-updated')).to_have_text('資料最後更新：2026-11-16')
-    for text in ('優惠', SHOP['offer_text'], '參考價', SHOP['whatsapp'], '推薦商戶'):
+    for text in ('優惠', '參考價', SHOP['whatsapp'], '推薦商戶'):
         expect(directory.get_by_text(text, exact=True)).to_have_count(0)
+    shop_note = directory.locator('.mer-detail-note')
+    expect(shop_note.get_by_role('heading', name='店舖資料')).to_be_visible()
+    expect(shop_note.locator('p')).to_have_text(SHOP['offer_text'])
+    expect(directory.locator('dl + .mer-detail-note + .mer-actions')).to_have_count(1)
     expect(directory.get_by_role('link', name='WhatsApp')).to_have_attribute('href', 'https://wa.me/85200000000')
     expect(directory.get_by_role('link', name='FB', exact=True)).to_have_attribute('href', SHOP['facebook_url'])
     expect(directory.get_by_role('link', name='IG', exact=True)).to_have_attribute('href', SHOP['instagram_url'])
@@ -276,6 +289,17 @@ def check_directory(browser, origin):
         expect(directory.get_by_text(text, exact=True)).to_have_count(0)
     expect(directory.get_by_role('link', name='FB', exact=True)).to_have_count(0)
     expect(directory.get_by_role('link', name='IG', exact=True)).to_have_count(0)
+    boat_note = directory.locator('.mer-detail-note')
+    expect(boat_note.get_by_role('heading', name='船家資料')).to_be_visible()
+    boat_note_text = boat_note.locator('p')
+    expect(boat_note_text).to_have_css('white-space', 'pre-line')
+    expect(boat_note_text).to_have_css('overflow-wrap', 'anywhere')
+    assert boat_note_text.inner_text() == BOAT_INFO
+    expect(boat_note.locator('script')).to_have_count(0)
+    assert page.evaluate('typeof window.merchantNoteScriptRan') == 'undefined'
+    if SHOTS:
+        boat_note.evaluate("note => note.scrollIntoView({block: 'start', behavior: 'instant'})")
+        shot(page, 'boat-detail')
     back.click()
     expect(departure).to_have_value('西貢碼頭')
     method.select_option('拖釣')
@@ -288,6 +312,7 @@ def check_directory(browser, origin):
     for text in ('參考價', '以船家報價為準', '出海類型', '載客量', '主打'):
         expect(directory.get_by_text(text, exact=True)).to_have_count(0)
     expect(directory.locator('.mer-updated, .mer-actions')).to_have_count(0)
+    expect(boat_note).to_have_count(0)
     back.click()
     back.click()
 
@@ -339,7 +364,10 @@ def check_admin(browser, origin):
     panel.get_by_label('地區').fill('屯門')
     panel.get_by_label('地址').fill('測試街 1 號')
     panel.get_by_label('營業時間').fill('預約')
-    panel.get_by_label('優惠').fill('測試優惠欄')
+    offer_text = panel.get_by_label('船家資料／店舖資料（會顯示喺詳情頁）')
+    expect(offer_text).to_have_attribute('rows', '10')
+    expect(offer_text).to_have_accessible_description('船家建議用 6 段格式：🚤 船隻、💰 收費、🕘 上落船時間、🗺️ 釣點、✅ 已包、🧳 自備')
+    offer_text.fill(BOAT_INFO)
     panel.get_by_label('WhatsApp', exact=False).fill('+852 0000 0000')
     panel.get_by_label('標籤', exact=False).fill('包船，推薦商戶')
     panel.get_by_label('出發地點').fill('屯門碼頭')
@@ -369,6 +397,7 @@ def check_admin(browser, origin):
     save.click()
     expect(panel.get_by_text('後台測試船家')).to_be_visible()
     row = page.evaluate('adminMerchantRows[0]')
+    assert row['offer_text'] == BOAT_INFO
     assert row['type'] == 'boat' and row['departure'] == '屯門碼頭' and row['methods'] == ['船釣', '拖釣']
     assert row['whatsapp'] == '85200000000' and row['tags'] == ['包船'] and row['is_active'] is True
     assert row['facebook_url'] == 'https://example.com/boat' and row['instagram_url'] == 'https://example.com/ig'
@@ -378,6 +407,7 @@ def check_admin(browser, origin):
 
     edit = panel.get_by_role('button', name='編輯')
     edit.click()
+    expect(offer_text).to_have_value(BOAT_INFO)
     expect(price).to_have_value('1200')
     expect(panel.get_by_label('出海類型', exact=False)).to_have_value('即日艇釣,夜釣')
     expect(panel.get_by_text('資料最後更新：2026-11-16')).to_be_visible()

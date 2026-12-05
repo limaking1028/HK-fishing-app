@@ -2970,6 +2970,15 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 #view-shops .mer-detail-info dt { font-weight: 750; }
 #view-shops .mer-detail-info dd { color: var(--glass-strong-muted); white-space: pre-line; margin: var(--ui-space-1) 0 0; }
 #view-shops .mer-detail-info dd .mer-tags { white-space: normal; }
+#view-shops .mer-detail-note { border-top: 1px solid var(--glass-strong-border); padding-top: var(--ui-space-3); }
+#view-shops .mer-detail-note h2 { margin: 0; font-size: inherit; font-weight: 750; }
+#view-shops .mer-detail-note p {
+  margin: var(--ui-space-1) 0 var(--ui-space-2);
+  color: var(--glass-strong-muted);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 #view-shops .mer-detail-info :is(.mer-updated, .mer-price-note) {
   color: var(--glass-strong-muted);
   font-size: var(--ui-small);
