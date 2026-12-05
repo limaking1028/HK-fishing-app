@@ -7,12 +7,14 @@ returns boolean language sql immutable strict set search_path = '' as $$
   select case when jsonb_typeof(p_photos) = 'array' then
     jsonb_array_length(p_photos) <= 6 and not exists (
       select 1 from jsonb_array_elements(p_photos) photo
-      where jsonb_typeof(photo) is distinct from 'object'
+      where case when jsonb_typeof(photo) = 'object'
+            then (photo - array['path','caption']) <> '{}'::jsonb else true end
         or jsonb_typeof(photo->'path') is distinct from 'string'
-        or btrim(photo->>'path') = ''
+        or photo->>'path' = '' or photo->>'path' ~ '^[[:space:]]|[[:space:]]$'
         or photo->>'path' ~ '(^/|/$|//|(^|/)\.{1,2}(/|$)|[[:cntrl:]:%?#])'
         or strpos(photo->>'path', chr(92)) > 0
         or (photo ? 'caption' and jsonb_typeof(photo->'caption') is distinct from 'string')
+        or char_length(photo->>'caption') > 200
     ) else false end;
 $$;
 revoke all on function public.community_story_photos_valid(jsonb) from public, anon, authenticated;

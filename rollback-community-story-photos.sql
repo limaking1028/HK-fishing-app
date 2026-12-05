@@ -64,8 +64,8 @@ begin
 end;
 $$;
 
-drop function public.community_admin_story_list();
-alter table public.community_stories drop column photos;
-drop function public.community_story_photos_valid(jsonb);
+drop function if exists public.community_admin_story_list();
+alter table public.community_stories drop column if exists photos;
+drop function if exists public.community_story_photos_valid(jsonb);
 
 commit;

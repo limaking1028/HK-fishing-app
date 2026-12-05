@@ -1543,7 +1543,7 @@ window.openFeedback = openFeedback; window.closeFeedback = closeFeedback; window
 let photoZoomTrigger;
 let photoZoomAppHidden;
 function openPhotoZoom(url, alt, trigger, keyboard = false, dialogLabel = '商戶相片') {
-  if (!/^https:\/\//.test(url || '')) return;
+  if (!/^https:\/\//i.test(url || '')) return;
   let ov = document.getElementById('photo-zoom');
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'photo-zoom';
