@@ -2985,6 +2985,15 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 }
 #view-shops .mer-detail-info .mer-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 #view-shops .mer-actions > a { flex: 1 1 auto; width: auto; margin: 0; }
+#view-shops .mer-safety {
+  margin: var(--ui-space-3) 0 var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  color: var(--glass-strong-muted);
+  border: 1px solid var(--glass-strong-border);
+  border-radius: var(--glass-radius-sm);
+  font-size: var(--ui-small);
+  line-height: 1.6;
+}
 #view-shops .mer-recruit { text-align: center; padding-block: 22px; }
 
 /* 社群 */

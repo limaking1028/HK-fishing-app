@@ -16,6 +16,10 @@ ROOT = P2['ROOT']
 APP_ROOT = V218['APP_ROOT']
 SHOTS = os.getenv('MERCHANTS_SHOTS')
 MESSENGER = 'https://m.me/61595029872121'
+BOAT_SAFETY = (
+    '⚠️ 出海安全：釣港只提供船家資料，唔參與預約或收費。'
+    '出海前請向船家確認船隻牌照、保險同救生衣；天文台發出強風或颱風信號時請勿出海。'
+)
 SHOP = {
     'id': 'fixture-shop', 'type': 'shop', 'is_active': True, 'is_featured': True,
     'name': '測試用漁具店', 'region': '西貢', 'address': '西貢測試街 1 號',
@@ -41,6 +45,7 @@ BOAT = {
     'region': '西貢', 'departure_pier': '西貢碼頭', 'methods': ['船釣'], 'created_at': '2026-11-14',
     'price_from': 1200, 'capacity': 8, 'trip_types': ['即日艇釣', '夜釣'], 'specialties': ['路亞'],
     'facebook_url': 'http://example.com/boat', 'offer_text': BOAT_INFO,
+    'whatsapp': '+852 0000 0000', 'updated_at': '2026-11-15T20:00:00Z',
 }
 PUBLIC_FIXTURE = """
 () => {
@@ -260,6 +265,8 @@ def check_directory(browser, origin):
     shop_note = directory.locator('.mer-detail-note')
     expect(shop_note.get_by_role('heading', name='店舖資料')).to_be_visible()
     expect(shop_note.locator('p')).to_have_text(SHOP['offer_text'])
+    expect(directory.locator('.mer-safety')).to_have_count(0)
+    expect(directory.get_by_text(BOAT_SAFETY, exact=True)).to_have_count(0)
     expect(directory.locator('dl + .mer-detail-note + .mer-actions')).to_have_count(1)
     expect(directory.get_by_role('link', name='WhatsApp')).to_have_attribute('href', 'https://wa.me/85200000000')
     expect(directory.get_by_role('link', name='FB', exact=True)).to_have_attribute('href', SHOP['facebook_url'])
@@ -297,6 +304,10 @@ def check_directory(browser, origin):
     assert boat_note_text.inner_text() == BOAT_INFO
     expect(boat_note.locator('script')).to_have_count(0)
     assert page.evaluate('typeof window.merchantNoteScriptRan') == 'undefined'
+    safety_note = directory.locator('p.mer-safety[role="note"]')
+    expect(safety_note).to_be_visible()
+    expect(safety_note).to_have_text(BOAT_SAFETY)
+    expect(directory.locator('.mer-actions + .mer-safety + .mer-updated')).to_have_count(1)
     if SHOTS:
         boat_note.evaluate("note => note.scrollIntoView({block: 'start', behavior: 'instant'})")
         shot(page, 'boat-detail')
@@ -313,6 +324,8 @@ def check_directory(browser, origin):
         expect(directory.get_by_text(text, exact=True)).to_have_count(0)
     expect(directory.locator('.mer-updated, .mer-actions')).to_have_count(0)
     expect(boat_note).to_have_count(0)
+    expect(safety_note).to_be_visible()
+    expect(safety_note).to_have_text(BOAT_SAFETY)
     back.click()
     back.click()
 
