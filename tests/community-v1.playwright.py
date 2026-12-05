@@ -77,6 +77,10 @@ FIXTURE = r"""({catchId, privatePlace}) => {
       ]};
       case 'community_visible_posts': return {data:args.p_ids.filter(id => id !== post.id || (!blocked && !deletedElsewhere))};
       case 'community_story_list':
+        if (window.communityStoryWithGap) return {data:[
+          {...story, issue_no:1}, {...additionalStories[1], issue_no:3}
+        ]};
+        // Older story-list RPCs omit issue_no.
         if (window.communityStoryDateCases) return {data:[
           {...additionalStories[0], published_at:null},
           {...additionalStories[1], published_at:'2026-15-99T00:30:00.123Z'},
@@ -332,6 +336,12 @@ def app_flow(browser, origin):
         tabs.get_by_role('button', name='釣友故事').click()
         expect(cards).to_have_count(count)
 
+    page.evaluate('window.communityStoryWithGap = true')
+    load_stories(2)
+    expect(featured).to_have_text('第一期')
+    expect(cards.locator('.com-story-issue')).to_have_text(['第一期', '第三期'])
+
+    page.evaluate('window.communityStoryWithGap = false')
     load_stories(9)
     expect(categories).to_have_count(0)
     title_box = heading.bounding_box()
