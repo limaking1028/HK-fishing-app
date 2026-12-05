@@ -46,7 +46,7 @@
   --ui-weather-good: #096032;
   --ui-weather-good-bg: #dcfce7;
   --ui-medal-gold-text: #ffd166;
-  --ui-accent-label: var(--ui-medal-gold-text);
+  --ui-accent-label: var(--ui-orange);
   --ui-medal-gold: linear-gradient(155deg, #fff7d4, #f6c45c);
   --ui-medal-silver: linear-gradient(155deg, #fafdff, #c3dce8);
   --ui-medal-bronze: linear-gradient(155deg, #fff2e8, #e5b49b);
@@ -2014,6 +2014,7 @@ html.ui-glass-strong :is(.view, .settings-page, .ui-strong-stage, .modal-sheet, 
   --ui-muted: var(--glass-strong-muted);
   --ui-teal: var(--glass-strong-accent);
   --ui-orange: var(--ui-medal-gold-text);
+  --ui-accent-label: var(--ui-orange);
   --ui-focus: var(--glass-strong-accent);
   --glass-line: var(--glass-strong-border);
   color: var(--glass-strong-text);
@@ -3014,6 +3015,13 @@ html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #
 }
 
 #view-shops .mer-detail { padding: 0; overflow: hidden; }
+html:not(.ui-glass-strong) #view-shops .mer-detail {
+  --glass-strong-muted: var(--ui-muted);
+  --glass-strong-accent: var(--ui-teal);
+  --glass-strong-border: var(--glass-line);
+  background: var(--glass-bg-strong);
+  color: var(--ui-text);
+}
 #view-shops .mer-detail-photo { aspect-ratio: 16 / 9; }
 #view-shops .mer-detail-info { padding: var(--ui-space-4); }
 #view-shops .mer-detail-text, #view-community .com-reading-text :is(.com-story-body, .com-qa) {
