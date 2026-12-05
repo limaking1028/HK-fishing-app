@@ -21,7 +21,7 @@ ROOT = V218['APP_ROOT']
 SHOTS = os.getenv('APPV223_SHOTS')
 TITLES = {
     'home': '', 'record': '記錄魚獲', 'my': '我的魚獲', 'trips': '釣魚行程',
-    'leaderboard': '社群 ⓘ', 'map': '釣點地圖', 'weather': '天氣潮汐', 'shops': '漁具店・船家',
+    'leaderboard': '社群', 'map': '釣點地圖', 'weather': '天氣潮汐', 'shops': '漁具店・船家',
 }
 LOCKED = {'pending': '等待審核', 'rejected': '審核未通過', 'approved': '已上榜'}
 MISSING = {

@@ -28,10 +28,11 @@ FIXTURE = r"""({catchId, privatePlace}) => {
   const safePhoto = '/photos/黃腳鱲.webp';
   const post = {id:'post-fixture', name:'測試釣友', avatar:'🎣', founder_no:7, created_at:created,
     species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', caption:'收竿前先等到嘅一口。', photo_url:safePhoto};
-  const story = {id:'story-fixture', title, category:'新手成長', cover_path:'fixture.jpg', author_nickname:'測試作者',
+  const story = {id:'story-fixture', title, category:'新手成長', cover_path:'fixture.jpg', author_nickname:'測試作者（示範內容）',
     published_at:created, is_featured:true, species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', method:'手竿',
     pull_quote:'最難學嘅，原來係耐心。',
-    body:'我第一次揸住支手竿去海邊，等咗成個朝早。直到收竿前，浮波終於沉咗一下。',
+    body:'我第一次揸住支手竿去海邊，等咗成個朝早。直到收竿前，浮波終於沉咗一下。\n[相1]\n[相2]\n[相3]\n[相6]\n[相9]\n內文提到 [相1] 同 <b>魚</b>。',
+    photos:[{path:'inside.jpg',caption:'西貢岸邊 · <b>x</b>'}, {path:'../outside.jpg'}, {path:'https://elsewhere.invalid/photo'}],
     qa:[{question:'第一次落竿，有咩最難？', answer:'要學識等，亦要留意潮水變化。'}]};
   const additionalStories = Array.from({length:99}, (_, index) => {
     const issue = index + 2;
@@ -54,7 +55,11 @@ FIXTURE = r"""({catchId, privatePlace}) => {
     spot:privatePlace, spotArea:'西貢', latitude:22.2851, longitude:114.2152, photoUrl:safePhoto
   });
   sb.storage = {from: bucket => ({
-    createSignedUrls: async paths => ({data:paths.map(path => ({path,signedUrl:'/assets/lau-fau-shan.webp'}))})
+    createSignedUrls: async paths => {
+      if (bucket !== 'community-story-covers' || paths.some(p => p.startsWith('..') || p.includes(':'))) throw Error('Unexpected photo path');
+      return {data:paths.map(path => ({path,signedUrl:path === 'inside.jpg' ?
+        'https://story-fixture.invalid/inside.jpg' : '/assets/lau-fau-shan.webp'}))};
+    }
   })};
   let onPostRemoved;
   sb.channel = () => ({
@@ -182,7 +187,19 @@ def screenshot(page, name, target=None):
                         style='#toast { visibility: hidden; }' if polish else None)
 
 
+def batch4_shot(page, name, target=None):
+    if folder := os.getenv('BATCH4_SHOTS'):
+        expect(page.locator('#toast.show')).to_have_count(0)
+        if target:
+            target.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+        else:
+            page.evaluate("window.scrollTo(0, 0); document.getElementById('main').scrollTop = 0")
+        page.screenshot(path=Path(folder) / f'p4-{name}.png', animations='disabled', scale='css')
+
+
 def configure_app(page):
+    page.route('https://story-fixture.invalid/inside.jpg', lambda route: route.fulfill(
+        path=ROOT / 'assets/lau-fau-shan.webp', content_type='image/webp'))
     page.route('https://unpkg.com/**', lambda route: route.abort())
     # The generated bundle uses environment-scoped preferences and native flags.
     if web_dir := os.getenv('COMMUNITY_APP_ROOT'):
@@ -224,8 +241,12 @@ def app_flow(browser, origin):
     tabs = community.get_by_role('group', name='社群分頁')
     expect(tabs.get_by_role('button')).to_have_text(['動態', '釣友故事', '排行榜'])
     expect(community.get_by_text('釣友故事即將推出')).to_be_visible()
+    def header_geometry():
+        return (page.locator('#header').bounding_box()['height'], tabs.bounding_box()['y'])
+    stories_header = header_geometry()
     nav.get_by_role('button', name='社群').click()
     expect(community.get_by_text('暫時未有動態')).to_be_visible()
+    assert header_geometry() == stories_header
     scope = community.get_by_role('group', name='動態篩選')
     all_posts = scope.get_by_role('button', name='全部')
     my_posts = scope.get_by_role('button', name='我的')
@@ -249,7 +270,13 @@ def app_flow(browser, origin):
     expect(community.get_by_role('heading', name='測試釣魚比賽')).to_be_visible()
     expect(community.get_by_role('heading', name='招募贊助商')).to_be_visible()
     expect(nav.get_by_role('button', name='社群')).to_have_attribute('aria-current', 'page')
-    page.locator('#lb-rules-info').click()
+    assert header_geometry() == stories_header
+    rules = community.get_by_role('button', name='ⓘ 上榜條件', exact=True)
+    segment, target = tabs.bounding_box(), rules.bounding_box()
+    assert target['x'] == segment['x'] and target['y'] >= segment['y'] + segment['height']
+    assert min(target['width'], target['height']) >= 44
+    batch4_shot(page, 'rank')
+    rules.click()
     expect(page.locator('#lb-rules-modal')).to_be_visible()
     page.locator('#lb-rules-modal').get_by_role('button', name='關閉').click()
     expect(community.locator('#view-leaderboard')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
@@ -361,6 +388,32 @@ def app_flow(browser, origin):
     announcement = story.locator('.hkf-text-size-status[aria-live="polite"]')
     def font_px(element):
         return element.evaluate('element => parseFloat(getComputedStyle(element).fontSize)')
+    category = story.get_by_text('新手成長', exact=True).bounding_box()
+    control = font.bounding_box()
+    assert abs(category['y'] + category['height']/2 - control['y'] - control['height']/2) < 1
+    assert control['x'] > category['x'] + category['width']
+    for label in story.locator('.com-demo, .com-facts-title, .com-facts dt').all():
+        expect(label).to_have_css('color', qa_question.evaluate('el => getComputedStyle(el).color'))
+    expect(story.locator('.com-demo')).to_have_text('（示範內容）')
+    photo = prose.locator('figure img')
+    expect(photo).to_have_count(1)
+    expect(photo).to_have_attribute('loading', 'lazy')
+    expect(prose.locator('figcaption')).to_have_text('西貢岸邊 · <b>x</b>')
+    expect(prose.locator('b')).to_have_count(0)
+    expect(prose).to_contain_text('內文提到 [相1] 同 <b>魚</b>。')
+    for n in (2, 3, 6, 9):
+        expect(prose).not_to_contain_text(f'[相{n}]')
+    assert photo.bounding_box()['width'] == prose.bounding_box()['width']
+    assert photo.evaluate("el => parseFloat(getComputedStyle(el).borderRadius)") > 0
+    batch4_shot(page, 'story-top')
+    photo.scroll_into_view_if_needed()
+    photo.evaluate('el => el.decode()')
+    batch4_shot(page, 'story-photo', prose.locator('figure'))
+    photo.click()
+    viewer = page.get_by_role('dialog', name='故事相片')
+    expect(viewer.locator('img')).to_have_attribute('src', 'https://story-fixture.invalid/inside.jpg')
+    viewer.get_by_role('button', name='關閉').click()
+    expect(prose.locator('figure button')).to_be_focused()
     normal_prose = font_px(prose)
     normal_qa = font_px(qa_answer)
     story_heading = story.get_by_role('heading', level=1)
