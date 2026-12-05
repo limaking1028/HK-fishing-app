@@ -230,6 +230,11 @@ def app_flow(browser, origin):
     all_posts = scope.get_by_role('button', name='全部')
     my_posts = scope.get_by_role('button', name='我的')
     expect(all_posts).to_have_attribute('aria-pressed', 'true')
+    all_box, my_box = all_posts.bounding_box(), my_posts.bounding_box()
+    assert abs(all_box['width'] - my_box['width']) < 0.02
+    expected_width = scope.evaluate('el => el.clientWidth / 3 - parseFloat(getComputedStyle(el).columnGap)')
+    assert abs(all_box['width'] - expected_width) < 0.35
+    assert all_box['height'] >= 44 and my_box['height'] >= 44
     my_posts.click()
     expect(my_posts).to_have_attribute('aria-pressed', 'true')
     expect(community.get_by_text('你仲未發過貼文')).to_be_visible()
@@ -346,7 +351,13 @@ def app_flow(browser, origin):
     expect(story.get_by_text('第一次落竿，有咩最難？')).to_be_visible()
     font = story.get_by_role('button', name='字體 A', exact=False)
     prose = story.locator('.com-story-body')
+    qa_question = story.locator('.com-qa dt')
     qa_answer = story.locator('.com-qa dd')
+    expect(qa_question).to_have_css('color', 'rgb(255, 209, 102)')
+    expect(qa_answer).to_have_css('color', 'rgb(255, 255, 255)')
+    page.evaluate("document.documentElement.classList.remove('ui-glass-strong')")
+    expect(qa_question).to_have_css('color', 'rgb(163, 63, 25)')
+    page.evaluate("document.documentElement.classList.add('ui-glass-strong')")
     announcement = story.locator('.hkf-text-size-status[aria-live="polite"]')
     def font_px(element):
         return element.evaluate('element => parseFloat(getComputedStyle(element).fontSize)')

@@ -39,7 +39,14 @@ BOAT_INFO = (
     '🗺️ 釣點\n・西貢附近水域\n\n'
     '✅ 已包\n・救生衣同魚餌\n\n'
     '🧳 自備\n・釣竿同飲用水\n'
-    '<script>window.merchantNoteScriptRan = true</script>'
+    '<script>window.merchantNoteScriptRan = true</script>\n'
+    '請提早預約。\n歡迎查詢！\n要帶水?\n'
+    '• 短項目\n· 短項目\n‧ 短項目\n● 短項目\n▪ 短項目\n◦ 短項目\n‣ 短項目\n'
+    '* 短項目\n- 短項目\n– 短項目\n— 短項目\n－ 短項目\n1. 救生衣\n2、魚餌\n3) 飲用水\n'
+    '隔行\n\n・下一段\n'
+    '👩‍👩‍👧‍👦一二三四五六七八九十甲\n'
+    '👩‍👩‍👧‍👦一二三四五六七八九十甲乙\n'
+    '<b>x</b>\n額滿即止'
 )
 BOAT = {
     'id': 'fixture-boat', 'type': 'boat', 'is_active': True, 'name': '測試用船家',
@@ -346,6 +353,7 @@ def check_directory(browser, origin):
     shop_note = directory.locator('.mer-detail-note')
     expect(shop_note.get_by_role('heading', name='店舖資料')).to_be_visible()
     expect(shop_note.locator('p')).to_have_text(SHOP['offer_text'])
+    expect(shop_note.locator('.mer-note-heading')).to_have_count(0)
     expect(directory.locator('.mer-safety')).to_have_count(0)
     expect(directory.get_by_text(BOAT_SAFETY, exact=True)).to_have_count(0)
     expect(directory.locator('.mer-detail-text:has(dl + .mer-detail-note) + .mer-actions')).to_have_count(1)
@@ -432,8 +440,19 @@ def check_directory(browser, origin):
     expect(boat_note_text).to_have_css('white-space', 'pre-line')
     expect(boat_note_text).to_have_css('overflow-wrap', 'anywhere')
     assert boat_note_text.inner_text() == BOAT_INFO
-    expect(boat_note.locator('script')).to_have_count(0)
+    expect(boat_note.locator('.mer-note-heading')).to_have_text([
+        '🚤 船隻', '💰 收費', '🕘 上落船時間', '🗺️ 釣點', '✅ 已包', '🧳 自備',
+        '👩‍👩‍👧‍👦一二三四五六七八九十甲', '<b>x</b>',
+    ])
+    expect(boat_note.locator('.mer-note-heading:not(strong), p [role="heading"], p b, script')).to_have_count(0)
     assert page.evaluate('typeof window.merchantNoteScriptRan') == 'undefined'
+    accents = directory.locator('.mer-detail-info dt, .mer-detail-note h2, .mer-note-heading')
+    for accent in accents.all():
+        expect(accent).to_have_css('color', 'rgb(255, 209, 102)')
+    page.evaluate("document.documentElement.classList.remove('ui-glass-strong')")
+    for accent in accents.all():
+        expect(accent).to_have_css('color', 'rgb(163, 63, 25)')
+    page.evaluate("document.documentElement.classList.add('ui-glass-strong')")
     safety_note = directory.locator('p.mer-safety[role="note"]')
     expect(safety_note).to_be_visible()
     expect(safety_note).to_have_text(BOAT_SAFETY)
