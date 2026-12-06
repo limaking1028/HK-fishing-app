@@ -32,7 +32,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
   const post = {id:'post-fixture', name:'測試釣友', avatar:'🎣', founder_no:7, created_at:created,
     species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', caption:'收竿前先等到嘅一口。', photo_url:safePhoto};
   const story = {id:'story-fixture', title, category:'新手成長', cover_path:'fixture.jpg', author_nickname:'測試作者（示範內容）',
-    published_at:created, is_featured:true, species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', method:'手竿',
+    published_at:created, is_featured:true, ai_image_notice:'partial', species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', method:'手竿',
     pull_quote:'最難學嘅，原來係耐心。',
     body:'我第一次揸住支手竿去海邊，等咗成個朝早。直到收竿前，浮波終於沉咗一下。\n[相1]\n[相2]\n[相3]\n[相4]\n[相5]\n[相6]\n[相9]\n內文提到 [相1] 同 <b>魚</b>。',
     photos:[{path:'inside.jpg',caption:'西貢岸邊 · <b>x</b>'}, {path:'../outside.jpg'}, {path:'https://elsewhere.invalid/photo'},
@@ -201,6 +201,16 @@ def batch4_shot(page, name, target=None):
         else:
             page.evaluate("window.scrollTo(0, 0); document.getElementById('main').scrollTop = 0")
         page.screenshot(path=Path(folder) / f'p4-{name}.png', animations='disabled', scale='css')
+
+
+def batch5_shot(page, name, target=None):
+    if folder := os.getenv('BATCH5_SHOTS'):
+        expect(page.locator('#toast.show')).to_have_count(0)
+        if target:
+            target.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+        else:
+            page.evaluate("window.scrollTo(0, 0); document.getElementById('main').scrollTop = 0")
+        page.screenshot(path=Path(folder) / f'p5-{name}.png', animations='disabled', scale='css')
 
 
 def configure_app(page):
@@ -396,7 +406,16 @@ def app_flow(browser, origin):
     expect(story).not_to_contain_text('閱讀')
     expect(story.get_by_text('第一次落竿，有咩最難？')).to_be_visible()
     font = story.get_by_role('button', name='字體 A', exact=False)
+    notice = story.locator('.com-ai-notice')
+    expect(notice).to_be_visible()
+    expect(notice).to_have_text('作者提供照片不足，部分以AI圖片還原場景')
+    assert notice.evaluate('el => el.children.length === 0')
+    cover_img = story.locator('> img.com-photo')
+    story_heading = story.get_by_role('heading', level=1)
     prose = story.locator('.com-story-body')
+    quote = story.locator('blockquote')
+    category_meta = story.locator('.com-article-row p')
+    author_meta = story.locator('.com-article-copy > p.com-meta')
     qa_question = story.locator('.com-qa dt')
     qa_answer = story.locator('.com-qa dd')
     expect(qa_question).to_have_css('color', 'rgb(255, 209, 102)')
@@ -407,10 +426,19 @@ def app_flow(browser, origin):
     announcement = story.locator('.hkf-text-size-status[aria-live="polite"]')
     def font_px(element):
         return element.evaluate('element => parseFloat(getComputedStyle(element).fontSize)')
-    category = story.get_by_text('新手成長', exact=True).bounding_box()
+    cover_box = cover_img.bounding_box()
+    notice_box = notice.bounding_box()
+    category = category_meta.bounding_box()
     control = font.bounding_box()
+    heading_box = story_heading.bounding_box()
+    row_box = story.locator('.com-article-row').bounding_box()
+    assert cover_box['y'] + cover_box['height'] <= notice_box['y']
+    assert notice_box['y'] + notice_box['height'] <= row_box['y']
     assert abs(category['y'] + category['height']/2 - control['y'] - control['height']/2) < 1
     assert control['x'] > category['x'] + category['width']
+    assert abs((row_box['x'] + row_box['width']) - (control['x'] + control['width'])) < 1
+    assert min(control['width'], control['height']) >= 44
+    assert control['y'] + control['height'] <= heading_box['y']
     for label in story.locator('.com-demo, .com-facts-title, .com-facts dt').all():
         expect(label).to_have_css('color', qa_question.evaluate('el => getComputedStyle(el).color'))
     expect(story.locator('.com-demo')).to_have_text('（示範內容）')
@@ -425,6 +453,7 @@ def app_flow(browser, origin):
     assert photo.bounding_box()['width'] == prose.bounding_box()['width']
     assert photo.evaluate("el => parseFloat(getComputedStyle(el).borderRadius)") > 0
     batch4_shot(page, 'story-top')
+    batch5_shot(page, 'story-top')
     photo.scroll_into_view_if_needed()
     photo.evaluate('el => el.decode()')
     batch4_shot(page, 'story-photo', prose.locator('figure'))
@@ -433,20 +462,30 @@ def app_flow(browser, origin):
     expect(viewer.locator('img')).to_have_attribute('src', re.compile('https://story-fixture.invalid/inside.jpg', re.I))
     viewer.get_by_role('button', name='關閉').click()
     expect(prose.locator('figure button')).to_be_focused()
+    normal_notice = font_px(notice)
+    normal_category = font_px(category_meta)
+    normal_author = font_px(author_meta)
+    normal_quote = font_px(quote)
     normal_prose = font_px(prose)
     normal_caption = font_px(prose.locator('figcaption'))
     normal_qa = font_px(qa_answer)
-    story_heading = story.get_by_role('heading', level=1)
     heading_size = font_px(story_heading)
     expect(font).to_contain_text('標準')
     for level, scale in [('大', 1.15), ('特大', 1.30)]:
         font.click()
         expect(font).to_contain_text(level)
         expect(announcement).to_have_text('目前字體：' + level)
+        assert abs(font_px(notice) - normal_notice * scale) < 0.05
+        assert abs(font_px(category_meta) - normal_category * scale) < 0.05
+        assert abs(font_px(author_meta) - normal_author * scale) < 0.05
+        assert abs(font_px(quote) - normal_quote * scale) < 0.05
         assert abs(font_px(prose) - normal_prose * scale) < 0.05
         assert abs(font_px(qa_answer) - normal_qa * scale) < 0.05
         assert abs(font_px(prose.locator('figcaption')) - normal_caption * scale) < 0.05
         assert font_px(story_heading) == heading_size
+        btn_box = font.bounding_box()
+        assert min(btn_box['width'], btn_box['height']) >= 44
+    batch5_shot(page, 'story-large', quote)
     page.set_viewport_size({'width':360,'height':740})
     row = story.locator('.com-article-row')
     expect(row).to_have_css('flex-wrap','wrap')
@@ -475,7 +514,21 @@ def app_flow(browser, origin):
     assert font_px(prose) == normal_prose
     page.get_by_role('button', name='返回釣友故事').click()
     expect(featured).to_have_text('第一期')
-    page.evaluate(r"window.storyOverrides={cover_path:'bad\x7f.jpg',title:null,body:null}")
+    page.evaluate(r"window.storyOverrides={ai_image_notice:'full', title:'好長好長嘅海邊故事標題測試唔好同字體按鈕重疊嘅換行排版'}")
+    cards.first.click()
+    expect(notice).to_be_visible()
+    expect(notice).to_have_text('作者沒有提供照片，以AI圖片還原場景')
+    assert font.bounding_box()['y'] + font.bounding_box()['height'] <= story_heading.bounding_box()['y']
+    page.get_by_role('button', name='返回釣友故事').click()
+    page.evaluate("window.storyOverrides={ai_image_notice:null}")
+    cards.first.click()
+    expect(notice).to_have_count(0)
+    page.get_by_role('button', name='返回釣友故事').click()
+    page.evaluate("window.storyOverrides={ai_image_notice:'<img src=x>'}")
+    cards.first.click()
+    expect(notice).to_have_count(0)
+    page.get_by_role('button', name='返回釣友故事').click()
+    page.evaluate(r"window.storyOverrides={cover_path:'bad\x7f.jpg',title:null,body:null,ai_image_notice:null}")
     cards.first.click()
     expect(story).to_be_visible()
     expect(story_heading).to_be_empty()
