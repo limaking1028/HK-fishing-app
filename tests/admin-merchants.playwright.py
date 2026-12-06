@@ -248,16 +248,19 @@ def check_merchants_prod(browser, origin, webp_bytes):
 
     page.goto(origin + '/admin.html#merchants')
     expect(page.locator('#test-banner')).to_have_count(0)
+    assert page.evaluate('Object.keys(window.merchantsLib)') == ['renderAdmin']
     connection = page.evaluate('connection')
     assert connection['url'] == PROD_URL
     assert connection['auth']['storageKey'] is None
 
-    # Verify 「商戶」 and 「釣友故事」 appear under 「管理」 in side nav.
+    # Verify 「商戶」 and 「釣友故事」 appear under 「管理」 in side nav, with distinct store icon.
     page.locator('#tnav .more').click()
     snav = page.locator('#snav')
     expect(snav.get_by_role('link', name='商戶', exact=True)).to_be_visible()
     expect(snav.get_by_role('link', name='釣友故事', exact=True)).to_be_visible()
     assert snav.locator('.ng:text-is("管理") ~ a[data-tab="merchants"]').count() == 1
+    assert snav.locator('a[data-tab="merchants"] use').get_attribute('href') == '#i-store'
+    assert snav.locator('a[data-tab="catches"] use').get_attribute('href') == '#i-fish'
     page.locator('#side .x-close').click()
 
     panel = page.locator('#admin-merchants')
@@ -325,30 +328,40 @@ def check_merchants_prod(browser, origin, webp_bytes):
     shop = page.evaluate('adminMerchantRows[1]')
     assert shop['type'] == 'shop' and shop['specialties'] == ['磯釣', '路亞', '魚餌']
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    assert panel.locator('[data-mer-add]').bounding_box()['height'] >= 44
+    for edit_btn in panel.locator('[data-mer-edit]').all():
+        assert edit_btn.bounding_box()['height'] >= 44
 
     list_shot = None
     if SHOTS:
         page.evaluate("scrollTo({top:0, behavior:'instant'})")
         list_shot = page.screenshot(animations='disabled', scale='css')
 
-    # Edit boat merchant: verify photo preview, zero overflow, screenshot, and photo replacement.
+    # Edit boat merchant: verify photo preview, tap targets, separators, full-form screenshot, and photo replacement.
     panel.get_by_role('button', name='編輯').first.click()
     expect(panel.get_by_role('heading', name='編輯商戶')).to_be_visible()
     expect(panel.get_by_role('img', name='現有相片')).to_be_visible()
-    expect(panel.get_by_label('出海類型', exact=False)).to_have_value('即日艇釣,夜釣')
+    expect(panel.get_by_label('出海類型', exact=False)).to_have_value('即日艇釣、夜釣')
+    assert panel.locator('[data-mer-cancel]').bounding_box()['height'] >= 44
+    assert save.bounding_box()['height'] >= 44
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
 
     if SHOTS and list_shot is not None:
         page.evaluate("scrollTo({top:0, behavior:'instant'})")
+        full_h = page.evaluate('Math.max(844, document.documentElement.scrollHeight)')
+        page.set_viewport_size({'width': 390, 'height': full_h})
         edit_shot = page.screenshot(animations='disabled', scale='css')
+        page.set_viewport_size({'width': 390, 'height': 844})
         stitch_side_by_side(list_shot, edit_shot, Path(SHOTS) / 'admin-prod-merchants.png')
 
+    panel.get_by_label('出海類型', exact=False).fill('即日艇釣、夜釣, 深海')
     active = panel.get_by_role('checkbox', name='啟用商戶')
     active.uncheck()
     upload.set_input_files({'name': 'boat2.webp', 'mimeType': 'image/webp', 'buffer': webp_bytes})
     save.click()
     expect(panel.get_by_text('停用', exact=True)).to_be_visible()
     assert page.evaluate('adminMerchantRows[0].is_active') is False
+    assert page.evaluate('adminMerchantRows[0].trip_types') == ['即日艇釣', '夜釣', '深海']
     assert page.evaluate('adminMerchantDeletes[0] === adminMerchantUploads[0].path')
 
     # Optimistic concurrency conflict deletes the orphan upload.
@@ -359,9 +372,17 @@ def check_merchants_prod(browser, origin, webp_bytes):
     expect(panel.get_by_role('status')).to_have_text('商戶資料已更新，請重新載入商戶頁再編輯')
     assert page.evaluate('adminMerchantDeletes[1] === adminMerchantUploads[2].path')
 
+    # Edit shop merchant: verify specialties prefill with '、' and mixed-separator save.
+    panel.get_by_role('button', name='返回商戶列表').click()
+    panel.get_by_role('button', name='編輯').nth(1).click()
+    expect(panel.get_by_label('主打', exact=False)).to_have_value('磯釣、路亞、魚餌')
+    panel.get_by_label('主打', exact=False).fill('磯釣、路亞,手絲')
+    save.click()
+    expect(panel.get_by_text('港灣釣具')).to_be_visible()
+    assert page.evaluate("adminMerchantRows.find(r => r.name === '港灣釣具').specialties") == ['磯釣', '路亞', '手絲']
+
     # v1 schema fallback.
     page.evaluate('window.adminSchemaV1 = true')
-    panel.get_by_role('button', name='返回商戶列表').click()
     page.locator('#tnav .more').click()
     page.locator('#snav').get_by_role('link', name='商戶', exact=True).click()
     expect(panel.get_by_text('海風號')).to_be_visible()
@@ -425,12 +446,17 @@ def check_stories_prod(browser, origin, webp_bytes):
     pub_row = main.locator('.story-list-row', has_text='維港夜釣大尾魷')
     expect(pub_row).to_be_visible()
     expect(pub_row).to_contain_text('已發佈')
+    assert main.get_by_role('button', name='新增故事').bounding_box()['height'] >= 44
+    for btn in main.locator('.story-list-row .btn').all():
+        assert btn.bounding_box()['height'] >= 44
 
     # Edit the unpublished production story.
     draft_row.get_by_role('button', name='編輯').click()
     form = main.locator('form')
     expect(form.get_by_role('heading', name='編輯故事')).to_be_visible()
     expect(form.get_by_label('標題', exact=True)).to_have_value('被泥鯭「吉」的一天')
+    for btn in form.locator('.btn').all():
+        assert btn.bounding_box()['height'] >= 44
     assert form.evaluate('el => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth === innerWidth')
 
     if SHOTS:

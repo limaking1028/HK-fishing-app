@@ -447,7 +447,9 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 .story-editor .story-radio .check{flex-wrap:nowrap}
 .story-editor .story-radio input[type=radio]{flex:none;margin:0}
 .story-editor .story-radio span{min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.story-editor .btn,.story-list-row .btn,.story-list>.btn{min-height:44px}
 #admin-merchants [data-mer-add]{margin-bottom:12px}
+#admin-merchants .btn{min-height:44px}
 #admin-merchants .tw{box-shadow:none;border:1px solid var(--bd-2)}
 #admin-merchants :is(input:not([type=checkbox]):not([type=file]),select,textarea){width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--bd);border-radius:var(--r-sm);background:var(--surface);color:var(--tx);font:inherit;min-width:0;max-width:100%}
 #admin-merchants input[type=file]{max-width:100%}
@@ -488,6 +490,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
   <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9.5 18 6-6-6-6"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></g></symbol>
   <symbol id="i-rail" viewBox="0 0 24 24"><path class="d" d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9v16H5.5A2.5 2.5 0 0 1 3 17.5z"/><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15.5 10 13.5 12l2 2"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path class="d" d="M4.5 4.5h15l1.5 5.5H3z"/><path d="M4.5 4.5h15l1.5 5.5H3zM9.5 4.5 9 10M14.5 4.5 15 10"/><path d="M5 10v9a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-9"/><path d="M10 20.5V15h4v5.5"/></symbol>
 </svg>
 
 <div id="app"><div class="login"><div class="sk" style="width:min(400px,100%);height:220px"></div></div></div>
@@ -529,7 +532,7 @@ const rt=c=>(window.lbLib&&lbLib.reasonText)?lbLib.reasonText(c):(c||'');
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);};
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw Object.assign(new Error(error.message||'發生錯誤'),{code:error.code});return data;}
 const S={tab:'overview',detail:null,pending:0,fbNew:0,fbFilter:'new',photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,fbCat:'all',users:[],queue:[],updated:null,email:''};
-const TABS=[['overview','總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','fish']];
+const TABS=[['overview','總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','store']];
 
 /* ---------- Dialog ---------- */
 function ask(o){ // {title, body, ok, danger, note, confirm}
@@ -689,7 +692,7 @@ async function vStories(){
   const stories=S.initialStories ?? await rpc('community_admin_story_list');
   delete S.initialStories;
   const {renderStories}=await import('./lib/admin-stories.js');
-  if(S.tab==='stories') renderStories({main:$('main'), stories, header, rpc, db:sb, safeImg, ask, toast, reload:vStories});
+  if(S.tab==='stories'){renderStories({main:$('main'), stories, header, rpc, db:sb, safeImg, ask, toast, reload:vStories});$('main').querySelector('section.card')?.classList.add('story-list');}
 }
 function vMerchants(){
   $('main').innerHTML=header('商戶')+'<section class="card" id="admin-merchants"></section>';
