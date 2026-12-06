@@ -133,11 +133,22 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=ROOT)) as se
     expect(mobile_form.locator('.row')).to_have_css('display','flex')
     for check in mobile_form.locator('.check').all():
         assert check.bounding_box()['height'] >= 44
+    notice_group = mobile_form.get_by_role('group', name='AI 圖片聲明')
+    expect(notice_group).to_be_visible()
+    radios = notice_group.get_by_role('radio')
+    expect(radios).to_have_count(3)
+    expect(notice_group.get_by_label('沒有（預設）')).to_be_checked()
+    expect(notice_group.get_by_label('作者提供照片不足，部分以AI圖片還原場景')).not_to_be_checked()
+    expect(notice_group.get_by_label('作者沒有提供照片，以AI圖片還原場景')).not_to_be_checked()
+    assert notice_group.bounding_box()['y'] + notice_group.bounding_box()['height'] <= mobile_form.locator('.row').last.bounding_box()['y']
     assert mobile_form.evaluate('el=>el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth === innerWidth')
     expect(page.locator('#mbar')).to_have_css('top','44px')
     if folder := os.getenv('BATCH4_SHOTS'):
         page.evaluate("scrollTo({top:0,behavior:'instant'})")
         page.screenshot(path=Path(folder) / 'p4-admin-story.png', animations='disabled', scale='css')
+    if folder := os.getenv('BATCH5_SHOTS'):
+        mobile_form.locator('.row').last.evaluate("el => el.scrollIntoView({block:'end', behavior:'instant'})")
+        page.screenshot(path=Path(folder) / 'p5-admin-notice.png', animations='disabled', scale='css')
     page.set_viewport_size({'width':1280, 'height':720})
     page.locator('.skip').focus()
     expect(page.locator('.skip')).to_have_css('top','52px')
@@ -216,9 +227,12 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=ROOT)) as se
     assert len(uploads) == 2
     for u in uploads:
         assert (u['bucket'],u['type'],u['w'],u['h'],u['exif']) == ('community-story-covers','image/jpeg',1600,800,False)
+    assert page.evaluate("calls.filter(([name])=>name==='community_admin_story_save').at(-1)[1].p_story.ai_image_notice") is None
     main.get_by_role('button', name='編輯').click()
     expect(form.get_by_label('圖說')).to_have_value('<b>x</b>')
     expect(form.get_by_label('答案')).to_have_value('<b>睇潮水</b>')
+    expect(form.get_by_label('沒有（預設）')).to_be_checked()
+    form.get_by_label('作者提供照片不足，部分以AI圖片還原場景').check()
     form.get_by_label('已取得作者同意使用文字同相片').check()
     click('發佈故事')
     expect(main.get_by_text('已發佈', exact=False)).to_be_visible()
@@ -227,7 +241,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=ROOT)) as se
     assert args['p_story'] == dict(title='<b>海邊</b>', category='難忘魚獲', author_nickname='阿文',
         body='朝早出海\n[相1]\n', pull_quote='潮水', species='黃腳鱲', weight_kg=1.5, public_area='西貢',
         method='手竿', qa=[dict(question='點揀釣點？',answer='<b>睇潮水</b>')], cover_path=uploads[0]['path'],
-        photos=[dict(path=uploads[1]['path'],caption='<b>x</b>')], is_featured=True, is_published=True)
+        photos=[dict(path=uploads[1]['path'],caption='<b>x</b>')], ai_image_notice='partial', is_featured=True, is_published=True)
     # The published editor must ask for consent again and reuse existing uploads.
     page.evaluate("stories[0].photos.push({path:stories[0].cover_path},{path:'unsafe.jpg'})")
     main.get_by_role('button', name='編輯').click()
@@ -235,12 +249,22 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=ROOT)) as se
     expect(form.get_by_role('img', name='目前相片')).to_have_count(3)
     assert page.evaluate('signed.at(-1).length') == 3
     expect(form.locator('img[src^="http:"]')).to_have_count(0)
+    expect(form.get_by_label('作者提供照片不足，部分以AI圖片還原場景')).to_be_checked()
+    form.get_by_label('作者沒有提供照片，以AI圖片還原場景').check()
     click('更新已發佈故事')
     expect(form.get_by_role('alert')).to_contain_text('同意')
     form.get_by_label('標題', exact=True).fill('更新故事')
     form.get_by_label('已取得作者同意使用文字同相片').check()
     click('更新已發佈故事')
     expect(main.get_by_text('更新故事', exact=True)).to_be_visible()
+    assert page.evaluate("calls.filter(([name])=>name==='community_admin_story_save').at(-1)[1].p_story.ai_image_notice") == 'full'
+    main.get_by_role('button', name='編輯').click()
+    expect(form.get_by_label('作者沒有提供照片，以AI圖片還原場景')).to_be_checked()
+    form.get_by_label('沒有（預設）').check()
+    form.get_by_label('已取得作者同意使用文字同相片').check()
+    click('更新已發佈故事')
+    expect(main.get_by_text('更新故事', exact=True)).to_be_visible()
+    assert page.evaluate("calls.filter(([name])=>name==='community_admin_story_save').at(-1)[1].p_story.ai_image_notice") is None
     expect(main.locator('.story-list-row')).to_have_css('display','flex')
     assert page.evaluate('uploads.length') == 2
     main.get_by_role('button', name='下架').click()
