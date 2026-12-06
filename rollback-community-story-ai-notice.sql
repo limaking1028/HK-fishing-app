@@ -1,4 +1,5 @@
 -- TEST only. Rolling back discards AI image notice values.
+-- Run before rollback-community-story-photos.sql.
 begin;
 
 create or replace function public.community_admin_story_save(p_story jsonb, p_id uuid default null)

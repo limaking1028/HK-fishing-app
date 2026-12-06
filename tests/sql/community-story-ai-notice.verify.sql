@@ -69,6 +69,12 @@ begin
     raise exception 'community_admin_story_save missing ai_image_notice validation/storage or lost photos handling';
   end if;
 
+  if save_def not like '%select * into v_story from public.community_stories where id = p_id for update;%'
+      or save_def !~ $re$if p_story \? 'ai_image_notice' then\s+if jsonb_typeof\(p_story->'ai_image_notice'\) not in \('null', 'string'\) then\s+raise exception 'COMMUNITY_BAD_AI_NOTICE';\s+end if;\s+v_story\.ai_image_notice := nullif\(btrim\(p_story->>'ai_image_notice'\), ''\);\s+if v_story\.ai_image_notice is not null and v_story\.ai_image_notice not in \('partial', 'full'\) then\s+raise exception 'COMMUNITY_BAD_AI_NOTICE';\s+end if;\s+end if;$re$
+      or array_length(regexp_split_to_array(save_def, $re$v_story\.ai_image_notice\s*:=$re$), 1) <> 2 then
+    raise exception 'community_admin_story_save must only validate/assign ai_image_notice when key is present so absent keys keep existing value';
+  end if;
+
   if pg_get_functiondef(list_rpc) not like '%to_jsonb(s)%'
       or pg_get_functiondef(reader_rpc) not like '%to_jsonb(s)%' then
     raise exception 'Story list or reader RPC no longer serializes full row via to_jsonb(s)';

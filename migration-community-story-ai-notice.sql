@@ -14,7 +14,7 @@ alter table public.community_stories
 -- community_story(uuid), community_admin_story_list(), and community_admin_page(integer)
 -- serialize the full public.community_stories row via to_jsonb(s), so they return ai_image_notice.
 -- community_story_list() is the card-list RPC and omits article-only fields.
--- Re-issue community_admin_story_list() and community_story(uuid) verbatim to refresh cached rowtype plans.
+-- community_admin_story_list() and community_story(uuid) are re-issued verbatim for clarity; no body change.
 create or replace function public.community_admin_story_list()
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -59,12 +59,15 @@ begin
     where not exists (select 1 from storage.objects o
       where o.bucket_id = 'community-story-covers' and o.name = photo->>'path')
   ) then raise exception 'COMMUNITY_PHOTO_MISSING'; end if;
-  if p_story ? 'ai_image_notice' and jsonb_typeof(p_story->'ai_image_notice') not in ('null', 'string') then
-    raise exception 'COMMUNITY_BAD_AI_NOTICE';
-  end if;
-  v_story.ai_image_notice := nullif(btrim(p_story->>'ai_image_notice'), '');
-  if v_story.ai_image_notice is not null and v_story.ai_image_notice not in ('partial', 'full') then
-    raise exception 'COMMUNITY_BAD_AI_NOTICE';
+  -- Older editors omit ai_image_notice. Preserve the existing value on their updates.
+  if p_story ? 'ai_image_notice' then
+    if jsonb_typeof(p_story->'ai_image_notice') not in ('null', 'string') then
+      raise exception 'COMMUNITY_BAD_AI_NOTICE';
+    end if;
+    v_story.ai_image_notice := nullif(btrim(p_story->>'ai_image_notice'), '');
+    if v_story.ai_image_notice is not null and v_story.ai_image_notice not in ('partial', 'full') then
+      raise exception 'COMMUNITY_BAD_AI_NOTICE';
+    end if;
   end if;
   v_story.title := btrim(p_story->>'title');
   v_story.category := p_story->>'category';
