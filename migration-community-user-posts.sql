@@ -31,7 +31,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
       and not c.is_test and not c.admin_excluded) end;
 $$;
 
-create or replace function public.community_feed(p_before timestamptz default null, p_before_id uuid default null)
+create function public.community_feed(p_before timestamptz, p_before_id uuid, p_mine boolean)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(row_data order by created_at desc, id desc), '[]'::jsonb)
   from (
@@ -47,9 +47,18 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     left join public.users u on u.id = p.user_id
     left join public.founders f on f.user_id = p.user_id
     where p.deleted_at is null and public.community_post_visible(p)
+      and case when p_mine then p.user_id = auth.uid() else not p.only_me end
       and (p_before is null or (p.created_at, p.id) < (p_before, p_before_id))
     order by p.created_at desc, p.id desc limit 20
   ) page;
+$$;
+
+revoke all on function public.community_feed(timestamptz, uuid, boolean) from public, anon, authenticated;
+grant execute on function public.community_feed(timestamptz, uuid, boolean) to authenticated;
+
+create or replace function public.community_feed(p_before timestamptz default null, p_before_id uuid default null)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select public.community_feed(p_before, p_before_id, false);
 $$;
 
 create or replace function public.community_comments_page(p_kind text, p_id uuid, p_offset integer default 0, p_admin boolean default false)
@@ -80,17 +89,16 @@ begin
       select r.id, r.created_at, r.reason, coalesce(p.id, c.id) target_id,
         case when p.id is not null then 'post' else 'comment' end kind,
         case when p.id is not null then concat_ws(' · ', p.species, p.public_area, p.caption) else c.body end content,
-        p.photo_url, p.photo_paths, coalesce(p.deleted_at, c.deleted_at) deleted_at
+        p.photo_url, p.photo_paths, p.tags, coalesce(p.deleted_at, c.deleted_at) deleted_at
       from public.community_reports r left join public.community_posts p on p.id = r.post_id
         left join public.community_comments c on c.id = r.comment_id
-      where r.status = 'open' order by r.created_at, r.id limit 100
+        left join public.community_posts parent on parent.id = c.post_id
+      where r.status = 'open' and not coalesce(p.only_me, parent.only_me, false)
+      order by r.created_at, r.id limit 100
     ) r), '[]'::jsonb),
     'posts', coalesce((select jsonb_agg(to_jsonb(p) order by p.created_at desc, p.id desc) from (
-      select p.id, p.created_at, p.only_me,
-        case when not p.only_me then p.species end species, case when not p.only_me then p.public_area end public_area,
-        case when not p.only_me then p.caption end caption, p.photo_url,
-        case when not p.only_me then p.photo_paths end photo_paths
-      from public.community_posts p where p.deleted_at is null
+      select p.id, p.created_at, p.species, p.public_area, p.caption, p.photo_url, p.photo_paths, p.tags
+      from public.community_posts p where p.deleted_at is null and not p.only_me
       order by p.created_at desc, p.id desc offset greatest(p_post_offset, 0) limit 30
     ) p), '[]'::jsonb),
     'stories', coalesce((select jsonb_agg(to_jsonb(s) order by s.created_at desc, s.id) from public.community_stories s), '[]'::jsonb)
@@ -101,14 +109,15 @@ $$;
 -- 沿用私人魚獲相片嘅用戶資料夾及 JPEG 上載方式。
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('community-post-photos', 'community-post-photos', false, 5242880, array['image/jpeg'])
-on conflict (id) do nothing;
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 create function public.community_post_photo_readable(p_path text)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select public.community_account_visible(auth.uid()) and exists (select 1 from public.community_posts p
+  select auth.uid() is not null and exists (select 1 from public.community_posts p
       where p.deleted_at is null and p.category is not null
         and p.photo_paths @> array[p_path]
-        and (public.community_post_visible(p) or
+        and ((public.community_account_visible(auth.uid()) and public.community_post_visible(p)) or
           (not p.only_me and public.is_admin()))
   );
 $$;
@@ -122,6 +131,25 @@ create policy community_post_photos_upload on storage.objects for insert to auth
   with check (bucket_id = 'community-post-photos'
     and public.community_account_visible(auth.uid())
     and name ~ ('^' || auth.uid()::text || '/[0-9a-f-]{36}_[0-9a-f-]{36}[.]jpg$'));
+
+create function public.community_post_photo_deletable(p_path text, p_owner text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and (public.is_admin() or
+    (p_owner = auth.uid()::text and split_part(p_path, '/', 1) = auth.uid()::text
+      and not exists (select 1 from public.community_posts p
+        where p.deleted_at is null and p.category is not null and p.photo_paths @> array[p_path])));
+$$;
+revoke all on function public.community_post_photo_deletable(text, text) from public, anon, authenticated;
+grant execute on function public.community_post_photo_deletable(text, text) to authenticated;
+
+-- Storage DELETE also needs SELECT. Limit this access to deletion requests.
+create policy community_post_photos_delete_lookup on storage.objects for select to authenticated
+  using (bucket_id = 'community-post-photos'
+    and storage.allow_any_operation(array['storage.object.delete', 'storage.object.delete_many'])
+    and public.community_post_photo_deletable(name, owner_id));
+
+create policy community_post_photos_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'community-post-photos' and public.community_post_photo_deletable(name, owner_id));
 
 create function public.community_check_text(p_text text, p_limit integer)
 returns void language plpgsql stable security definer set search_path = '' as $$

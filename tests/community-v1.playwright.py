@@ -87,6 +87,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
           created_at:new Date().toISOString(),caption:'今日喺西貢釣到黃腳鱲。',discussion:discussion('post', true)}] : [];
         const others = window.communityShowFixtures && !blocked && !deletedElsewhere
           ? [{...post, mine:false, discussion:discussion('post')}] : [];
+        if (args.p_mine) return {data:own};
         if (!window.communityPaginated) return {data:[...others, ...own]};
         const page = args.p_before_id ? Number(args.p_before_id.split('-')[1]) + 1 : 0;
         if (page) window.communityOlderCursors.push(args.p_before_id);
@@ -679,29 +680,19 @@ def app_flow(browser, origin):
     share.click()
     expect(my_posts).to_have_attribute('aria-pressed', 'true')
     expect(own_post).to_be_visible()
-    assert page.evaluate('communityOlderCursors') == ['extra-0-19']
-    nav.get_by_role('button', name='我的', exact=True).click()
-    page.evaluate('''() => {
-      window.communityPaginated = 4;
-      window.communityOlderCursors = [];
-      window.communityHoldOlderPage = true;
-    }''')
-    share.click()
-    expect(my_posts).to_have_attribute('aria-pressed', 'true')
-    expect(community.locator('.com-post:visible')).to_have_count(0)
-    hint = community.get_by_text('最近載入嘅動態入面未有你嘅貼文，可以撳下面載入更早動態')
+    assert page.evaluate('communityOlderCursors') == []
+    expect(own_post).to_have_class('com-post ui-glass-card com-post-highlight')
+    all_posts.click()
+    page.evaluate('window.communityHoldOlderPage = true')
     more = community.get_by_role('button', name='睇更多動態')
-    expect(hint).to_be_visible()
-    expect(more).to_be_disabled()
-    page.evaluate('releaseCommunityOlderPage()')
-    expect(more).to_be_enabled()
-    assert page.evaluate('communityOlderCursors') == ['extra-0-19', 'extra-1-19', 'extra-2-19']
-    expect(community.locator('.com-feed-hint + .com-more')).to_be_visible()
     more.click()
-    expect(community.locator('.com-post:visible')).to_have_count(1)
+    expect(more).to_be_disabled()
+    page.wait_for_function('typeof window.releaseCommunityOlderPage === "function"')
+    my_posts.click()
     expect(own_post).to_be_visible()
-    expect(hint).to_have_count(0)
-    expect(community.locator('.com-post-highlight')).to_have_count(0)
+    page.evaluate('releaseCommunityOlderPage()')
+    expect(community.locator('.com-post')).to_have_count(1)
+    assert page.evaluate('communityOlderCursors') == ['extra-0-19']
     screenshot(page, 'polish-mine')
     own_post.get_by_label('動態選單').click()
     expect(own_post.get_by_role('button', name='檢舉')).to_have_count(0)

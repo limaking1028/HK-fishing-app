@@ -21,6 +21,14 @@ FIXTURE = r"""catchId => {
   const posts = [];
   window.postWrites = [];
   window.photoWrites = [];
+  window.feedCalls = [];
+  window.seedPrivatePosts = () => {
+    for (let i = 0; i < 20; i++) posts.unshift({
+      id: 'demo-private-' + i, name: '示範釣友', created_at: new Date().toISOString(), mine: true,
+      category: '釣魚日常', caption: '示範私人帖', only_me: true
+    });
+  };
+  window.signedBatches = [];
   sb.storage = {from: bucket => {
     if (bucket !== 'community-post-photos') throw Error('Unexpected bucket');
     return {
@@ -30,14 +38,24 @@ FIXTURE = r"""catchId => {
         const bitmap = await createImageBitmap(file);
         photoWrites.push({path, width: bitmap.width});
         bitmap.close();
+        if (window.startTutorialOnUpload) state.tutorial.on = true;
         return {data: {path}};
       },
-      createSignedUrls: async paths => ({data:paths.map(path => ({path, signedUrl:'/photos/黃腳鱲.webp'}))})
+      createSignedUrls: async (paths, seconds) => {
+        signedBatches.push({paths, seconds});
+        return {data: paths.map(path => ({path, signedUrl:'/photos/黃腳鱲.webp'}))};
+      }
     };
   }};
   sb.rpc = async (name, args = {}) => {
-    if (name === 'community_feed') return {data: posts};
+    if (name === 'community_feed') {
+      feedCalls.push(args);
+      const feed = posts.filter(post => args.p_mine ? post.mine : !post.only_me);
+      const start = args.p_before_id ? feed.findIndex(post => post.id === args.p_before_id) + 1 : 0;
+      return {data: feed.slice(start, start + 20)};
+    }
     if (name === 'community_publish_user_post') {
+      if (window.rejectPostLength) return {error: {message: 'COMMUNITY_TOO_LONG'}};
       postWrites.push(args);
       posts.unshift({
         id: args.p_id, name: '示範釣友', created_at: new Date().toISOString(), mine: true,
@@ -88,6 +106,14 @@ def flow(browser, origin):
     field = panel.get_by_role('textbox', name='動態內容')
     field.fill('魚' * 501)
     expect(field).to_have_value('魚' * 500)
+    field.evaluate('''field => {
+      field.value = '魚'.repeat(500) + '🐟';
+      field.dispatchEvent(new InputEvent('input', {bubbles: true, isComposing: true}));
+    }''')
+    expect(panel.get_by_text('501 / 500')).to_be_visible()
+    panel.get_by_role('button', name='預覽', exact=True).click()
+    expect(panel.get_by_role('alert')).to_have_text('最多可以寫 500 字。')
+    expect(panel.get_by_role('heading', name='發佈動態')).to_be_visible()
     field.fill('示範動態\n記錄今日收穫')
     panel.locator('input[type=file]').set_input_files([demo_photo(i) for i in range(21, 28)])
     expect(panel.locator('figure')).to_have_count(6)
@@ -128,7 +154,14 @@ def flow(browser, origin):
     panel.get_by_role('button', name='確認發佈').click()
     expect(panel.get_by_role('alert')).to_have_text('而家未能發佈動態。')
     assert page.evaluate('[photoWrites, postWrites]') == [[], []]
-    page.evaluate('state.tutorial.on = false')
+    page.evaluate('state.tutorial.on = false; window.startTutorialOnUpload = true')
+    panel.get_by_role('button', name='確認發佈').click()
+    expect(panel.get_by_role('alert')).to_have_text('而家未能發佈動態。')
+    assert page.evaluate('[photoWrites.length, postWrites.length]') == [1, 0]
+    page.evaluate('state.tutorial.on = false; window.startTutorialOnUpload = false; window.rejectPostLength = true')
+    panel.get_by_role('button', name='確認發佈').click()
+    expect(panel.get_by_role('alert')).to_have_text('最多可以寫 500 字。')
+    page.evaluate('window.rejectPostLength = false')
     panel.get_by_role('button', name='確認發佈').click()
     expect(panel).to_have_count(0)
     post = community.locator('[data-post-id]').first
@@ -147,7 +180,20 @@ def flow(browser, origin):
     }
     assert all('/' + writes[0]['p_id'] + '_' in item['path'] for item in photos)
     community.get_by_role('button', name='全部', exact=True).click()
-    expect(post).to_be_hidden()
+    expect(post).to_have_count(0)
+    expect(community.get_by_text('暫時未有動態')).to_be_visible()
+    assert page.evaluate('feedCalls.map(call => call.p_mine)') == [False, True, False]
+
+    entry.click()
+    panel.locator('input[type=file]').set_input_files({
+        'name': '示範損壞相片.heic', 'mimeType': 'image/heic', 'buffer': b'invalid image'
+    })
+    panel.get_by_role('button', name='預覽', exact=True).click()
+    panel.get_by_role('button', name='確認發佈').click()
+    expect(panel.get_by_role('alert')).to_contain_text('呢張相讀唔到（可能係 HEIC 格式）')
+    assert page.evaluate('[photoWrites.length, postWrites.length]') == [2, 1]
+    panel.get_by_role('button', name='返回').click()
+    panel.get_by_role('button', name='返回').click()
 
     entry.click()
     panel.get_by_role('textbox', name='動態內容').fill('示範純文字動態')
@@ -160,6 +206,43 @@ def flow(browser, origin):
     expect(post.locator('.com-name')).to_contain_text('西貢')
     expect(post.get_by_text('示範純文字動態')).to_be_visible()
     assert page.evaluate('postWrites[1].p_photo_paths') == []
+    page.evaluate('seedPrivatePosts()')
+    community.get_by_role('button', name='我的', exact=True).click()
+    expect(community.locator('[data-post-id]')).to_have_count(20)
+    expect(community.get_by_text('示範純文字動態')).to_have_count(0)
+    community.get_by_role('button', name='睇更多動態').click()
+    expect(community.get_by_text('示範純文字動態')).to_be_visible()
+    assert page.evaluate('feedCalls.at(-1).p_mine && feedCalls.at(-1).p_before_id') == 'demo-private-0'
+    community.get_by_role('button', name='全部', exact=True).click()
+    expect(community.locator('[data-post-id]')).to_have_count(1)
+    expect(community.get_by_text('示範純文字動態')).to_be_visible()
+    assert page.evaluate('signedBatches[0]') == {'paths': writes[0]['p_photo_paths'], 'seconds': 600}
+
+    page.evaluate('''async () => {
+      const admin = document.createElement('main');
+      admin.id = 'admin-fixture';
+      document.body.append(admin);
+      const photos = Array.from({length: 6}, (_, i) => `demo/post-${i}.jpg`);
+      const posts = [{id: 'demo-post', caption: '示範動態審核', tags: ['示範動態標籤'],
+        photo_paths: [...photos, '../invalid'], created_at: new Date().toISOString()}];
+      for (let row = 0; row < 16; row++) {
+        posts.push({id: 'demo-' + row, created_at: new Date().toISOString(),
+          photo_paths: Array.from({length: 6}, (_, i) => `demo/${row}-${i}.jpg`)});
+      }
+      const reports = [{id: 'demo-report', target_id: 'demo-post', kind: 'post', reason: 'photo',
+        content: '示範檢舉', tags: ['示範檢舉標籤'], photo_paths: photos, created_at: posts[0].created_at}];
+      signedBatches.length = 0;
+      const db = {rpc: async () => ({data: {posts, reports, stories: []}}), storage: sb.storage};
+      await window.community.admin({db, main: admin, header: '', active: () => true});
+    }''')
+    admin = page.locator('#admin-fixture')
+    for heading, tag in [('待處理檢舉', '#示範檢舉標籤'), ('動態管理', '#示範動態標籤')]:
+        section = admin.get_by_role('heading', name=heading, exact=True).locator('..')
+        row = section.locator('.card').first
+        expect(row.locator('img.com-admin-photo')).to_have_count(6)
+        expect(row.get_by_text(tag, exact=True)).to_have_count(1)
+    batches = page.evaluate('signedBatches')
+    assert [(len(batch['paths']), batch['seconds']) for batch in batches] == [(100, 600), (2, 600)]
     assert not check['errors'], check['errors']
     assert not console_errors, console_errors
     page.close()

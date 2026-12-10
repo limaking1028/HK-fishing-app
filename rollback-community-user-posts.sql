@@ -3,11 +3,14 @@
 -- 私人相片須另經 Storage API 清理，避免由 SQL 移除物件記錄後遺留實體檔案。
 begin;
 
-drop policy community_post_photos_upload on storage.objects;
-drop policy community_post_photos_read on storage.objects;
-drop function public.community_post_photo_readable(text);
-drop function public.community_publish_user_post(uuid, text, text, text[], uuid, text, text[], boolean);
-drop function public.community_check_text(text, integer);
+drop policy if exists community_post_photos_delete_lookup on storage.objects;
+drop policy if exists community_post_photos_delete on storage.objects;
+drop function if exists public.community_post_photo_deletable(text, text);
+drop policy if exists community_post_photos_upload on storage.objects;
+drop policy if exists community_post_photos_read on storage.objects;
+drop function if exists public.community_post_photo_readable(text);
+drop function if exists public.community_publish_user_post(uuid, text, text, text[], uuid, text, text[], boolean);
+drop function if exists public.community_check_text(text, integer);
 
 create or replace function public.community_post_visible(p_post public.community_posts)
 returns boolean language sql stable security definer set search_path = '' as $$
@@ -34,6 +37,8 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     order by p.created_at desc, p.id desc limit 20
   ) page;
 $$;
+
+drop function if exists public.community_feed(timestamptz, uuid, boolean);
 
 create or replace function public.community_comments_page(p_kind text, p_id uuid, p_offset integer default 0, p_admin boolean default false)
 returns jsonb language sql stable security definer set search_path = '' as $$
@@ -76,16 +81,25 @@ begin
 end;
 $$;
 
-delete from public.community_posts where category is not null;
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'community_posts' and column_name = 'category') then
+    delete from public.community_posts where category is not null;
+  end if;
+end;
+$$;
+
+drop index if exists public.community_posts_photo_paths;
 
 alter table public.community_posts
-  drop constraint community_posts_legacy_required,
-  drop constraint community_posts_caption_check,
-  drop column category,
-  drop column only_me,
-  drop column length_cm,
-  drop column photo_paths,
-  drop column tags,
+  drop constraint if exists community_posts_legacy_required,
+  drop constraint if exists community_posts_caption_check,
+  drop column if exists category,
+  drop column if exists only_me,
+  drop column if exists length_cm,
+  drop column if exists photo_paths,
+  drop column if exists tags,
   alter column catch_id set not null,
   alter column species set not null,
   alter column public_area set not null,
