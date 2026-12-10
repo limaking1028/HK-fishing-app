@@ -115,7 +115,9 @@ def flow(browser, origin):
     expect(panel.get_by_role('alert')).to_have_text('最多可以寫 500 字。')
     expect(panel.get_by_role('heading', name='發佈動態')).to_be_visible()
     field.fill('示範動態\n記錄今日收穫')
-    panel.locator('input[type=file]').set_input_files([demo_photo(i) for i in range(21, 28)])
+    with page.expect_file_chooser() as chooser:
+        panel.get_by_label('新增照片（最多 6 張）').click()
+    chooser.value.set_files([demo_photo(i) for i in range(21, 28)])
     expect(panel.locator('figure')).to_have_count(6)
     expect(panel.get_by_text('最多可新增 6 張相片。')).to_be_visible()
     original = panel.locator('figure img').evaluate_all('(items) => items.map(item => item.src)')

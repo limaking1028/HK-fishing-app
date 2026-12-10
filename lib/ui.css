@@ -3391,6 +3391,12 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
 }
 
 .com-composer[open] {
+  --ui-text: var(--glass-strong-text);
+  --ui-muted: var(--glass-strong-muted);
+  --ui-accent-label: var(--glass-strong-accent);
+  --ui-danger: var(--ui-weather-alert);
+  --ui-focus: var(--glass-strong-accent);
+  --glass-line: var(--glass-strong-border);
   position: fixed;
   inset: var(--com-viewport-top, 0px) 0 auto;
   display: flex;
@@ -3403,7 +3409,7 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   box-sizing: border-box;
   overflow: hidden;
-  background: #092c3b;
+  background: var(--glass-strong-glaze), var(--glass-strong-solid);
   color: var(--ui-text);
 }
 
@@ -3418,6 +3424,7 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
   border-bottom: 1px solid var(--glass-line);
 }
 .com-composer-header h2 { margin: 0; font-size: 1.1rem; text-align: center; }
+.com-composer-header .btn { width: auto; min-width: var(--ui-target); }
 .com-composer-header button:first-child { justify-self: start; }
 .com-composer-header button:last-child { justify-self: end; }
 .com-composer-body {
@@ -3433,12 +3440,22 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
   padding: var(--ui-space-2);
   border: 1px solid var(--glass-line);
   border-radius: var(--glass-radius-sm);
-  background: var(--teal-light);
-  color: inherit;
+  background: var(--glass-strong-field-bg);
+  color: var(--glass-strong-field-text);
   font: inherit;
 }
+.com-composer-body textarea::placeholder, .com-custom-tag input::placeholder { color: #405766; opacity: 1; }
 .com-composer-body textarea { display: block; width: 100%; resize: vertical; }
 .com-composer-body .filter-chip { margin-bottom: var(--ui-space-1); }
+.com-composer :is(.btn-outline, .filter-chip) {
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong-glaze), var(--glass-strong-dark-bg);
+  color: var(--ui-text);
+}
+.com-composer .filter-chip.active {
+  border-color: var(--glass-strong-accent);
+  background: var(--glass-strong-active);
+}
 .com-composer-choices { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); margin-bottom: var(--ui-space-2); }
 .com-composer-count, .com-composer-note { color: var(--ui-muted); font-size: var(--ui-small); }
 .com-composer-count { text-align: end; margin: var(--ui-space-1) 0 var(--ui-space-2); }
@@ -3461,7 +3478,10 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
   cursor: pointer;
 }
 .com-composer-row span:last-child { color: var(--ui-muted); text-align: end; }
-.com-composer-switch input { accent-color: var(--teal); width: 22px; height: 22px; }
+.com-composer-switch { justify-content: space-between; cursor: pointer; }
+.com-composer-switch .settings-switch-track { background: var(--glass-strong-border); }
+.com-composer-switch input:checked + .settings-switch-track { background: var(--glass-strong-accent); }
+.com-composer-switch input:checked + .settings-switch-track::after { background: var(--glass-strong-solid); }
 .com-composer-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
 .com-composer-photos figure { position: relative; margin: 0; }
 .com-composer-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--glass-radius-sm); }
@@ -3487,10 +3507,19 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
   cursor: pointer;
 }
 .com-photo-actions button:disabled { opacity: .4; cursor: default; }
-.com-add-photos { display: grid; gap: var(--ui-space-1); margin-top: var(--ui-space-2); }
-.com-add-photos input { max-width: 100%; font: inherit; }
+.com-add-photos {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin-top: var(--ui-space-2);
+}
+.com-add-photos:focus-within { outline: 2px solid var(--ui-focus); }
+.com-add-photos input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .com-custom-tag { display: flex; gap: var(--ui-space-2); }
 .com-custom-tag input { flex: 1; }
+.com-custom-tag .btn { width: auto; flex: none; }
 .com-preview-copy { white-space: pre-wrap; }
 .com-preview-photos figure:first-child { grid-column: 1 / -1; }
 .com-preview-photos figure:first-child img { aspect-ratio: 4 / 3; }
