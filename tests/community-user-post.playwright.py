@@ -43,6 +43,9 @@ FIXTURE = r"""catchId => {
   const posts = [{
     id: 'demo-legacy', name: '示範舊釣友', avatar: '🎣', created_at: new Date().toISOString(),
     category: '釣具分享', tags: ['技巧心得'], caption: '示範舊文'.repeat(15), public_area: '西貢'
+  }, {
+    id: 'demo-legacy-catch', name: '示範舊釣友', created_at: new Date().toISOString(),
+    category: null, species: '黃腳鱲', weight_kg: 0.7257, caption: '示範舊魚獲'
   }];
   window.postWrites = [];
   window.photoWrites = [];
@@ -74,7 +77,7 @@ FIXTURE = r"""catchId => {
         return {data: paths.map(path => {
           const photo = photoWrites.find(photo => photo.path === path);
           return {path, signedUrl: photo && [22, 23].includes(photo.width)
-            ? '/demo-community-photo/' + photo.width : '/photos/黃腳鱲.webp'};
+            ? 'https://photo-fixture.invalid/' + photo.width : '/photos/黃腳鱲.webp'};
         })};
       }
     };
@@ -102,7 +105,9 @@ FIXTURE = r"""catchId => {
         id: args.p_id, avatar: state.user.avatar, name: '示範釣友', created_at: new Date().toISOString(), mine: true,
         category, caption: args.p_body, photo_paths: args.p_photo_paths,
         ...(args.p_catch ? {species:'黃腳鱲', weight_kg:0.7257, length_cm:null} : {}),
-        public_area: args.p_area, tags: args.p_tags, only_me: args.p_only_me
+        public_area: args.p_area, tags: args.p_tags, only_me: args.p_only_me,
+        discussion: {liked: false, likes: 0, comment_count: 1,
+          comments: [{id: 'demo-comment', name: '示範釣友', body: '好收穫！'}]}
       });
       return {data: true};
     }
@@ -112,10 +117,11 @@ FIXTURE = r"""catchId => {
 }"""
 
 
-def demo_photo(width):
+def demo_photo(width, scale=1):
     output = BytesIO()
     colors = ('teal', 'salmon', 'gold', 'steelblue')
-    Image.new('RGB', (width, 60 if width == 22 else 12), colors[width % len(colors)]).save(output, 'PNG')
+    height = 60 if width == 22 else 12
+    Image.new('RGB', (width * scale, height * scale), colors[width % len(colors)]).save(output, 'PNG')
     return {'name': f'示範-{width}.png', 'mimeType': 'image/png', 'buffer': output.getvalue()}
 
 
@@ -162,6 +168,15 @@ def context_menu_blocked(image):
     )""")
 
 
+def check_catch_colors(container):
+    tag_color = container.locator('.com-post-tags li').first.evaluate('tag => getComputedStyle(tag).color')
+    colors = container.locator('.com-related-catch > div').evaluate_all("""rows => rows.map(row => [
+      getComputedStyle(row.querySelector('strong')).color, getComputedStyle(row).color
+    ])""")
+    assert colors == [[tag_color, 'rgb(255, 255, 255)']] * 3
+    assert tag_color != 'rgb(255, 255, 255)'
+
+
 def touch_drag_into_gap(page, source, target):
     start, end = source.bounding_box(), target.bounding_box()
     target_center = {'x': end['x'] + end['width'] / 2, 'y': end['y'] + end['height'] / 2}
@@ -184,11 +199,14 @@ def flow(browser, origin):
     screenshot_dir = (os.environ.get('COMMUNITY_ROUND3_SCREENSHOTS')
                       or os.environ.get('COMMUNITY_ROUND2_SCREENSHOTS'))
 
-    def shot(name):
-        if screenshot_dir:
-            destination = Path(screenshot_dir)
+    def shot(name, directory=screenshot_dir):
+        if directory:
+            destination = Path(directory)
             destination.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=destination / f'{name}.png')
+
+    def round4_shot(name):
+        shot(name, os.environ.get('COMMUNITY_ROUND4_SCREENSHOTS'))
 
     def configure(page):
         # Leaflet is outside this flow. Stub its assets together with the CDN client.
@@ -197,10 +215,10 @@ def flow(browser, origin):
         html = re.sub(r"('https://unpkg[.]com/leaflet[^']+[.]js'), 'sha256-[^']+'", r"\1", html)
         html = re.sub(r"^\s*leafletStyle[.]integrity = '[^']+';\n", '', html, flags=re.MULTILINE)
         page.route(origin + '/index.html', lambda route: route.fulfill(content_type='text/html; charset=utf-8', body=html))
-        page.route(origin + '/demo-community-photo/*', lambda route: route.fulfill(
-            content_type='image/png', body=demo_photo(int(route.request.url.rsplit('/', 1)[1]))['buffer']))
         page.route('https://**/*', lambda route: route.fulfill(
             status=200, headers={'Access-Control-Allow-Origin': '*'}, body=''))
+        page.route('https://photo-fixture.invalid/*', lambda route: route.fulfill(
+            content_type='image/png', body=demo_photo(int(route.request.url.rsplit('/', 1)[1]), scale=30)['buffer']))
         page.on('console', lambda message: console_errors.append(message.text) if message.type == 'error' else None)
 
     page, check = V1['P2']['make_page'](browser, origin, V1['SIZE'], configure=configure)
@@ -236,6 +254,10 @@ def flow(browser, origin):
     expect(legacy.locator('.com-meta')).to_contain_text('西貢')
     expect(legacy.locator('.com-avatar')).to_have_text('🎣')
     expect(legacy.get_by_text('#技巧心得')).to_be_visible()
+    filters = community.get_by_role('group', name='動態篩選')
+    font = filters.locator('.hkf-text-size')
+    expect(font).to_have_text('字體 A · 標準')
+    round4_shot('01-feed-filters')
     entry.click()
     expect(panel.get_by_role('heading', name='發佈動態')).to_be_visible()
     expect(panel.get_by_role('group', name='分類')).to_have_count(0)
@@ -275,6 +297,7 @@ def flow(browser, origin):
     original = images.evaluate_all('(items) => items.map(item => item.src)')
     assert images.first.evaluate("(image) => getComputedStyle(image).touchAction") == 'none'
     assert context_menu_blocked(images.first)
+    expect(panel.locator('img[data-zoom], [data-com-action="zoom-photo"]')).to_have_count(0)
     shot('01-composer')
     touch_drag_into_gap(page, images.nth(1), images.first)
     expect(images.first).to_have_attribute('src', original[1])
@@ -311,8 +334,10 @@ def flow(browser, origin):
     shot('03-preview')
     panel.locator('.com-composer-body').evaluate('body => { body.scrollTop = body.scrollHeight; }')
     shot('03-preview-bottom')
+    expect(panel.locator('img[data-zoom], [data-com-action="zoom-photo"]')).to_have_count(0)
     facts = ['魚種：黃腳鱲', '重量：1.2 斤', '長度：未填']
     expect(panel.locator('.com-related-catch > div')).to_have_text(facts)
+    check_catch_colors(panel)
     expect(panel.get_by_text('示範私人街名')).to_have_count(0)
     expect(panel.locator('figure').first.get_by_text('封面')).to_be_visible()
 
@@ -344,13 +369,59 @@ def flow(browser, origin):
     post.locator('.com-post-photos img').evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
     check_photo_layout(post.locator('.com-post-photos img'))
     shot('04-published')
-    zoom_url = 'https://photo-fixture.invalid/demo.webp'
-    page.route(zoom_url, lambda route: route.fulfill(path=V1['ROOT'] / 'photos/黃腳鱲.webp'))
-    page.evaluate("url => openPhotoZoom(url, '示範魚獲相', undefined, false, '動態相片', true)", zoom_url)
-    zoom = page.locator('#photo-zoom')
-    expect(zoom.locator('img')).to_be_visible()
-    assert context_menu_blocked(zoom.locator('img'))
-    zoom.get_by_role('button', name='關閉').click()
+    copy = post.locator('.com-post-copy')
+    copy.scroll_into_view_if_needed()
+    round4_shot('02-feed-standard')
+    scaled = post.locator('.com-post-copy p, .com-related-catch, .com-post-tags li, '
+                          '.com-comments strong, .com-comments span, .com-actions button, '
+                          '.com-comment-form input, .com-comment-form .btn')
+    font_sizes = '(items) => items.map(item => parseFloat(getComputedStyle(item).fontSize))'
+    standard = scaled.evaluate_all(font_sizes)
+    byline = post.locator('.com-name > strong, .com-name time')
+    byline_sizes = byline.evaluate_all(font_sizes)
+    assert len(standard) == 12
+    for label, scale in [('大', 115), ('特大', 130)]:
+        font.click()
+        expect(font).to_have_text('字體 A · ' + label)
+        assert page.evaluate("localStorage.getItem('hkf-text-size')") == f'{scale}%'
+        sizes = scaled.evaluate_all(font_sizes)
+        assert all(abs(new - old * scale / 100) < 0.02 for old, new in zip(standard, sizes))
+        assert byline.evaluate_all(font_sizes) == byline_sizes
+    for width in (360, 390):
+        page.set_viewport_size({'width': width, 'height': 844})
+        all_box, mine_box, font_box = [
+            button.bounding_box() for button in (filters.get_by_role('button', name='全部'),
+                                                  filters.get_by_role('button', name='我的'), font)]
+        assert all_box['y'] == mine_box['y'] == font_box['y']
+        first_gap = mine_box['x'] - all_box['x'] - all_box['width']
+        second_gap = font_box['x'] - mine_box['x'] - mine_box['width']
+        assert first_gap > 0 and abs(first_gap - second_gap) < 0.1
+        assert font_box['x'] + font_box['width'] <= width
+        assert font.evaluate('button => button.scrollWidth <= button.clientWidth')
+    copy.scroll_into_view_if_needed()
+    round4_shot('03-feed-extra-large')
+    zoom = page.locator('#photo-zoom.show.pz-user-photo')
+    for index, photo in enumerate(post.locator('.com-post-photos img').all()):
+        assert context_menu_blocked(photo)
+        photo.click()
+        enlarged = zoom.locator('img')
+        expect(enlarged).to_have_attribute('src', photo.get_attribute('src'))
+        expect(enlarged).to_be_visible()
+        assert enlarged.evaluate("""async image => {
+          await image.decode();
+          const box = image.getBoundingClientRect();
+          return getComputedStyle(image).objectFit === 'contain' &&
+            box.width > 0 && box.height > 0 &&
+            Math.abs(box.width - box.height * image.naturalWidth / image.naturalHeight) < 1 &&
+            box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+        }""")
+        assert context_menu_blocked(enlarged)
+        enlarged.click()
+        expect(enlarged).to_be_visible()
+        if index == 0:
+            round4_shot('04-photo-fullscreen')
+        zoom.locator('.pz-backdrop').click(position={'x': 4, 'y': 4})
+        expect(zoom).to_have_count(0)
     page.evaluate("showScoreCardSaveFallback('/photos/黃腳鱲.webp')")
     save_fallback = page.get_by_role('dialog', name='儲存成績卡圖片')
     expect(save_fallback.get_by_text('長按下面張圖片', exact=False)).to_be_visible()
@@ -359,6 +430,15 @@ def flow(browser, origin):
     expect(post.get_by_text('西貢')).to_have_count(0)
     expect(post.locator('.com-related-catch > div')).to_have_text(facts)
     expect(post.locator('.com-post-tags li')).to_have_text(['#' + tag for tag in selected_tags])
+    check_catch_colors(post)
+    copy.evaluate("element => element.scrollIntoView({block: 'center', behavior: 'instant'})")
+    assert copy.evaluate("""element => {
+      const catchBox = element.querySelector('.com-related-catch').getBoundingClientRect();
+      const tagsBox = element.querySelector('.com-post-tags').getBoundingClientRect();
+      return catchBox.top >= 0 &&
+        tagsBox.bottom <= document.querySelector('#bottom-nav').getBoundingClientRect().top;
+    }""")
+    round4_shot('05-catch-colors')
     writes, photos = page.evaluate('[postWrites, photoWrites]')
     assert len(writes) == 1
     assert [item['width'] for item in photos] == [22, 23]
@@ -369,9 +449,29 @@ def flow(browser, origin):
     }
     assert all('/' + writes[0]['p_id'] + '_' in item['path'] for item in photos)
     community.get_by_role('button', name='全部', exact=True).click()
-    expect(community.locator('[data-post-id]')).to_have_count(1)
+    expect(community.locator('[data-post-id]')).to_have_count(2)
     expect(legacy).to_be_visible()
+    expect(font).to_have_text('字體 A · 特大')
+    assert font.get_attribute('aria-pressed') is None
+    assert community.locator('.com-body').evaluate(
+        "body => body.style.getPropertyValue('--hkf-text-scale')") == '1.3'
     assert page.evaluate('feedCalls.map(call => call.p_mine)') == [False, True, False]
+
+    legacy_text = community.locator('[data-post-id="demo-legacy-catch"] .com-post-copy > :is(strong, p)')
+    expect(legacy_text).to_have_count(2)
+    extra_large = legacy_text.evaluate_all(font_sizes)
+    tabs = community.get_by_role('group', name='社群分頁')
+    tabs.get_by_role('button', name='釣友故事', exact=True).click()
+    expect(filters).to_have_count(0)
+    tabs.get_by_role('button', name='動態', exact=True).click()
+    expect(font).to_have_text('字體 A · 特大')
+    expect(legacy_text).to_have_count(2)
+    assert legacy_text.evaluate_all(font_sizes) == extra_large
+    font.click()
+    expect(font).to_have_text('字體 A · 標準')
+    assert page.evaluate("localStorage.getItem('hkf-text-size')") == '100%'
+    legacy_standard = legacy_text.evaluate_all(font_sizes)
+    assert all(abs(new - old * 1.3) < 0.02 for old, new in zip(legacy_standard, extra_large))
 
     entry.click()
     panel.locator('input[type=file]').set_input_files({
@@ -408,7 +508,7 @@ def flow(browser, origin):
     expect(community.get_by_text('示範純文字動態')).to_be_visible()
     assert page.evaluate('feedCalls.at(-1).p_mine && feedCalls.at(-1).p_before_id') == 'demo-private-0'
     community.get_by_role('button', name='全部', exact=True).click()
-    expect(community.locator('[data-post-id]')).to_have_count(2)
+    expect(community.locator('[data-post-id]')).to_have_count(3)
     expect(community.get_by_text('示範純文字動態')).to_be_visible()
     assert page.evaluate('signedBatches[0]') == {'paths': writes[0]['p_photo_paths'], 'seconds': 600}
 

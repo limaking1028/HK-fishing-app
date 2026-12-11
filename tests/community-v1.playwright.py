@@ -270,7 +270,7 @@ def app_flow(browser, origin):
     expect(all_posts).to_have_attribute('aria-pressed', 'true')
     all_box, my_box = all_posts.bounding_box(), my_posts.bounding_box()
     assert abs(all_box['width'] - my_box['width']) < 0.02
-    expected_width = scope.evaluate('el => el.clientWidth / 3 - parseFloat(getComputedStyle(el).columnGap)')
+    expected_width = scope.evaluate('el => (el.clientWidth - 2 * parseFloat(getComputedStyle(el).columnGap)) / 3')
     assert abs(all_box['width'] - expected_width) < 0.35
     assert all_box['height'] >= 44 and my_box['height'] >= 44
     my_posts.click()
