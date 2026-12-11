@@ -90,7 +90,7 @@
   <!-- v109: 排行榜上榜條件 -->
   <script src="./lib/leaderboard.js?v=v226"></script>
   <script src="./lib/text-size.js?v=polish1205-review"></script>
-  <script src="./lib/community.js?v=polish1205-review"></script>
+  <script src="./lib/community.js?v=community-post-round2"></script>
 <!-- Route D: 簡筆風魚類 SVG icon（取代 AI 生成 PNG） -->
   <script src="./lib/fish-icons.js?v=v226"></script>
   <!-- Route H: 行程計時器 / 格式化 -->
@@ -671,7 +671,7 @@ button { touch-action: manipulation; }
   @media (prefers-reduced-motion:reduce) { .tide-chart,.tide-hours { scroll-behavior:auto; } }
 </style>
 
-  <link rel="stylesheet" href="./lib/ui.css?v=polish1205b-review">
+  <link rel="stylesheet" href="./lib/ui.css?v=community-post-round2">
   <script>
   if (!UI_STYLEGUIDE) {
     const leafletStyle = document.createElement('link');
@@ -733,7 +733,7 @@ button { touch-action: manipulation; }
 
   <dialog id="catch-preview" role="dialog" aria-modal="true" aria-label="魚獲相片預覽">
     <figure>
-      <img alt="">
+      <img class="user-photo" alt="">
       <figcaption><strong></strong><time></time></figcaption>
       <form method="dialog"><button type="submit" autofocus aria-label="關閉">關閉</button></form>
     </figure>
@@ -782,7 +782,9 @@ button { touch-action: manipulation; }
   </div>
   <section id="name-modal" class="settings-page" aria-label="設定" hidden>
     <header class="settings-bar"><button type="button" class="settings-back" onclick="closeNameDialog()">‹ 返回</button><h1 tabindex="-1">設定</h1><span></span></header>
-    <div class="settings-content" id="settings-content"><div class="settings-inner"><section class="settings-group"><h2>個人資料</h2><div class="settings-card ui-glass-card"><button type="button" class="settings-row" onclick="openSettingsNameDialog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span class="settings-label">釣友名稱</span><span class="settings-value" id="settings-current-name"></span><span class="settings-chevron" aria-hidden="true">›</span></button></div></section><section class="settings-group"><h2>使用偏好</h2><div class="settings-card ui-glass-card"><div class="settings-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l3 14H3L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2M12 11v5"/></svg><span class="settings-label">預設重量單位</span><span class="settings-value" id="settings-current-unit"></span><span class="settings-chevron" aria-hidden="true">›</span><select id="pref-weight-unit" aria-label="預設重量單位" onchange="setPrefWeightUnit(this.value)"><option value="kg">公斤</option><option value="g">克</option><option value="jin">斤</option><option value="tael">兩</option></select></div></div></section>
+    <div class="settings-content" id="settings-content"><div class="settings-inner"><section class="settings-group"><h2>個人資料</h2><div class="settings-card ui-glass-card"><button type="button" class="settings-row" onclick="openSettingsNameDialog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span class="settings-label">釣友名稱</span><span class="settings-value" id="settings-current-name"></span><span class="settings-chevron" aria-hidden="true">›</span></button><fieldset id="settings-avatar" class="settings-avatars" hidden>
+      <legend>揀頭像</legend><div id="settings-avatar-options"></div>
+    </fieldset></div></section><section class="settings-group"><h2>使用偏好</h2><div class="settings-card ui-glass-card"><div class="settings-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l3 14H3L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2M12 11v5"/></svg><span class="settings-label">預設重量單位</span><span class="settings-value" id="settings-current-unit"></span><span class="settings-chevron" aria-hidden="true">›</span><select id="pref-weight-unit" aria-label="預設重量單位" onchange="setPrefWeightUnit(this.value)"><option value="kg">公斤</option><option value="g">克</option><option value="jin">斤</option><option value="tael">兩</option></select></div></div></section>
       <section class="settings-group"><h2>通知</h2>
         <div class="settings-card ui-glass-card">
           <label class="settings-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="settings-label">開啟通知</span><span class="settings-toggle"><input type="checkbox" role="switch" disabled id="push-enabled" onchange="pushLib.change('enabled',this.checked)"><span class="settings-switch-track"></span></span></label>
@@ -1047,6 +1049,7 @@ async function dbLoadCatches() {
       length: c.length ? parseFloat(c.length) : 0,
       spot: c.spot, spotArea: c.spot_area || '', date: c.date, time: c.time ? c.time.slice(0, 5) : '',
       method: c.method, bait: c.bait, verified: c.verified, notes: c.notes || '', isMine, isDemo,
+      isTest: c.is_test, adminExcluded: c.admin_excluded,
       eligible: (c.leaderboard_eligible === undefined ? null : c.leaderboard_eligible), eligibleReason: c.ineligible_reason || null,
       lbApproved: isMine && approvedIds.has(c.id),
       photoAgeSec: c.photo_age_sec != null ? c.photo_age_sec : null,
@@ -1542,7 +1545,7 @@ window.openFeedback = openFeedback; window.closeFeedback = closeFeedback; window
 /* ===== v138：用戶上傳嘅魚獲相，點擊放大查看 ===== */
 let photoZoomTrigger;
 let photoZoomAppHidden;
-function openPhotoZoom(url, alt, trigger, keyboard = false, dialogLabel = '商戶相片') {
+function openPhotoZoom(url, alt, trigger, keyboard = false, dialogLabel = '商戶相片', userPhoto = false) {
   if (!/^https:\/\//i.test(url || '')) return;
   let ov = document.getElementById('photo-zoom');
   if (!ov) {
@@ -1560,6 +1563,7 @@ function openPhotoZoom(url, alt, trigger, keyboard = false, dialogLabel = '商�
   photoZoomTrigger = trigger;
   ov.classList.toggle('mer-photo-viewer', !!trigger);
   ov.classList.toggle('pz-keyboard', keyboard);
+  ov.classList.toggle('pz-user-photo', userPhoto);
   ov.innerHTML = '<button type="button" class="pz-close" aria-label="關閉">' + (trigger ? '✕' : '關閉') +
     '</button><div class="pz-backdrop" aria-hidden="true"></div><img src="' + escapeHtml(url) +
     '" alt="' + escapeHtml(alt || (trigger ? '商戶相片' : '魚獲相片')) + '">';
@@ -1596,7 +1600,8 @@ document.addEventListener('click', e => {
   const img = e.target && e.target.closest ? e.target.closest('img[data-zoom]') : null;
   if (!img) return;
   e.preventDefault(); e.stopPropagation();
-  openPhotoZoom(img.getAttribute('data-zoom'), img.getAttribute('alt'));
+  const userPhoto = img.matches('.user-photo, .ui-catch-upload');
+  openPhotoZoom(img.getAttribute('data-zoom'), img.getAttribute('alt'), undefined, false, undefined, userPhoto);
 }, true);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closePhotoZoom();
@@ -2407,7 +2412,7 @@ function setPhotoPreview(kind, file) {
   if (!file) return;
 
   const img = document.createElement('img');
-  img.className = 'photo-preview';
+  img.className = 'photo-preview user-photo';
   img.alt = alt;
   const url = URL.createObjectURL(file);
   const release = () => {
@@ -2991,7 +2996,7 @@ function renderTallySheet() {
   }).join('');
   const opts = FISH_SPECIES.filter(f => !f.custom && !_tallyShown.includes(f.name)).map(f => '<option value="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</option>').join('');
   const photos = tripHaulPhotos(tid).map(tallySafePhoto).filter(Boolean);
-  const ph = photos.map(u => '<img class="tally-ph" src="' + escapeHtml(u) + '" alt="收成相" loading="lazy">').join('');
+  const ph = photos.map(u => '<img class="tally-ph user-photo" src="' + escapeHtml(u) + '" alt="收成相" loading="lazy">').join('');
   const _prev = ov.querySelector('.modal-sheet'), _keep = ov.classList.contains('show') && _prev ? _prev.scrollTop : -1;
   ov.innerHTML = '<div class="modal-sheet tally-sheet" style="position:relative;" role="dialog" aria-label="快速計數">'
     + '<span class="modal-close" role="button" aria-label="關閉" onclick="closeTallySheet()">關閉</span>'
@@ -4110,8 +4115,8 @@ function renderTripDetailView(id) {
     const tl = tallyGet(trip.id), names = Object.keys(tl);
     const hp = (trip.haulPhotos || []).map(tallySafePhoto).filter(Boolean);
     if (!(justEnded && !names.length && !hp.length)) html += '<div class="section-title" style="margin-top:16px;">快速計數</div>'
-      + (names.length ? names.map(n => '<div class="tally-list-row"><span>' + escapeHtml(n) + '</span><b>' + tl[n] + ' 條</b></div>' + (tallySpPhotos(trip.id, n).length ? '<div class="tally-ph-row" style="margin:6px 0 4px;">' + tallySpPhotos(trip.id, n).map(u => '<img class="tally-ph" src="' + escapeHtml(u) + '" alt="' + escapeHtml(n) + '" loading="lazy">').join('') + '</div>' : '')).join('') : '<div class="trip-help">未有計數</div>')
-      + (hp.length ? '<div class="tally-ph-row" style="margin-top:8px;">' + hp.map(u => '<img class="tally-ph" src="' + escapeHtml(u) + '" alt="收成相" loading="lazy">').join('') + '</div>' : '')
+      + (names.length ? names.map(n => '<div class="tally-list-row"><span>' + escapeHtml(n) + '</span><b>' + tl[n] + ' 條</b></div>' + (tallySpPhotos(trip.id, n).length ? '<div class="tally-ph-row" style="margin:6px 0 4px;">' + tallySpPhotos(trip.id, n).map(u => '<img class="tally-ph user-photo" src="' + escapeHtml(u) + '" alt="' + escapeHtml(n) + '" loading="lazy">').join('') + '</div>' : '')).join('') : '<div class="trip-help">未有計數</div>')
+      + (hp.length ? '<div class="tally-ph-row" style="margin-top:8px;">' + hp.map(u => '<img class="tally-ph user-photo" src="' + escapeHtml(u) + '" alt="收成相" loading="lazy">').join('') + '</div>' : '')
       + (justEnded ? '' : '<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="openTallySheet(\'' + trip.id + '\')">' + (names.length ? '修改計數／收成相' : '快速計數') + '</button>');
   }
   // 魚獲清單
@@ -4784,6 +4789,7 @@ function renderMyView() {
   stopMyFish();
   const view = document.getElementById('view-my');
   const accountHtml = '<div class="my-account-bar ui-glass-card">'
+    + (state.user ? '<span class="my-account-avatar">' + window.community.avatarHtml(state.user.avatar) + '</span>' : '')
     + '<span class="my-account-name">' + escapeHtml(accountName()) + '</span>'
     + '<span class="my-account-founder">' + founderTag(state.user ? state.founderNo : null) + '</span>'
     + '<button type="button" class="my-settings-btn" onclick="openNameDialog()">設定</button></div>';
@@ -5109,12 +5115,45 @@ function renderCatchCard(c, rankings) {
 let settingsBackPending = false;
 function refreshSettingsUI() {
   document.getElementById('settings-current-name').textContent = getUserName();
+  paintAvatarSettings();
   document.getElementById('settings-current-unit').textContent = weightLib.NAMES[weightLib.getPref()];
   document.getElementById('pref-weight-unit').value = weightLib.getPref();
   document.getElementById('settings-version').textContent = '釣港 ' + APP_VERSION;
   refreshAnalyticsToggleUI();
   window.pushLib?.refresh();
 }
+function paintAvatarSettings() {
+  document.getElementById('settings-avatar').hidden = !sb || !state.user;
+  const options = document.getElementById('settings-avatar-options');
+  options.innerHTML = window.community.avatarChoices(state.user?.avatar);
+  options.querySelectorAll('button').forEach(button => { button.disabled = avatarSaving; });
+}
+let avatarSaving = false;
+async function saveBuiltinAvatar(button) {
+  const user = state.user;
+  const avatar = button.value;
+  if (!sb || !user || avatarSaving || !window.community.isBuiltinAvatar(avatar) || avatar === user.avatar) return;
+  if (tutorialOn()) { toast('教學期間未能更改頭像。'); return; }
+  avatarSaving = true;
+  document.querySelectorAll('#settings-avatar-options button').forEach(option => { option.disabled = true; });
+  try {
+    const { data, error } = await sb.from('users').update({avatar}).eq('id', user.id).select('avatar').single();
+    if (error || data?.avatar !== avatar) throw new Error('Avatar update failed');
+    if (state.user?.id !== user.id) return;
+    state.user.avatar = avatar;
+    document.querySelectorAll('.my-account-avatar').forEach(el => { el.innerHTML = window.community.avatarHtml(avatar); });
+    window.community.updateAvatar();
+  } catch {
+    if (state.user?.id === user.id) toast('暫時未能更改頭像，請再試。');
+  } finally {
+    avatarSaving = false;
+    paintAvatarSettings();
+    if (!document.getElementById('name-modal').hidden) {
+      document.querySelector('#settings-avatar-options button[value="' + avatar + '"]')?.focus();
+    }
+  }
+}
+
 function openNameDialog() {
   if (SB_ENABLED && !state.user) { renderLoginScreen(); return; }   // v187：訪客撳頭像 → 登入
   if (settingsBackPending) return;
@@ -5440,7 +5479,7 @@ async function renderScoreCard(id, wrapId) {
   catch (e) { card = drawScoreCard(c, sh.info, sh.url, null); dataUrl = card.canvas.toDataURL('image/png'); }   // v168：canvas 被污染就退返佔位圖
   state.scoreCard = { text: card.text, url: sh.url, file: null, dataUrl: dataUrl };   // 分享圖片／儲存用嘅圖（內容不變）
   card.canvas.toBlob(b => { if (b && state.scoreCard) state.scoreCard.file = new File([b], 'diaogang-score.png', { type: 'image/png' }); }, 'image/png');
-  if (photo) { photo.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;'; photo.alt = '魚相'; ph.innerHTML = ''; ph.appendChild(photo); }   // 只換相部分（頁面預覽用 cover）
+  if (photo) { photo.classList.add('user-photo'); photo.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;'; photo.alt = '魚相'; ph.innerHTML = ''; ph.appendChild(photo); }   // 只換相部分（頁面預覽用 cover）
   else if (expectPhoto) ph.innerHTML = '<span style="font-size:56px;">🐟</span>';
 }
 function scoreCardShell() {   // v177：掣喺上面，卡固定高度
@@ -5498,6 +5537,10 @@ async function saveScoreCard() {
   const a = document.createElement('a'); a.href = sc.dataUrl; a.download = 'diaogang-score.png';
   document.body.appendChild(a); a.click(); a.remove();
 }
+document.addEventListener('contextmenu', event => {
+  if (event.target.matches?.('.user-photo, .ui-catch-upload, .pz-user-photo img')) event.preventDefault();
+});
+
 function showScoreCardSaveFallback(dataUrl) {
   const previous = document.getElementById('score-card-save-fallback');
   if (previous) previous.remove();
@@ -5854,7 +5897,7 @@ function myRankHtml(type, period, anchor) {
 function lbThumbHtml(item) {
   const u = item.photo, okUrl = typeof u === 'string' && u.indexOf(SB_URL + '/storage/v1/object/public/catch-photos/') === 0;
   if (!okUrl) return '<span class="lb-thumb lb-thumb-none" aria-hidden="true">🎣</span>';
-  return '<span class="lb-thumb"><img data-zoom="' + escapeHtml(u) + '" src="' + escapeHtml(u) + '" alt="' + escapeHtml(item.user) + ' 嘅魚獲相" loading="lazy"></span>';
+  return '<span class="lb-thumb"><img class="user-photo" data-zoom="' + escapeHtml(u) + '" src="' + escapeHtml(u) + '" alt="' + escapeHtml(item.user) + ' 嘅魚獲相" loading="lazy"></span>';
 }
 function lbLikeHtml(item) {
   if (item.likeKey == null || item.likes == null) return '';
@@ -5882,7 +5925,7 @@ function openRepPicker() {
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;';
   ov.innerHTML = '<div style="background:#fff;border-radius:12px;padding:14px;max-width:92vw;max-height:80vh;overflow:auto;">'
     + '<div style="font-weight:700;margin-bottom:8px;">揀數量／品種王者代表相</div>'
-    + (mine.length ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' + mine.map(c => '<img src="' + escapeHtml(c.photoUrl) + '" alt="' + escapeHtml(c.species || '') + '" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="setRepPhoto(\'' + escapeHtml(c.id) + '\')">').join('') + '</div>'
+    + (mine.length ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' + mine.map(c => '<img class="user-photo" src="' + escapeHtml(c.photoUrl) + '" alt="' + escapeHtml(c.species || '') + '" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="setRepPhoto(\'' + escapeHtml(c.id) + '\')">').join('') + '</div>'
                    : '<div style="color:#888;">你未有已上載嘅魚獲相</div>')
     + '<button type="button" class="login-link" style="margin-top:10px;" onclick="document.getElementById(\'rep-picker\').remove()">關閉</button></div>';
 }
