@@ -4,6 +4,7 @@ from http.server import ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
 import os
+from random import Random
 import re
 import runpy
 from threading import Thread
@@ -32,7 +33,7 @@ FIXTURE = r"""catchId => {
     return query;
   };
   state.catches = [{
-    id: catchId, userId: state.user.id, isMine: true, species: '黃腳鱲', weight: 0.7257, length: 23,
+    id: catchId, userId: state.user.id, isMine: true, species: '黃腳鱲', weight: 0.7257, length: 0,
     spot: '示範私人街名', spotArea: '西貢', latitude: 22.25, longitude: 114.15, notes: '示範私人備註'
   }];
   state.catches.push(
@@ -41,7 +42,7 @@ FIXTURE = r"""catchId => {
   );
   const posts = [{
     id: 'demo-legacy', name: '示範舊釣友', avatar: '🎣', created_at: new Date().toISOString(),
-    category: '釣具分享', caption: '示範舊文'.repeat(15), public_area: '西貢'
+    category: '釣具分享', tags: ['技巧心得'], caption: '示範舊文'.repeat(15), public_area: '西貢'
   }];
   window.postWrites = [];
   window.photoWrites = [];
@@ -58,18 +59,23 @@ FIXTURE = r"""catchId => {
     return {
       upload: async (path, file, options) => {
         const expectedPath = new RegExp('^' + state.user.id + '/[0-9a-f-]{36}_[0-9a-f-]{36}[.]jpg$');
-        if (!expectedPath.test(path) || options.upsert || options.contentType !== 'image/jpeg' || file.type !== 'image/jpeg')
-          throw Error('Unexpected upload');
+        if (!expectedPath.test(path) || options.upsert || options.contentType !== 'image/jpeg' ||
+            file.type !== 'image/jpeg' || file.size > 5 * 1024 * 1024)
+          return {error: {statusCode: '400', message: 'Rejected by mock bucket rules'}};
         if (window.missingBucket) return {error: {statusCode: '404', message: 'Bucket not found'}};
         const bitmap = await createImageBitmap(file);
-        photoWrites.push({path, width: bitmap.width});
+        photoWrites.push({path, width: bitmap.width, height: bitmap.height, size: file.size});
         bitmap.close();
         if (window.startTutorialOnUpload) state.tutorial.on = true;
         return {data: {path}};
       },
       createSignedUrls: async (paths, seconds) => {
         signedBatches.push({paths, seconds});
-        return {data: paths.map(path => ({path, signedUrl:'/photos/黃腳鱲.webp'}))};
+        return {data: paths.map(path => {
+          const photo = photoWrites.find(photo => photo.path === path);
+          return {path, signedUrl: photo && [22, 23].includes(photo.width)
+            ? '/demo-community-photo/' + photo.width : '/photos/黃腳鱲.webp'};
+        })};
       }
     };
   }};
@@ -84,11 +90,18 @@ FIXTURE = r"""catchId => {
       if (window.missingPublishRpc) return {status: 404, error: {code: 'PGRST202'}};
       if (window.falsePublishResult) return {data: false};
       if (window.rejectPostLength) return {error: {message: 'COMMUNITY_TOO_LONG'}};
+      const categories = ['魚獲分享', '釣魚日常', '釣魚交流'];
+      const tags = args.p_tags;
+      if (!tags.length || tags.length > 4 || new Set(tags).size !== tags.length ||
+          tags.some(tag => !categories.includes(tag) && tag !== '其他') ||
+          args.p_photo_paths.some(path => !photoWrites.some(photo => photo.path === path)))
+        return {error: {message: 'COMMUNITY_UNAVAILABLE'}};
+      const category = tags.find(tag => categories.includes(tag)) || '釣魚日常';
       postWrites.push(args);
       posts.unshift({
         id: args.p_id, avatar: state.user.avatar, name: '示範釣友', created_at: new Date().toISOString(), mine: true,
-        category: args.p_category, caption: args.p_body, photo_paths: args.p_photo_paths,
-        ...(args.p_catch ? {species:'黃腳鱲', weight_kg:0.7257, length_cm:23} : {}),
+        category, caption: args.p_body, photo_paths: args.p_photo_paths,
+        ...(args.p_catch ? {species:'黃腳鱲', weight_kg:0.7257, length_cm:null} : {}),
         public_area: args.p_area, tags: args.p_tags, only_me: args.p_only_me
       });
       return {data: true};
@@ -102,8 +115,45 @@ FIXTURE = r"""catchId => {
 def demo_photo(width):
     output = BytesIO()
     colors = ('teal', 'salmon', 'gold', 'steelblue')
-    Image.new('RGB', (width, 20), colors[width % len(colors)]).save(output, 'PNG')
+    Image.new('RGB', (width, 60 if width == 22 else 12), colors[width % len(colors)]).save(output, 'PNG')
     return {'name': f'示範-{width}.png', 'mimeType': 'image/png', 'buffer': output.getvalue()}
+
+
+def large_demo_photos():
+    random = Random(3)
+    for index, dimensions in enumerate(((2600, 4200), (4200, 2600), (4200, 2600), (4200, 2600))):
+        png = index == 3
+        mode = 'L' if png else 'RGB'
+        pixels = random.randbytes(dimensions[0] * dimensions[1] * len(mode))
+        output = BytesIO()
+        image = Image.frombytes(mode, dimensions, pixels)
+        if png:
+            image.save(output, 'PNG')
+        else:
+            image.save(output, 'JPEG', quality=90)
+        data = output.getvalue()
+        assert 8 * 1024**2 <= len(data) <= 12 * 1024**2
+        yield {'name': f'示範大相-{index + 1}.' + ('png' if png else 'jpg'),
+               'mimeType': 'image/png' if png else 'image/jpeg', 'buffer': data}
+
+
+def check_photo_layout(images):
+    assert images.evaluate_all("""([cover, thumb]) => {
+      if (!cover.naturalHeight || !thumb.naturalWidth) return false;
+      const coverBox = cover.getBoundingClientRect();
+      const thumbBox = thumb.getBoundingClientRect();
+      return cover.naturalHeight > cover.naturalWidth &&
+        thumb.naturalWidth > thumb.naturalHeight &&
+        getComputedStyle(cover).objectFit === 'contain' &&
+        Math.abs(coverBox.height - innerHeight * 0.6) < 1 &&
+        Math.abs(thumbBox.width - thumbBox.height) < 1;
+    }""")
+
+
+def select_demo_tag(panel):
+    panel.get_by_role('button', name='主題標籤').click()
+    panel.get_by_role('button', name='#其他', exact=True).click()
+    panel.get_by_role('button', name='完成').click()
 
 
 def context_menu_blocked(image):
@@ -131,7 +181,8 @@ def touch_drag_into_gap(page, source, target):
 
 def flow(browser, origin):
     console_errors = []
-    screenshot_dir = os.environ.get('COMMUNITY_ROUND2_SCREENSHOTS')
+    screenshot_dir = (os.environ.get('COMMUNITY_ROUND3_SCREENSHOTS')
+                      or os.environ.get('COMMUNITY_ROUND2_SCREENSHOTS'))
 
     def shot(name):
         if screenshot_dir:
@@ -146,6 +197,8 @@ def flow(browser, origin):
         html = re.sub(r"('https://unpkg[.]com/leaflet[^']+[.]js'), 'sha256-[^']+'", r"\1", html)
         html = re.sub(r"^\s*leafletStyle[.]integrity = '[^']+';\n", '', html, flags=re.MULTILINE)
         page.route(origin + '/index.html', lambda route: route.fulfill(content_type='text/html; charset=utf-8', body=html))
+        page.route(origin + '/demo-community-photo/*', lambda route: route.fulfill(
+            content_type='image/png', body=demo_photo(int(route.request.url.rsplit('/', 1)[1]))['buffer']))
         page.route('https://**/*', lambda route: route.fulfill(
             status=200, headers={'Access-Control-Allow-Origin': '*'}, body=''))
         page.on('console', lambda message: console_errors.append(message.text) if message.type == 'error' else None)
@@ -182,11 +235,11 @@ def flow(browser, origin):
     expect(legacy.locator('.com-post-copy p')).to_have_text('示範舊文' * 15)
     expect(legacy.locator('.com-meta')).to_contain_text('西貢')
     expect(legacy.locator('.com-avatar')).to_have_text('🎣')
+    expect(legacy.get_by_text('#技巧心得')).to_be_visible()
     entry.click()
     expect(panel.get_by_role('heading', name='發佈動態')).to_be_visible()
-    expect(panel.get_by_role('button', name='魚獲分享', exact=True)).to_have_attribute('aria-pressed', 'true')
-    expect(panel.get_by_role('group', name='分類').get_by_role('button')).to_have_text(['魚獲分享', '釣魚日常', '釣魚交流'])
-    panel.get_by_role('button', name='釣魚交流', exact=True).click()
+    expect(panel.get_by_role('group', name='分類')).to_have_count(0)
+    expect(panel.get_by_role('button', name='主題標籤')).to_contain_text('必選')
     expect(panel.get_by_text('釣點')).to_have_count(0)
     expect(panel.get_by_role('switch')).to_have_count(0)
     expect(panel.get_by_text('0 / 50')).to_be_visible()
@@ -202,6 +255,9 @@ def flow(browser, origin):
     expect(panel.get_by_role('alert')).to_have_text('最多可以寫 50 字。')
     expect(panel.get_by_role('heading', name='發佈動態')).to_be_visible()
     field.fill('示範動態\n記錄今日收穫')
+    panel.get_by_role('button', name='預覽', exact=True).click()
+    expect(panel.get_by_role('alert')).to_have_text('請至少揀一個標籤。')
+    expect(panel.get_by_role('heading', name='發佈動態')).to_be_visible()
     with page.expect_file_chooser() as chooser:
         panel.get_by_label('新增照片（最多 4 張）').click()
     chooser.value.set_files([demo_photo(21)])
@@ -231,23 +287,32 @@ def flow(browser, origin):
     expect(panel.get_by_role('button', name=re.compile('示範.*魚獲'))).to_have_count(0)
     panel.get_by_role('button', name='黃腳鱲').click()
     panel.get_by_role('button', name='主題標籤').click()
-    tags = ['船釣', '岸釣', '釣魚日常', '技巧心得', '其他']
+    tags = ['魚獲分享', '釣魚日常', '釣魚交流', '其他']
     expect(panel.locator('.com-composer-choices').get_by_role('button')).to_have_text(
         ['#' + tag for tag in tags])
     expect(panel.get_by_role('textbox')).to_have_count(0)
-    for tag in tags:
+    selected_tags = ['其他', '釣魚交流', '魚獲分享', '釣魚日常']
+    for tag in selected_tags:
         panel.get_by_role('button', name='#' + tag, exact=True).click()
     expect(panel.locator('[aria-pressed=true]')).to_have_text(['#' + tag for tag in tags])
+    expect(panel.get_by_text('4 / 4 個標籤')).to_be_visible()
+    shot('02-tags')
     panel.get_by_role('button', name='完成').click()
     panel.get_by_role('button', name='公開設定').click()
     expect(panel.get_by_role('button', name='僅好友可見')).to_have_count(0)
     panel.get_by_role('button', name='僅自己可見', exact=True).click()
     panel.get_by_role('button', name='預覽', exact=True).click()
-    expect(panel.get_by_text('僅自己可見', exact=True)).to_be_visible()
+    expect(panel.get_by_text('僅自己可見', exact=True)).to_have_count(0)
+    expect(panel.get_by_text('魚獲分享', exact=True)).to_have_count(0)
     expect(panel.get_by_text('釣點')).to_have_count(0)
     assert context_menu_blocked(panel.locator('figure img').first)
+    panel.locator('figure img').evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
+    check_photo_layout(panel.locator('figure img'))
     shot('03-preview')
-    expect(panel.get_by_text('黃腳鱲', exact=False)).to_contain_text('23 cm')
+    panel.locator('.com-composer-body').evaluate('body => { body.scrollTop = body.scrollHeight; }')
+    shot('03-preview-bottom')
+    facts = ['魚種：黃腳鱲', '重量：1.2 斤', '長度：未填']
+    expect(panel.locator('.com-related-catch > div')).to_have_text(facts)
     expect(panel.get_by_text('示範私人街名')).to_have_count(0)
     expect(panel.locator('figure').first.get_by_text('封面')).to_be_visible()
 
@@ -276,6 +341,8 @@ def flow(browser, origin):
     expect(post.locator('.com-byline .com-avatar svg')).to_be_visible()
     expect(post.locator('.com-post-photos img')).to_have_count(2)
     assert context_menu_blocked(post.locator('.com-post-photos img').first)
+    post.locator('.com-post-photos img').evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
+    check_photo_layout(post.locator('.com-post-photos img'))
     shot('04-published')
     zoom_url = 'https://photo-fixture.invalid/demo.webp'
     page.route(zoom_url, lambda route: route.fulfill(path=V1['ROOT'] / 'photos/黃腳鱲.webp'))
@@ -290,15 +357,15 @@ def flow(browser, origin):
     assert not context_menu_blocked(save_fallback.locator('img'))
     save_fallback.get_by_role('button', name='關閉').click()
     expect(post.get_by_text('西貢')).to_have_count(0)
-    expect(post.get_by_text('黃腳鱲', exact=False)).to_contain_text('23 cm')
-    expect(post.get_by_text('#技巧心得')).to_be_visible()
+    expect(post.locator('.com-related-catch > div')).to_have_text(facts)
+    expect(post.locator('.com-post-tags li')).to_have_text(['#' + tag for tag in selected_tags])
     writes, photos = page.evaluate('[postWrites, photoWrites]')
     assert len(writes) == 1
     assert [item['width'] for item in photos] == [22, 23]
     assert writes[0] == {
         'p_id': writes[0]['p_id'], 'p_category': '釣魚交流', 'p_body': '示範動態\n記錄今日收穫',
         'p_photo_paths': [item['path'] for item in photos], 'p_catch': CATCH_ID, 'p_area': None,
-        'p_tags': tags, 'p_only_me': True
+        'p_tags': selected_tags, 'p_only_me': True
     }
     assert all('/' + writes[0]['p_id'] + '_' in item['path'] for item in photos)
     community.get_by_role('button', name='全部', exact=True).click()
@@ -310,6 +377,7 @@ def flow(browser, origin):
     panel.locator('input[type=file]').set_input_files({
         'name': '示範損壞相片.heic', 'mimeType': 'image/heic', 'buffer': b'invalid image'
     })
+    select_demo_tag(panel)
     panel.get_by_role('button', name='預覽', exact=True).click()
     panel.get_by_role('button', name='確認發佈').click()
     expect(panel.get_by_role('alert')).to_contain_text('呢張相讀唔到（可能係 HEIC 格式）')
@@ -319,8 +387,9 @@ def flow(browser, origin):
 
     entry.click()
     panel.get_by_role('textbox', name='動態內容').fill('示範純文字動態')
+    select_demo_tag(panel)
     panel.get_by_role('button', name='預覽', exact=True).click()
-    expect(panel.get_by_text('公開', exact=True)).to_be_visible()
+    expect(panel.get_by_text('公開', exact=True)).to_have_count(0)
     page.evaluate('window.missingPublishRpc = true')
     panel.get_by_role('button', name='確認發佈').click()
     expect(panel.get_by_role('alert')).to_have_text('動態發佈服務暫未就緒，請稍後再試。')
@@ -330,7 +399,7 @@ def flow(browser, origin):
     page.evaluate('window.falsePublishResult = false')
     panel.get_by_role('button', name='確認發佈').click()
     expect(post.get_by_text('示範純文字動態')).to_be_visible()
-    assert page.evaluate('[postWrites[1].p_photo_paths, postWrites[1].p_area]') == [[], None]
+    assert page.evaluate('[postWrites[1].p_photo_paths, postWrites[1].p_area, postWrites[1].p_category]') == [[], None, '釣魚日常']
     page.evaluate('seedPrivatePosts()')
     community.get_by_role('button', name='我的', exact=True).click()
     expect(community.locator('[data-post-id]')).to_have_count(20)
@@ -342,6 +411,32 @@ def flow(browser, origin):
     expect(community.locator('[data-post-id]')).to_have_count(2)
     expect(community.get_by_text('示範純文字動態')).to_be_visible()
     assert page.evaluate('signedBatches[0]') == {'paths': writes[0]['p_photo_paths'], 'seconds': 600}
+
+    entry.click()
+    panel.get_by_role('textbox', name='動態內容').fill('示範四張大相')
+    panel.locator('input[type=file]').set_input_files(list(large_demo_photos()))
+    expect(panel.locator('figure img')).to_have_count(4)
+    select_demo_tag(panel)
+    panel.get_by_role('button', name='預覽', exact=True).click()
+    panel.locator('figure img').evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
+    shot('03b-preview-wide')
+    panel.get_by_role('button', name='確認發佈').click()
+    expect(panel).to_have_count(0, timeout=15000)
+    expect(post.get_by_text('示範四張大相')).to_be_visible()
+    post.locator('.com-post-photos img').evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
+    post.scroll_into_view_if_needed()
+    assert post.locator('.com-post-photos img').first.evaluate("""cover => {
+      const box = cover.getBoundingClientRect();
+      return cover.naturalWidth > cover.naturalHeight &&
+        Math.abs(box.width / box.height - cover.naturalWidth / cover.naturalHeight) < 0.05;
+    }""")
+    shot('04b-published-wide')
+    expect(post.locator('.com-post-photos img')).to_have_count(4)
+    writes, photos = page.evaluate('[postWrites.slice(2), photoWrites.slice(2)]')
+    assert len(writes) == 1 and len(photos) == 4
+    assert writes[0]['p_photo_paths'] == [photo['path'] for photo in photos]
+    assert all(max(photo['width'], photo['height']) <= 1920 and
+               0 < photo['size'] <= 5 * 1024**2 for photo in photos)
 
     page.evaluate('''async () => {
       const admin = document.createElement('main');

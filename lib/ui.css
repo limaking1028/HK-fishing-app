@@ -3542,10 +3542,19 @@ html.ui-glass-strong #view-community .com-at-limit { color: #ffd0c8; }
 .com-add-photos input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .com-preview-copy { white-space: pre-wrap; }
 .com-preview-photos figure:first-child { grid-column: 1 / -1; }
-.com-preview-photos figure:first-child img { aspect-ratio: 4 / 3; }
-.com-preview-photos { margin-bottom: var(--ui-space-3); }
+.com-preview-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: var(--ui-space-3); }
+.com-related-catch { margin-top: var(--ui-space-2); font-size: 1.05rem; overflow-wrap: anywhere; }
 .com-post-tags { display: flex; flex-wrap: wrap; gap: var(--ui-space-1) var(--ui-space-2); list-style: none; padding: 0; }
 .com-post-tags li { color: var(--ui-accent-label); }
 #view-community .com-user-post .com-byline { grid-template-columns: auto minmax(0, 1fr) auto; }
 #view-community .com-post-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+#view-community .com-post-photos img { aspect-ratio: 1; }
 #view-community .com-post-photos img:first-child { grid-column: 1 / -1; }
+.com-preview-photos figure:first-child img,
+#view-community .com-post-photos img:first-child {
+  height: auto;
+  max-height: 60vh;
+  aspect-ratio: auto;
+  object-fit: contain;
+  background: rgba(0, 0, 0, .12);
+}
