@@ -373,13 +373,12 @@ def flow(browser, origin):
     copy.scroll_into_view_if_needed()
     round4_shot('02-feed-standard')
     scaled = post.locator('.com-post-copy p, .com-related-catch, .com-post-tags li, '
-                          '.com-comments strong, .com-comments span, .com-actions button, '
-                          '.com-comment-form input, .com-comment-form .btn')
+                          '.com-comments strong, .com-comments span, .com-actions button')
     font_sizes = '(items) => items.map(item => parseFloat(getComputedStyle(item).fontSize))'
     standard = scaled.evaluate_all(font_sizes)
     byline = post.locator('.com-name > strong, .com-name time')
     byline_sizes = byline.evaluate_all(font_sizes)
-    assert len(standard) == 12
+    assert len(standard) == 10
     for label, scale in [('大', 115), ('特大', 130)]:
         font.click()
         expect(font).to_have_text('字體 A · ' + label)

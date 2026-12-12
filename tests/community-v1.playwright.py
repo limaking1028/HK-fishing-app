@@ -31,7 +31,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
   const safePhoto = '/photos/黃腳鱲.webp';
   const post = {id:'post-fixture', name:'測試釣友', avatar:'🎣', founder_no:7, created_at:created,
     species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', caption:'收竿前先等到嘅一口。', photo_url:safePhoto};
-  const story = {id:'story-fixture', title, category:'新手成長', cover_path:'fixture.jpg', author_nickname:'測試作者（示範內容）',
+  const story = {id:'story-fixture', title, category:'新手成長', cover_path:'fixture.jpg', author_nickname:'示範作者（示範內容）',
     published_at:created, is_featured:true, ai_image_notice:'partial', species:'黃腳鱲', weight_kg:0.7257, public_area:'西貢', method:'手竿',
     pull_quote:'最難學嘅，原來係耐心。',
     body:'我第一次揸住支手竿去海邊，等咗成個朝早。直到收竿前，浮波終於沉咗一下。\n[相1]\n[相2]\n[相3]\n[相4]\n[相5]\n[相6]\n[相9]\n內文提到 [相1] 同 <b>魚</b>。',
@@ -46,10 +46,18 @@ FIXTURE = r"""({catchId, privatePlace}) => {
       published_at:issue <= 3 ? created.replace('Z', `.00000${issue}Z`) :
         new Date(Date.parse(created) + issue * 86400000).toISOString()};
   });
-  let comments = ['第一條舊留言', '第二條留言', '最新留言'].reverse().map((body, index) => ({
-    id:'comment-'+index, name:'測試回覆者', body, mine:false
+  let comments = ['好收穫！', '示範第二條留言', '示範第三條留言', '示範第四條留言', '示範第一條舊留言'].map((body, index) => ({
+    id:'comment-'+index, name:'示範釣友', body, mine:false
   }));
   let storyComments = [];
+  window.communityNotificationItems = [
+    {id:'demo-like', kind:'like', post_id:'mine', actor_name:'示範釣友', body:null,
+      created_at:new Date().toISOString(), read:false},
+    {id:'demo-comment', kind:'comment', post_id:'mine', actor_name:'示範釣友',
+      body:'好收穫！'.repeat(6), created_at:created, read:false}
+  ];
+  window.notificationReads = 0;
+  window.notificationCountCalls = 0;
   const discussion = (kind, mine = false) => {
     const items = mine ? [] : kind === 'story' ? storyComments : comments;
     return {likes:mine ? 0 : liked ? 4 : 3, liked:!mine && liked, comment_count:items.length, comments:items.slice(0,2)};
@@ -80,7 +88,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
     if (name === 'get_leaderboard_contest') return {data:{visible:true,title:'測試釣魚比賽'}};
     if (name === 'get_show_sponsor_recruit') return {data:true};
     if (!name.startsWith('community_')) return original(name, args);
-    const items = args.p_kind === 'story' ? storyComments : comments;
+    const items = args.p_kind === 'story' ? storyComments : args.p_id === 'mine' ? [] : comments;
     switch (name) {
       case 'community_feed': {
         const own = shared && !deletedOwn ? [{...post,id:'mine',name:'我',mine:true,
@@ -118,8 +126,15 @@ FIXTURE = r"""({catchId, privatePlace}) => {
         ] : []};
       case 'community_story': return {data:{...story,...window.storyOverrides,discussion:discussion('story')}};
       case 'community_shared_catches': return {data:shared ? [catchId] : []};
-      case 'community_comments_page': return {data:items};
-      case 'community_discussion': return {data:discussion(args.p_kind)};
+      case 'community_comments_page': return {data:items.slice(args.p_offset || 0, (args.p_offset || 0) + 30)};
+      case 'community_discussion': return {data:discussion(args.p_kind, args.p_id === 'mine')};
+      case 'community_notification_count':
+        notificationCountCalls++;
+        return window.communityNotificationsEnabled ? {data:notificationReads ? 0 : 3} : {error:{code:'PGRST202'}};
+      case 'community_notifications': return {data:window.communityNotificationItems};
+      case 'community_notifications_read':
+        notificationReads++;
+        return {data:null};
     }
     communityWrites.push([name,args]);
     if (name === 'community_publish') {
@@ -214,6 +229,13 @@ def batch5_shot(page, name, target=None):
         page.screenshot(path=Path(folder) / f'p5-{name}.png', animations='disabled', scale='css')
 
 
+def round5_shot(page, name):
+    if folder := os.getenv('COMMUNITY_ROUND5_SCREENSHOTS'):
+        directory = Path(folder)
+        directory.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=directory / f'{name}.png', animations='disabled', scale='css')
+
+
 def configure_app(page):
     page.route('https://story-fixture.invalid/inside.jpg', lambda route: route.fulfill(
         path=ROOT / 'assets/lau-fau-shan.webp', content_type='image/webp'))
@@ -258,6 +280,10 @@ def app_flow(browser, origin):
     tabs = community.get_by_role('group', name='社群分頁')
     expect(tabs.get_by_role('button')).to_have_text(['動態', '釣友故事', '排行榜'])
     expect(community.get_by_text('釣友故事即將推出')).to_be_visible()
+    bell = page.locator('#header').get_by_role('button', name='通知', exact=True)
+    page.wait_for_function('notificationCountCalls === 1')
+    expect(bell).to_have_count(0)
+    expect(page.locator('#toast.show')).to_have_count(0)
     def header_geometry():
         return (page.locator('#header').bounding_box()['height'], tabs.bounding_box()['y'])
     stories_header = header_geometry()
@@ -326,16 +352,29 @@ def app_flow(browser, origin):
     expect(post.get_by_role('img', name='黃腳鱲')).to_be_visible()
     expect(post.locator('.com-comments li')).to_have_count(2)
     screenshot(page, '03-feed')
-    post.get_by_role('button', name='睇全部留言').click()
-    expect(post.locator('.com-comments li')).to_have_count(3)
+    expect(post).to_contain_text('示範釣友：好收穫！')
+    expect(post.get_by_role('textbox')).to_have_count(0)
+    all_comments = post.get_by_role('button', name='睇全部 5 條留言')
+    all_comments.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+    round5_shot(page, '01-comments-limit')
+    all_comments.click()
+    comments_view = page.get_by_role('dialog', name='留言', exact=True)
+    expect(comments_view.locator('.com-comments li')).to_have_count(5)
+    expect(comments_view.get_by_role('button', name='睇全部 5 條留言')).to_have_count(0)
+    expect(comments_view.get_by_role('textbox')).to_be_visible()
+    round5_shot(page, '02-comments-view')
+    page.keyboard.press('Escape')
+    expect(comments_view).to_be_hidden()
+    expect(post.locator('.com-comments li')).to_have_count(2)
     post.get_by_role('button', name='讚好 3').click()
     expect(post.get_by_role('button', name='讚好 4')).to_have_attribute('aria-pressed', 'true')
-    post.get_by_role('button', name='留言 3').click()
-    field = post.get_by_role('textbox', name='留言（最多 50 字）')
-    expect(field).to_be_focused()
+    post.get_by_role('button', name='留言 5').click()
+    expect(comments_view.locator('.com-comments li')).to_have_count(5)
+    field = comments_view.get_by_role('textbox', name='留言（最多 50 字）')
+    expect(field).to_be_visible()
     expect(field).to_have_css('color', 'rgb(16, 47, 64)')
     assert field.evaluate("(el) => getComputedStyle(el, '::placeholder').color") == 'rgb(64, 87, 102)'
-    count = post.locator('.com-count')
+    count = comments_view.locator('.com-count')
     expect(count).to_have_text('0/50')
     field.fill('今日喺西貢釣到魚')
     expect(count).to_have_text('8/50')
@@ -355,17 +394,26 @@ def app_flow(browser, origin):
     screenshot(page, '10-comment-too-long', field)
     assert page.evaluate("communityWrites.filter(([name]) => name === 'community_add_comment').length") == 0
     field.fill('過濾測試')
-    post.get_by_role('button', name='送出').click()
-    expect(post.get_by_role('alert')).to_contain_text('唔適合公開')
+    comments_view.get_by_role('button', name='送出').click()
+    expect(comments_view.get_by_role('alert')).to_contain_text('唔適合公開')
     field.fill('🐟' * 50)
-    post.get_by_role('button', name='送出').click()
-    own_comment = post.locator('.com-comments li').filter(has_text='🐟' * 50)
+    comments_view.get_by_role('button', name='送出').click()
+    own_comment = comments_view.locator('.com-comments li').filter(has_text='🐟' * 50)
     expect(own_comment).to_be_visible()
     expect(count).to_have_text('0/50')
+    comments_view.get_by_role('button', name='關閉').click()
+    expect(post.get_by_role('button', name='留言 6')).to_be_visible()
+    expect(post.locator('.com-comments li')).to_have_count(2)
+    expect(post).to_contain_text('🐟' * 50)
+    post.get_by_role('button', name='留言 6').click()
     own_comment.get_by_label('留言選單').click()
     page.once('dialog', lambda confirmation: confirmation.accept())
     own_comment.get_by_role('button', name='刪除').click()
     expect(own_comment).to_have_count(0)
+    expect(comments_view.locator('#toast.show')).to_have_text('已刪除')
+    page.mouse.click(2, 2)
+    expect(comments_view).to_be_hidden()
+    expect(post.get_by_role('button', name='留言 5')).to_be_visible()
     post.get_by_label('動態選單').click()
     expect(post.get_by_role('button', name='封鎖此用戶')).to_be_visible()
     post.locator('.com-byline .com-menu > div').evaluate(
@@ -398,10 +446,29 @@ def app_flow(browser, origin):
     for position, size in (('x', 'width'), ('y', 'height')):
         assert card_box[position] <= issue_box[position]
         assert issue_box[position] + issue_box[size] <= card_box[position] + card_box[size]
+    for card in cards.all():
+        expect(card).not_to_contain_text('本週精選')
+        expect(card.locator('.com-story-copy > .com-meta:not(.com-story-issue)')).to_have_text('投稿者：示範作者（示範內容）')
+        assert card.locator('.com-story-issue').evaluate('''issue => {
+          const tag = document.createElement('li');
+          const tags = document.createElement('ul');
+          tags.className = 'com-post-tags';
+          tags.append(tag);
+          issue.parentElement.append(tags);
+          const issueStyle = getComputedStyle(issue);
+          const authorStyle = getComputedStyle(issue.previousElementSibling);
+          const matches = issueStyle.color === getComputedStyle(tag).color &&
+            parseFloat(issueStyle.fontSize) > parseFloat(authorStyle.fontSize) && issueStyle.fontWeight === '700';
+          tags.remove();
+          return matches;
+        }''')
+    cards.first.scroll_into_view_if_needed()
+    round5_shot(page, '03-story-card')
     screenshot(page, '04-stories')
     community.get_by_role('button', name='海邊嘅第一課（測試故事）', exact=False).click()
     story = community.locator('.com-article')
     expect(story.get_by_role('heading', name='這次釣魚資料')).to_be_visible()
+    expect(story.locator('.com-article-copy > p.com-meta')).to_contain_text('投稿者：示範作者（示範內容）')
     expect(story.locator('.com-facts dt')).to_have_text(['魚種', '重量', '地區', '釣法'])
     expect(story.locator('.com-facts dd')).to_have_text(['黃腳鱲', '1.2 斤', '西貢', '手竿'])
     expect(story).not_to_contain_text('閱讀')
@@ -670,9 +737,75 @@ def app_flow(browser, origin):
     expect(community.locator('.com-post:visible')).to_have_count(1)
     expect(own_post.get_by_role('button', name='讚好 0')).to_be_visible()
     expect(own_post.get_by_role('button', name='留言 0')).to_be_visible()
+    page.evaluate('window.communityNotificationsEnabled = true')
+    tabs.get_by_role('button', name='排行榜').click()
+    expect(bell).to_be_visible()
+    assert page.locator('#header-title').evaluate('''title => {
+      const range = document.createRange();
+      range.selectNodeContents(title.firstChild);
+      const text = range.getBoundingClientRect();
+      const header = title.closest('#header').getBoundingClientRect();
+      return title.firstChild.textContent === '社群' &&
+        Math.abs((text.left + text.right - header.left - header.right) / 2) < 2;
+    }''')
+    tabs.get_by_role('button', name='釣友故事').click()
+    badge = bell.locator('.com-notification-badge')
+    expect(badge).to_have_text('3')
+    cards.first.click()
+    expect(story).to_be_visible()
+    expect(bell).to_have_count(0)
+    page.get_by_role('button', name='返回釣友故事').click()
+    expect(badge).to_have_text('3')
+    round5_shot(page, '04-bell-badge')
+    bell.click()
+    notifications = page.get_by_role('dialog', name='通知', exact=True)
+    expect(notifications.get_by_text('示範釣友 讚好咗你嘅動態')).to_be_visible()
+    comment_notice = notifications.get_by_role('button', name=re.compile('示範釣友 留言：'))
+    expect(comment_notice).to_contain_text('示範釣友 留言：' + '好收穫！' * 5 + '…')
+    assert page.evaluate('notificationReads') == 1
+    expect(page.locator('#header .com-notification-badge')).to_have_count(0)
+    round5_shot(page, '05-notification-list')
+    comment_notice.click()
+    expect(notifications).to_be_hidden()
+    expect(comments_view.get_by_role('textbox')).to_be_visible()
+    expect(comments_view.locator('.com-discussion')).to_have_attribute('data-id', 'mine')
+    comments_view.get_by_role('button', name='關閉').click()
+    expect(my_posts).to_have_attribute('aria-pressed', 'true')
+    expect(own_post.locator('header')).to_be_in_viewport()
+    expect(bell).to_be_visible()
+    expect(badge).to_have_count(0)
+    tabs.get_by_role('button', name='排行榜').click()
+    bell.click()
+    page.evaluate('''() => {
+      const scrollIntoView = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function(options) {
+        if (this.matches('.com-post[data-post-id="mine"]')) {
+          window.communityNotificationScrolled = true;
+          Element.prototype.scrollIntoView = scrollIntoView;
+        }
+        return scrollIntoView.call(this, options);
+      };
+    }''')
+    like_notice = notifications.get_by_role('button', name=re.compile('示範釣友 讚好咗你嘅動態'))
+    like_notice.click()
+    page.wait_for_function('window.communityNotificationScrolled === true')
+    expect(notifications).to_be_hidden()
+    expect(comments_view).to_be_hidden()
+    expect(my_posts).to_have_attribute('aria-pressed', 'true')
+    expect(own_post.locator('header')).to_be_in_viewport()
+    page.evaluate("window.communityNotificationItems[0].post_id = 'missing-post'")
+    bell.click()
+    like_notice.click()
+    expect(page.locator('#toast.show')).to_have_text('呢篇動態暫時睇唔到')
+    expect(comments_view).to_be_hidden()
+    page.evaluate('window.communityNotificationItems = []')
+    bell.click()
+    expect(notifications.get_by_text('暫時未有通知')).to_be_visible()
+    notifications.get_by_role('button', name='關閉').click()
     all_posts.click()
     expect(community.locator('.com-post:visible')).to_have_count(2)
     nav.get_by_role('button', name='我的', exact=True).click()
+    expect(bell).to_have_count(0)
     page.evaluate('''() => {
       window.communityPaginated = 1;
       window.communityOlderCursors = [];
