@@ -1049,6 +1049,11 @@ html:has(#catch-preview[open]) { overflow: hidden; }
   font-size: var(--ui-small);
   border-radius: var(--glass-radius-pill);
 }
+.catch-card-bottom .catch-tag.catch-shared {
+  background: #e0f3e5;
+  color: #176b32;
+  font-weight: 600;
+}
 .catch-card-bottom .rank-badge { background: var(--ui-medal-gold); color: var(--ui-text); }
 .catch-card :is([data-del-id], .catch-unsynced) { color: var(--ui-orange); }
 .catch-notes { font-size: var(--ui-body); overflow-wrap: anywhere; margin-block-start: var(--ui-space-2); }
@@ -2034,6 +2039,10 @@ html.ui-glass-strong :is(.view, .settings-page, .ui-strong-stage)
   box-shadow: var(--glass-strong-shadow);
   color: var(--glass-strong-text);
   text-shadow: var(--glass-strong-text-shadow);
+}
+html.ui-glass-strong #view-my .catch-card-bottom .catch-tag.catch-shared {
+  background: #244c3c;
+  color: #a9edc1;
 }
 
 html.ui-glass-strong :is(.view, .settings-page) .ui-glass-blur {
@@ -3176,11 +3185,16 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 }
 #view-community :is(.com-post, .com-article) { min-width: 0; padding: 0; }
 #view-community .com-post[hidden] { display: none; }
-#view-community .com-post-highlight {
-  box-shadow: inset 0 0 0 3px #63e8db, var(--glass-strong-shadow);
-}
 #view-community .com-post {
+  --com-post-shadow: var(--glass-shadow);
+  box-shadow: inset 0 0 0 3px transparent, var(--com-post-shadow);
+  transition: box-shadow .6s ease;
   scroll-margin-top: calc(72px + env(safe-area-inset-top) + var(--hkf-banner-height, 0px));
+}
+html.ui-glass-strong #view-community .com-post { --com-post-shadow: var(--glass-strong-shadow); }
+#view-community .com-post-highlight {
+  box-shadow: inset 0 0 0 3px #63e8db, var(--com-post-shadow);
+  transition: none;
 }
 #view-community :is(.com-post-copy, .com-article-copy, .com-discussion) { padding: var(--ui-space-3); }
 #view-community .com-post-copy p { margin: var(--ui-space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -3737,10 +3751,10 @@ body.com-panel-open #main { overflow: hidden; }
 #view-community .com-post-photos img { aspect-ratio: 1; }
 #view-community .com-photos-1 img {
   aspect-ratio: auto;
-  max-height: 100vw;
+  max-height: 75vw;
 }
 @supports (width: 1cqw) {
-  #view-community .com-photos-1 img { max-height: 100cqw; }
+  #view-community .com-photos-1 img { max-height: 75cqw; }
 }
 .com-photos-more {
   position: absolute;
