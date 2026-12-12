@@ -36,7 +36,7 @@ test('both iOS bundles parse, all files scan, original web and Android sources u
       assert.ok(fs.statSync(path.join(root,'www',file)).size>0,file);
     }
     assert.match(fs.readFileSync(path.join(root,'www/sw.js'),'utf8'),/const CACHE = CACHE_PREFIX \+ 'photos-v199';/);
-    assert.ok(html.includes('src="./lib/push.js?v=community-round7"'));
+    assert.ok(html.includes('src="./lib/push.js?v=community-round8"'));
     assert.equal((html.match(/HKF.createClient\(/g)||[]).length,2);
     {
       const forbidden=env==='test'?'lucizjohiycxdynrkjus':'qyijyrcbzalvqiautvjf';
@@ -56,7 +56,7 @@ test('service worker fetch stays same-origin photo-only, activate only removes o
   const handlers={},removed=[];const m={env:'test',ref:'qyijyrcbzalvqiautvjf'};
   const code=transform('sw.js',fs.readFileSync(path.join(root,'sw.js'),'utf8'),m);
   const prefix='hkf:test:'+m.ref+':';
-  vm.runInNewContext(code,{self:{addEventListener(n,f){handlers[n]=f;},clients:{claim(){}},location:{origin:'https://localhost'}},caches:{keys:async()=>[prefix+'old','hkf:prod:other:old','unrelated'],delete:async k=>removed.push(k)},URL});
+  vm.runInNewContext(code,{self:{addEventListener(n,f){handlers[n]=f;},clients:{claim(){}},location:{origin:'https://localhost',href:'https://localhost/sw.js'}},caches:{keys:async()=>[prefix+'old','hkf:prod:other:old','unrelated'],delete:async k=>removed.push(k)},URL});
   let promise;handlers.activate({waitUntil(p){promise=p;}});await promise;assert.deepEqual(removed,[prefix+'old']);
   for(const url of ['https://remote/photos/fish.webp','https://localhost/index.html','https://localhost/auth/v1/token'])handlers.fetch({request:{url,method:'GET'},respondWith(){assert.fail('Unexpected interception');}});
 });
