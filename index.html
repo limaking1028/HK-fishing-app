@@ -90,7 +90,7 @@
   <!-- v109: 排行榜上榜條件 -->
   <script src="./lib/leaderboard.js?v=v226"></script>
   <script src="./lib/text-size.js?v=polish1205-review"></script>
-  <script src="./lib/community.js?v=community-post-round5"></script>
+  <script src="./lib/community.js?v=community-post-round6"></script>
 <!-- Route D: 簡筆風魚類 SVG icon（取代 AI 生成 PNG） -->
   <script src="./lib/fish-icons.js?v=v226"></script>
   <!-- Route H: 行程計時器 / 格式化 -->
@@ -671,7 +671,7 @@ button { touch-action: manipulation; }
   @media (prefers-reduced-motion:reduce) { .tide-chart,.tide-hours { scroll-behavior:auto; } }
 </style>
 
-  <link rel="stylesheet" href="./lib/ui.css?v=community-post-round5">
+  <link rel="stylesheet" href="./lib/ui.css?v=community-post-round6">
   <script>
   if (!UI_STYLEGUIDE) {
     const leafletStyle = document.createElement('link');
@@ -1545,12 +1545,15 @@ window.openFeedback = openFeedback; window.closeFeedback = closeFeedback; window
 /* ===== v138：用戶上傳嘅魚獲相，點擊放大查看 ===== */
 let photoZoomTrigger;
 let photoZoomAppHidden;
-function openPhotoZoom(url, alt, trigger, keyboard = false, dialogLabel = '商戶相片', userPhoto = false) {
-  if (!/^https:\/\//i.test(url || '')) return;
+let stepPhotoZoom;
+function openPhotoZoom(url, alt, trigger, keyboard = false, dialogLabel = '商戶相片', userPhoto = false, gallery) {
+  const allowedUrl = gallery ? /^(https:\/\/|\/(?![/\\\t\r\n]))/i : /^https:\/\//i;
+  if (typeof url !== 'string' || !allowedUrl.test(url)) return;
   let ov = document.getElementById('photo-zoom');
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'photo-zoom';
     ov.addEventListener('click', event => {
+      if (event.target.closest('.pz-controls')) return;
       if (!photoZoomTrigger || event.target.tagName !== 'IMG') closePhotoZoom();
     });
     ov.addEventListener('touchmove', event => {
@@ -1567,6 +1570,42 @@ function openPhotoZoom(url, alt, trigger, keyboard = false, dialogLabel = '商�
   ov.innerHTML = '<button type="button" class="pz-close" aria-label="關閉">' + (trigger ? '✕' : '關閉') +
     '</button><div class="pz-backdrop" aria-hidden="true"></div><img src="' + escapeHtml(url) +
     '" alt="' + escapeHtml(alt || (trigger ? '商戶相片' : '魚獲相片')) + '">';
+  const total = gallery?.urls?.length;
+  if (total > 1) {
+    ov.insertAdjacentHTML('beforeend', '<div class="pz-controls">' +
+      '<button type="button" class="pz-step" aria-label="上一張">‹</button>' +
+      '<span class="pz-page" aria-live="polite"></span>' +
+      '<button type="button" class="pz-step" aria-label="下一張">›</button></div>');
+    const controls = ov.querySelector('.pz-controls');
+    const image = ov.querySelector('img');
+    const pageNumber = controls.querySelector('.pz-page');
+    let index = Number.isInteger(gallery.index) ? Math.min(total - 1, Math.max(0, gallery.index)) : 0;
+    stepPhotoZoom = direction => {
+      index = (index + direction + total) % total;
+      const nextUrl = gallery.urls[index];
+      const valid = typeof nextUrl === 'string' && allowedUrl.test(nextUrl);
+      image.src = valid ? nextUrl : url;
+      image.alt = (valid ? gallery.alts?.[index] : alt) || '';
+      pageNumber.textContent = (index + 1) + ' / ' + total;
+    };
+    stepPhotoZoom(0);
+    controls.firstElementChild.onclick = () => stepPhotoZoom(-1);
+    controls.lastElementChild.onclick = () => stepPhotoZoom(1);
+    let swipeStart;
+    ov.ontouchstart = event => {
+      const touch = event.touches[0];
+      swipeStart = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    };
+    ov.ontouchend = event => {
+      if (!swipeStart) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - swipeStart.x;
+      const dy = touch.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepPhotoZoom(dx < 0 ? 1 : -1);
+    };
+    ov.ontouchcancel = () => { swipeStart = null; };
+  }
   document.body.classList.add('photo-zoom-open');
   ov.classList.add('show');
   if (trigger) {
@@ -1585,6 +1624,8 @@ function closePhotoZoom() {
   ov.classList.remove('show');
   document.body.classList.remove('photo-zoom-open');
   ov.replaceChildren();
+  stepPhotoZoom = undefined;
+  ov.ontouchstart = ov.ontouchend = ov.ontouchcancel = null;
   if (photoZoomTrigger) {
     ov.removeAttribute('role');
     ov.removeAttribute('aria-modal');
@@ -1605,12 +1646,21 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closePhotoZoom();
+  if (stepPhotoZoom && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    event.preventDefault();
+    stepPhotoZoom(event.key === 'ArrowLeft' ? -1 : 1);
+    return;
+  }
   if (event.key !== 'Tab' || !photoZoomTrigger) return;
   const ov = document.getElementById('photo-zoom');
   if (!ov?.classList.contains('show')) return;
   event.preventDefault();
   ov.classList.add('pz-keyboard');
-  ov.firstElementChild.focus();
+  const buttons = [...ov.querySelectorAll('button')];
+  const current = buttons.indexOf(document.activeElement);
+  const next = current < 0 ? (event.shiftKey ? buttons.length - 1 : 0)
+    : (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+  buttons[next].focus();
 });
 window.openPhotoZoom = openPhotoZoom; window.closePhotoZoom = closePhotoZoom;
 

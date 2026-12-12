@@ -56,6 +56,15 @@ FIXTURE = r"""catchId => {
       category: '釣魚日常', caption: '示範私人帖', only_me: true
     });
   };
+  window.seedPhotoPosts = () => {
+    for (const [layout, widths] of [
+      ['1-landscape', [32]], ['1-portrait', [31]], ['2', [31, 32]],
+      ['3', [31, 32, 33]], ['4', [31, 32, 33, 34]]
+    ]) {
+      posts.unshift({id: 'demo-photos-' + layout, name: '示範釣友', created_at: new Date().toISOString(),
+        category: '釣魚日常', caption: '示範相片排版', photo_paths: widths.map(width => `demo/round6-${width}.png`)});
+    }
+  };
   window.signedBatches = [];
   sb.storage = {from: bucket => {
     if (bucket !== 'community-post-photos') throw Error('Unexpected bucket');
@@ -75,6 +84,8 @@ FIXTURE = r"""catchId => {
       createSignedUrls: async (paths, seconds) => {
         signedBatches.push({paths, seconds});
         return {data: paths.map(path => {
+          const fixture = path.match(/^demo\/round6-(3[1-4])[.]png$/);
+          if (fixture) return {path, signedUrl: 'https://photo-fixture.invalid/' + fixture[1]};
           const photo = photoWrites.find(photo => photo.path === path);
           return {path, signedUrl: photo && [22, 23].includes(photo.width)
             ? 'https://photo-fixture.invalid/' + photo.width : '/photos/黃腳鱲.webp'};
@@ -120,7 +131,7 @@ FIXTURE = r"""catchId => {
 def demo_photo(width, scale=1):
     output = BytesIO()
     colors = ('teal', 'salmon', 'gold', 'steelblue')
-    height = 60 if width == 22 else 12
+    height = {22: 60, 31: 52, 32: 18, 33: 25, 34: 40}.get(width, 12)
     Image.new('RGB', (width * scale, height * scale), colors[width % len(colors)]).save(output, 'PNG')
     return {'name': f'示範-{width}.png', 'mimeType': 'image/png', 'buffer': output.getvalue()}
 
@@ -154,6 +165,56 @@ def check_photo_layout(images):
         Math.abs(coverBox.height - innerHeight * 0.6) < 1 &&
         Math.abs(thumbBox.width - thumbBox.height) < 1;
     }""")
+
+
+def check_feed_photos(photos, layout):
+    images = photos.locator('img')
+    count = int(layout[0])
+    expect(images).to_have_count(count)
+    images.evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
+    visible = photos.locator('button:visible')
+    expect(visible).to_have_count(min(count, 3))
+    boxes = [tile.bounding_box() for tile in visible.all()]
+    first = boxes[0]
+
+    def near(a, b):
+        assert abs(a - b) < 1.5, (a, b)
+
+    if layout == '1-landscape':
+        assert first['height'] < first['width']
+        ratio = images.first.evaluate('image => image.naturalWidth / image.naturalHeight')
+        near(first['width'] / ratio, first['height'])
+        return
+    for box in boxes:
+        near(box['width'], box['height'])
+    if layout == '1-portrait':
+        expect(images.first).to_have_css('object-fit', 'cover')
+    if count >= 2:
+        right = boxes[1]
+        near(right['y'], first['y'])
+        gap = right['x'] - first['x'] - first['width']
+        assert 1.9 <= gap <= 4.1
+        if count == 2:
+            near(first['width'], right['width'])
+        else:
+            bottom = boxes[2]
+            near(bottom['x'], right['x'])
+            near(bottom['y'], right['y'] + right['height'] + gap)
+            near(bottom['width'], right['width'])
+            near(first['width'], right['width'] + bottom['width'] + gap)
+    near(photos.bounding_box()['height'], first['height'])
+    if count == 4:
+        expect(visible.nth(2).locator('.com-photos-more')).to_have_text('+1')
+        expect(images.nth(3)).to_be_hidden()
+
+
+def swipe_photo(viewer, dx, dy=0):
+    viewer.locator('img').evaluate("""(image, [dx, dy]) => {
+      const start = new Touch({identifier: 1, target: image, clientX: 180, clientY: 350});
+      const end = new Touch({identifier: 1, target: image, clientX: 180 + dx, clientY: 350 + dy});
+      image.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [start]}));
+      image.dispatchEvent(new TouchEvent('touchend', {bubbles: true, changedTouches: [end]}));
+    }""", [dx, dy])
 
 
 def select_demo_tag(panel):
@@ -367,7 +428,7 @@ def flow(browser, origin):
     expect(post.locator('.com-post-photos img')).to_have_count(2)
     assert context_menu_blocked(post.locator('.com-post-photos img').first)
     post.locator('.com-post-photos img').evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
-    check_photo_layout(post.locator('.com-post-photos img'))
+    check_feed_photos(post.locator('.com-post-photos'), '2')
     shot('04-published')
     copy = post.locator('.com-post-copy')
     copy.scroll_into_view_if_needed()
@@ -522,13 +583,8 @@ def flow(browser, origin):
     panel.get_by_role('button', name='確認發佈').click()
     expect(panel).to_have_count(0, timeout=15000)
     expect(post.get_by_text('示範四張大相')).to_be_visible()
-    post.locator('.com-post-photos img').evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
     post.scroll_into_view_if_needed()
-    assert post.locator('.com-post-photos img').first.evaluate("""cover => {
-      const box = cover.getBoundingClientRect();
-      return cover.naturalWidth > cover.naturalHeight &&
-        Math.abs(box.width / box.height - cover.naturalWidth / cover.naturalHeight) < 0.05;
-    }""")
+    check_feed_photos(post.locator('.com-post-photos'), '4')
     shot('04b-published-wide')
     expect(post.locator('.com-post-photos img')).to_have_count(4)
     writes, photos = page.evaluate('[postWrites.slice(2), photoWrites.slice(2)]')
@@ -536,6 +592,62 @@ def flow(browser, origin):
     assert writes[0]['p_photo_paths'] == [photo['path'] for photo in photos]
     assert all(max(photo['width'], photo['height']) <= 1920 and
                0 < photo['size'] <= 5 * 1024**2 for photo in photos)
+
+    page.evaluate('seedPhotoPosts()')
+    tabs = community.get_by_role('group', name='社群分頁')
+    tabs.get_by_role('button', name='釣友故事').click()
+    tabs.get_by_role('button', name='動態', exact=True).click()
+    for number, layout in enumerate(('1-landscape', '1-portrait', '2', '3', '4'), start=3):
+        tiles = community.locator(f'[data-post-id="demo-photos-{layout}"] .com-post-photos')
+        check_feed_photos(tiles, layout)
+        tiles.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+        V1['round6_shot'](page, f'{number:02d}-photos-{layout}')
+
+    images = tiles.locator('img')
+    second = tiles.locator('button').nth(1)
+    second.click()
+    page_number = zoom.locator('.pz-page')
+    expect(page_number).to_have_text('2 / 4')
+    expect(zoom.locator('img')).to_have_attribute('src', images.nth(1).get_attribute('src'))
+    V1['round6_shot'](page, '08-fullscreen-viewer')
+    swipe_photo(zoom, -70, 105)
+    expect(page_number).to_have_text('2 / 4')
+    swipe_photo(zoom, -70)
+    expect(page_number).to_have_text('3 / 4')
+    swipe_photo(zoom, 70)
+    expect(page_number).to_have_text('2 / 4')
+    zoom.get_by_role('button', name='下一張').click()
+    expect(page_number).to_have_text('3 / 4')
+    page.keyboard.press('ArrowRight')
+    expect(page_number).to_have_text('4 / 4')
+    expect(zoom.locator('img')).to_have_attribute('src', images.nth(3).get_attribute('src'))
+    assert context_menu_blocked(zoom.locator('img'))
+    page.keyboard.press('ArrowLeft')
+    expect(page_number).to_have_text('3 / 4')
+    zoom.get_by_role('button', name='上一張').click()
+    expect(page_number).to_have_text('2 / 4')
+    zoom.locator('img').click()
+    expect(zoom).to_be_visible()
+    page.mouse.click(5, 5)
+    expect(zoom).to_have_count(0)
+    expect(second).to_be_focused()
+
+    tiles.locator('button').nth(2).click()
+    expect(page_number).to_have_text('3 / 4')
+    expect(zoom.locator('img')).to_have_attribute('src', images.nth(2).get_attribute('src'))
+    page_number.click()
+    expect(zoom).to_be_visible()
+    expect(page_number).to_have_text('3 / 4')
+    page.keyboard.press('Escape')
+    expect(zoom).to_have_count(0)
+
+    single = community.locator('[data-post-id="demo-photos-1-landscape"] .com-post-photos button')
+    single.click()
+    expect(zoom.locator('img')).to_be_visible()
+    expect(zoom.locator('.pz-step, .pz-page')).to_have_count(0)
+    page.keyboard.press('Escape')
+    expect(zoom).to_have_count(0)
+    expect(single).to_be_focused()
 
     page.evaluate('''async () => {
       const admin = document.createElement('main');

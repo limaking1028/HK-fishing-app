@@ -110,6 +110,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
       }
       case 'community_visible_posts': return {data:args.p_ids.filter(id => id !== post.id || (!blocked && !deletedElsewhere))};
       case 'community_story_list':
+        if (window.communityStoryListRows) return {data:window.communityStoryListRows};
         if (window.communityStoryWithGap) return {data:[
           {...story, issue_no:1}, {...additionalStories[1], issue_no:3}
         ]};
@@ -236,6 +237,45 @@ def round5_shot(page, name):
         page.screenshot(path=directory / f'{name}.png', animations='disabled', scale='css')
 
 
+def round6_shot(page, name):
+    if folder := os.getenv('COMMUNITY_ROUND6_SCREENSHOTS'):
+        directory = Path(folder)
+        directory.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=directory / f'{name}.png', animations='disabled', scale='css')
+
+
+BACKGROUND_SCROLL = "[window.scrollY, document.getElementById('main').scrollTop]"
+
+
+def check_bottom_sheet(page, sheet):
+    expect(sheet).to_be_visible()
+    sheet.evaluate("el => Promise.all(el.getAnimations().map(animation => animation.finished))")
+    box = sheet.bounding_box()
+    height = page.viewport_size['height']
+    assert abs(box['y'] + box['height'] - height) < 2
+    assert abs(box['height'] - height * .75) < 2
+    assert sheet.evaluate("""el => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = getComputedStyle(el).backgroundColor;
+      ctx.fillRect(0, 0, 1, 1);
+      return ctx.getImageData(0, 0, 1, 1).data[3] === 255;
+    }""")
+    expect(sheet.get_by_role('heading')).to_have_css('outline-style', 'none')
+    expect(sheet).to_be_focused()
+    expect(sheet).to_have_css('outline-style', 'none')
+    expect(sheet).to_have_css('box-shadow', 'none')
+    expect(sheet.get_by_role('heading')).not_to_be_focused()
+    expect(sheet.get_by_role('button', name='關閉')).not_to_be_focused()
+    expect(page.locator('body')).to_have_css('position', 'fixed')
+    locked_scroll = page.evaluate(BACKGROUND_SCROLL)
+    page.mouse.move(20, 50)
+    page.mouse.wheel(0, 400)
+    page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+    assert page.evaluate(BACKGROUND_SCROLL) == locked_scroll
+    return box
+
+
 def configure_app(page):
     page.route('https://story-fixture.invalid/inside.jpg', lambda route: route.fulfill(
         path=ROOT / 'assets/lau-fau-shan.webp', content_type='image/webp'))
@@ -357,14 +397,28 @@ def app_flow(browser, origin):
     all_comments = post.get_by_role('button', name='睇全部 5 條留言')
     all_comments.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
     round5_shot(page, '01-comments-limit')
+    scroll_before_comments = page.evaluate(BACKGROUND_SCROLL)
+    assert any(scroll_before_comments)
     all_comments.click()
     comments_view = page.get_by_role('dialog', name='留言', exact=True)
     expect(comments_view.locator('.com-comments li')).to_have_count(5)
     expect(comments_view.get_by_role('button', name='睇全部 5 條留言')).to_have_count(0)
     expect(comments_view.get_by_role('textbox')).to_be_visible()
     round5_shot(page, '02-comments-view')
+    sheet_box = check_bottom_sheet(page, comments_view)
+    field_box = comments_view.get_by_role('textbox').bounding_box()
+    assert field_box['y'] > sheet_box['y'] + sheet_box['height'] * .75
+    assert field_box['y'] + field_box['height'] < sheet_box['y'] + sheet_box['height']
+    round6_shot(page, '01-comments-sheet')
+    page.mouse.click(20, 50)
+    expect(comments_view).to_be_hidden()
+    assert page.evaluate(BACKGROUND_SCROLL) == scroll_before_comments
+    all_comments.click()
+    expect(comments_view).to_be_visible()
     page.keyboard.press('Escape')
     expect(comments_view).to_be_hidden()
+    expect(page.locator('body')).not_to_have_css('position', 'fixed')
+    assert page.evaluate(BACKGROUND_SCROLL) == scroll_before_comments
     expect(post.locator('.com-comments li')).to_have_count(2)
     post.get_by_role('button', name='讚好 3').click()
     expect(post.get_by_role('button', name='讚好 4')).to_have_attribute('aria-pressed', 'true')
@@ -611,6 +665,39 @@ def app_flow(browser, origin):
         tabs.get_by_role('button', name='釣友故事').click()
         expect(cards).to_have_count(count)
 
+    page.evaluate('''() => {
+      window.communityStoryListRows = [true, false].map((featured, index) => ({
+        id: 'demo-story-' + index,
+        title: featured ? '示範故事：海邊嘅一日' : '示範故事：第一次出海',
+        category: '難忘魚獲', cover_path: 'fixture.jpg', author_nickname: '示範作者',
+        published_at: featured ? '2026-12-06 01:48:38.42+00' : '2026-12-05 01:48:38.42+00',
+        is_featured: featured, issue_no: 2 - index
+      }));
+    }''')
+    load_stories(2)
+    for strong in (False, True):
+        page.evaluate("(strong) => document.documentElement.classList.toggle('ui-glass-strong', strong)", strong)
+        for card, issue in [(community.locator('.com-featured'), '第二期'),
+                            (community.locator('.com-stories .com-story-card'), '第一期')]:
+            expect(card.locator('img.com-story-cover')).to_be_visible()
+            expect(card).not_to_contain_text(re.compile('本週精選|難忘魚獲'))
+            expect(card.locator('.com-story-copy > .com-meta:not(.com-story-issue)')).to_have_text('投稿者：示範作者')
+            label = card.locator('.com-story-issue')
+            expect(label).to_have_text(issue)
+            assert label.evaluate('''label => {
+              const tag = document.createElement('ul');
+              tag.className = 'com-post-tags';
+              const hashtag = tag.appendChild(document.createElement('li'));
+              label.parentElement.append(tag);
+              const style = getComputedStyle(label);
+              const matches = style.color === getComputedStyle(hashtag).color &&
+                parseFloat(style.fontSize) > parseFloat(getComputedStyle(label.previousElementSibling).fontSize);
+              tag.remove();
+              return matches;
+            }''')
+    round6_shot(page, '09-story-cards')
+    page.evaluate('delete window.communityStoryListRows')
+
     page.evaluate('window.communityStoryWithGap = true')
     load_stories(2)
     expect(featured).to_have_text('第一期')
@@ -757,12 +844,20 @@ def app_flow(browser, origin):
     page.get_by_role('button', name='返回釣友故事').click()
     expect(badge).to_have_text('3')
     round5_shot(page, '04-bell-badge')
+    scroll_before_notifications = page.evaluate(BACKGROUND_SCROLL)
     bell.click()
     notifications = page.get_by_role('dialog', name='通知', exact=True)
     expect(notifications.get_by_text('示範釣友 讚好咗你嘅動態')).to_be_visible()
+    check_bottom_sheet(page, notifications)
+    round6_shot(page, '02-notification-sheet')
+    page.mouse.click(20, 50)
+    expect(notifications).to_be_hidden()
+    expect(page.locator('body')).not_to_have_css('position', 'fixed')
+    assert page.evaluate(BACKGROUND_SCROLL) == scroll_before_notifications
+    bell.click()
     comment_notice = notifications.get_by_role('button', name=re.compile('示範釣友 留言：'))
     expect(comment_notice).to_contain_text('示範釣友 留言：' + '好收穫！' * 5 + '…')
-    assert page.evaluate('notificationReads') == 1
+    assert page.evaluate('notificationReads') == 2
     expect(page.locator('#header .com-notification-badge')).to_have_count(0)
     round5_shot(page, '05-notification-list')
     comment_notice.click()
@@ -802,6 +897,8 @@ def app_flow(browser, origin):
     bell.click()
     expect(notifications.get_by_text('暫時未有通知')).to_be_visible()
     notifications.get_by_role('button', name='關閉').click()
+    expect(notifications).to_be_hidden()
+    expect(page.locator('body')).not_to_have_css('position', 'fixed')
     all_posts.click()
     expect(community.locator('.com-post:visible')).to_have_count(2)
     nav.get_by_role('button', name='我的', exact=True).click()
