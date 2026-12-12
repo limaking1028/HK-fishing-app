@@ -32,6 +32,7 @@ FIXTURE = """
     rpc: async (name, args) => {
       window.fixtureCalls.push(name);
       if (name === 'share_catch_get') return { data: args.p_token === token ? fish : null };
+      if (name === 'ai_training_consent_get') return { data: [{ consent: false, version: '2026-12-12', updated_at: '2026-12-12T00:00:00Z' }] };
       return { data: [] };
     },
     from: table => {

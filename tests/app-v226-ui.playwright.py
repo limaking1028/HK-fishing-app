@@ -16,10 +16,7 @@ P2 = V218['P2']
 ROOT = V218['APP_ROOT']
 SHOTS = os.getenv('APPV226_SHOTS')
 VERSION = 'v226'
-ASSET_REVISIONS = {
-    **dict.fromkeys(('community.js', 'text-size.js'), 'polish1205-review'),
-    **dict.fromkeys(('merchants.js', 'ui.css', 'ui-styleguide.js'), 'polish1205b-review'),
-}
+ASSET_REVISION = 'community-round7'
 ACTIVE = {'id': 'v226-active', 'user_id': P2['PROFILE']['id'], 'spot': '示範釣點',
           'started_at': '2026-11-15T02:30:00Z', 'ended_at': None}
 NO_BANNER = re.compile('頭 100|仲剩.*名額|釣港開幕')
@@ -29,14 +26,14 @@ SW_FIXTURE = """() => {
   workers.register = async url => { window.fixtureSWUrl = url; };
   Object.defineProperty(navigator, 'serviceWorker', {value:workers});
   window.claimFixtureSW = () => {
-    workers.controller = {scriptURL: new URL('sw.js?v=v226', location).href};
+    workers.controller = {scriptURL: new URL('sw.js?v=community-round7', location).href};
     workers.dispatchEvent(new Event('controllerchange'));
   };
 }"""
 
 
 def versioned_asset(url):
-    return url.query == 'v=' + ASSET_REVISIONS.get(url.path.rsplit('/', 1)[-1], VERSION)
+    return url.query == 'v=' + ASSET_REVISION
 
 
 def check_asset_source():
@@ -45,7 +42,7 @@ def check_asset_source():
     assets = re.findall(r'''['"](\./lib/[\w-]+\.(?:js|css)(?:\?[^'"\s]+)?)['"]''', html)
     assert assets and all(versioned_asset(urlsplit(asset)) for asset in assets), assets
     assert {'./lib/ui.css', './lib/tides.js', './lib/ui-styleguide.js'} <= {urlsplit(a).path for a in assets}
-    assert re.findall(r"workers\.register\('([^']+)'\)", html) == [f'sw.js?v={VERSION}']
+    assert re.findall(r"workers\.register\('([^']+)'\)", html) == [f'sw.js?v={ASSET_REVISION}']
 
 
 def make_page(browser, origin, *, active=False, stale=False, worker=False, **options):
@@ -124,7 +121,7 @@ def active_action(browser, origin, *, stale=False):
 def check_worker(browser, origin):
     page, check, documents = make_page(browser, origin, worker=True)
     P2['active_view'](page, 'home')
-    assert page.evaluate('fixtureSWUrl') == f'sw.js?v={VERSION}'
+    assert page.evaluate('fixtureSWUrl') == f'sw.js?v={ASSET_REVISION}'
     with page.expect_navigation(wait_until='domcontentloaded'):
         page.evaluate('setTimeout(claimFixtureSW, 0)')
     P2['active_view'](page, 'home')

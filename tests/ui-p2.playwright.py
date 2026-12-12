@@ -73,6 +73,7 @@ FIXTURE = """
     },
     rpc: async (name, args) => {
       rpcCalls.push(name);
+      if (name === 'ai_training_consent_get') return {data:[{consent:false, version:'2026-12-12'}]};
       if (name === 'share_catch_get' && args.p_token === token) return {data:{
         species:'泥鯭', weight_kg:1.2, date:'2026-11-14', time:'12:00'
       }};

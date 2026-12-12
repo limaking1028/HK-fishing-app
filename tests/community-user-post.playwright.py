@@ -45,7 +45,8 @@ FIXTURE = r"""catchId => {
     category: '釣具分享', tags: ['技巧心得'], caption: '示範舊文'.repeat(15), public_area: '西貢'
   }, {
     id: 'demo-legacy-catch', name: '示範舊釣友', created_at: new Date().toISOString(),
-    category: null, species: '黃腳鱲', weight_kg: 0.7257, caption: '示範舊魚獲'
+    category: null, species: '黃腳鱲', weight_kg: 0.7257, length_cm: 35, public_area: '西貢',
+    photo_url: 'https://photo-fixture.invalid/32', caption: '示範舊魚獲'
   }];
   window.postWrites = [];
   window.photoWrites = [];
@@ -57,12 +58,15 @@ FIXTURE = r"""catchId => {
     });
   };
   window.seedPhotoPosts = () => {
+    posts.unshift({...posts.find(post => post.id === 'demo-legacy-catch'),
+      id: 'demo-legacy-portrait', photo_url: 'https://photo-fixture.invalid/31'});
     for (const [layout, widths] of [
       ['1-landscape', [32]], ['1-portrait', [31]], ['2', [31, 32]],
       ['3', [31, 32, 33]], ['4', [31, 32, 33, 34]]
     ]) {
       posts.unshift({id: 'demo-photos-' + layout, name: '示範釣友', created_at: new Date().toISOString(),
-        category: '釣魚日常', caption: '示範相片排版', photo_paths: widths.map(width => `demo/round6-${width}.png`)});
+        category: '釣魚日常', caption: '示範相片排版', photo_paths: widths.map(width => `demo/round6-${width}.png`),
+        ...(layout === '3' ? {category: '魚獲分享', species: '黃腳鱲', weight_kg: 0.7257, length_cm: 35} : {})});
     }
   };
   window.signedBatches = [];
@@ -94,6 +98,7 @@ FIXTURE = r"""catchId => {
     };
   }};
   sb.rpc = async (name, args = {}) => {
+    if (name === 'ai_training_consent_get') return {data:[{consent:false, version:'2026-12-12'}]};
     if (name === 'community_feed') {
       feedCalls.push(args);
       const feed = posts.filter(post => args.p_mine ? post.mine : !post.only_me);
@@ -208,13 +213,18 @@ def check_feed_photos(photos, layout):
         expect(images.nth(3)).to_be_hidden()
 
 
-def swipe_photo(viewer, dx, dy=0):
-    viewer.locator('img').evaluate("""(image, [dx, dy]) => {
-      const start = new Touch({identifier: 1, target: image, clientX: 180, clientY: 350});
-      const end = new Touch({identifier: 1, target: image, clientX: 180 + dx, clientY: 350 + dy});
-      image.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [start]}));
-      image.dispatchEvent(new TouchEvent('touchend', {bubbles: true, changedTouches: [end]}));
-    }""", [dx, dy])
+def gallery_touch(viewer, phase, dx=0, dy=0):
+    viewer.evaluate("""(viewer, [phase, dx, dy]) => {
+      const image = viewer.querySelector('.pz-track > [aria-hidden="false"] img');
+      const touch = new Touch({identifier: 1, target: image, clientX: 180 + dx, clientY: 350 + dy});
+      image.dispatchEvent(new TouchEvent('touch' + phase, {
+        bubbles: true, cancelable: true, touches: phase === 'end' ? [] : [touch], changedTouches: [touch]
+      }));
+    }""", [phase, dx, dy])
+
+
+def track_offset(track):
+    return track.evaluate('element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m41')
 
 
 def select_demo_tag(panel):
@@ -461,10 +471,11 @@ def flow(browser, origin):
     copy.scroll_into_view_if_needed()
     round4_shot('03-feed-extra-large')
     zoom = page.locator('#photo-zoom.show.pz-user-photo')
+    active_photo = zoom.locator('.pz-track > [aria-hidden="false"] img')
     for index, photo in enumerate(post.locator('.com-post-photos img').all()):
         assert context_menu_blocked(photo)
         photo.click()
-        enlarged = zoom.locator('img')
+        enlarged = active_photo
         expect(enlarged).to_have_attribute('src', photo.get_attribute('src'))
         expect(enlarged).to_be_visible()
         assert enlarged.evaluate("""async image => {
@@ -517,7 +528,7 @@ def flow(browser, origin):
         "body => body.style.getPropertyValue('--hkf-text-scale')") == '1.3'
     assert page.evaluate('feedCalls.map(call => call.p_mine)') == [False, True, False]
 
-    legacy_text = community.locator('[data-post-id="demo-legacy-catch"] .com-post-copy > :is(strong, p)')
+    legacy_text = community.locator('[data-post-id="demo-legacy-catch"] .com-post-copy > :is(.com-related-catch, p)')
     expect(legacy_text).to_have_count(2)
     extra_large = legacy_text.evaluate_all(font_sizes)
     tabs = community.get_by_role('group', name='社群分頁')
@@ -603,51 +614,129 @@ def flow(browser, origin):
         tiles.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
         V1['round6_shot'](page, f'{number:02d}-photos-{layout}')
 
+    landscape = community.locator('[data-post-id="demo-legacy-catch"]')
+    portrait = community.locator('[data-post-id="demo-legacy-portrait"]')
+    for legacy_card, layout in [(landscape, '1-landscape'), (portrait, '1-portrait')]:
+        check_feed_photos(legacy_card.locator('.com-photos-1'), layout)
+        expect(legacy_card.locator('.com-post-copy > strong')).to_have_count(0)
+        expect(legacy_card.locator('.com-meta')).to_contain_text(' · 西貢')
+        expect(legacy_card.locator('.com-related-catch strong')).to_have_text(['魚種：', '重量：', '長度：'])
+        assert legacy_card.locator('.com-related-catch strong').evaluate_all("""labels => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--ui-accent-label)';
+          labels[0].parentElement.appendChild(probe);
+          const match = labels.every(label => getComputedStyle(label).color === getComputedStyle(probe).color);
+          probe.remove();
+          return match && labels.every(label => getComputedStyle(label).color !== 'rgb(255, 255, 255)');
+        }""")
+
+    direct = community.locator('[data-post-id="demo-photos-3"]')
+    markup = 'labels => labels.map(label => label.outerHTML)'
+    assert landscape.locator('.com-related-catch strong').evaluate_all(markup) == direct.locator(
+        '.com-related-catch strong').evaluate_all(markup)
+    three = direct.locator('.com-photos-3')
+    three.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+    V1['round7_shot'](page, '02-catch-share-3photos')
+
     images = tiles.locator('img')
     second = tiles.locator('button').nth(1)
     second.click()
     page_number = zoom.locator('.pz-page')
+    track = zoom.locator('.pz-track')
     expect(page_number).to_have_text('2 / 4')
-    expect(zoom.locator('img')).to_have_attribute('src', images.nth(1).get_attribute('src'))
+    expect(page_number).to_have_attribute('aria-live', 'polite')
+    expect(active_photo).to_have_attribute('src', images.nth(1).get_attribute('src'))
     V1['round6_shot'](page, '08-fullscreen-viewer')
-    swipe_photo(zoom, -70, 105)
+    width = track.evaluate('element => element.clientWidth')
+
+    gallery_touch(zoom, 'start')
+    gallery_touch(zoom, 'move', -70, 105)
+    assert abs(track_offset(track) + width) < 1
+    gallery_touch(zoom, 'end', -70, 105)
     expect(page_number).to_have_text('2 / 4')
-    swipe_photo(zoom, -70)
+
+    gallery_touch(zoom, 'start')
+    gallery_touch(zoom, 'move', -140)
+    expect(track).to_have_css('transition-duration', '0s')
+    assert abs(track_offset(track) + width + 140) < 1
+    assert zoom.locator('.pz-gallery').evaluate("""gallery => {
+      const {left, right} = gallery.getBoundingClientRect();
+      return left === 0 && right === window.innerWidth;
+    }""")
+    assert zoom.locator('.pz-track > div').nth(2).evaluate("""slide => {
+      const box = slide.querySelector('img').getBoundingClientRect();
+      const viewport = slide.closest('.pz-gallery').getBoundingClientRect();
+      return box.left < viewport.right && box.right > viewport.left;
+    }""")
+    V1['round7_shot'](page, '03-viewer-midswipe')
+    gallery_touch(zoom, 'end', -140)
+    # A compatibility click after dragging across an empty part of the viewer must be ignored.
+    zoom.locator('.pz-backdrop').dispatch_event('click')
+    expect(zoom).to_be_visible()
+    expect(track).to_have_css('transition-duration', '0.25s')
     expect(page_number).to_have_text('3 / 4')
-    swipe_photo(zoom, 70)
-    expect(page_number).to_have_text('2 / 4')
+    page.wait_for_function("width => Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.pz-track')).transform).m41 + 2 * width) < 1", arg=width)
+
+    gallery_touch(zoom, 'start')
+    gallery_touch(zoom, 'move', -24)
+    assert abs(track_offset(track) + 2 * width + 24) < 1
+    gallery_touch(zoom, 'end', -24)
+    expect(page_number).to_have_text('3 / 4')
+    page.wait_for_function("width => Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.pz-track')).transform).m41 + 2 * width) < 1", arg=width)
+
     zoom.get_by_role('button', name='下一張').click()
-    expect(page_number).to_have_text('3 / 4')
+    expect(track).to_have_css('transition-duration', '0.25s')
+    expect(page_number).to_have_text('4 / 4')
+    expect(active_photo).to_have_attribute('alt', '動態相片 4')
+    assert context_menu_blocked(active_photo)
+    if page.evaluate("CSS.supports('-webkit-touch-callout', 'none')"):
+        expect(active_photo).to_have_css('-webkit-touch-callout', 'none')
+    gallery_touch(zoom, 'start')
+    gallery_touch(zoom, 'move', -120)
+    assert abs(track_offset(track) + 3 * width + 42) < 1
+    gallery_touch(zoom, 'end', -120)
     page.keyboard.press('ArrowRight')
     expect(page_number).to_have_text('4 / 4')
-    expect(zoom.locator('img')).to_have_attribute('src', images.nth(3).get_attribute('src'))
-    assert context_menu_blocked(zoom.locator('img'))
+
+    page.emulate_media(reduced_motion='reduce')
     page.keyboard.press('ArrowLeft')
     expect(page_number).to_have_text('3 / 4')
+    assert track.evaluate('el => el.style.transition') == 'none'
+    assert abs(track_offset(track) + 2 * width) < 1
     zoom.get_by_role('button', name='上一張').click()
     expect(page_number).to_have_text('2 / 4')
-    zoom.locator('img').click()
+    # A short, fast swipe still advances under reduced motion.
+    zoom.evaluate("""viewer => {
+      const image = viewer.querySelector('.pz-track > [aria-hidden="false"] img');
+      for (const [phase, x] of [['start', 180], ['end', 220]]) {
+        const touch = new Touch({identifier: 1, target: image, clientX: x, clientY: 350});
+        image.dispatchEvent(new TouchEvent('touch' + phase, {
+          bubbles: true, touches: phase === 'start' ? [touch] : [], changedTouches: [touch]
+        }));
+      }
+    }""")
+    expect(page_number).to_have_text('1 / 4')
+    gallery_touch(zoom, 'start')
+    gallery_touch(zoom, 'move', 120)
+    assert abs(track_offset(track) - 42) < 1
+    gallery_touch(zoom, 'end', 120)
+    page.keyboard.press('ArrowLeft')
+    expect(page_number).to_have_text('1 / 4')
+    active_photo.click()
     expect(zoom).to_be_visible()
     page.mouse.click(5, 5)
     expect(zoom).to_have_count(0)
     expect(second).to_be_focused()
+    page.emulate_media(reduced_motion='no-preference')
 
-    tiles.locator('button').nth(2).click()
-    expect(page_number).to_have_text('3 / 4')
-    expect(zoom.locator('img')).to_have_attribute('src', images.nth(2).get_attribute('src'))
-    page_number.click()
-    expect(zoom).to_be_visible()
-    expect(page_number).to_have_text('3 / 4')
-    page.keyboard.press('Escape')
-    expect(zoom).to_have_count(0)
-
-    single = community.locator('[data-post-id="demo-photos-1-landscape"] .com-post-photos button')
-    single.click()
-    expect(zoom.locator('img')).to_be_visible()
-    expect(zoom.locator('.pz-step, .pz-page')).to_have_count(0)
-    page.keyboard.press('Escape')
-    expect(zoom).to_have_count(0)
-    expect(single).to_be_focused()
+    for single in [landscape.locator('button[data-com-action="zoom-photo"]'),
+                   portrait.locator('button[data-com-action="zoom-photo"]')]:
+        single.click()
+        expect(zoom.locator(':scope > img')).to_be_visible()
+        expect(zoom.locator('.pz-track, .pz-step, .pz-page')).to_have_count(0)
+        page.keyboard.press('Escape')
+        expect(zoom).to_have_count(0)
+        expect(single).to_be_focused()
 
     page.evaluate('''async () => {
       const admin = document.createElement('main');

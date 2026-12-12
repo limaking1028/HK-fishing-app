@@ -22,7 +22,7 @@ window.supabase={createClient(){return {
     if(key==='upsert')return row=>{if(table==='notification_prefs')fakePushPrefs=row;return Promise.resolve({data:row})};
     return ()=>q;
   }});return q},
-  rpc:async name=>{backendCalls.push({rpc:name});return {data:null}}
+  rpc:async name=>{backendCalls.push({rpc:name});return {data:name==='ai_training_consent_get'?[{consent:false,version:'2026-12-12',updated_at:'2026-12-12T00:00:00Z'}]:null}}
 }}};"""
 NATIVE = """window.nativeCalls=[];window.browserPermissionCalls=0;window.pushListeners={};
 window.Capacitor={isNativePlatform:()=>true,getPlatform:()=> 'ios',Plugins:{App:{addListener(){}},PushNotifications:{

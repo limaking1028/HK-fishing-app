@@ -36,7 +36,7 @@ test('both iOS bundles parse, all files scan, original web and Android sources u
       assert.ok(fs.statSync(path.join(root,'www',file)).size>0,file);
     }
     assert.match(fs.readFileSync(path.join(root,'www/sw.js'),'utf8'),/const CACHE = CACHE_PREFIX \+ 'photos-v199';/);
-    assert.ok(html.includes('src="./lib/push.js?v=v226"'));
+    assert.ok(html.includes('src="./lib/push.js?v=community-round7"'));
     assert.equal((html.match(/HKF.createClient\(/g)||[]).length,2);
     {
       const forbidden=env==='test'?'lucizjohiycxdynrkjus':'qyijyrcbzalvqiautvjf';
