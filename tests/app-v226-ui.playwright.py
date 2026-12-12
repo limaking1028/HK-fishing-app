@@ -16,7 +16,7 @@ P2 = V218['P2']
 ROOT = V218['APP_ROOT']
 SHOTS = os.getenv('APPV226_SHOTS')
 VERSION = 'v226'
-ASSET_REVISION = 'community-round7'
+ASSET_REVISION = 'community-round8'
 ACTIVE = {'id': 'v226-active', 'user_id': P2['PROFILE']['id'], 'spot': '示範釣點',
           'started_at': '2026-11-15T02:30:00Z', 'ended_at': None}
 NO_BANNER = re.compile('頭 100|仲剩.*名額|釣港開幕')
@@ -26,7 +26,7 @@ SW_FIXTURE = """() => {
   workers.register = async url => { window.fixtureSWUrl = url; };
   Object.defineProperty(navigator, 'serviceWorker', {value:workers});
   window.claimFixtureSW = () => {
-    workers.controller = {scriptURL: new URL('sw.js?v=community-round7', location).href};
+    workers.controller = {scriptURL: new URL('sw.js?v=community-round8', location).href};
     workers.dispatchEvent(new Event('controllerchange'));
   };
 }"""

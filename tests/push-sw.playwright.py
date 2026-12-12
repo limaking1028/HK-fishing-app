@@ -6,9 +6,8 @@ ios = (root/'ios').is_dir()
 base = subprocess.check_output(['git', 'show', ('c03bc91' if ios else 'origin/main') + ':sw.js'], cwd=root).decode()
 current = (root/'sw.js').read_text()
 version = re.search(r"const APP_VERSION = '(v\d+)';", (root/'index.html').read_text()).group(1)
-cache_declaration = r"const CACHE = 'hk-fishing-v\d+';"
 assert current.startswith(f"const CACHE = 'hk-fishing-{version}';")
-assert current == re.sub(cache_declaration, f"const CACHE = 'hk-fishing-{version}';", base, count=1), 'Preserve the photo-only SW'
+assert re.search(r'^const FISH_PHOTOS = .*;$', current, re.M)[0] == re.search(r'^const FISH_PHOTOS = .*;$', base, re.M)[0]
 
 # v216 synced the photo-only web worker. Keep exercising the previous push
 # worker's routing against its last iOS revision as well as the current worker.
@@ -70,7 +69,7 @@ with sync_playwright() as p:
     if ios:
         active_worker = page.evaluate('''source => {
           const handlers = {};
-          const scope = {location:{origin:'https://fixture.invalid'},addEventListener:(name,fn)=>{handlers[name]=fn}};
+          const scope = {location:{origin:'https://fixture.invalid',href:'https://fixture.invalid/app/sw.js'},addEventListener:(name,fn)=>{handlers[name]=fn}};
           new Function('self','caches','fetch',source)(scope,{match:async()=>({ok:true})},()=>{});
           const handled = (path, method = 'GET') => {
             let used = false;
@@ -79,7 +78,9 @@ with sync_playwright() as p:
           };
           return {events:Object.keys(handlers).sort(),
             checks:[!handled('/app/index.html'),!handled('/lib/push.js'),
-              !handled('/photos/fish.webp','POST'),handled('/photos/fish.webp')]};
+              !handled('/photos/fish.webp','POST'),handled('/photos/fish.webp'),
+              handled('/app/assets/avatars/fish.webp?v=community-round8'),
+              !handled('/app/assets/avatars/fish.webp?v=old')]};
         }''', current)
         assert active_worker['events'] == ['activate', 'fetch', 'install']
         assert all(active_worker['checks'])

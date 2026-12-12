@@ -3193,6 +3193,7 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
 }
 .com-avatar {
   display: grid;
+  flex: none;
   place-items: center;
   inline-size: 37px;
   block-size: 37px;
@@ -3202,6 +3203,7 @@ html.ui-glass-strong #view-community .com-error { color: #ffd0c8; }
   text-shadow: none;
   overflow: hidden;
 }
+.com-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #view-community .com-name { display: grid; justify-items: start; overflow-wrap: anywhere; }
 #view-community .com-byline .founder-badge { margin: 0; }
 #view-community :is(.com-byline time, .com-status, .com-meta) {
@@ -3663,6 +3665,7 @@ body.com-panel-open #main { overflow: hidden; }
 .settings-avatars legend { padding: var(--ui-space-2) 0 0; }
 #settings-avatar-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-1); }
 #settings-avatar-options button { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 6px 2px; }
+#settings-avatar-options .com-avatar { inline-size: min(48px, 100%); block-size: auto; aspect-ratio: 1; font-size: 24px; }
 #settings-avatar-options [aria-pressed="true"] { border-color: var(--ui-accent-label); box-shadow: inset 0 0 0 1px var(--ui-accent-label); }
 
 .com-composer-photos figcaption {
@@ -3758,7 +3761,7 @@ body.com-panel-open #main { overflow: hidden; }
   background: rgba(0, 0, 0, .12);
 }
 
-#ai-consent-dialog {
+:is(#ai-consent-dialog, #avatar-crop-dialog) {
   box-sizing: border-box;
   width: min(420px, calc(100% - 32px));
   max-height: calc(100% - 32px);
@@ -3768,10 +3771,23 @@ body.com-panel-open #main { overflow: hidden; }
   color: var(--gray-6);
   overflow: auto;
 }
-#ai-consent-dialog::before { display: none; }
-#ai-consent-dialog::backdrop { background: rgb(0 0 0 / .65); }
+:is(#ai-consent-dialog, #avatar-crop-dialog)::before { display: none; }
+:is(#ai-consent-dialog, #avatar-crop-dialog)::backdrop { background: rgb(0 0 0 / .65); }
 #ai-consent-dialog .modal-title { padding: 0; }
 #ai-consent-dialog ol { padding-inline-start: 1.5em; line-height: 1.5; }
 #ai-consent-dialog li + li { margin-top: var(--ui-space-2); }
-#ai-consent-dialog .modal-btns { margin-top: var(--ui-space-4); }
+#ai-consent-dialog .modal-btns,
+#avatar-crop-dialog .modal-btns { margin-top: var(--ui-space-4); }
 #ai-consent-dialog .modal-btns .btn { flex: 1 1 0; }
+
+#avatar-crop-dialog canvas {
+  display: block;
+  width: min(100%, 256px);
+  height: auto;
+  margin: 0 auto var(--ui-space-3);
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+}
+#avatar-crop-dialog label { display: flex; align-items: center; gap: var(--ui-space-2); }
+#avatar-crop-dialog input { flex: 1; min-width: 0; }

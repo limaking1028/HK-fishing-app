@@ -68,9 +68,8 @@ with sync_playwright() as p:
 base = subprocess.check_output(['git', 'show', 'c03bc91:sw.js'], cwd=root).decode()
 current = (root/'sw.js').read_text()
 version = re.search(r"const APP_VERSION = '(v\d+)';", s).group(1)
-cache_declaration = r"const CACHE = 'hk-fishing-v\d+';"
 assert current.startswith(f"const CACHE = 'hk-fishing-{version}';")
-assert current == re.sub(cache_declaration, f"const CACHE = 'hk-fishing-{version}';", base, count=1)
+assert re.search(r'^const FISH_PHOTOS = .*;$', current, re.M)[0] == re.search(r'^const FISH_PHOTOS = .*;$', base, re.M)[0]
 assert f'<title>釣港 {version}</title>' in s
 assert '''id="settings-version"''' in s and "getElementById('settings-version').textContent = '釣港 ' + APP_VERSION" in s
 assert '''const versionHtml = '<p class="my-version">釣港 ' + APP_VERSION''' in s

@@ -17,8 +17,10 @@ CATCH_ID = V1['CATCH_ID']
 FIXTURE = r"""catchId => {
   const original = sb.rpc;
   const originalFrom = sb.from;
+  state.user.id = '12345678-1234-1234-1234-123456789abc';
   state.user.avatar = '釣';
   window.avatarWrites = [];
+  window.avatarUploads = [];
   sb.from = table => {
     const query = originalFrom(table);
     if (table === 'users') query.update = values => ({
@@ -26,7 +28,7 @@ FIXTURE = r"""catchId => {
         if (key !== 'id' || id !== state.user.id) throw Error('Unexpected avatar account');
         return {select: () => ({single: async () => {
           avatarWrites.push(values);
-          return {data: values};
+          return window.failAvatarUpdate ? {error: Error("Mock update failure")} : {data: values};
         }})};
       }
     });
@@ -48,6 +50,10 @@ FIXTURE = r"""catchId => {
     category: null, species: '黃腳鱲', weight_kg: 0.7257, length_cm: 35, public_area: '西貢',
     photo_url: 'https://photo-fixture.invalid/32', caption: '示範舊魚獲'
   }];
+  window.setLegacyAvatar = avatar => {
+    state.user.avatar = avatar;
+    posts.find(post => post.id === 'demo-legacy').avatar = avatar;
+  };
   window.postWrites = [];
   window.photoWrites = [];
   window.feedCalls = [];
@@ -71,6 +77,30 @@ FIXTURE = r"""catchId => {
   };
   window.signedBatches = [];
   sb.storage = {from: bucket => {
+    if (bucket === 'community-avatars') return {
+      getPublicUrl: path => ({data: {publicUrl: 'https://avatar-fixture.invalid/' + path}}),
+      upload: async (path, file, options) => {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        let exif = false;
+        for (let offset = 2; offset + 4 < bytes.length && bytes[offset] === 0xff;) {
+          const marker = bytes[offset + 1];
+          if (marker === 0xda) break;
+          if (marker === 0xe1 && String.fromCharCode(...bytes.slice(offset + 4, offset + 10)) === 'Exif\0\0') exif = true;
+          offset += 2 + (bytes[offset + 2] * 256 + bytes[offset + 3]);
+        }
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 256;
+        const context = canvas.getContext('2d');
+        context.drawImage(bitmap, 0, 0);
+        const top = Array.from(context.getImageData(128, 20, 1, 1).data);
+        const bottom = Array.from(context.getImageData(128, 235, 1, 1).data);
+        avatarUploads.push({path, options, width: bitmap.width, height: bitmap.height, type: file.type,
+          size: file.size, exif, top, bottom});
+        bitmap.close();
+        return window.failAvatarUpload ? {error: Error("Mock upload failure")} : {data: {path}};
+      }
+    };
     if (bucket !== 'community-post-photos') throw Error('Unexpected bucket');
     return {
       upload: async (path, file, options) => {
@@ -265,6 +295,97 @@ def touch_drag_into_gap(page, source, target):
     session.detach()
 
 
+
+FISH_AVATAR = 'assets/avatars/fish.webp?v=community-round8'
+
+
+def custom_avatar_flow(page, settings, account_avatar):
+    dialog = page.get_by_role('dialog', name='裁切頭像')
+    custom = settings.get_by_role('button', name='自訂')
+    image = Image.new('RGB', (160, 80), 'red')
+    image.paste('blue', (80, 0, 160, 80))
+    exif = Image.Exif()
+    exif[274] = 6  # EXIF rotates left/right colours into top/bottom.
+    fixture = BytesIO()
+    image.save(fixture, format='JPEG', exif=exif)
+
+    def choose():
+        with page.expect_file_chooser() as chooser:
+            custom.click()
+        chooser.value.set_files({'name': 'portrait.jpg', 'mimeType': 'image/jpeg', 'buffer': fixture.getvalue()})
+        expect(dialog).to_be_visible()
+        dialog.get_by_role('slider', name='縮放').focus()
+        dialog.get_by_role('slider').press('ArrowRight')
+        expect(dialog.get_by_role('slider')).to_have_value('1.01')
+
+    choose()
+    dialog.get_by_role('button', name='取消').click()
+    expect(dialog).to_be_hidden()
+    assert page.evaluate('avatarUploads.length') == 0
+
+    choose()
+    page.keyboard.press('Escape')
+    expect(dialog).to_be_hidden()
+    expect(custom).to_be_enabled()
+    assert page.evaluate('avatarUploads.length') == 0
+
+    for flag, uploads, writes in [('failAvatarUpload', 1, 1), ('failAvatarUpdate', 2, 2)]:
+        page.evaluate('flag => window[flag] = true', flag)
+        choose()
+        dialog.get_by_role('button', name='確定').click()
+        expect(page.get_by_text('頭像儲存失敗，請稍後再試', exact=True)).to_be_visible()
+        expect(custom).to_be_enabled()
+        expect(custom).to_have_attribute('aria-pressed', 'false')
+        expect(account_avatar.locator('img')).to_have_attribute('src', 'assets/avatars/boat.webp?v=community-round8')
+        assert page.evaluate('state.user.avatar') == 'builtin:boat'
+        assert page.evaluate('avatarUploads.length') == uploads
+        assert page.evaluate('avatarWrites.length') == writes
+        page.evaluate('flag => window[flag] = false', flag)
+
+    page.evaluate("""() => {
+      window.originalAvatarBitmapDecoder = window.createImageBitmap;
+      window.avatarBitmapOptionFailures = 0;
+      window.createImageBitmap = function (file, options) {
+        if (options?.imageOrientation === 'from-image') {
+          window.avatarBitmapOptionFailures++;
+          throw new TypeError('Unsupported imageOrientation option');
+        }
+        return window.originalAvatarBitmapDecoder.apply(this, arguments);
+      };
+    }""")
+    try:
+        choose()
+        assert page.evaluate('avatarBitmapOptionFailures') == 1
+    finally:
+        page.evaluate('() => { window.createImageBitmap = window.originalAvatarBitmapDecoder; }')
+    if os.environ.get('COMMUNITY_ROUND8_SCREENSHOTS'):
+        page.screenshot(path=Path(os.environ['COMMUNITY_ROUND8_SCREENSHOTS']) / '04-avatar-crop.png')
+    canvas = dialog.locator('canvas')
+    before = canvas.evaluate('canvas => canvas.toDataURL()')
+    box = canvas.bounding_box()
+    page.mouse.move(box['x'] + 120, box['y'] + 120)
+    page.mouse.down()
+    page.mouse.move(box['x'] + 120, box['y'] + 135)
+    page.mouse.up()
+    assert before != canvas.evaluate('canvas => canvas.toDataURL()')
+    dialog.get_by_role('button', name='確定').click()
+    expect(custom).to_have_attribute('aria-pressed', 'true')
+    avatar_url = re.compile(r'^https://avatar-fixture[.]invalid/[0-9a-f-]{36}/avatar[.]jpg[?]v=[0-9]{10,14}$')
+    expect(custom.locator('img')).to_have_attribute('src', avatar_url)
+    page.wait_for_function("""() => document.querySelector('#settings-avatar-options [value=custom] img')?.naturalWidth > 0""")
+    expect(account_avatar.locator('img')).to_have_attribute('src', avatar_url)
+    uid = page.evaluate('state.user.id')
+    uploads = page.evaluate('avatarUploads')
+    assert len(uploads) == 3
+    uploaded = uploads[-1]
+    assert uploaded['path'] == f'{uid}/avatar.jpg'
+    assert uploaded['options'] == {'upsert': True, 'contentType': 'image/jpeg', 'cacheControl': '31536000'}
+    assert (uploaded['type'], uploaded['width'], uploaded['height'], uploaded['exif']) == ('image/jpeg', 256, 256, False)
+    assert uploaded['size'] <= 61440
+    assert uploaded['top'][0] > 230 and uploaded['bottom'][2] > 230, uploaded
+    assert re.fullmatch(rf'custom:{uid}/avatar[.]jpg[?]v=[0-9]{{10,14}}', page.evaluate('avatarWrites.at(-1).avatar'))
+    return avatar_url
+
 def flow(browser, origin):
     console_errors = []
     screenshot_dir = (os.environ.get('COMMUNITY_ROUND3_SCREENSHOTS')
@@ -290,7 +411,11 @@ def flow(browser, origin):
             status=200, headers={'Access-Control-Allow-Origin': '*'}, body=''))
         page.route('https://photo-fixture.invalid/*', lambda route: route.fulfill(
             content_type='image/png', body=demo_photo(int(route.request.url.rsplit('/', 1)[1]), scale=30)['buffer']))
-        page.on('console', lambda message: console_errors.append(message.text) if message.type == 'error' else None)
+        page.route('https://avatar-fixture.invalid/**', lambda route: route.fulfill(
+            status=404) if '/aaaaaaaa-' in route.request.url else route.fulfill(
+            content_type='image/png', body=demo_photo(21)['buffer']))
+        page.on('console', lambda message: console_errors.append(message.text)
+                if message.type == 'error' and '/aaaaaaaa-' not in message.location.get('url', '') else None)
 
     page, check = V1['P2']['make_page'](browser, origin, V1['SIZE'], configure=configure)
     page.evaluate(FIXTURE, CATCH_ID)
@@ -298,11 +423,32 @@ def flow(browser, origin):
     nav.get_by_role('button', name='我的').click()
     my = V1['P2']['active_view'](page, 'my')
     account_avatar = my.locator('.my-account-avatar:has(+ .my-account-name)')
-    expect(account_avatar).to_have_text('釣')
+    expect(account_avatar.locator('img')).to_have_attribute('src', FISH_AVATAR)
     my.get_by_role('button', name='設定').click()
     settings = page.locator('#name-modal')
     choices = settings.locator('#settings-avatar-options button')
-    expect(choices).to_have_count(8)
+    expect(choices).to_have_count(6)
+    expect(choices.locator('img')).to_have_count(5)
+    assert choices.evaluate_all("buttons => buttons.map(button => button.value)") == [
+        'builtin:fish', 'builtin:boat', 'builtin:rod', 'builtin:hook', 'builtin:float', 'custom']
+    page.wait_for_function("Array.from(document.querySelectorAll('#settings-avatar-options img')).every(img => img.naturalWidth === 512)")
+    expect(settings.locator('#settings-avatar-options button[aria-pressed="true"]')).to_have_count(0)
+    assert choices.evaluate_all("""buttons => buttons.every(button => {
+      const image = button.querySelector('.com-avatar');
+      const box = image.getBoundingClientRect();
+      return button.getBoundingClientRect().right <= innerWidth && box.width === box.height && box.width === 48
+        && (!image.firstElementChild || getComputedStyle(image.firstElementChild).objectFit === 'cover');
+    })""")
+    for old in ['builtin:wave', 'builtin:lighthouse', 'builtin:crab', 'builtin:unknown', '🎣', '', None]:
+        settings.get_by_role('button', name='返回').click()
+        page.evaluate('setLegacyAvatar', old)
+        nav.get_by_role('button', name='社群').click()
+        expect(page.locator('[data-post-id="demo-legacy"] .com-avatar img')).to_have_attribute('src', FISH_AVATAR)
+        nav.get_by_role('button', name='我的').click()
+        expect(account_avatar.locator('img')).to_have_attribute('src', FISH_AVATAR)
+        my.get_by_role('button', name='設定').click()
+        expect(settings.locator('#settings-avatar-options button[aria-pressed="true"]')).to_have_count(0)
+
     avatar = settings.get_by_role('button', name='船', exact=True)
     page.evaluate('state.tutorial = {...state.tutorial, on: true}')
     avatar.click()
@@ -311,19 +457,54 @@ def flow(browser, origin):
     avatar.click()
     expect(avatar).to_have_attribute('aria-pressed', 'true')
     assert page.evaluate('avatarWrites') == [{'avatar': 'builtin:boat'}]
+    avatar_url = custom_avatar_flow(page, settings, account_avatar)
     shot('06-avatar-settings')
     settings.get_by_role('button', name='返回').click()
-    expect(account_avatar.locator('svg')).to_be_visible()
+    expect(account_avatar.locator('img')).to_have_attribute('src', avatar_url)
     shot('05-my-avatar')
+    page.evaluate('feedCalls.length = 0')  # avatar settings visits reload the feed; count only the community visit below
     page.locator('#bottom-nav').get_by_role('button', name='社群').click()
     community = V1['P2']['active_view'](page, 'community')
     entry = community.get_by_role('button', name='分享你的釣魚生活...')
     panel = page.get_by_role('dialog')
-    expect(entry.locator('.com-avatar svg')).to_be_visible()
+    expect(entry.locator('.com-avatar img')).to_have_attribute('src', avatar_url)
+    assert page.evaluate("""() => {
+      const originalClient = sb;
+      const avatar = state.user.avatar;
+      const template = document.createElement('template');
+      const noPublicUrl = {storage: {from: () => ({getPublicUrl: () => ({data: null})})}};
+      try {
+        return [null, noPublicUrl].map(client => {
+          sb = client;
+          template.innerHTML = community.avatarHtml(avatar);
+          return template.content.querySelector('img').getAttribute('src');
+        });
+      } finally {
+        sb = originalClient;
+      }
+    }""") == [FISH_AVATAR, FISH_AVATAR]
+    assert page.evaluate("""() => {
+      const html = document.createElement('div');
+      html.innerHTML = community.avatarHtml('custom:https://x.test/a.jpg');
+      return html.querySelector('img').getAttribute('src');
+    }""") == FISH_AVATAR
+    with page.expect_request('https://avatar-fixture.invalid/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/avatar.jpg?v=1234567890'):
+        page.evaluate("""() => {
+          const box = document.createElement('div');
+          box.id = 'avatar-not-found';
+          box.innerHTML = community.avatarHtml('custom:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/avatar.jpg?v=1234567890');
+          box.querySelector('img').loading = 'eager';
+          document.body.prepend(box);
+        }""")
+    missing = page.locator('#avatar-not-found img')
+    expect(missing).to_have_attribute('src', FISH_AVATAR)
+    page.locator('#avatar-not-found').evaluate('box => box.remove()')
     legacy = community.locator('[data-post-id="demo-legacy"]')
     expect(legacy.locator('.com-post-copy p')).to_have_text('示範舊文' * 15)
     expect(legacy.locator('.com-meta')).to_contain_text('西貢')
-    expect(legacy.locator('.com-avatar')).to_have_text('🎣')
+    expect(legacy.locator('.com-avatar img')).to_have_attribute('src', FISH_AVATAR)
+    legacy.scroll_into_view_if_needed()
+    shot('07-legacy-avatar-fish')
     expect(legacy.get_by_text('#技巧心得')).to_be_visible()
     filters = community.get_by_role('group', name='動態篩選')
     font = filters.locator('.hkf-text-size')
@@ -434,7 +615,7 @@ def flow(browser, origin):
     post = community.locator('[data-post-id]').first
     expect(post).to_be_visible()
     expect(post.locator('.com-name time')).to_be_visible()
-    expect(post.locator('.com-byline .com-avatar svg')).to_be_visible()
+    expect(post.locator('.com-byline .com-avatar img')).to_be_visible()
     expect(post.locator('.com-post-photos img')).to_have_count(2)
     assert context_menu_blocked(post.locator('.com-post-photos img').first)
     post.locator('.com-post-photos img').evaluate_all('(images) => Promise.all(images.map(image => image.decode()))')
