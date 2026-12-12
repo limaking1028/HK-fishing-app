@@ -85,6 +85,7 @@ FIXTURE = r"""({catchId, privatePlace}) => {
   window.communityWrites = [];
   window.communityShowFixtures = false;
   sb.rpc = async (name, args = {}) => {
+    if (name === 'ai_training_consent_get') return {data:[{consent:false, version:'2026-12-12'}]};
     if (name === 'get_leaderboard_contest') return {data:{visible:true,title:'測試釣魚比賽'}};
     if (name === 'get_show_sponsor_recruit') return {data:true};
     if (!name.startsWith('community_')) return original(name, args);
@@ -244,6 +245,13 @@ def round6_shot(page, name):
         page.screenshot(path=directory / f'{name}.png', animations='disabled', scale='css')
 
 
+def round7_shot(page, name):
+    if folder := os.getenv('COMMUNITY_ROUND7_SCREENSHOTS'):
+        directory = Path(folder)
+        directory.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=directory / f'{name}.png', animations='disabled', scale='css')
+
+
 BACKGROUND_SCROLL = "[window.scrollY, document.getElementById('main').scrollTop]"
 
 
@@ -388,7 +396,9 @@ def app_flow(browser, origin):
     post = community.locator('.com-post')
     expect(post).to_contain_text('創始釣友 #7')
     expect(post).to_contain_text('3 小時前')
-    expect(post).to_contain_text('黃腳鱲 · 1.2 斤 · 西貢')
+    expect(post.locator('.com-related-catch > div')).to_have_text(['魚種：黃腳鱲', '重量：1.2 斤'])
+    expect(post.locator('.com-meta')).to_have_text('3 小時前 · 西貢')
+    expect(post.locator('.com-post-copy > strong')).to_have_count(0)
     expect(post.get_by_role('img', name='黃腳鱲')).to_be_visible()
     expect(post.locator('.com-comments li')).to_have_count(2)
     screenshot(page, '03-feed')
@@ -818,6 +828,8 @@ def app_flow(browser, origin):
         'el => getComputedStyle(el).boxShadow')
     expect(own_post.locator('time')).to_have_text('剛剛')
     expect(own_post.locator('header')).to_be_in_viewport()
+    expect(own_post.locator('.com-photos-1 button')).to_be_visible()
+    round7_shot(page, '01-catch-share-card')
     expect(all_posts).to_have_attribute('aria-pressed', 'true')
     expect(community.locator('.com-post:visible')).to_have_count(2)
     my_posts.click()
