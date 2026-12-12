@@ -221,7 +221,7 @@ def check_feed_photos(photos, layout):
         near(first['width'] / ratio, first['height'])
         return
     for box in boxes:
-        near(box['width'], box['height'])
+        near(box['width'] * (.75 if layout == '1-portrait' else 1), box['height'])
     if layout == '1-portrait':
         expect(images.first).to_have_css('object-fit', 'cover')
     if count >= 2:
