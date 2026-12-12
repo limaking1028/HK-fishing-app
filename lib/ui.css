@@ -3749,12 +3749,18 @@ body.com-panel-open #main { overflow: hidden; }
 #view-community .com-photos-0 { display: none; }
 #view-community :is(.com-photos-3, .com-photos-4) > :first-child { grid-row: span 2; }
 #view-community .com-post-photos img { aspect-ratio: 1; }
+#view-community .com-post-photos.com-photos-1 { margin-block: var(--ui-space-2); }
+#view-community .com-photos-1 > button {
+  justify-self: center;
+  width: 90%;
+}
 #view-community .com-photos-1 img {
   aspect-ratio: auto;
-  max-height: 75vw;
+  max-height: 67.5vw;
+  border-radius: var(--glass-radius-sm);
 }
 @supports (width: 1cqw) {
-  #view-community .com-photos-1 img { max-height: 75cqw; }
+  #view-community .com-photos-1 img { max-height: 67.5cqw; }
 }
 .com-photos-more {
   position: absolute;

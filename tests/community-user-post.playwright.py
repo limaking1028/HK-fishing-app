@@ -215,6 +215,21 @@ def check_feed_photos(photos, layout):
     def near(a, b):
         assert abs(a - b) < 1.5, (a, b)
 
+    if count == 1:
+        photo_area = photos.bounding_box()
+        card = photos.locator('..')
+        card_box = card.bounding_box()
+        header = card.locator('.com-byline').bounding_box()
+        copy = card.locator('.com-post-copy').bounding_box()
+        near(first['width'], photo_area['width'] * .9)
+        left_gap = first['x'] - card_box['x']
+        right_gap = card_box['x'] + card_box['width'] - first['x'] - first['width']
+        assert first['width'] < card_box['width']
+        assert left_gap > 1 and right_gap > 1
+        near(left_gap, right_gap)
+        assert first['y'] - header['y'] - header['height'] > 1
+        assert copy['y'] - first['y'] - first['height'] > 1
+
     if layout == '1-landscape':
         assert first['height'] < first['width']
         ratio = images.first.evaluate('image => image.naturalWidth / image.naturalHeight')
