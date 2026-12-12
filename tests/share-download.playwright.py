@@ -32,6 +32,7 @@ FIXTURE = """
     rpc: async (name, args) => {
       window.fixtureCalls.push(name);
       if (name === 'share_catch_get') return { data: args.p_token === token ? fish : null };
+      if (name === 'ai_training_consent_get') return { data: [{ consent: false, version: '2026-12-12', updated_at: '2026-12-12T00:00:00Z' }] };
       return { data: [] };
     },
     from: table => {
@@ -117,7 +118,8 @@ def run(server):
                 modal.get_by_role('button', name='先睇潮汐同天氣').click()
                 expect(modal).to_be_hidden()
                 expect(page.locator('#view-weather [data-tab="tide"]')).to_have_attribute('aria-pressed', 'true')
-                page.locator('.nav-item[data-view="leaderboard"]').click()
+                page.locator('.nav-item[data-view="community"]').click()
+                page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
                 prompt = page.locator('#view-leaderboard .guest-login-prompt')
                 expect(prompt).to_contain_text('呢個功能要用釣港 App')
                 expect(prompt).to_contain_text('未下載都可以先睇潮汐同天氣')
@@ -142,7 +144,8 @@ def run(server):
                     assert_no_download(page, page.locator('#login-screen'))
                 else:
                     modal.get_by_role('button', name='先睇潮汐同天氣').click()
-                    page.locator('.nav-item[data-view="leaderboard"]').click()
+                    page.locator('.nav-item[data-view="community"]').click()
+                    page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
                     prompt = page.locator('#view-leaderboard .guest-login-prompt')
                     expect(prompt).to_contain_text('登入後先可以用呢個功能')
                     expect(prompt.get_by_role('button', name='登入／註冊')).to_be_visible()
@@ -159,7 +162,8 @@ def run(server):
                 expect(record.locator('#species-selector')).to_be_visible()
                 record.locator('.catch-weight-later summary').click()
                 expect(record.locator('#catch-weight')).to_be_visible()
-                page.locator('.nav-item[data-view="leaderboard"]').click()
+                page.locator('.nav-item[data-view="community"]').click()
+                page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
                 expect(page.locator('#view-leaderboard')).to_contain_text('暫無排行榜數據')
                 assert page.evaluate("fixtureCalls.includes('lb_biggest')")
                 expect(page.locator('.app-download-link')).to_have_count(0)

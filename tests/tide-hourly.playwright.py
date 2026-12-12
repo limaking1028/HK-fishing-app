@@ -11,12 +11,8 @@ origin=f'http://127.0.0.1:{server.server_port}'
 def wait_tide_motion(pg):
  pg.wait_for_function("Array.from(document.querySelectorAll('.tide-explorer')).every(e=>e.dataset.motion==='idle')")
 
-def visible_event_labels_fit(chart, change_day=None):
- # The reduced-motion branch still checks geometry in the very same tick.
- if change_day is None:
-  wait_tide_motion(chart.page)
- failures=chart.evaluate("""(e,day)=>{
-   if(day!==null)e.closest('.tide-explorer').querySelector('[data-day="'+day+'"]').click();
+LABEL_LAYOUT = """(charts,day)=>charts.flatMap(e=>{
+   if(day!=null)e.closest('.tide-explorer').querySelector('[data-day="'+day+'"]').click();
    const clip=e.getBoundingClientRect();return [...e.querySelectorAll('.tide-event-label')].map(label=>{
    const symbol=e.querySelector('.tide-event-symbol[data-event="'+label.dataset.event+'"]');
    const marker=symbol.getBoundingClientRect(), x=(marker.left+marker.right)/2;
@@ -24,7 +20,13 @@ def visible_event_labels_fit(chart, change_day=None):
    const r=label.getBoundingClientRect(), t=label.nextElementSibling.getBoundingClientRect();
    const valid=visible ? visibility==='visible' && r.left>=clip.left && r.right<=clip.right && t.left>=clip.left && t.right<=clip.right : visibility==='hidden';
    return valid?null:{code:e.closest('.tide-card').dataset.station,clip:clip.toJSON(),marker:marker.toJSON(),label:r.toJSON(),text:t.toJSON(),visibility,scroll:e.scrollLeft};
- }).filter(Boolean)}""",change_day)
+ }).filter(Boolean)})"""
+
+def visible_event_labels_fit(chart, change_day=None):
+ # The reduced-motion branch still checks geometry in the very same tick.
+ if change_day is None:
+  wait_tide_motion(chart.page)
+ failures=chart.evaluate(f"(chart, day) => ({LABEL_LAYOUT})([chart], day)",change_day)
  assert not failures,failures
  return True
 
@@ -150,8 +152,8 @@ with sync_playwright() as p:
    for day in [0,1,2]:
     pg.evaluate("day=>document.querySelectorAll('.tide-explorer').forEach(e=>e.querySelector('[data-day=\"'+day+'\"]').click())",day)
     wait_tide_motion(pg)
-    for station_chart in pg.locator('.tide-chart').all():
-     assert visible_event_labels_fit(station_chart),(day_index,day,station_chart.evaluate("e=>e.closest('.tide-card').dataset.station"))
+    failures=pg.locator('.tide-chart').evaluate_all(LABEL_LAYOUT)
+    assert not failures,(day_index,day,failures)
 
   if width==390:
    pg.evaluate("tidesLib.setNowForTest(new Date(2026,10,16,11,30).getTime());renderMapTideList(document.getElementById('weather-panel'));openThreeDayTide('TBT')")
