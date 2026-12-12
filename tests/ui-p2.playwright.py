@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILE = {'id': 'ui-p2-fixture', 'display_name': '示範釣友'}
 TOKEN = 'DemoFish0001'
 PRIVATE_SPOT = '只限自己嘅釣點'
-HOME_SHORTCUTS = ['釣友故事', '我的行程', '我的統計', '漁具店・船家']
+HOME_SHORTCUTS = ['釣港圈', '我的行程', '我的統計', '漁具店・船家']
 QUICK_FISHING = '快速釣魚，直接開始 GPS 定位'
 TIDE_TIME = re.compile(r'^(明日 )?\d{2}:\d{2}$')
 CATCHES = [
@@ -192,7 +192,7 @@ def active_view(page, name, *, version='v226'):
 
 def check_home_controls(page, home):
     nav = page.locator('#bottom-nav')
-    expect(nav.locator('.nav-label')).to_have_text(['首頁', '釣點', '記錄', '社群', '我的'])
+    expect(nav.locator('.nav-label')).to_have_text(['首頁', '釣點', '記錄', '釣港圈', '我的'])
     expect(nav.locator('[data-view="trips"]')).to_have_count(0)
     record = nav.get_by_role('button', name='記錄魚獲')
     assert record.bounding_box()['height'] >= 56 and record.bounding_box()['width'] >= 56
@@ -328,8 +328,8 @@ def exercise_signed_in(browser, origin, size):
                              "tripQueries.length === n && tripQueries.every(query => query === 'ended_at')", count)
 
     nav.get_by_role('button', name='首頁').click()
-    home.get_by_role('button', name='釣友故事', exact=True).click()
-    expect(active_view(page, 'community').get_by_text('釣友故事即將推出')).to_be_visible()
+    home.get_by_role('button', name='釣港圈', exact=True).click()
+    expect(active_view(page, 'community').get_by_role('button', name='動態', exact=True)).to_have_attribute('aria-pressed', 'true')
     nav.get_by_role('button', name='我的', exact=True).click()
     my = active_view(page, 'my')
     my.get_by_role('button', name='魚種圖鑑', exact=True).click()
@@ -345,7 +345,7 @@ def exercise_signed_in(browser, origin, size):
     expect(my.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
     expect(my.locator('.my-trip-history').get_by_text('示範已結束行程')).to_be_visible()
     expect(my.locator('.my-sub-tab.active')).to_have_text('我的行程')
-    nav.get_by_role('button', name='社群', exact=True).click()
+    nav.get_by_role('button', name='釣港圈', exact=True).click()
     page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
     active_view(page, 'leaderboard')
     screenshot(page, 'nav-leaderboard')
@@ -518,7 +518,7 @@ def exercise_empty_and_guest(browser, origin, size):
     expect(page.locator('#trip-gps-btn')).to_have_count(0)
     assert page.evaluate('geoCalls === 0 && !state.activeTrip')
     page.locator('#bottom-nav [data-view="home"]').click()
-    for label, destination in [('釣友故事', 'community'), ('我的行程', 'my'), ('我的統計', 'my')]:
+    for label, destination in [('釣港圈', 'community'), ('我的行程', 'my'), ('我的統計', 'my')]:
         active_view(page, 'home').get_by_role('button', name=label, exact=True).click()
         expect(active_view(page, destination).locator('.guest-login-prompt')).to_be_visible()
         page.locator('#bottom-nav [data-view="home"]').click()

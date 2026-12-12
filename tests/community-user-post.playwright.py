@@ -457,7 +457,7 @@ def flow(browser, origin):
     for old in ['builtin:wave', 'builtin:lighthouse', 'builtin:crab', 'builtin:unknown', '🎣', '', None]:
         settings.get_by_role('button', name='返回').click()
         page.evaluate('setLegacyAvatar', old)
-        nav.get_by_role('button', name='社群').click()
+        nav.get_by_role('button', name='釣港圈').click()
         expect(page.locator('[data-post-id="demo-legacy"] .com-avatar img')).to_have_attribute('src', FISH_AVATAR)
         nav.get_by_role('button', name='我的').click()
         expect(account_avatar.locator('img')).to_have_attribute('src', FISH_AVATAR)
@@ -478,7 +478,7 @@ def flow(browser, origin):
     expect(account_avatar.locator('img')).to_have_attribute('src', avatar_url)
     shot('05-my-avatar')
     page.evaluate('feedCalls.length = 0')  # avatar settings visits reload the feed; count only the community visit below
-    page.locator('#bottom-nav').get_by_role('button', name='社群').click()
+    page.locator('#bottom-nav').get_by_role('button', name='釣港圈').click()
     community = V1['P2']['active_view'](page, 'community')
     entry = community.get_by_role('button', name='分享你的釣魚生活...')
     panel = page.get_by_role('dialog')
@@ -727,7 +727,7 @@ def flow(browser, origin):
     legacy_text = community.locator('[data-post-id="demo-legacy-catch"] .com-post-copy > :is(.com-related-catch, p)')
     expect(legacy_text).to_have_count(2)
     extra_large = legacy_text.evaluate_all(font_sizes)
-    tabs = community.get_by_role('group', name='社群分頁')
+    tabs = community.get_by_role('group', name='釣港圈分頁')
     tabs.get_by_role('button', name='釣友故事', exact=True).click()
     expect(filters).to_have_count(0)
     tabs.get_by_role('button', name='動態', exact=True).click()
@@ -801,7 +801,7 @@ def flow(browser, origin):
                0 < photo['size'] <= 5 * 1024**2 for photo in photos)
 
     page.evaluate('seedPhotoPosts()')
-    tabs = community.get_by_role('group', name='社群分頁')
+    tabs = community.get_by_role('group', name='釣港圈分頁')
     tabs.get_by_role('button', name='釣友故事').click()
     tabs.get_by_role('button', name='動態', exact=True).click()
     for number, layout in enumerate(('1-landscape', '1-portrait', '2', '3', '4'), start=3):
