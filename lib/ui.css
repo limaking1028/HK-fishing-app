@@ -3096,6 +3096,7 @@ html:not(.ui-glass-strong) #view-shops .mer-detail {
 #view-shops .mer-detail-info dd .mer-tags { white-space: normal; }
 #view-shops .mer-detail-note { border-top: 1px solid var(--glass-strong-border); padding-top: var(--ui-space-3); }
 #view-shops .mer-detail-note h2 { margin: 0; font-size: inherit; }
+#view-shops .mer-detail-note.mer-detail-note-boat h2 { color: var(--ui-text); font-size: 1.125em; }
 #view-shops .mer-detail-note p {
   margin: var(--ui-space-1) 0 var(--ui-space-2);
   color: var(--glass-strong-muted);
