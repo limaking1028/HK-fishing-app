@@ -18,8 +18,8 @@ TEST_URL = f'https://{TEST_REF}.supabase.co'
 SHOTS = os.getenv('ADMIN_PROD_SHOTS')
 
 BOAT_INFO = (
-    '🚤 船隻\n・最多 8 人\n\n'
-    '💰 收費\n・每位 $1,200 起\n\n'
+    '🚤 船隻\n船隻：30呎雙引擎快艇\n\n船隻：最多 8 人\n\n'
+    '💰 收費\n・每位 $1,200 起\n釣點：遠程另議\n其他船家資料\n・按季節調整\n\n'
     '🕘 上落船時間\n・早上 8 點出發，下晝 4 點回程\n\n'
     '🗺️ 釣點\n・西貢附近水域\n\n'
     '✅ 已包\n・救生衣同魚餌\n\n'
@@ -268,15 +268,31 @@ def check_merchants_prod(browser, origin, webp_bytes):
 
     # Add boat merchant with v2 fields and validation checks.
     panel.get_by_role('button', name='加商戶').click()
-    panel.get_by_label('類型', exact=True).select_option('boat')
-    panel.get_by_label('名稱').fill('海風號')
+    expect(panel.get_by_role('heading', name='船家資料')).to_be_visible()
+    panel.get_by_role('button', name='儲存商戶').click()
+    expect(panel.get_by_role('status')).to_have_text('請填寫商戶名稱同地區')
+    panel.get_by_label('名稱').fill('示範海風號')
     panel.get_by_label('地區').fill('屯門')
     panel.get_by_label('地址').fill('屯門公眾碼頭 2 號泊位')
     panel.get_by_label('營業時間').fill('每日 07:00–18:00（預約）')
-    offer_text = panel.get_by_label('船家資料／店舖資料（會顯示喺詳情頁）')
-    expect(offer_text).to_have_attribute('rows', '10')
-    offer_text.fill(BOAT_INFO)
-    panel.get_by_label('WhatsApp', exact=False).fill('+852 9123 4567')
+    boat_fields = {
+        '船隻': '・最多 8 人',
+        '收費': '・每位 $1,200 起',
+        '上落船地點': '屯門公眾碼頭',
+        '釣點': '西貢外海',
+    }
+    hint = '只填大概海域，唔好填準確位置'
+    expect(panel.get_by_label('釣點（必填）')).to_have_attribute('placeholder', hint)
+    expect(panel.get_by_text(hint, exact=True)).to_be_visible()
+    heading = panel.get_by_role('heading', name='船家資料')
+    for scheme in ('light', 'dark'):
+        page.emulate_media(color_scheme=scheme)
+        expect(heading).to_have_css('color', 'rgb(255, 255, 255)')
+        expect(heading).to_have_css('font-size', '18px')
+        for label in boat_fields:
+            expect(panel.get_by_text(label + '（必填）', exact=True)).to_have_css('color', 'rgb(245, 185, 74)')
+    page.emulate_media(color_scheme='light')
+    panel.get_by_label('WhatsApp', exact=False).fill('+852 0000 0000')
     panel.get_by_label('標籤', exact=False).fill('包船，推薦商戶')
     panel.get_by_label('出發地點').fill('屯門碼頭')
     panel.get_by_label('釣魚方式', exact=False).fill('船釣、拖釣')
@@ -286,6 +302,21 @@ def check_merchants_prod(browser, origin, webp_bytes):
     price = panel.get_by_label('參考價（港幣，每位起價）')
     capacity = panel.get_by_label('載客量（人）')
     save = panel.get_by_role('button', name='儲存商戶')
+
+    save.click()
+    expect(panel.get_by_role('status')).to_have_text('請填寫船家必填資料：船隻、收費、上落船地點、釣點')
+    assert page.evaluate('adminMerchantRows.length') == 0
+    for label, value in boat_fields.items():
+        control = panel.get_by_label(label + '（必填）')
+        expect(control).to_have_attribute('required', '')
+        control.fill(value)
+    for label, value in boat_fields.items():
+        control = panel.get_by_label(label + '（必填）')
+        control.fill('   ')
+        save.click()
+        expect(panel.get_by_role('status')).to_have_text('請填寫船家必填資料：' + label)
+        assert page.evaluate('adminMerchantRows.length') == 0
+        control.fill(value)
 
     for field, bad, err_text, valid in (
         (facebook, 'http://example.com/boat', 'Facebook 網址', 'https://facebook.com/haifengboat'),
@@ -302,29 +333,42 @@ def check_merchants_prod(browser, origin, webp_bytes):
 
     panel.get_by_label('出發碼頭').fill('屯門公眾碼頭')
     panel.get_by_label('出海類型', exact=False).fill('即日艇釣, 夜釣，夜釣')
-    expect(panel.get_by_label('主打', exact=False)).to_be_hidden()
+    expect(panel.get_by_label('主打', exact=False)).to_have_count(0)
     upload = panel.get_by_label('商戶授權相片', exact=False)
     upload.set_input_files({'name': 'boat.webp', 'mimeType': 'image/webp', 'buffer': webp_bytes})
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
     save.click()
 
-    expect(panel.get_by_text('海風號')).to_be_visible()
+    expect(panel.get_by_text('示範海風號')).to_be_visible()
     row = page.evaluate('adminMerchantRows[0]')
-    assert row['type'] == 'boat' and row['whatsapp'] == '85291234567'
+    assert row['type'] == 'boat' and row['whatsapp'] == '85200000000'
     assert row['tags'] == ['包船'] and row['is_active'] is True
     assert row['price_from'] == 1200 and row['capacity'] == 8 and row['departure_pier'] == '屯門公眾碼頭'
     assert row['trip_types'] == ['即日艇釣', '夜釣'] and row['specialties'] == []
     assert row['photo_url'].startswith(PROD_URL + '/storage/v1/object/public/merchant-photos/')
     assert page.evaluate('adminMerchantUploads[0].bucket') == 'merchant-photos'
 
-    # Add shop merchant before capturing the list screenshot.
+    assert row['offer_text'] == (
+        '🚤 船隻\n・最多 8 人\n\n💰 收費\n・每位 $1,200 起\n\n'
+        '📍 上落船地點\n屯門公眾碼頭\n\n🗺️ 釣點\n西貢外海'
+    )
+
+    # Open the shop section and verify its list and form are independent.
+    shop_section = panel.get_by_role('button', name='店舖資料', exact=True)
+    boat_section = panel.get_by_role('button', name='船家資料', exact=True)
+    shop_section.click()
+    expect(shop_section).to_have_attribute('aria-pressed', 'true')
+    expect(panel.get_by_text('示範海風號')).to_have_count(0)
     panel.get_by_role('button', name='加商戶').click()
-    panel.get_by_label('名稱').fill('港灣釣具')
+    panel.get_by_label('名稱').fill('示範港灣釣具')
     panel.get_by_label('地區').fill('西貢')
     panel.get_by_label('主打', exact=False).fill('磯釣、路亞，魚餌')
-    expect(panel.get_by_label('參考價（港幣，每位起價）')).to_be_hidden()
+    expect(panel.get_by_label('參考價（港幣，每位起價）')).to_have_count(0)
+    for label in boat_fields:
+        expect(panel.get_by_label(label + '（必填）')).to_have_count(0)
+    panel.get_by_label('店舖資料（會顯示喺詳情頁）').fill('示範店舖介紹')
     save.click()
-    expect(panel.get_by_text('港灣釣具')).to_be_visible()
+    expect(panel.get_by_text('示範港灣釣具')).to_be_visible()
     shop = page.evaluate('adminMerchantRows[1]')
     assert shop['type'] == 'shop' and shop['specialties'] == ['磯釣', '路亞', '魚餌']
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
@@ -332,12 +376,30 @@ def check_merchants_prod(browser, origin, webp_bytes):
     for edit_btn in panel.locator('[data-mer-edit]').all():
         assert edit_btn.bounding_box()['height'] >= 44
 
+    assert shop['offer_text'] == '示範店舖介紹'
+    boat_section.click()
+    expect(panel.get_by_text('示範港灣釣具')).to_have_count(0)
+    expect(panel.get_by_text('示範海風號')).to_be_visible()
+
     list_shot = None
     if SHOTS:
         page.evaluate("scrollTo({top:0, behavior:'instant'})")
         list_shot = page.screenshot(animations='disabled', scale='css')
 
-    # Edit boat merchant: verify photo preview, tap targets, separators, full-form screenshot, and photo replacement.
+    # Load the previous six-section format and retain an unstructured preamble.
+    legacy_notes = '示範舊資料：船上有遮蔭。'
+    legacy_offer = (
+        BOAT_INFO.replace('🚤 船隻', '🚤船隻')
+        .replace('\n\n💰', '\n💰')
+        .replace('\n釣點：', '\n\n釣點：')
+        .replace('\n其他船家資料', '\n\n其他船家資料')
+        .replace('\n\n🕘 上落船時間\n', '\n🕘 上落船時間：')
+        .replace('🗺️ 釣點', '🗺　 釣點')
+    )
+    page.evaluate('(text) => adminMerchantRows[0].offer_text = text', legacy_notes + '\n' + legacy_offer)
+    # Reload the merchant panel so the list uses the legacy fixture from storage.
+    page.locator('#tnav .more').click()
+    page.locator('#snav').get_by_role('link', name='商戶', exact=True).click()
     panel.get_by_role('button', name='編輯').first.click()
     expect(panel.get_by_role('heading', name='編輯商戶')).to_be_visible()
     expect(panel.get_by_role('img', name='現有相片')).to_be_visible()
@@ -354,6 +416,21 @@ def check_merchants_prod(browser, origin, webp_bytes):
         page.set_viewport_size({'width': 390, 'height': 844})
         stitch_side_by_side(list_shot, edit_shot, Path(SHOTS) / 'admin-prod-merchants.png')
 
+    expected_bodies = {
+        '船隻（必填）': '船隻：30呎雙引擎快艇\n\n船隻：最多 8 人',
+        '收費（必填）': '・每位 $1,200 起\n\n釣點：遠程另議\n\n其他船家資料\n・按季節調整',
+        '上落船時間': '・早上 8 點出發，下晝 4 點回程',
+        '釣點（必填）': '・西貢附近水域',
+        '已包': '・救生衣同魚餌',
+        '自備': '・釣竿同飲用水',
+    }
+    for label, body in expected_bodies.items():
+        expect(panel.get_by_label(label, exact=True)).to_have_value(body)
+    expect(panel.get_by_label('其他現有船家資料')).to_have_value(legacy_notes)
+    expect(panel.get_by_label('上落船地點（必填）')).to_have_value('')
+    save.click()
+    expect(panel.get_by_role('status')).to_have_text('請填寫船家必填資料：上落船地點')
+    panel.get_by_label('上落船地點（必填）').fill('屯門公眾碼頭')
     panel.get_by_label('出海類型', exact=False).fill('即日艇釣、夜釣, 深海')
     active = panel.get_by_role('checkbox', name='啟用商戶')
     active.uncheck()
@@ -364,8 +441,16 @@ def check_merchants_prod(browser, origin, webp_bytes):
     assert page.evaluate('adminMerchantRows[0].trip_types') == ['即日艇釣', '夜釣', '深海']
     assert page.evaluate('adminMerchantDeletes[0] === adminMerchantUploads[0].path')
 
+    updated_offer = page.evaluate('adminMerchantRows[0].offer_text')
+    assert '📍 上落船地點\n屯門公眾碼頭' in updated_offer
+    assert legacy_notes in updated_offer
+
     # Optimistic concurrency conflict deletes the orphan upload.
     panel.get_by_role('button', name='編輯').first.click()
+    for label, body in expected_bodies.items():
+        expect(panel.get_by_label(label, exact=True)).to_have_value(body)
+    expect(panel.get_by_label('上落船地點（必填）')).to_have_value('屯門公眾碼頭')
+    expect(panel.get_by_label('其他現有船家資料')).to_have_value(legacy_notes)
     page.evaluate("adminMerchantRows[0].updated_at = '2026-11-16T12:00:00Z'")
     upload.set_input_files({'name': 'boat3.webp', 'mimeType': 'image/webp', 'buffer': webp_bytes})
     save.click()
@@ -374,25 +459,28 @@ def check_merchants_prod(browser, origin, webp_bytes):
 
     # Edit shop merchant: verify specialties prefill with '、' and mixed-separator save.
     panel.get_by_role('button', name='返回商戶列表').click()
-    panel.get_by_role('button', name='編輯').nth(1).click()
+    shop_section.click()
+    panel.get_by_role('button', name='編輯').click()
+    expect(panel.get_by_label('店舖資料（會顯示喺詳情頁）')).to_have_value('示範店舖介紹')
     expect(panel.get_by_label('主打', exact=False)).to_have_value('磯釣、路亞、魚餌')
     panel.get_by_label('主打', exact=False).fill('磯釣、路亞,手絲')
     save.click()
-    expect(panel.get_by_text('港灣釣具')).to_be_visible()
-    assert page.evaluate("adminMerchantRows.find(r => r.name === '港灣釣具').specialties") == ['磯釣', '路亞', '手絲']
+    expect(panel.get_by_text('示範港灣釣具')).to_be_visible()
+    assert page.evaluate("adminMerchantRows.find(r => r.name === '示範港灣釣具').specialties") == ['磯釣', '路亞', '手絲']
 
     # v1 schema fallback.
     page.evaluate('window.adminSchemaV1 = true')
     page.locator('#tnav .more').click()
     page.locator('#snav').get_by_role('link', name='商戶', exact=True).click()
-    expect(panel.get_by_text('海風號')).to_be_visible()
+    expect(panel.get_by_text('示範海風號')).to_be_visible()
     assert 'facebook_url' not in page.evaluate('adminMerchantFields')
+    shop_section.click()
     panel.get_by_role('button', name='加商戶').click()
     expect(panel.get_by_label('Facebook 網址')).to_have_count(0)
-    panel.get_by_label('名稱').fill('v1 漁具店')
+    panel.get_by_label('名稱').fill('示範 v1 漁具店')
     panel.get_by_label('地區').fill('大埔')
     save.click()
-    expect(panel.get_by_text('v1 漁具店')).to_be_visible()
+    expect(panel.get_by_text('示範 v1 漁具店')).to_be_visible()
 
     assert not errors and not remote_db, (errors, remote_db)
     page.context.close()
@@ -411,14 +499,15 @@ def check_merchants_test(browser, origin, webp_bytes):
     assert TEST_REF in connection['auth']['storageKey']
 
     panel = page.locator('#admin-merchants')
+    panel.get_by_role('button', name='店舖資料', exact=True).click()
     panel.get_by_role('button', name='加商戶').click()
-    panel.get_by_label('名稱').fill('測試環境商戶')
+    panel.get_by_label('名稱').fill('示範測試商戶')
     panel.get_by_label('地區').fill('香港島')
     panel.get_by_label('商戶授權相片', exact=False).set_input_files(
         {'name': 'test.webp', 'mimeType': 'image/webp', 'buffer': webp_bytes}
     )
     panel.get_by_role('button', name='儲存商戶').click()
-    expect(panel.get_by_text('測試環境商戶')).to_be_visible()
+    expect(panel.get_by_text('示範測試商戶')).to_be_visible()
     row = page.evaluate('adminMerchantRows[0]')
     assert row['photo_url'].startswith(TEST_URL + '/storage/v1/object/public/merchant-photos/')
     assert page.evaluate('adminMerchantUploads[0].bucket') == 'merchant-photos'
