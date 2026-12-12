@@ -319,23 +319,26 @@ def app_flow(browser, origin):
     home = P2['active_view'](page, 'home')
     nav = page.locator('#bottom-nav')
     nav_labels = nav.locator('.nav-label')
-    expect(nav_labels).to_have_text(['首頁', '釣點', '記錄', '社群', '我的'])
+    expect(nav_labels).to_have_text(['首頁', '釣點', '記錄', '釣港圈', '我的'])
     expect(nav.locator('button').nth(2)).to_have_class('nav-item ui-nav-primary')
-    expect(home.locator('.ui-entry-tile')).to_have_text(['釣友故事', '我的行程', '我的統計', '漁具店・船家'])
+    expect(home.locator('.ui-entry-tile')).to_have_text(['釣港圈', '我的行程', '我的統計', '漁具店・船家'])
     page.evaluate(FIXTURE, {'catchId': CATCH_ID, 'privatePlace': PRIVATE_PLACE})
-    home.get_by_role('button', name='釣友故事', exact=True).click()
+    home.get_by_role('button', name='釣港圈', exact=True).click()
     community = P2['active_view'](page, 'community')
-    tabs = community.get_by_role('group', name='社群分頁')
+    tabs = community.get_by_role('group', name='釣港圈分頁')
     expect(tabs.get_by_role('button')).to_have_text(['動態', '釣友故事', '排行榜'])
+    expect(tabs.get_by_role('button', name='動態')).to_have_attribute('aria-pressed', 'true')
+    expect(community.get_by_text('暫時未有動態')).to_be_visible()
+    tabs.get_by_role('button', name='釣友故事').click()
     expect(community.get_by_text('釣友故事即將推出')).to_be_visible()
     bell = page.locator('#header').get_by_role('button', name='通知', exact=True)
-    page.wait_for_function('notificationCountCalls === 1')
+    page.wait_for_function('notificationCountCalls === 2')
     expect(bell).to_have_count(0)
     expect(page.locator('#toast.show')).to_have_count(0)
     def header_geometry():
         return (page.locator('#header').bounding_box()['height'], tabs.bounding_box()['y'])
     stories_header = header_geometry()
-    nav.get_by_role('button', name='社群').click()
+    nav.get_by_role('button', name='釣港圈').click()
     expect(community.get_by_text('暫時未有動態')).to_be_visible()
     assert header_geometry() == stories_header
     scope = community.get_by_role('group', name='動態篩選')
@@ -360,7 +363,7 @@ def app_flow(browser, origin):
     expect(community.locator('.lb-period-row')).to_be_visible()
     expect(community.get_by_role('heading', name='測試釣魚比賽')).to_be_visible()
     expect(community.get_by_role('heading', name='招募贊助商')).to_be_visible()
-    expect(nav.get_by_role('button', name='社群')).to_have_attribute('aria-current', 'page')
+    expect(nav.get_by_role('button', name='釣港圈')).to_have_attribute('aria-current', 'page')
     assert header_geometry() == stories_header
     rules = community.get_by_role('button', name='ⓘ 上榜條件', exact=True)
     segment, target = tabs.bounding_box(), rules.bounding_box()
@@ -755,7 +758,7 @@ def app_flow(browser, origin):
       Object.defineProperty(window, 'visualViewport', {configurable: true, value: viewport});
     }""")
     share.click()
-    preview = page.get_by_role('dialog', name='分享到社群')
+    preview = page.get_by_role('dialog', name='分享到釣港圈')
     expect(preview.get_by_text('黃腳鱲 · 1.2 斤 · 西貢')).to_be_visible()
     for private in [PRIVATE_PLACE, '22.2851', '114.2152']:
         expect(preview).not_to_contain_text(private)
@@ -820,7 +823,7 @@ def app_flow(browser, origin):
     ]
 
     share.click()
-    expect(nav.get_by_role('button', name='社群')).to_have_attribute('aria-current', 'page')
+    expect(nav.get_by_role('button', name='釣港圈')).to_have_attribute('aria-current', 'page')
     expect(tabs.get_by_role('button', name='動態')).to_have_attribute('aria-pressed', 'true')
     own_post = community.locator('[data-post-id="mine"]')
     expect(own_post).to_have_class('com-post ui-glass-card com-post-highlight')
@@ -844,7 +847,7 @@ def app_flow(browser, origin):
       range.selectNodeContents(title.firstChild);
       const text = range.getBoundingClientRect();
       const header = title.closest('#header').getBoundingClientRect();
-      return title.firstChild.textContent === '社群' &&
+      return title.firstChild.textContent === '釣港圈' &&
         Math.abs((text.left + text.right - header.left - header.right) / 2) < 2;
     }''')
     tabs.get_by_role('button', name='釣友故事').click()
@@ -944,14 +947,14 @@ def app_flow(browser, origin):
     expect(community.get_by_text('你仲未發過貼文')).to_be_visible()
     page.evaluate('window.communityPaginated = false')
     nav.get_by_role('button', name='我的', exact=True).click()
-    expect(share).to_have_text('分享到社群')
+    expect(share).to_have_text('分享到釣港圈')
     expect(share).to_be_enabled()
     share.click()
     page.evaluate('window.communityAlreadyPublished = true')
     preview.get_by_role('button', name='發佈').click()
     expect(share).to_have_text('✓ 已發佈')
-    expect(page.locator('#toast')).to_have_text('呢條魚獲已發社群')
-    nav.get_by_role('button', name='社群').click()
+    expect(page.locator('#toast')).to_have_text('呢條魚獲已發佈到釣港圈')
+    nav.get_by_role('button', name='釣港圈').click()
     expect(own_post).to_be_visible()
     own_post.get_by_label('動態選單').click()
     page.once('dialog', lambda confirmation: confirmation.accept())
@@ -970,7 +973,7 @@ def app_flow(browser, origin):
     P2['active_view'](viewer, 'home')
     viewer.evaluate(FIXTURE, {'catchId': CATCH_ID, 'privatePlace': PRIVATE_PLACE})
     viewer.evaluate('communityShowFixtures = true')
-    viewer.locator('#bottom-nav').get_by_role('button', name='社群').click()
+    viewer.locator('#bottom-nav').get_by_role('button', name='釣港圈').click()
     expect(viewer.locator('.com-post')).to_be_visible()
     viewer.evaluate('communityDeleteElsewhere()')
     expect(viewer.get_by_text('暫時未有動態')).to_be_visible()
@@ -983,7 +986,7 @@ def app_flow(browser, origin):
 def guest_flow(browser, origin):
     page, check = P2['make_page'](browser, origin, SIZE, logged_in=False, configure=configure_app)
     page.get_by_role('button', name='唔登入，先睇潮汐同天氣 →').click()
-    page.locator('#bottom-nav').get_by_role('button', name='社群').click()
+    page.locator('#bottom-nav').get_by_role('button', name='釣港圈').click()
     community = P2['active_view'](page, 'community')
     for label in ('動態', '釣友故事', '排行榜'):
         community.get_by_role('button', name=label, exact=True).click()

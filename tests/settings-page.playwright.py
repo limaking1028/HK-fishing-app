@@ -288,7 +288,7 @@ with sync_playwright() as p:
  assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth && document.getElementById('settings-content').scrollWidth<=360")
  pg.evaluate("document.getElementById('settings-content').scrollTop=500")
  page.locator('.settings-back').click();pg.wait_for_timeout(100);entry.click();assert pg.evaluate("document.getElementById('settings-content').scrollTop")==0
- privacy_url = 'https://limaking1028.github.io/HK-fishing-app/privacy.html'
+ privacy_url = 'https://fishporthk.app/privacy/'
  privacy = pg.get_by_role('link', name='私隱政策', exact=True)
  assert privacy.get_attribute('href') == privacy_url
  assert privacy.get_attribute('target') == '_blank'
