@@ -25,7 +25,7 @@ SHOP = {
     'id': 'fixture-shop', 'type': 'shop', 'is_active': True, 'is_featured': True,
     'name': '測試用漁具店', 'region': '西貢', 'address': '西貢測試街 1 號',
     'hours': '星期一至六 10:00–19:00', 'whatsapp': '+852 0000 0000',
-    'offer_text': '優惠詳情請向商戶查詢', 'tags': ['釣具', '魚餌', '優惠', '尊享商戶', '推薦商戶'],
+    'offer_text': '已包\n優惠詳情請向商戶查詢', 'tags': ['釣具', '魚餌', '優惠', '尊享商戶', '推薦商戶'],
     'created_at': '2026-11-15', 'photo_url': None,
     'facebook_url': 'https://www.facebook.com/fixture-shop',
     'instagram_url': 'https://www.instagram.com/fixture-shop/',
@@ -34,11 +34,14 @@ SHOP = {
 }
 BOAT_INFO = (
     '🚤 船隻\n・最多 8 人\n\n'
-    '💰 收費\n・每位 $1,200 起\n\n'
-    '🕘 上落船時間\n・早上 8 點出發，下晝 4 點回程\n\n'
-    '🗺️ 釣點\n・西貢附近水域\n\n'
-    '✅ 已包\n・救生衣同魚餌\n\n'
-    '🧳 自備\n・釣竿同飲用水\n'
+    '💰 收費\n參考價錢（每位或包船）：\n青馬一帶 500一位\n・每位 $1,200 起\n\n'
+    '  收費（參考價錢）：\n・詳情請向船家查詢\n\n'
+    '📍 上落船地點\n・西貢碼頭\n\n'
+    '　上落船時間 ：\n・早上 8 點出發，下晝 4 點回程\n\n'
+    '🗺釣點:\n・西貢附近水域\n\n'
+    '✅️ 已包\n・救生衣同魚餌\n\n'
+    '🧳 自備\n・釣竿同飲用水\n\n'
+    '其他船家資料\n'
     '<script>window.merchantNoteScriptRan = true</script>\n'
     '請提早預約。\n歡迎查詢！\n要帶水?\n'
     '• 短項目\n· 短項目\n‧ 短項目\n● 短項目\n▪ 短項目\n◦ 短項目\n‣ 短項目\n'
@@ -351,7 +354,9 @@ def check_directory(browser, origin):
     for text in ('優惠', '參考價', SHOP['whatsapp'], '推薦商戶'):
         expect(directory.get_by_text(text, exact=True)).to_have_count(0)
     shop_note = directory.locator('.mer-detail-note')
-    expect(shop_note.get_by_role('heading', name='店舖資料')).to_be_visible()
+    shop_note_title = shop_note.get_by_role('heading', name='店舖資料')
+    expect(shop_note_title).to_be_visible()
+    expect(shop_note_title).to_have_css('color', 'rgb(255, 209, 102)')
     expect(shop_note.locator('p')).to_have_text(SHOP['offer_text'])
     expect(shop_note.locator('.mer-note-heading')).to_have_count(0)
     expect(directory.locator('.mer-safety')).to_have_count(0)
@@ -435,18 +440,25 @@ def check_directory(browser, origin):
     expect(directory.get_by_role('link', name='店舖地址', exact=True)).to_have_count(0)
     check_action_grid(directory, columns=2, rows=1)
     boat_note = directory.locator('.mer-detail-note')
-    expect(boat_note.get_by_role('heading', name='船家資料')).to_be_visible()
+    boat_note_title = boat_note.get_by_role('heading', name='船家資料')
+    expect(boat_note_title).to_be_visible()
+    expect(boat_note_title).to_have_css('color', 'rgb(255, 255, 255)')
     boat_note_text = boat_note.locator('p')
     expect(boat_note_text).to_have_css('white-space', 'pre-line')
     expect(boat_note_text).to_have_css('overflow-wrap', 'anywhere')
-    assert boat_note_text.inner_text() == BOAT_INFO
-    expect(boat_note.locator('.mer-note-heading')).to_have_text([
-        '🚤 船隻', '💰 收費', '🕘 上落船時間', '🗺️ 釣點', '✅ 已包', '🧳 自備',
-        '👩‍👩‍👧‍👦一二三四五六七八九十甲', '<b>x</b>',
+    assert boat_note_text.text_content() == BOAT_INFO.replace(
+        '💰 收費\n', '💰 收費（參考價錢）\n'
+    ).replace('  收費（參考價錢）：\n', '💰 收費（參考價錢）\n')
+    headings = boat_note.locator('.mer-note-heading')
+    expect(headings).to_have_text([
+        '🚤 船隻', '💰 收費（參考價錢）', '💰 收費（參考價錢）', '📍 上落船地點',
+        '上落船時間 ：', '🗺釣點:', '✅️ 已包', '🧳 自備', '其他船家資料',
     ])
+    for text in ('參考價錢（每位或包船）：', '青馬一帶 500一位', '👩‍👩‍👧‍👦一二三四五六七八九十甲', '<b>x</b>'):
+        expect(headings.filter(has_text=text)).to_have_count(0)
     expect(boat_note.locator('.mer-note-heading:not(strong), p [role="heading"], p b, script')).to_have_count(0)
     assert page.evaluate('typeof window.merchantNoteScriptRan') == 'undefined'
-    accents = directory.locator('.mer-detail-info dt, .mer-detail-note h2, .mer-note-heading')
+    accents = directory.locator('.mer-detail-info dt, .mer-note-heading')
     for accent in accents.all():
         expect(accent).to_have_css('color', 'rgb(255, 209, 102)')
     page.evaluate("document.documentElement.classList.remove('ui-glass-strong')")
@@ -462,6 +474,7 @@ def check_directory(browser, origin):
     def font_px(element):
         return element.evaluate('element => parseFloat(getComputedStyle(element).fontSize)')
     normal_note, normal_fields = font_px(boat_note_text), font_px(fields)
+    assert font_px(boat_note_title) > normal_note
     expect(font).to_contain_text('標準')
     for level, scale in [('大', 1.15), ('特大', 1.30)]:
         font.click()
