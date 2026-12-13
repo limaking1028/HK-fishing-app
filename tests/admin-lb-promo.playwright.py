@@ -72,12 +72,12 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     submenu = page.locator('#snav')
     promo_link = submenu.get_by_role('link', name='排行榜宣傳', exact=True)
     promo_heading = page.locator('main').get_by_role('heading', name='排行榜宣傳', exact=True)
-    growth_links = submenu.locator('.ng:text-is("增長") + a + a')
+    growth_links = submenu.locator('a[data-tab="lbpromo"]')
 
     for width, height in [(1280, 900), (375, 812)]:
         page.set_viewport_size({'width': width, 'height': height})
         page.goto(origin + '/admin.html#overview')
-        expect(page.locator('main').get_by_role('heading', name='總覽', exact=True)).to_be_visible()
+        expect(page.locator('main').get_by_role('heading', name='營運總覽', exact=True)).to_be_visible()
         if width == 375:
             page.locator('#tnav').get_by_role('button', name='更多').click()
         expect(promo_link).to_be_visible()
