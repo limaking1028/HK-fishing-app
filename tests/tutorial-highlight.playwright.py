@@ -81,7 +81,7 @@ def shot(pg, name):
 def check_touch_gestures(pg):
     pg.wait_for_timeout(350)
     result = pg.evaluate("""() => {
-      const nav = document.querySelector('#bottom-nav [data-view="leaderboard"]');
+      const nav = document.querySelector('#bottom-nav [data-view="community"]');
       const card = document.getElementById('tut-card');
       const before = JSON.stringify([state.view, state.tutorial.step]);
       function send(type, y) {
@@ -109,7 +109,7 @@ def check_touch_gestures(pg):
 
 def check_lock(pg):
     before = pg.evaluate('({view:state.view, step:state.tutorial.step})')
-    nav = pg.locator('#bottom-nav [data-view="leaderboard"]')
+    nav = pg.locator('#bottom-nav [data-view="community"]')
     assert nav.evaluate("""el => {
       el.click();
       return document.getElementById('tut-card').classList.contains('tut-nudge');
@@ -283,8 +283,10 @@ with sync_playwright() as p:
         check_target(pg, 1)
         pg.locator('#tut-skip').click()
         clean(pg)
-        pg.locator('#bottom-nav [data-view="leaderboard"]').click()
-        assert pg.evaluate("state.view === 'leaderboard' && !tutorialLockInstalled")
+        pg.locator('#bottom-nav [data-view="community"]').click()
+        assert pg.evaluate("state.view === 'community' && !tutorialLockInstalled")
+        pg.evaluate("switchView('leaderboard')")
+        expect(pg.locator('#view-community').get_by_role('button', name='排行榜', exact=True)).to_have_attribute('aria-pressed', 'true')
         # Reduced motion applies to the actual highlight, too.
         pg.emulate_media(reduced_motion='reduce')
         pg.evaluate('startTutorial()')

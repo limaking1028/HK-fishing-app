@@ -74,7 +74,8 @@ def home_and_leaderboard(page):
     expect(trips.get_by_text('準備好去釣魚？', exact=True)).to_be_visible()
 
     page.clock.set_fixed_time(datetime.fromisoformat('2026-11-27T10:00:00-08:00'))
-    page.locator('#bottom-nav [data-view="leaderboard"]').click()
+    page.locator('#bottom-nav [data-view="community"]').click()
+    page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
     lb = ACTIVE_VIEW(page, 'leaderboard')
     window = page.locator('#app')
     for hour, sky, shot in (

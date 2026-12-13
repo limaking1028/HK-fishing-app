@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILE = {'id': 'ui-p2-fixture', 'display_name': '示範釣友'}
 TOKEN = 'DemoFish0001'
 PRIVATE_SPOT = '只限自己嘅釣點'
-HOME_SHORTCUTS = ['魚種圖鑑', '我的行程', '我的統計', '漁具店・船家']
+HOME_SHORTCUTS = ['釣港圈', '我的行程', '我的統計', '漁具店・船家']
 QUICK_FISHING = '快速釣魚，直接開始 GPS 定位'
 TIDE_TIME = re.compile(r'^(明日 )?\d{2}:\d{2}$')
 CATCHES = [
@@ -61,6 +61,7 @@ FIXTURE = """
     },
     rpc: async (name, args) => {
       rpcCalls.push(name);
+      if (name === 'ai_training_consent_get') return {data:[{consent:false, version:'2026-12-12'}]};
       if (name === 'share_catch_get' && args.p_token === token) return {data:{
         species:'泥鯭', weight_kg:1.2, date:'2026-11-14', time:'12:00'
       }};
@@ -74,7 +75,7 @@ FIXTURE = """
         then: resolve => resolve({data:table === 'fishing_trips' ? tripsToRead : rows[table] || []}),
         insert: () => { tripQueries.push('insert'); return query; }
       };
-      for (const method of ['select', 'eq', 'or', 'order', 'is', 'limit', 'gte', 'in']) {
+      for (const method of ['select', 'eq', 'or', 'order', 'is', 'limit', 'gte', 'in', 'range']) {
         query[method] = (...args) => {
           if (table === 'fishing_trips' && method === 'is') {
             tripQueries.push(args[0]);
@@ -179,7 +180,7 @@ def active_view(page, name, *, version='v226'):
 
 def check_home_controls(page, home):
     nav = page.locator('#bottom-nav')
-    expect(nav.locator('.nav-label')).to_have_text(['首頁', '釣點', '記錄', '排行', '我的'])
+    expect(nav.locator('.nav-label')).to_have_text(['首頁', '釣點', '記錄', '釣港圈', '我的'])
     expect(nav.locator('[data-view="trips"]')).to_have_count(0)
     record = nav.get_by_role('button', name='記錄魚獲')
     assert record.bounding_box()['height'] >= 56 and record.bounding_box()['width'] >= 56
@@ -313,38 +314,44 @@ def exercise_signed_in(browser, origin, size):
         assert page.evaluate("n => !state.activeTrip && state.tripPicking && geoCalls === n && "
                              "tripQueries.length === n && tripQueries.every(query => query === 'ended_at')", count)
 
-    for label, tab, shot in [('魚種圖鑑', '魚種圖鑑', 'home-pokedex'), ('我的統計', '我的統計', 'home-stats')]:
-        nav.get_by_role('button', name='首頁').click()
-        home.get_by_role('button', name=label, exact=True).click()
-        my = active_view(page, 'my')
-        expect(my.locator('.my-sub-tab.active')).to_have_text(tab)
-        screenshot(page, shot)
+    nav.get_by_role('button', name='首頁').click()
+    home.get_by_role('button', name='釣港圈', exact=True).click()
+    expect(active_view(page, 'community').get_by_role('button', name='動態', exact=True)).to_have_attribute('aria-pressed', 'true')
+    nav.get_by_role('button', name='我的', exact=True).click()
+    my = active_view(page, 'my')
+    my.get_by_role('button', name='魚種圖鑑', exact=True).click()
+    expect(my.locator('.my-sub-tab.active')).to_have_text('魚種圖鑑')
+    screenshot(page, 'my-pokedex')
+    nav.get_by_role('button', name='首頁').click()
+    home.get_by_role('button', name='我的統計', exact=True).click()
+    expect(active_view(page, 'my').locator('.my-sub-tab.active')).to_have_text('我的統計')
+    screenshot(page, 'home-stats')
     nav.get_by_role('button', name='首頁').click()
     home.get_by_role('button', name='我的行程', exact=True).click()
     my = active_view(page, 'my')
     expect(my.locator('.start-trip-btn, #trip-gps-btn')).to_have_count(0)
     expect(my.locator('.my-trip-history').get_by_text('示範已結束行程')).to_be_visible()
     expect(my.locator('.my-sub-tab.active')).to_have_text('我的行程')
-    nav.get_by_role('button', name='排行', exact=True).click()
+    nav.get_by_role('button', name='釣港圈', exact=True).click()
+    page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
     active_view(page, 'leaderboard')
     screenshot(page, 'nav-leaderboard')
     nav.get_by_role('button', name='首頁').click()
     home.get_by_role('button', name='漁具店・船家').click()
     shops = active_view(page, 'shops')
-    expect(shops).to_contain_text('即將推出：漁具店同出海船家目錄')
-    merchant = shops.get_by_role('link', name='商戶登記')
+    expect(shops.locator('.mer-category-photo')).to_have_count(2)
+    expect(shops.get_by_role('button', name='船家', exact=True)).to_be_visible()
+    shops.get_by_role('button', name='漁具店', exact=True).click()
+    merchant = shops.get_by_role('link', name='免費登記做商戶')
     expect(merchant).to_have_attribute('href', 'https://m.me/61595029872121')
     expect(merchant).to_have_attribute('target', '_blank')
     expect(merchant).to_have_attribute('rel', 'noopener')
-    expect(shops.locator('ul, ol, img')).to_have_count(0)
     if size == (360, 740):
         assert page.locator('#main').evaluate("""el => {
           const rect = el.getBoundingClientRect();
           const scene = getComputedStyle(el.parentElement, '::before');
           return getComputedStyle(el).backgroundImage === 'none' && scene.position === 'fixed' &&
-            scene.backgroundImage.includes('leaderboard-' + el.parentElement.dataset.lbSky + '.webp') &&
-            scene.backgroundSize.split(', ').every(size => size === '100% auto') &&
-            scene.backgroundPosition.split(', ').every(position => position === '50% 0%') &&
+            scene.backgroundImage.includes('merchant-bg.webp') && scene.backgroundSize.includes('cover') &&
             [150, 600].every(y => rect.top <= y && rect.bottom > y &&
               el.contains(document.elementFromPoint(5, y)));
         }""")
@@ -498,13 +505,16 @@ def exercise_empty_and_guest(browser, origin, size):
     expect(page.locator('#trip-gps-btn')).to_have_count(0)
     assert page.evaluate('geoCalls === 0 && !state.activeTrip')
     page.locator('#bottom-nav [data-view="home"]').click()
-    for label, destination in [('魚種圖鑑', 'my'), ('我的行程', 'my'), ('我的統計', 'my')]:
+    for label, destination in [('釣港圈', 'community'), ('我的行程', 'my'), ('我的統計', 'my')]:
         active_view(page, 'home').get_by_role('button', name=label, exact=True).click()
         expect(active_view(page, destination).locator('.guest-login-prompt')).to_be_visible()
         page.locator('#bottom-nav [data-view="home"]').click()
     active_view(page, 'home').get_by_role('button', name='漁具店・船家').click()
-    expect(active_view(page, 'shops').get_by_role('link', name='商戶登記')).to_be_visible()
-    active_view(page, 'shops').get_by_role('button', name='‹ 返回').click()
+    shops = active_view(page, 'shops')
+    shops.get_by_role('button', name='船家', exact=True).click()
+    expect(shops.get_by_role('link', name='免費登記做商戶')).to_be_visible()
+    shops.get_by_role('button', name='‹ 返回').click()
+    shops.get_by_role('button', name='‹ 返回').click()
     active_view(page, 'home').locator('.ui-summary-link').click()
     expect(active_view(page, 'weather').locator('.tide-card')).to_have_count(12)
     page.locator('#view-weather [data-tab="weather"]').click()

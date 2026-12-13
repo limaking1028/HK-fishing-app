@@ -16,6 +16,7 @@ P2 = V218['P2']
 ROOT = V218['APP_ROOT']
 SHOTS = os.getenv('APPV226_SHOTS')
 VERSION = 'v226'
+ASSET_REVISION = 'fishport-web-1.4'
 ACTIVE = {'id': 'v226-active', 'user_id': P2['PROFILE']['id'], 'spot': '示範釣點',
           'started_at': '2026-11-15T02:30:00Z', 'ended_at': None}
 NO_BANNER = re.compile('頭 100|仲剩.*名額|釣港開幕')
@@ -25,19 +26,23 @@ SW_FIXTURE = """() => {
   workers.register = async url => { window.fixtureSWUrl = url; };
   Object.defineProperty(navigator, 'serviceWorker', {value:workers});
   window.claimFixtureSW = () => {
-    workers.controller = {scriptURL: new URL('sw.js?v=v226', location).href};
+    workers.controller = {scriptURL: new URL('sw.js?v=fishport-web-1.4', location).href};
     workers.dispatchEvent(new Event('controllerchange'));
   };
 }"""
+
+
+def versioned_asset(url):
+    return url.query == 'v=' + ASSET_REVISION
 
 
 def check_asset_source():
     html = (ROOT / 'index.html').read_text()
     assert f"const APP_VERSION = '{VERSION}';" in html
     assets = re.findall(r'''['"](\./lib/[\w-]+\.(?:js|css)(?:\?[^'"\s]+)?)['"]''', html)
-    assert assets and all(urlsplit(asset).query == f'v={VERSION}' for asset in assets), assets
+    assert assets and all(versioned_asset(urlsplit(asset)) for asset in assets), assets
     assert {'./lib/ui.css', './lib/tides.js', './lib/ui-styleguide.js'} <= {urlsplit(a).path for a in assets}
-    assert re.findall(r"workers\.register\('([^']+)'\)", html) == [f'sw.js?v={VERSION}']
+    assert re.findall(r"workers\.register\('([^']+)'\)", html) == [f'sw.js?v={ASSET_REVISION}']
 
 
 def make_page(browser, origin, *, active=False, stale=False, worker=False, **options):
@@ -89,7 +94,7 @@ def assert_offline(check):
     assert not check['errors'] and not check['supabase'], check
     assets = check['assets']
     assert '/lib/trips.js' in {url.path for url in assets}, assets
-    assert all(url.query == f'v={VERSION}' for url in assets), assets
+    assert all(versioned_asset(url) for url in assets), assets
 
 
 def active_action(browser, origin, *, stale=False):
@@ -116,7 +121,7 @@ def active_action(browser, origin, *, stale=False):
 def check_worker(browser, origin):
     page, check, documents = make_page(browser, origin, worker=True)
     P2['active_view'](page, 'home')
-    assert page.evaluate('fixtureSWUrl') == f'sw.js?v={VERSION}'
+    assert page.evaluate('fixtureSWUrl') == f'sw.js?v={ASSET_REVISION}'
     with page.expect_navigation(wait_until='domcontentloaded'):
         page.evaluate('setTimeout(claimFixtureSW, 0)')
     P2['active_view'](page, 'home')
@@ -204,7 +209,8 @@ def check_public_sponsor(page):
         return rpc(name, ...args);
       };
     }""")
-    page.locator('#bottom-nav [data-view="leaderboard"]').click()
+    page.locator('#bottom-nav [data-view="community"]').click()
+    page.locator('#view-community').get_by_role('button', name='排行榜', exact=True).click()
     view = P2['active_view'](page, 'leaderboard')
     page.wait_for_function('!leaderboardPromoRequest')
     promo = view.locator('#leaderboard-promo')
