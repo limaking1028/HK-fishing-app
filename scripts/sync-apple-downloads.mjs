@@ -49,7 +49,7 @@ async function appleList(path) {
     if (url.origin !== APPLE || visited.has(url.href)) throw new Error('Invalid Apple pagination');
     visited.add(url.href);
     const res = await fetch(url, {headers:{Authorization:'Bearer '+appleToken()}, redirect:'error', signal:AbortSignal.timeout(30000)});
-    if (!res.ok) throw new Error('Apple Analytics API returned HTTP '+res.status+' for '+url.pathname.split('/').at(-1));
+    if (!res.ok) throw Object.assign(new Error('Apple Analytics API returned HTTP '+res.status+' for '+url.pathname.split('/').at(-1)), {status:res.status});
     const body = await res.json();
     if (!Array.isArray(body.data)) throw new Error('Apple Analytics response did not contain a list');
     result.push(...body.data);
@@ -105,7 +105,7 @@ async function downloadSegment(url) {
 
 async function readReport(request, result, since) {
   const reports = await appleList('/v1/analyticsReportRequests/'+encodeURIComponent(request)+'/reports?limit=200');
-  const standard = reports.filter(r => /^app store downloads(?: standard)?$/i.test(r.attributes?.name ?? ''));
+  const standard = reports.filter(r => /^app (?:store )?downloads standard$/i.test(r.attributes?.name ?? ''));
   if (!standard.length) return 0;
   if (standard.length !== 1) throw new Error('More than one standard App Store Downloads report');
   const instances = await appleList('/v1/analyticsReports/'+encodeURIComponent(standard[0].id)+'/instances?filter%5Bgranularity%5D=DAILY&limit=200');
@@ -115,7 +115,7 @@ async function readReport(request, result, since) {
   for (const instance of daily) {
     const processingDay = instance.attributes.processingDate;
     const segments = await appleList('/v1/analyticsReportInstances/'+encodeURIComponent(instance.id)+'/segments?limit=200');
-    if (!segments.length) throw new Error('A daily Apple report instance is missing its segments');
+    if (!segments.length) continue;
     const partition = new Map();
     for (const segment of segments) addSegment(partition, await downloadSegment(segment.attributes.url), processingDay);
     replacePartitions(result, partition, processingDay);
@@ -139,7 +139,12 @@ async function postDays(days, snapshotReady) {
 async function main() {
   const initialized = await postDays([], false);
   const data = new Map();
-  const snapshotDays = initialized ? 0 : await readReport(required('APPLE_SNAPSHOT_REQUEST_ID'), data);
+  let snapshotDays = 0;
+  try {
+    snapshotDays = await readReport(required('APPLE_SNAPSHOT_REQUEST_ID'), data);
+  } catch (error) {
+    if (!initialized || ![404,410].includes(error.status)) throw error;
+  }
   if (!initialized && !snapshotDays) {
     console.log('Waiting for Apple to deliver the initial historical snapshot.');
     return;
