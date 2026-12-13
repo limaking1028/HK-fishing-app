@@ -258,7 +258,7 @@ def check_merchants_prod(browser, origin, webp_bytes):
     snav = page.locator('#snav')
     expect(snav.get_by_role('link', name='商戶', exact=True)).to_be_visible()
     expect(snav.get_by_role('link', name='釣友故事', exact=True)).to_be_visible()
-    assert snav.locator('.ng:text-is("管理") ~ a[data-tab="merchants"]').count() == 1
+    assert snav.locator('.ng:text-is("內容與用戶") ~ a[data-tab="merchants"]').count() == 1
     assert snav.locator('a[data-tab="merchants"] use').get_attribute('href') == '#i-store'
     assert snav.locator('a[data-tab="catches"] use').get_attribute('href') == '#i-fish'
     page.locator('#side .x-close').click()

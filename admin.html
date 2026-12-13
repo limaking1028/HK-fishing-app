@@ -464,6 +464,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 #admin-merchants .mer-boat-details .hint{color:var(--ink-tx)}
 #admin-merchants .hint{display:block;color:var(--mu);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 </style>
+<link rel="stylesheet" href="./lib/admin-dashboard.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -506,6 +507,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./lib/leaderboard.js"></script>
+<script src="./lib/admin-dashboard.js?v=2"></script>
 <script src="./lib/merchants.js"></script>
 <script src="./lib/weight.js?v=fishport-web-1.4"></script>
 <script src="./lib/community.js?v=fishport-web-1.4"></script>
@@ -539,7 +541,7 @@ const rt=c=>(window.lbLib&&lbLib.reasonText)?lbLib.reasonText(c):(c||'');
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);};
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw Object.assign(new Error(error.message||'發生錯誤'),{code:error.code});return data;}
 const S={tab:'overview',detail:null,pending:0,fbNew:0,fbFilter:'new',photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,fbCat:'all',users:[],queue:[],updated:null,email:''};
-const TABS=[['overview','總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','store'],['community','社群管理','shield']];
+const TABS=[['overview','營運總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','store'],['community','社群管理','shield']];
 
 /* ---------- Dialog ---------- */
 function ask(o){ // {title, body, ok, danger, note, confirm}
@@ -606,7 +608,7 @@ async function boot(){
     if(Array.isArray(stories)){
       if(!TABS.some(t=>t[0]==='stories')){
         TABS.push(['stories','釣友故事','chat']);
-        NAV_GROUPS.find(g=>g[0]==='管理')[1].push('stories');
+        NAV_GROUPS.find(g=>g[0]==='內容與用戶')[1].push('stories');
       }
       if(location.hash==='#stories') S.initialStories=stories;
     }
@@ -632,7 +634,7 @@ function navItem(t){
   return '<a href="#'+t[0]+'" data-tab="'+t[0]+'" '+(S.tab===t[0]?'aria-current="page"':'')+' onclick="event.preventDefault();navGo(\''+t[0]+'\')">'
     +ic(t[2])+'<span class="lbl">'+t[1]+'</span>'+navBadge(t[0])+'</a>';
 }
-const NAV_GROUPS=[['主要',['overview','users','catches','trips']],['增長',['promo','lbpromo','usage','insights']],['管理',['review','reports','feedback','photos','monitor','names','audit','merchants','community']],['工具',['cleanup','todo','tester'],1]];
+const NAV_GROUPS=[['工作台',['overview','review','reports','feedback']],['內容與用戶',['community','users','catches','trips','photos','names','merchants']],['數據與增長',['usage','insights','promo','lbpromo']],['系統',['monitor','audit']],['工具',['cleanup','todo','tester'],1]];
 function navHtml(kind){
   if(kind!=='tab'){const T=k=>TABS.find(t=>t[0]===k);let tOpen;try{tOpen=localStorage.getItem('adm_tools')==='1';}catch(e){}
     return NAV_GROUPS.map(g=>{const items=g[1].map(k=>navItem(T(k))).join('');
@@ -691,7 +693,7 @@ function header(title,extra){
 }
 function loading(tab){ // 骨架形狀跟返每頁實際版面
   const sk=(c,n)=>('<div class="sk '+c+'"></div>').repeat(n||1),kp=n=>'<div class="grid kpis">'+sk('kpi-s',n)+'</div>',two='<div class="grid two" style="margin-top:12px">'+sk('panel',2)+'</div>';
-  const map={overview:sk('bar')+kp(8)+two,review:sk('panel tall',2),feedback:sk('chips-s')+sk('panel',3),photos:sk('chips-s')+'<div class="photos">'+sk('sq',10)+'</div>',
+  const map={overview:sk('bar')+kp(4)+two,review:sk('panel tall',2),feedback:sk('chips-s')+sk('panel',3),photos:sk('chips-s')+'<div class="photos">'+sk('sq',10)+'</div>',
     usage:kp(4)+two,promo:kp(4)+two,insights:kp(3)+two,users:sk('bar')+'<div class="sk-rows">'+sk('row',7)+'</div>',audit:'<div class="sk-rows">'+sk('row',8)+'</div>',cleanup:'<div class="sk-rows">'+sk('row',6)+'</div>',todo:'<div class="sk-rows">'+sk('row',6)+'</div>',tester:'<div class="sk-rows">'+sk('row',6)+'</div>',monitor:'<div class="sk-rows">'+sk('row',6)+'</div>',names:'<div class="sk-rows">'+sk('row',6)+'</div>',reports:'<div class="sk-rows">'+sk('row',6)+'</div>',merchants:'<div class="sk-rows">'+sk('row',6)+'</div>',stories:'<div class="sk-rows">'+sk('row',6)+'</div>'};
   return '<div aria-busy="true" aria-label="載入中">'+(map[tab]||map.overview)+'</div>';
 }
@@ -709,10 +711,10 @@ async function go(tab,keep){
   if(tab==='trips'&&S.tab!=='trips')S.tripUser=null;
   if(keep!=='keep')S.detail=null;
   S.tab=tab;history.replaceState(null,'','#'+tab);renderNav();
+  window.scrollTo({top:0,behavior:'instant'});
   const m=$('main');m.classList.add('enter');clearTimeout(S.enterT);m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+loading(tab);
   try{await ({stories:vStories,community:()=>community.admin({db:sb,main:m,header:header('社群管理'),active:()=>S.tab==='community',ask,toast}),merchants:vMerchants,overview:vOverview,catches:vCatches,trips:vTrips,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
   catch(e){m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+'<div class="card err" role="alert"><h2>載入失敗</h2><p class="hint" style="color:inherit">'+esc(e.message)+'</p><button class="btn" onclick="go(S.tab)">'+ic('refresh')+'再試一次</button></div>';}
-  window.scrollTo({top:0,behavior:'instant'});
   S.enterT=setTimeout(()=>{const mm=$('main');if(mm)mm.classList.remove('enter');},900);
 }
 const empty=(icn,t,s)=>'<div class="empty">'+ic(icn)+'<b>'+esc(t)+'</b><span>'+esc(s||'')+'</span></div>';
@@ -856,7 +858,18 @@ async function loadDrill(btn,tab){btn.disabled=true;try{await (tab==='catches'?v
 
 /* ---------- 總覽 ---------- */
 async function vOverview(){
-  let o;try{o=await rpc('admin_overview_drilldown');}catch(e){if(!missingRPC(e))throw e;o=await rpc('admin_overview');}S.overview=o;S.pending=o.pending_reviews||0;renderNav();
+  $('main').innerHTML = header('營運總覽')+'<section id="dashboard-v2" aria-label="營運數據">'+loading('overview')+'</section>'
+    +'<details class="dash-legacy"><summary>更多營運及魚獲數據</summary><div id="overview-legacy"></div></details>';
+  const dashboard = $('dashboard-v2'), legacy = $('overview-legacy');
+  const results = await Promise.allSettled([dashLoad(dashboard), vOverviewLegacy(legacy)]);
+  if ($('dashboard-v2') !== dashboard) return;
+  if (results.every(result => result.status === 'rejected')) throw results[0].reason;
+  [dashboard, legacy].forEach((panel,i) => {
+    if (results[i].status === 'rejected') panel.innerHTML='<p class="card err" role="alert">'+esc(results[i].reason.message)+'</p>';
+  });
+}
+async function vOverviewLegacy(target){
+  let o;try{o=await rpc('admin_overview_drilldown');}catch(e){if(!missingRPC(e))throw e;o=await rpc('admin_overview');}if ($('overview-legacy') !== target) return; S.overview=o;
   const pct=o.catches_total?Math.round(o.eligible_total*100/o.catches_total):0;
   const N=x=>(x==null||x===''||Number.isNaN(x))?'—':x;
   const k=(icn,l,v,s,ex)=>'<div class="kpi"><span class="l">'+ic(icn)+l+'</span><span class="v">'+esc(N(v))+(ex&&ex.d||'')+'</span><span class="s">'+esc(String(s||'').replace(/undefined|null|NaN/g,'—'))+'</span>'+(ex&&ex.sp||'')+'</div>';
@@ -864,9 +877,9 @@ async function vOverview(){
   const tr={d:deltaTag(c7,p7),sp:sparkSvg(ser.map(d=>d.n),'近 14 日每日魚獲')},sp={sp:sparkSvg(ser.map(d=>d.n),'近 14 日每日魚獲')};
   const rs=o.reasons||[],rsum=rs.reduce((a,r)=>a+r.n,0)||1;
   const dl=dailySeries(o.daily,14),dmax=Math.max(1,...dl.map(d=>d.n));
-  let h=header('總覽');
+  let h='';
   const todo=[];
-  if(S.pending)todo.push('<button type="button" class="todo-i" onclick="go(\'review\')">'+ic('shield')+'<span><b>'+S.pending+'</b> 項魚獲等緊審核</span>'+ic('chev-r','go')+'</button>');
+  if(o.pending_reviews)todo.push('<button type="button" class="todo-i" onclick="go(\'review\')">'+ic('shield')+'<span><b>'+o.pending_reviews+'</b> 項魚獲等緊審核</span>'+ic('chev-r','go')+'</button>');
   if(S.fbNew)todo.push('<button type="button" class="todo-i" onclick="go(\'feedback\')">'+ic('chat')+'<span><b>'+S.fbNew+'</b> 則新意見</span>'+ic('chev-r','go')+'</button>');
   if(todo.length)h+='<section class="todo" aria-label="待處理">'+todo.join('')+'</section>';
   if(window.Notification&&Notification.permission==='default')h+='<div class="alert info">'+ic('alert')+'開啟通知：有新審核或新意見時彈出提示（要保持後台頁面開住）<button class="btn sm" onclick="enableNotify()">開啟通知</button></div>';
@@ -890,7 +903,7 @@ async function vOverview(){
    +overviewDaily(dl,dmax)+'</section>'
    +'<section class="card" aria-labelledby="h2"><h2 id="h2">近 30 日未能上榜原因</h2><p class="hint">新用戶：記錄魚獲時註冊未滿 7 日；比例按涉及用戶計。</p>'
    +overviewReasons(rs,rsum)+'</section></div>';
-  $('main').innerHTML=h;
+  target.innerHTML=h;
   kpiRender();
 }
 
@@ -1044,29 +1057,42 @@ function kpiDragInit(grid){
 }
 
 /* ---------- 審核 ---------- */
+let reviewRequest = 0;
 async function vReview(){
+  const request = ++reviewRequest, section = S.reviewSection;
+  S.reviewSection = null;
   const [q,done]=await Promise.all([rpc('admin_review_queue'),rpc('admin_review_done')]);
+  if (S.tab !== 'review' || request !== reviewRequest) return;
   S.queue=q;S.pending=q.length;renderNav();
   let h=header('審核中心');
   h+='<p class="hint" style="color:var(--mu);margin:-6px 0 14px">同一行程、同一魚種超過 30 條需要人手審核。批准後先計入數量榜同品種榜；請留意相片有冇重複、盜用或同一條魚影多次。</p>';
+  h+='<section id="bulk-card" aria-label="大量魚獲審核">';
   if(!q.length)h+='<div class="card"><h2>待審核：同一行程同一魚種超過 30 條</h2>'+empty('check','冇待審核項目','全部處理好咗')+'</div>';   // v172：加標題，免得同上面兩張卡混淆
   q.forEach((g,i)=>{
     h+='<section class="card" style="margin-bottom:12px" aria-label="審核項目 '+(i+1)+'"><div class="top" style="margin-bottom:0"><div><b style="font-size:16px">'+esc(g.display_name||'（未命名）')+'</b> <span class="pill warn">'+esc(g.species)+' · '+g.catch_count+' 條</span><div class="d" style="color:var(--mu);font-size:13px">行程 '+fmt(g.started_at)+(g.spot?' · '+esc(g.spot):'')+'</div></div></div>'
      +'<div class="rv-photos">'+(g.catches||[]).map(c=>{const u=safeImg(c.photo_url);return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(g.species)+' '+esc(catchWeightLabel(c.weight_kg))+' · '+fmt(c.created_at)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(g.species)+'"></button>':'<div class="noimg">無相片</div>')+'<div class="m"><span>'+fmt(c.created_at).slice(5)+'</span><span class="d">'+esc(c.weight_kg)+' kg</span></div></div>';}).join('')+'</div>'
      +'<div class="act" style="justify-content:flex-start"><button class="btn ok" onclick="decide('+i+',\'approved\')">'+ic('check')+'批准</button><button class="btn bad" onclick="decide('+i+',\'rejected\')">'+ic('x')+'拒絕</button></div></section>';
   });
-  h+='<section class="card" style="margin-top:16px"><h2>最近審核紀錄</h2>'+(done.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>魚種</th><th>結果</th><th>時間</th><th></th></tr></thead><tbody>'
+  h+='</section><section class="card" style="margin-top:16px"><h2>最近審核紀錄</h2>'+(done.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>魚種</th><th>結果</th><th>時間</th><th></th></tr></thead><tbody>'
     +done.map((d,j)=>'<tr><td class="first" data-l="用戶"><b>'+esc(d.display_name||'—')+'</b></td><td data-l="魚種">'+esc(d.species)+'</td><td data-l="結果"><span class="pill '+(d.status==='approved'?'ok':'bad')+'">'+(d.status==='approved'?'已批准':'已拒絕')+'</span></td><td data-l="時間">'+fmt(d.reviewed_at)+(d.note?'<span class="sub">'+esc(d.note)+'</span>':'')+'</td><td class="actions"><button class="btn sm" onclick="undo('+j+')">'+ic('undo')+'撤銷</button></td></tr>').join('')
     +'</tbody></table></div>':empty('shield','未有審核紀錄'))+'</section>';
   S.done=done;
   $('main').innerHTML=h;
-  vLbPending().then(vSpPending);   // v172：品種王者新魚種審核
+  await vLbPending(request);
+  await vSpPending(request);
+  if (S.tab === 'review' && request === reviewRequest && section) {
+    const queue = $(section);
+    if (queue) { queue.tabIndex = -1; queue.focus({preventScroll:true}); queue.scrollIntoView(); }
+    else toast('暫未能載入指定審核清單');
+  }
 }
 /* 重量王者頭 10 名／魚種紀錄：批准前其他用戶睇唔到 */
-async function vLbPending(){
+async function vLbPending(request = reviewRequest){
   let rows;try{rows=await rpc('admin_lb_pending');}catch(e){return;}   // 未執行 v156 就唔顯示
-  S.lbp=rows||[];
-  await Promise.all(S.lbp.map(async c=>{if(!c.proof_path)return;try{const r=await sb.storage.from('catch-proof').createSignedUrl(c.proof_path,600);c.proof_url=r.data&&r.data.signedUrl;}catch(e){}}));   // v159：私人 bucket，用 10 分鐘 signed URL
+  const pending=rows||[];
+  await Promise.all(pending.map(async c=>{if(!c.proof_path)return;try{const r=await sb.storage.from('catch-proof').createSignedUrl(c.proof_path,600);c.proof_url=r.data&&r.data.signedUrl;}catch(e){}}));   // v159：私人 bucket，用 10 分鐘 signed URL
+  if (S.tab !== 'review' || request !== reviewRequest) return;
+  S.lbp=pending;
   S.pending=(S.queue||[]).length+S.lbp.length;renderNav();
   let h='<section class="card" id="lbp-card" style="margin-bottom:16px"><h2>待審核：重量王者</h2><p class="hint" style="color:var(--mu);margin:4px 0 10px">重量王者只顯示已批准嘅魚獲（每個時段頭 10 名）。每條都要睇磅／尺相；「超重」= 超過該魚種一般上限，只係提示。改魚種、重量或磅相後要重新審核。</p><p><button class="btn sm ghost-bad" type="button" onclick="purgeTest(null)">'+ic('ban')+'清走所有測試魚獲</button></p>';
   if(!S.lbp.length)h+=empty('check','冇待審核魚獲');
@@ -1078,8 +1104,9 @@ async function vLbPending(){
   const m=$('main');const hd=m.querySelector('.card,section');if(hd)hd.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('beforeend',h);
 }
 /* v172：品種王者 — 每人每個新魚種審一次（只睇魚相，認得出魚種就得）。決定由 DB（SECURITY DEFINER + is_admin）執行 */
-async function vSpPending(){
+async function vSpPending(request = reviewRequest){
   let rows;try{rows=await rpc('admin_species_pending');}catch(e){return;}   // 未執行 v172 migration 就唔顯示
+  if (S.tab !== 'review' || request !== reviewRequest) return;
   S.spp=rows||[];
   S.pending=(S.queue||[]).length+(S.lbp||[]).length+S.spp.length;renderNav();
   let h='<section class="card" id="spp-card" style="margin-bottom:16px"><h2>待審核：品種王者</h2><p class="hint" style="color:var(--mu);margin:4px 0 10px">每人每個新魚種第一次要審一次：睇魚相認得出係呢個魚種就批准（唔使磅／尺相）。批准後呢個魚種一直計；拒絕後用戶下一條同魚種會再排隊。</p>';
