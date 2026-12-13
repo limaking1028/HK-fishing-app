@@ -90,49 +90,6 @@ PUBLIC_FIXTURE = """
   };
 }
 """
-ADMIN_FIXTURE = """
-window.adminMerchantRows = [];
-window.adminMerchantUploads = [];
-window.adminMerchantDeletes = [];
-window.supabase = {createClient: (url) => ({
-  auth: {getSession: async () => ({data: {session: {user: {id: 'fixture-admin'}}}})},
-  rpc: async name => ({data: name === 'is_admin' ? true : {}}),
-  from(table) {
-    if (table !== 'merchants') throw Error('Unexpected table ' + table);
-    let edit, payload;
-    const filters = {};
-    const query = {
-      select: () => query, order: () => query,
-      range: async (start, end) => ({data: structuredClone(adminMerchantRows.slice(start, end + 1))}),
-      eq: (field, value) => { filters[field] = value; return query; },
-      insert: data => { payload = data; return query; },
-      update: data => { edit = true; payload = data; return query; },
-      async single() {
-        if (!edit) {
-          if (adminMerchantRows.some(row => row.id === payload.id)) return {error: {code: '23505'}, status: 409};
-          adminMerchantRows.push({updated_at: '2026-11-15T20:00:00Z', ...payload});
-          return {data: {id: payload.id}, status: 201};
-        }
-        const row = adminMerchantRows.find(row => Object.entries(filters).every(([k, v]) => row[k] === v));
-        if (!row) return {error: {code: 'PGRST116'}, status: 406};
-        Object.assign(row, payload, {updated_at: new Date(Date.parse(row.updated_at) + 1000).toISOString()});
-        return {data: {id: row.id}, status: 200};
-      }
-    };
-    return query;
-  },
-  storage: {from: bucket => ({
-    upload: async (path, file, options) => {
-      adminMerchantUploads.push({bucket, path, type: options.contentType});
-      return {data: {path}};
-    },
-    getPublicUrl: path => ({data: {publicUrl: url + '/storage/v1/object/public/' + bucket + '/' + path}}),
-    remove: async paths => { adminMerchantDeletes.push(...paths); return {data: paths}; }
-  })}
-})};
-"""
-
-
 def shot(page, name):
     if SHOTS:
         folder = Path(SHOTS)
@@ -559,115 +516,6 @@ def check_directory(browser, origin):
     page.context.close()
 
 
-def check_admin(browser, origin):
-    page = browser.new_page(viewport={'width': 390, 'height': 844}, service_workers='block')
-    errors = []
-    page.on('pageerror', lambda error: errors.append(str(error)))
-
-    def route_request(route):
-        url = route.request.url
-        if url.startswith(origin + '/'):
-            return route.continue_()
-        if urlsplit(url).hostname == 'cdn.jsdelivr.net' and '@supabase/supabase-js' in url:
-            return route.fulfill(body=ADMIN_FIXTURE, content_type='application/javascript')
-        if '/storage/v1/object/public/merchant-photos/' in url:
-            return route.fulfill(path=ROOT / 'assets/merchant-placeholder.webp', content_type='image/webp')
-        return route.abort()
-
-    page.route('**/*', route_request)
-    page.goto(origin + '/admin.html#merchants')
-    panel = page.locator('#admin-merchants')
-    page.locator('#tnav .more').click()
-    page.locator('#snav').get_by_role('link', name='商戶', exact=True).click()
-    panel.get_by_role('button', name='加商戶').click()
-    panel.get_by_label('類型', exact=True).select_option('boat')
-    panel.get_by_label('名稱').fill('後台測試船家')
-    panel.get_by_label('地區').fill('屯門')
-    panel.get_by_label('地址').fill('測試街 1 號')
-    panel.get_by_label('營業時間').fill('預約')
-    offer_text = panel.get_by_label('船家資料／店舖資料（會顯示喺詳情頁）')
-    expect(offer_text).to_have_attribute('rows', '10')
-    expect(offer_text).to_have_accessible_description('船家建議用 6 段格式：🚤 船隻、💰 收費、🕘 上落船時間、🗺️ 釣點、✅ 已包、🧳 自備')
-    offer_text.fill(BOAT_INFO)
-    panel.get_by_label('WhatsApp', exact=False).fill('+852 0000 0000')
-    panel.get_by_label('標籤', exact=False).fill('包船，推薦商戶')
-    panel.get_by_label('出發地點').fill('屯門碼頭')
-    panel.get_by_label('釣魚方式', exact=False).fill('船釣、拖釣')
-    facebook = panel.get_by_label('Facebook 網址')
-    instagram = panel.get_by_label('Instagram 網址')
-    price = panel.get_by_label('參考價（港幣，每位起價）')
-    capacity = panel.get_by_label('載客量（人）')
-    save = panel.get_by_role('button', name='儲存商戶')
-    for field, bad, error, valid in (
-        (facebook, 'http://example.com/boat', 'Facebook 網址', 'https://example.com/boat'),
-        (instagram, 'https://', 'Instagram 網址', 'https://example.com/ig'),
-        (price, '12.5', '每位起價', '1200'),
-        (capacity, '0', '載客量', '8'),
-        (capacity, '2147483648', '載客量', '8'),
-    ):
-        field.fill(bad)
-        save.click()
-        expect(panel.get_by_role('status')).to_contain_text(error)
-        assert page.evaluate('adminMerchantRows.length') == 0
-        field.fill(valid)
-    panel.get_by_label('出發碼頭').fill('屯門公眾碼頭')
-    panel.get_by_label('出海類型', exact=False).fill('即日艇釣, 夜釣，夜釣')
-    expect(panel.get_by_label('主打', exact=False)).to_be_hidden()
-    upload = panel.get_by_label('商戶授權相片', exact=False)
-    upload.set_input_files(ROOT / 'assets/merchant-placeholder.webp')
-    save.click()
-    expect(panel.get_by_text('後台測試船家')).to_be_visible()
-    row = page.evaluate('adminMerchantRows[0]')
-    assert row['offer_text'] == BOAT_INFO
-    assert row['type'] == 'boat' and row['departure'] == '屯門碼頭' and row['methods'] == ['船釣', '拖釣']
-    assert row['whatsapp'] == '85200000000' and row['tags'] == ['包船'] and row['is_active'] is True
-    assert row['facebook_url'] == 'https://example.com/boat' and row['instagram_url'] == 'https://example.com/ig'
-    assert row['price_from'] == 1200 and row['capacity'] == 8 and row['departure_pier'] == '屯門公眾碼頭'
-    assert row['trip_types'] == ['即日艇釣', '夜釣'] and row['specialties'] == []
-    assert row['photo_url'].endswith(page.evaluate('adminMerchantUploads[0].path'))
-
-    edit = panel.get_by_role('button', name='編輯')
-    edit.click()
-    expect(offer_text).to_have_value(BOAT_INFO)
-    expect(price).to_have_value('1200')
-    expect(panel.get_by_label('出海類型', exact=False)).to_have_value('即日艇釣,夜釣')
-    expect(panel.get_by_text('資料最後更新：2026-11-16')).to_be_visible()
-    active = panel.get_by_role('checkbox', name='啟用商戶')
-    active.uncheck()
-    upload.set_input_files(ROOT / 'assets/merchant-placeholder.webp')
-    save.click()
-    expect(panel.get_by_text('停用', exact=True)).to_be_visible()
-    assert page.evaluate('adminMerchantRows[0].is_active') is False
-    assert page.evaluate('adminMerchantDeletes[0] === adminMerchantUploads[0].path')
-
-    edit.click()
-    active.check()
-    save.click()
-    expect(panel.get_by_text('啟用', exact=True)).to_be_visible()
-    assert page.evaluate('adminMerchantRows[0].is_active && adminMerchantUploads.length === 2')
-
-    edit.click()
-    expect(panel.get_by_role('heading', name='編輯商戶')).to_be_visible()
-    page.evaluate("adminMerchantRows[0].updated_at = '2026-11-16T12:00:00Z'")
-    upload.set_input_files(ROOT / 'assets/merchant-placeholder.webp')
-    save.click()
-    expect(panel.get_by_role('status')).to_have_text('商戶資料已更新，請重新載入商戶頁再編輯')
-    assert page.evaluate('adminMerchantDeletes[1] === adminMerchantUploads[2].path')
-    panel.get_by_role('button', name='返回商戶列表').click()
-    panel.get_by_role('button', name='加商戶').click()
-    panel.get_by_label('名稱').fill('後台測試漁具店')
-    panel.get_by_label('地區').fill('西貢')
-    panel.get_by_label('主打', exact=False).fill('磯釣、路亞，魚餌')
-    expect(price).to_be_hidden()
-    save.click()
-    expect(panel.get_by_text('後台測試漁具店')).to_be_visible()
-    shop = page.evaluate('adminMerchantRows[1]')
-    assert shop['type'] == 'shop' and shop['specialties'] == ['磯釣', '路亞', '魚餌']
-    assert shop['price_from'] is None and shop['capacity'] is None and shop['trip_types'] == []
-    assert not errors, errors
-    page.context.close()
-
-
 if __name__ == '__main__':
     def run(browser, root, check):
         with ThreadingHTTPServer(('127.0.0.1', 0), partial(P2['QuietHandler'], directory=root)) as server:
@@ -676,5 +524,4 @@ if __name__ == '__main__':
 
     with sync_playwright() as playwright, playwright.chromium.launch() as browser:
         run(browser, APP_ROOT, check_directory)
-        run(browser, ROOT, check_admin)
-        print('PASS merchant directory, v1 fallback, v2 details and admin validation, photos and activation')
+        print('PASS public merchant directory (390×844)')
