@@ -919,47 +919,50 @@ const FISH_SPECIES = [
   { name: '石狗公', icon: '🐡', sci: 'Sebastiscus marmoratus', habitat: '礁石·海底', desc: '底棲伏擊型，背鰭有毒刺', rarity: 'common', photo: 'photos/石狗公'},
   { name: '釘公', icon: '🐟', sci: 'Terapon jarbua', habitat: '淺水礁區·河口', desc: '條紋雞魚，背鰭尾鰭有黑斑條紋', rarity: 'common', photo: 'photos/釘公'},
   { name: '黃腳鱲', icon: '🐠', sci: 'Acanthopagrus latus', habitat: '灣口·淺水', desc: '雜食性，香港磯釣主力目標魚', rarity: 'common', photo: 'photos/黃腳鱲'},
-  { name: '雞泡', icon: '🐡', sci: 'Diodon holocanthus', habitat: '礁石·沙底', desc: '河豚科，受刺激會充氣脹大', rarity: 'common', photo: 'photos/雞泡'},
-  { name: '沙鯭', icon: '🐡', sci: 'Sillago sihama', habitat: '沙底·淺灘', desc: '沙底群居，灘釣常見', rarity: 'common', photo: 'photos/沙鯭'},
+  { name: '雞泡', icon: '🐡', sci: "", habitat: "", desc: "雞泡魚的通稱，未確認物種。", rarity: 'common', photo: null, displayName: "雞泡（未辨種）", unidentified: true, food: "不應食用。河豚毒素耐熱。", source: "https://www.cfs.gov.hk/tc_chi/faq/faq_17.html"},
+  { name: '沙鯭', icon: '🐡', sci: "", habitat: "", desc: "單棘魨科，待核實到種。", rarity: 'common', photo: null, unidentified: true},
   { name: '黑鱲', icon: '🐟', sci: 'Acanthopagrus schlegelii', habitat: '礁石區', desc: '力大善搏，礁石區磯釣常見', rarity: 'common', photo: 'photos/黑鱲'},
-  { name: '三鬚', icon: '🐟', sci: 'Johnius belengerii', habitat: '沙泥底·淺海', desc: '石首魚科，下頜有3根觸鬚', rarity: 'common', photo: 'photos/三鬚'},
-  { name: '梳羅', icon: '🐠', sci: 'Hapalogenys analis', habitat: '礁石區·深水', desc: '身體有黑色橫紋，磯釣高級魚', rarity: 'uncommon', photo: 'photos/梳羅'},
+  { name: '三鬚', icon: '🐟', sci: "", habitat: "", desc: "本地俗名可指不同鬚鯛，待核實到種。", rarity: 'common', photo: null, unidentified: true},
+  { name: '梳羅', icon: '🐠', sci: "", habitat: "", desc: "天竺鯛類，待核實到種。", rarity: 'uncommon', photo: null, unidentified: true},
   { name: '牛鰍', icon: '🐟', sci: 'Platycephalus indicus', habitat: '沙泥底·淺海', desc: '底棲伏擊型，扁平頭部', rarity: 'common', photo: 'photos/牛鰍'},
-  { name: '油蠟', icon: '🐟', sci: 'Sphyraena pinguis', habitat: '中層·岩礁', desc: '梭魚科，泳速快，掠食性', rarity: 'common', photo: 'photos/油蠟'},
+  { name: '油蠟', icon: '🐟', sci: "", habitat: "", desc: "俗名同原配圖的物種對應有待確認。", rarity: 'common', photo: null, unidentified: true},
   { name: '紅衫魚', icon: '🐠', sci: 'Nemipterus virgatus', habitat: '淺海·沙泥底', desc: '底棲魚，淺海沙泥底常見，體色偏紅', rarity: 'common', photo: 'photos/紅衫魚'},
   { name: '盲鰽', icon: '🐟', sci: 'Lates calcarifer', habitat: '河口·近岸', desc: '尖吻鱸科，河口及近岸常見，路亞熱門對象', rarity: 'common', photo: 'photos/盲鰽'},
   { name: '金鼓', icon: '🐡', sci: 'Scatophagus argus', habitat: '河口·半鹹淡', desc: '半鹹淡水棲，背鰭有毒刺', rarity: 'uncommon', photo: 'photos/金鼓'},
   { name: '烏頭', icon: '🐟', sci: 'Mugil cephalus', habitat: '河口·蠔排', desc: '雜食性，流浮山蠔排主力魚', rarity: 'common', photo: 'photos/烏頭'},
   { name: '沙鑽', icon: '🐟', sci: 'Sillago japonica', habitat: '沙底·淺灘', desc: '吻尖體長，沙底群居', rarity: 'common', photo: 'photos/沙鑽'},
-  { name: '沙巴龍躉', icon: '🐡', sci: 'Epinephelus coioides', habitat: '珊瑚礁·深海', desc: '大型石斑，磯釣夢幻魚種', rarity: 'rare', photo: 'photos/沙巴龍躉'},
-  { name: '赤鱲', icon: '🐟', sci: 'Lutjanus argentimaculatus', habitat: '珊瑚礁·岩礁', desc: '紅色斑紋，夜行性大型魚', rarity: 'uncommon', photo: 'photos/赤鱲'},
-  { name: '火點', icon: '🐠', sci: 'Lutjanus fulvus', habitat: '珊瑚礁·夜行', desc: '夜間活躍，珊瑚礁邊緣伏擊', rarity: 'uncommon', photo: 'photos/火點'},
-  { name: '牙點', icon: '🐟', sci: 'Pelates quadrilineatus', habitat: '淺水·河口', desc: '條紋雞魚科，淺水河口常見', rarity: 'common', photo: 'photos/牙點'},
+  { name: '沙巴龍躉', icon: '🐡', sci: "Epinephelus fuscoguttatus × Epinephelus lanceolatus", habitat: "", desc: "老虎斑同花尾龍躉嘅人工雜交種。", rarity: 'rare', photo: null},
+  { name: '赤鱲', icon: '🐟', sci: "", habitat: "", desc: "舊魚名及原配圖的物種對應有待核實。", rarity: 'uncommon', photo: null, displayName: "赤鱲（待辨種）", unidentified: true},
+  { name: '火點', icon: '🐠', sci: "Lutjanus russellii", habitat: "近岸礁區·河口", desc: "勒氏笛鯛，背鰭下方常見黑斑。", rarity: 'uncommon', photo: null},
+  { name: '牙點', icon: '🐟', sci: "Lutjanus johnii", habitat: "河口·近岸", desc: "約氏笛鯛，背鰭下方可見暗斑。", rarity: 'common', photo: null},
   { name: '左口', icon: '🐟', sci: 'Paralichthys olivaceus', habitat: '沙底·淺海', desc: '比目魚科，扁平伏底', rarity: 'uncommon', photo: 'photos/左口'},
-  { name: '石蚌', icon: '🐡', sci: 'Haliotis', habitat: '礁石·岩岸', desc: '鮑魚類，磯釣偶爾上鈎', rarity: 'uncommon', photo: 'photos/石蚌'},
-  { name: '坑鰜', icon: '🐟', sci: 'Pseudorhombus', habitat: '沙底·淺海', desc: '比目魚科，扁平伏底', rarity: 'common', photo: 'photos/坑鰜'},
-  { name: '連尖', icon: '🐟', sci: 'Scomberomorus spp', habitat: '中層·外海', desc: '馬鮫科，泳速極快，掠食性', rarity: 'rare', photo: 'photos/連尖'},
-  { name: '哨牙妹', icon: '🐡', sci: 'Champsodon capensis', habitat: '沙底·深海', desc: '牙齒尖銳，雜食性深海魚', rarity: 'uncommon', photo: 'photos/哨牙妹'},
-  { name: '紅鮋', icon: '🐠', sci: 'Scorpaena', habitat: '礁石·深海', desc: '鮋科，紅色斑紋，背鰭有毒刺', rarity: 'uncommon', photo: 'photos/紅鮋'},
-  { name: '三刀', icon: '🐟', sci: 'Trichiurus lepturus', habitat: '中層·深海', desc: '帶魚科，扁平銀身如刀', rarity: 'common', photo: 'photos/三刀'},
-  { name: '細鱗', icon: '🐟', sci: 'Nematalosa nasus', habitat: '淺水·河口', desc: '鰳魚科，銀身細鱗', rarity: 'common', photo: 'photos/細鱗'},
-  { name: '白鬚公', icon: '🐟', sci: 'Polynemus paradiseus', habitat: '沙底·淺海', desc: '馬鮁科，胸鰭呈鬚狀', rarity: 'common', photo: 'photos/白鬚公'},
+  { name: '石蚌', icon: '🐡', sci: "Lutjanus stellatus", habitat: "近岸礁區", desc: "星點笛鯛，成魚側線上方有一白點。", rarity: 'uncommon', photo: null},
+  { name: '坑鰜', icon: '🐟', sci: "Plotosus lineatus", habitat: "近岸·沙泥底", desc: "線紋鰻鯰，又稱坑鯰。背鰭及胸鰭有毒棘。", rarity: 'common', photo: "photos/striped-eel-catfish", risk: "毒棘", source: "https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2", credit: {"url":"https://commons.wikimedia.org/wiki/File:Plotosus_lineatus_-_striped_eel_catfish.jpg","author":"Revital9","license":"CC0","version":"1.0"}},
+  { name: '連尖', icon: '🐟', sci: "", habitat: "", desc: "裸頰鯛類，待核實到種。", rarity: 'rare', photo: null, unidentified: true},
+  { name: '哨牙妹', icon: '🐡', sci: "", habitat: "", desc: "待核實到種。", rarity: 'uncommon', photo: null, unidentified: true},
+  { name: '紅鮋', icon: '🐠', sci: "Lutjanus argentimaculatus", habitat: "河口·近岸岩礁", desc: "銀紋笛鯛，又稱紅槽。", rarity: 'uncommon', photo: "photos/mangrove-red-snapper", food: "有雪卡毒風險。外觀和氣味無法用來判斷有沒有雪卡毒素，烹煮也無法去除。", source: "https://www.cfs.gov.hk/tc_chi/whatsnew/whatsnew_fsf/whatsnew_fsf_poison_fish.html", credit: {"url":"https://commons.wikimedia.org/wiki/File:Lutjanus_argentimaculatus_109876871.jpg","author":"Sonny Jimm","license":"CC BY","version":"4.0"}},
+  { name: '三刀', icon: '🐟', sci: "Goniistius zonatus", habitat: "近岸礁區", desc: "又稱斬三刀，魚身有多條斜帶。", rarity: 'common', photo: 'photos/三刀'},
+  { name: '細鱗', icon: '🐟', sci: "Diagramma pictum", habitat: "近岸礁區", desc: "石鱸科，成魚可見細密斑點。", rarity: 'common', photo: 'photos/細鱗'},
+  { name: '白鬚公', icon: '🐟', sci: "", habitat: "", desc: "俗名同原配圖的物種對應有待確認。", rarity: 'common', photo: null, unidentified: true},
   { name: '海狼', icon: '🐟', sci: 'Sphyraena jello', habitat: '中層·外海', desc: '大型梭魚，泳速快，釣手感佳', rarity: 'uncommon', photo: 'photos/海狼'},
-  { name: '煙仔', icon: '🐟', sci: 'Hyporhamphus', habitat: '中層·淺海', desc: '鱵魚科，下頷延長如針', rarity: 'common', photo: 'photos/煙仔'},
+  { name: '煙仔', icon: '🐟', sci: "", habitat: "", desc: "待核實到種。", rarity: 'common', photo: null, unidentified: true},
   { name: '馬友', icon: '🐟', sci: 'Eleutheronema tetradactylum', habitat: '中層·外海', desc: '馬鮁科，群居性，曳繩釣對象', rarity: 'common', photo: 'photos/馬友'},
   { name: '花鱸', icon: '🐠', sci: 'Lateolabrax japonicus', habitat: '河口·岩礁', desc: '七星鱸科，銀身黑斑，高級食用魚', rarity: 'uncommon', photo: 'photos/花鱸'},
-  { name: '星鱸', icon: '🐠', sci: 'Pseudorasbora parva', habitat: '淡水·河口', desc: '小型淡水魚，半鹹淡水域', rarity: 'common', photo: 'photos/星鱸'},
+  { name: '星鱸', icon: '🐠', sci: "", habitat: "", desc: "原學名同配圖不符，待核實到種。", rarity: 'common', photo: null, unidentified: true},
   { name: '黃立鯧', icon: '🐠', sci: 'Trachinotus blochii', habitat: '淺海·岩礁', desc: '銀身黃尾，淺海岩礁常見，肉質細嫩', rarity: 'common', photo: 'photos/黃立鯧'},
   { name: '石剎', icon: '🐠', sci: 'Abudefduf bengalensis', habitat: '珊瑚礁·淺水', desc: '孟加拉豆娘魚，香港礁岩海岸常見', rarity: 'common', photo: 'photos/石剎'},
   { name: '黃花', icon: '🐠', sci: 'Larimichthys crocea', habitat: '沙泥底·深海', desc: '石首魚科黃魚屬，高級食用魚', rarity: 'uncommon', photo: 'photos/黃花'},
-  { name: '䱛仔', icon: '🐠', sci: 'Pampus argenteus', habitat: '沙底·淺至深海', desc: '白鯧幼體（白䱽），銀身高體，肉質細嫩，高級食用魚', rarity: 'uncommon', photo: 'photos/䱛仔'},
-  { name: '雞魚', icon: '🐠', sci: 'Parupeneus indicus', habitat: '礁石·沙底', desc: '鬚鯛科，下頷有長鬚', rarity: 'common', photo: 'photos/雞魚'},
+  { name: '䱛仔', icon: '🐠', sci: "", habitat: "", desc: "俗名可指不同石首魚，待核實到種。", rarity: 'uncommon', photo: null, unidentified: true},
+  { name: '雞魚', icon: '🐠', sci: "", habitat: "", desc: "本地俗名可指不同魚類，待核實到種。", rarity: 'common', photo: null, unidentified: true},
   { name: '牛廣GT', icon: '🐟', sci: 'Caranx ignobilis', habitat: '珊瑚礁外海', desc: '巨型鰺科，俗稱 GT，磯釣夢幻魚', rarity: 'rare', photo: 'photos/牛廣GT'},
-  { name: '魔鬼魚', icon: '🐡', sci: 'Mobula', habitat: '中層·外海', desc: '鱝科，扁平胸鰺，悠遊外海', rarity: 'rare', photo: 'photos/魔鬼魚'},
-  { name: '青斑', icon: '🐡', sci: 'Epinephelus awoara', habitat: '珊瑚礁·岩礁', desc: '石斑科，淺藍斑紋', rarity: 'uncommon', photo: 'photos/青斑'},
+  { name: '魔鬼魚', icon: '🐡', sci: "", habitat: "", desc: "舊紀錄名稱為魔鬼魚。部分魟科魚類有毒尾刺。", rarity: 'rare', photo: null, displayName: "鯆魚（未辨種）", unidentified: true, risk: "可能有毒尾刺", source: "https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2"},
+  { name: '青斑', icon: '🐡', sci: "Epinephelus coioides", habitat: "河口·近岸礁區", desc: "斜帶石斑魚。", rarity: 'uncommon', photo: 'photos/orange-spotted-grouper', credit: {url: 'https://commons.wikimedia.org/wiki/File:Epinephelus_coioides_129018144.jpg', author: 'Bruce Deagle', license: 'CC BY', version: '4.0'}},
   { name: '芝麻斑', icon: '🐡', sci: 'Epinephelus', habitat: '珊瑚礁·深海', desc: '石斑科，斑點如芝麻', rarity: 'rare', photo: 'photos/芝麻斑'},
   { name: '白鱲', icon: '🐟', sci: 'Acanthopagrus berda', habitat: '礁石區·沙底', desc: '底棲魚，礁石與沙底交界處', rarity: 'common', photo: 'photos/白鱲'},
-  { name: '星點泥鯭', icon: '🐡', sci: 'Siganus guttatus', habitat: '淺水礁區', desc: '泥鯭科變種，背部有星狀斑點', rarity: 'uncommon', photo: 'photos/星點泥鯭'},
+  { name: '星點泥鯭', icon: '🐡', sci: 'Siganus guttatus', habitat: '淺水礁區', desc: "獨立的藍子魚物種，體側有橙黃斑點及毒棘。", rarity: 'uncommon', photo: 'photos/星點泥鯭'},
+  {"name":"黑點土鯆","sci":"Taeniurops meyeni","icon":"🐟","rarity":"uncommon","desc":"邁氏條尾魟。","photo":"photos/blotched-fantail-ray","risk":"有毒尾刺","source":"https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2","credit":{"url":"https://commons.wikimedia.org/wiki/File:Blotched_Fantail_Ray%2C_Seychelles_imported_from_iNaturalist_photo_282446540.jpg","author":"Martin Gutewort","license":"CC BY","version":"4.0"}},
+  {"name":"黑點多紀魨","sci":"Takifugu alboplumbeus","icon":"🐡","rarity":"uncommon","desc":"香港俗稱雞泡。","photo":"photos/spotted-puffer","food":"不應食用。河豚毒素耐熱。","source":"https://www.cfs.gov.hk/tc_chi/faq/faq_17.html","credit":{"url":"https://commons.wikimedia.org/wiki/File:Takifugu_alboplumbeus_Marinepia.jpg","author":"Totti（Togabi 調色）","license":"CC BY-SA","version":"4.0"}},
+  {"name":"石崇","sci":"Scorpaenopsis cirrosa","icon":"🐟","rarity":"uncommon","desc":"鬚擬鮋。","photo":"photos/weedy-stingfish","risk":"毒棘","source":"https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2","credit":{"url":"https://commons.wikimedia.org/wiki/File:OniKGg.jpg","author":"Izuzuki","license":"CC BY-SA","version":"3.0"}},
   { name: '其他', icon: '🐟', custom: true, photo: null},
 ];
 const FISHING_SPOTS = [
@@ -2167,7 +2170,7 @@ function renderSpeciesSelector() {
       ? fishPhotoImg(f.photo, f.icon, detail ? 'sp-detail-img' : 'sp-icon-img')
       : '<span class="sp-icon-emoji" aria-hidden="true">🐟</span>';
     const name = escapeHtml(f.name);
-    const nameHtml = `<span class="sp-name">${name}</span>`;
+    const nameHtml = `<span class="sp-name">${escapeHtml(f.displayName || f.name)}</span>`;
     const pinMark = isPinned ? '<span class="sp-pin-mark" role="img" aria-label="已收藏">★</span>' : '';
     const content = detail
       ? `${nameHtml}<span class="sp-detail-photo">${iconHtml}${pinMark}</span>`
@@ -2890,7 +2893,7 @@ function submitCatch() {
   // Route E: 清空照片 input 與預覽，避免下次開表單殘留舊圖
   clearPhotoInputs();
   // 解鎖偵測:只對圖鑑內的魚種慶祝（自訂魚種不會加入圖鑑）
-  const isInEncyclopedia = FISH_SPECIES.some(f => !f.custom && f.name === speciesName);
+  const isInEncyclopedia = FISH_SPECIES.some(f => !f.custom && !f.unidentified && f.name === speciesName);
   const prevCatches = state.catches.filter(c => c.isMine && c.species === speciesName && c.id !== catchItem.id);
   if (isInEncyclopedia && prevCatches.length === 0) {
     setTimeout(() => showToast('解鎖新魚種：'+speciesName+'！'), 400);
@@ -3139,7 +3142,7 @@ function renderTallySheet() {
     + '<button type="button" class="tally-plus" aria-label="加一" onclick="tallyStep(' + i + ',1)">＋1</button>'
     + '<button type="button" class="tally-del" aria-label="刪除 ' + escapeHtml(sp) + '" onclick="tallyRemove(' + i + ')">刪除</button></div></div>';
   }).join('');
-  const opts = FISH_SPECIES.filter(f => !f.custom && !_tallyShown.includes(f.name)).map(f => '<option value="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</option>').join('');
+  const opts = FISH_SPECIES.filter(f => !f.custom && !_tallyShown.includes(f.name)).map(f => '<option value="' + escapeHtml(f.name) + '">' + escapeHtml(f.displayName || f.name) + '</option>').join('');
   const photos = tripHaulPhotos(tid).map(tallySafePhoto).filter(Boolean);
   const ph = photos.map(u => '<img class="tally-ph user-photo" src="' + escapeHtml(u) + '" alt="收成相" loading="lazy">').join('');
   const _prev = ov.querySelector('.modal-sheet'), _keep = ov.classList.contains('show') && _prev ? _prev.scrollTop : -1;
@@ -4951,6 +4954,7 @@ function renderMyView() {
   }
   if (state.mySubTab === 'pokedex') {
     view.innerHTML = accountHtml + subTabsHtml + getPokedexHTML() + versionHtml;
+    bindPokedex(view);
     return;
   }
   if (state.mySubTab === 'stats') {
@@ -7523,75 +7527,145 @@ function showStationOnMap(code) {
 }
 
 /* ===== Spots View ===== */
+const POKEDEX_ALIASES = {
+  '坑鰜': '坑鯰 線紋鰻鯰',
+  '魔鬼魚': '鯆魚 刺魟',
+  '黑點土鯆': '邁氏條尾魟 刺魟',
+  '黑點多紀魨': '雞泡 河豚',
+  '紅鮋': '銀紋笛鯛 紅槽',
+  '石崇': '鬚擬鮋',
+  '青斑': '斜帶石斑魚',
+  '三刀': '斬三刀',
+};
+
+function getPokedexEntries() {
+  const catchesByName = new Map();
+  for (const caught of state.catches) {
+    if (!caught.isMine && !caught.imported) continue;
+    if (!catchesByName.has(caught.species)) catchesByName.set(caught.species, []);
+    catchesByName.get(caught.species).push(caught);
+  }
+  return FISH_SPECIES.flatMap((fish, index) => fish.custom ? [] : [{
+    fish, index, catches: catchesByName.get(fish.name) || [],
+  }]);
+}
+
+function pokedexPhoto(fish) {
+  return fish.credit && fish.photo
+    ? speciesPhotoHtml(fish.name, { klass: 'pokedex-photo-img' })
+    : '<span class="fish-atlas-placeholder">實拍待補</span>';
+}
+
+function renderPokedexCard({fish, index, catches}) {
+  const name = escapeHtml(fish.displayName || fish.name);
+  const notice = fish.risk || (fish.food?.startsWith('不應食用') ? '不應食用' : fish.food ? '食用風險' : '');
+  return '<button type="button" class="fish-atlas-card" data-fish-index="' + index + '">'
+    + '<span class="fish-atlas-thumb">' + pokedexPhoto(fish)
+    + (notice ? '<span class="fish-atlas-notice">' + escapeHtml(notice) + '</span>' : '') + '</span>'
+    + '<span class="fish-atlas-card-copy"><strong>' + name + '</strong>'
+    + '<i>' + escapeHtml(fish.sci || '待辨種') + '</i>'
+    + (catches.length ? '<span class="fish-atlas-caught">已記錄 ' + catches.length + ' 筆</span>' : '')
+    + '<span class="fish-atlas-chevron" aria-hidden="true">›</span></span></button>';
+}
+
+const POKEDEX_FILTERS = {
+  all: ['全部', () => true],
+  grouper: ['石斑類', ({fish}) => /^Epinephelus(?: |$)/.test(fish.sci || '')],
+  safety: ['有安全提示', ({fish}) => !!(fish.risk || fish.food)],
+  caught: ['已釣獲', ({catches}) => catches.length > 0],
+};
+
 function getPokedexHTML() {
-  // 我釣過的魚獲（含收藏的）
-  const myCatches = state.catches.filter(c => c.isMine || c.imported);
-  // 計算每個魚種的統計（含完整魚獲清單供展開用）
-  const speciesStats = {};
-  myCatches.forEach(c => {
-    const s = speciesStats[c.species] = speciesStats[c.species] || { count: 0, biggest: null, lastDate: '', catches: [] };
-    s.count++;
-    if (Number.isFinite(c.weight) && (s.biggest == null || c.weight > s.biggest)) s.biggest = c.weight;
-    if (c.date > s.lastDate) s.lastDate = c.date;
-    s.catches.push(c);
-  });
-  // 所有魚種（不含「其他」選項）— 自訂魚種永遠不會加入圖鑑
-  const allSpecies = FISH_SPECIES.filter(f => !f.custom);
-  const caughtCount = allSpecies.filter(f => speciesStats[f.name]).length;
-  const total = allSpecies.length;
-  const pct = total > 0 ? Math.round(caughtCount / total * 100) : 0;
-  let html = '<div class="pokedex-progress-box ui-glass-card ui-glass-dark">'
-    + '<div class="pokedex-progress-title">魚種圖鑑</div>'
-    + '<div class="pokedex-progress-bar"><div class="pokedex-progress-fill" style="width:'+pct+'%"></div></div>'
-    + '<div class="pokedex-progress-text">已收集 <b>'+caughtCount+'</b> / '+total+' 種 · '+pct+'%</div>'
-    + '</div>'
-    + '<div class="pokedex-grid">';
-  html += allSpecies.map(f => {
-    const stats = speciesStats[f.name];
-    const caught = !!stats;
-    const rarityClass = 'rarity-' + (f.rarity || 'common');
-    // Route G: 已解鎖卡片支援展開魚獲列表
-    const expKey = 'pokedex_' + f.name;
-    const isExpanded = caught && state.ui.expandedPokedex[expKey];
-    if (caught) {
-      let catchesHtml = '';
-      if (isExpanded) {
-        // 按日期新到舊排序
-        const sortedCatches = [...stats.catches].sort((a, b) =>
-          (b.date + ' ' + (b.time || '')).localeCompare(a.date + ' ' + (a.time || ''))
-        );
-        catchesHtml = '<div class="pokedex-catches-list">'
-          + sortedCatches.map(c => renderPokedexCatchCard(c)).join('')
-          + '</div>';
-      }
-      return '<div class="pokedex-card unlocked ui-glass-card' + (isExpanded ? ' expanded' : '') + '">'
-        + (f.custom ? '<span class="pokedex-custom-tag">自訂</span>' : '')
-        + '<span class="pokedex-rarity ' + rarityClass + '">' + rarityLabels[f.rarity||'common'] + '</span>'
-        + '<div class="pokedex-photo">' + speciesPhotoHtml(f.name, { klass: 'pokedex-photo-img', size: 96 }) + '</div>'
-        + '<div class="pokedex-name">' + f.name + '</div>'
-        + '<div class="pokedex-sci">' + (f.sci||'') + '</div>'
-        + '<div class="pokedex-habitat">' + (f.habitat||'') + '</div>'
-        + '<div class="pokedex-desc">' + (f.desc||'') + '</div>'
-        + '<div class="pokedex-pb"><span class="pb-label">最大</span> ' + fmtWeight(stats.biggest) + ' <span class="pb-label">· ' + stats.count + '條</span></div>'
-        + '<div class="pokedex-meta-row">'
-        +   '<span class="pokedex-recent">最近：' + formatDate(stats.lastDate) + '</span>'
-        +   '<button class="pokedex-expand-btn" onclick="togglePokedexSpecies(\'' + f.name.replace(/'/g, "\\'") + '\')">'
-        +     (isExpanded ? '收起 ▲' : '展開 ' + stats.count + ' 筆 ▼')
-        +   '</button>'
-        + '</div>'
-        + catchesHtml
-        + '</div>';
-    } else {
-      return '<div class="pokedex-card locked ui-glass-card">'
-        + '<span class="pokedex-rarity '+rarityClass+'">'+rarityLabels[f.rarity||'common']+'</span>'
-        + '<div class="pokedex-name">'+f.name+'</div>'
-        + '<div class="pokedex-locked-text">未解鎖</div>'
-        + '<div class="pokedex-desc" style="margin-top:4px;">'+(f.habitat||'')+'</div>'
-        + '</div>';
-    }
-  }).join('');
-  html += '</div>';
-  return html;
+  const entries = getPokedexEntries();
+  const identified = entries.filter(({fish}) => !fish.unidentified);
+  const caughtCount = identified.filter(({catches}) => catches.length > 0).length;
+  return '<section class="fish-atlas" aria-label="魚種圖鑑">'
+    + '<div class="fish-atlas-heading"><h2>魚類百科</h2><span>已收集 ' + caughtCount + '／' + identified.length + ' 種</span></div>'
+    + '<input type="search" class="fish-atlas-search" aria-label="搜尋魚種" placeholder="搜尋魚名、俗名或學名">'
+    + '<div class="fish-atlas-filters" role="group" aria-label="魚種篩選">'
+    + Object.entries(POKEDEX_FILTERS).map(([key, [label]]) => '<button type="button" data-fish-filter="'
+      + key + '" aria-pressed="' + (key === 'all') + '">' + label + '</button>').join('') + '</div>'
+    + '<p class="fish-atlas-results" aria-live="polite"></p><div class="fish-atlas-grid"></div>'
+    + '<dialog class="fish-atlas-detail" aria-labelledby="fish-atlas-title"></dialog></section>';
+}
+
+function renderPokedexPhotoCredit(credit) {
+  if (!credit) return '';
+  const licensePath = credit.license === 'CC0' ? 'publicdomain/zero' : credit.license === 'CC BY-SA' ? 'licenses/by-sa' : 'licenses/by';
+  return '<footer class="fish-atlas-credit"><a href="' + escapeHtml(credit.url)
+    + '" target="_blank" rel="noopener noreferrer">相片 ' + escapeHtml(credit.author) + '</a> · '
+    + '<a href="https://creativecommons.org/' + licensePath + '/' + escapeHtml(credit.version)
+    + '/" target="_blank" rel="noopener noreferrer">' + escapeHtml(credit.license + ' ' + credit.version) + '</a> · 縮圖及轉檔</footer>';
+}
+
+function openPokedexDetail(dialog, {fish, catches}) {
+  const name = escapeHtml(fish.displayName || fish.name);
+  const source = fish.source ? '<a href="' + escapeHtml(fish.source) + '" target="_blank" rel="noopener noreferrer">查看資料來源</a>' : '';
+  const best = catches.reduce((max, caught) => Number.isFinite(caught.weight) && (max == null || caught.weight > max) ? caught.weight : max, null);
+  const sorted = [...catches].sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')));
+  const sections = [
+    ['簡介', '<h3>基本資料</h3>'
+      + (fish.habitat ? '<dl><dt>常見水域</dt><dd>' + escapeHtml(fish.habitat) + '</dd></dl>' : '')
+      + '<p>' + escapeHtml(fish.desc || '物種資料待補。') + '</p>'],
+    ['食用安全', '<h3>食用安全</h3>'
+      + (fish.risk ? '<p class="fish-atlas-warning">' + escapeHtml(fish.risk) + '</p>' : '')
+      + '<p>' + escapeHtml(fish.food || '食用資料待核實。') + '</p>' + source],
+    ['食用等級', '<h3>食用等級</h3><p>'
+      + (fish.food?.startsWith('不應食用') ? '不應食用。' : '未評定。') + '</p>' + source],
+    ['我的魚獲', '<h3>我的魚獲</h3>' + (sorted.length
+      ? '<p>共 ' + sorted.length + ' 筆' + (best == null ? '' : ' · 最大 ' + fmtWeight(best)) + '</p>'
+        + '<div class="pokedex-catches-list">' + sorted.map(renderPokedexCatchCard).join('') + '</div>'
+      : '<p>暫無這種魚嘅紀錄。</p>')],
+  ];
+  dialog.innerHTML = '<header class="fish-atlas-detail-bar"><button type="button" data-fish-close aria-label="返回魚類百科">←</button><strong>魚類詳情</strong></header>'
+    + (fish.credit ? '<div class="fish-atlas-hero">' + pokedexPhoto(fish) + '</div>' : '')
+    + '<div class="fish-atlas-detail-head"><h2 id="fish-atlas-title">' + name + '</h2><i>'
+    + escapeHtml(fish.sci || '待辨種') + '</i></div>'
+    + '<div class="fish-atlas-tabs" role="group" aria-label="詳情分類">'
+    + sections.map(([label], i) => '<button type="button" data-fish-panel="' + i + '" aria-pressed="' + (i === 0) + '">' + label + '</button>').join('') + '</div>'
+    + sections.map(([,content], i) => '<section class="fish-atlas-panel"' + (i ? ' hidden' : '') + '>' + content + '</section>').join('')
+    + renderPokedexPhotoCredit(fish.credit);
+  dialog.querySelector('[data-fish-close]').onclick = () => dialog.close();
+  const tabs = [...dialog.querySelectorAll('[data-fish-panel]')];
+  const panels = [...dialog.querySelectorAll('.fish-atlas-panel')];
+  for (const [index, tab] of tabs.entries()) tab.onclick = () => {
+    tabs.forEach((item, i) => item.setAttribute('aria-pressed', String(index === i)));
+    panels.forEach((panel, i) => { panel.hidden = index !== i; });
+  };
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+function bindPokedex(view) {
+  const atlas = view.querySelector('.fish-atlas');
+  const grid = atlas.querySelector('.fish-atlas-grid');
+  const search = atlas.querySelector('.fish-atlas-search');
+  const filters = [...atlas.querySelectorAll('[data-fish-filter]')];
+  const results = atlas.querySelector('.fish-atlas-results');
+  const dialog = atlas.querySelector('dialog');
+  const entries = getPokedexEntries().sort((a, b) => Number(!!b.fish.credit) - Number(!!a.fish.credit));
+  let active = 'all';
+  function refresh() {
+    const query = search.value.trim().normalize('NFKC').toLowerCase();
+    const shown = entries.filter(entry => {
+      const {fish} = entry;
+      const names = [fish.name, fish.displayName, fish.sci, POKEDEX_ALIASES[fish.name]].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
+      return POKEDEX_FILTERS[active][1](entry) && names.includes(query);
+    });
+    results.textContent = shown.length ? shown.length + ' 個條目' : '搵唔到符合嘅魚種。';
+    grid.innerHTML = shown.map(renderPokedexCard).join('');
+  }
+  search.oninput = refresh;
+  for (const button of filters) button.onclick = () => {
+    active = button.dataset.fishFilter;
+    filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    refresh();
+  };
+  grid.onclick = event => {
+    const card = event.target.closest('[data-fish-index]');
+    if (card) openPokedexDetail(dialog, entries.find(entry => entry.index === Number(card.dataset.fishIndex)));
+  };
+  refresh();
 }
 
 // Route G: 圖鑑展開用的簡化版 catch card
@@ -7609,12 +7683,6 @@ function renderPokedexCatchCard(c) {
     +   '<div class="pokedex-catch-date">' + formatDate(c.date) + ' ' + escapeHtml(c.time || '') + (c.verified ? ' <span class="pokedex-verified">有效</span>' : '') + '</div>'
     + '</div>'
     + '</div>';
-}
-
-function togglePokedexSpecies(name) {
-  const expKey = 'pokedex_' + name;
-  state.ui.expandedPokedex[expKey] = !state.ui.expandedPokedex[expKey];
-  renderMyView();  // 圖鑑在 view-my 內，要 rerender 我的頁
 }
 
 /* ===== 首頁 ===== */
