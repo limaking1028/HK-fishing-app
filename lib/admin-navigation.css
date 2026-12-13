@@ -1,0 +1,14 @@
+.admin-related,#review-jumps{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.admin-related .chip:disabled{opacity:1;cursor:default}
+.admin-related .badge,.admin-finder .badge{position:static;margin:0;background:var(--brand-weak);color:var(--brand)}
+.admin-finder{width:min(540px,calc(100vw - 28px));margin:auto}
+.admin-finder .top{margin-bottom:12px}
+.admin-finder h3{margin:0}
+.finder-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:48vh;overflow:auto;padding:4px;margin-top:10px}
+.finder-results .btn{justify-content:flex-start;min-height:44px;white-space:normal}
+.admin-list-search{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.admin-list-search input{flex:1 1 230px;max-width:520px}
+.admin-list-search small{color:var(--mu)}
+#main [data-search-row][hidden]{display:none!important}
+#review-history{scroll-margin-top:70px}
+@media(max-width:600px){.admin-related .chip,#review-jumps .chip{padding:0 10px;font-size:12px;min-height:38px}.finder-results{grid-template-columns:1fr}.admin-find span{display:none}}
