@@ -15,6 +15,9 @@ create table if not exists store_sync_private.apple_download_days (
   first_time_total bigint not null check (first_time_total >= 0)
 );
 
+alter table store_sync_private.apple_sync_config enable row level security;
+alter table store_sync_private.apple_download_days enable row level security;
+
 -- This endpoint can update Apple aggregates only. The credential is distinct
 -- from the project's service role and no reporting data is returned.
 create or replace function public.sync_apple_downloads(
