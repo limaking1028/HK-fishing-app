@@ -465,7 +465,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 #admin-merchants .hint{display:block;color:var(--mu);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="./lib/admin-navigation.css?v=1">
-<link rel="stylesheet" href="./lib/admin-dashboard.css?v=2">
+<link rel="stylesheet" href="./lib/admin-dashboard.css?v=3">
 <link rel="stylesheet" href="./lib/admin-centers.css?v=1">
 </head>
 <body>
@@ -510,7 +510,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./lib/leaderboard.js"></script>
 <script src="./lib/admin-navigation.js?v=1"></script>
-<script src="./lib/admin-dashboard.js?v=3"></script>
+<script src="./lib/admin-dashboard.js?v=4"></script>
 <script src="./lib/admin-centers.js?v=1"></script>
 <script src="./lib/merchants.js"></script>
 <script src="./lib/weight.js?v=fishport-web-1.4"></script>
@@ -698,7 +698,7 @@ function header(title,extra){
 }
 function loading(tab){ // 骨架形狀跟返每頁實際版面
   const sk=(c,n)=>('<div class="sk '+c+'"></div>').repeat(n||1),kp=n=>'<div class="grid kpis">'+sk('kpi-s',n)+'</div>',two='<div class="grid two" style="margin-top:12px">'+sk('panel',2)+'</div>';
-  const map={overview:sk('bar')+kp(4)+two,review:sk('panel tall',2),feedback:sk('chips-s')+sk('panel',3),photos:sk('chips-s')+'<div class="photos">'+sk('sq',10)+'</div>',
+  const map={overview:sk('bar')+kp(7)+two,review:sk('panel tall',2),feedback:sk('chips-s')+sk('panel',3),photos:sk('chips-s')+'<div class="photos">'+sk('sq',10)+'</div>',
     usage:kp(4)+two,promo:kp(4)+two,insights:kp(3)+two,users:sk('bar')+'<div class="sk-rows">'+sk('row',7)+'</div>',audit:'<div class="sk-rows">'+sk('row',8)+'</div>',cleanup:'<div class="sk-rows">'+sk('row',6)+'</div>',todo:'<div class="sk-rows">'+sk('row',6)+'</div>',tester:'<div class="sk-rows">'+sk('row',6)+'</div>',monitor:'<div class="sk-rows">'+sk('row',6)+'</div>',names:'<div class="sk-rows">'+sk('row',6)+'</div>',reports:'<div class="sk-rows">'+sk('row',6)+'</div>',merchants:'<div class="sk-rows">'+sk('row',6)+'</div>',stories:'<div class="sk-rows">'+sk('row',6)+'</div>'};
   return '<div aria-busy="true" aria-label="載入中">'+(map[tab]||map.overview)+'</div>';
 }

@@ -13,7 +13,7 @@
 .dash-metric>span,.dash-head{justify-content:space-between}
 .dash-metric>span{font-weight:700}
 .dash-metric i{background:#e1f6f2;border-radius:9px;color:#00796f;padding:7px;display:grid;place-items:center}
-.dash-metric:last-child i{background:#fff1dd;color:#a8550a}
+.dash-metric-pending i{background:#fff1dd;color:#a8550a}
 .dash-metric b{font-size:clamp(26px,3vw,36px);line-height:1.2;font-variant-numeric:tabular-nums}
 .dash-metric small,.dash-link small{color:var(--mu);display:block}
 .dash-head{margin-bottom:8px}
