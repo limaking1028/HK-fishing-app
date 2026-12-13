@@ -23,7 +23,7 @@ Google 使用 google 作平台。現階段以正式報表匯出匯入。自動�
 
 工作流程每日香港時間約 12:23 執行，也可以手動觸發。App ID 為 6829719028。Apple 報表通常有兩日延遲，首頁會顯示統計截止日。首次同步要等 Apple 產生歷史快照。
 
-1. 由擁有管理權嘅人喺 App Store Connect 建立 ONGOING 同 ONE_TIME_SNAPSHOT 分析報表請求。用 Admin 權限做一次報表初始化，平日同步使用 Sales and Reports 權限金鑰。
+1. 由擁有管理權嘅人喺 App Store Connect 建立 ONGOING 同 ONE_TIME_SNAPSHOT 分析報表請求。用 Admin API 金鑰設定 APPLE_KEY_ID、APPLE_ISSUER_ID 同 APPLE_PRIVATE_KEY 後，喺本機執行 node scripts/sync-apple-downloads.mjs --setup。平日同步使用 Sales and Reports 權限金鑰。
 2. 將每日讀取金鑰嘅 Key ID、Issuer ID、.p8 內容存入 GitHub Actions secrets，分別叫 APPLE_ANALYTICS_KEY_ID、APPLE_ANALYTICS_ISSUER_ID、APPLE_ANALYTICS_PRIVATE_KEY。兩個報表請求 ID 分別存為 APPLE_ONGOING_REQUEST_ID、APPLE_SNAPSHOT_REQUEST_ID repository variables。
 3. 喺 Supabase 執行 migration-apple-download-sync.sql。生成專用 32-byte 隨機值，用 64 字元 hex 表示，存入 GitHub secret STORE_SYNC_TOKEN。將同一字串嘅 SHA-256 設入 store_sync_private.apple_sync_config.token_hash（bytea，在 SQL 用 decode(hash_hex, 'hex')）。另外將正式專案嘅公開 API key 存為 STORE_SYNC_SUPABASE_ANON_KEY。
 4. 將 APPLE_DOWNLOAD_SYNC_ENABLED 設為 true，手動執行一次「Sync App Store downloads」。到後台核對 Apple 截止日及報表。初始化期間沿用任何已核實嘅手動數據。
