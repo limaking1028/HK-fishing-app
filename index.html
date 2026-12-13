@@ -956,7 +956,7 @@ const FISH_SPECIES = [
   { name: '雞魚', icon: '🐠', sci: "", habitat: "", desc: "本地俗名可指不同魚類，待核實到種。", rarity: 'common', photo: null, unidentified: true},
   { name: '牛廣GT', icon: '🐟', sci: 'Caranx ignobilis', habitat: '珊瑚礁外海', desc: '巨型鰺科，俗稱 GT，磯釣夢幻魚', rarity: 'rare', photo: 'photos/牛廣GT'},
   { name: '魔鬼魚', icon: '🐡', sci: "", habitat: "", desc: "舊紀錄名稱為魔鬼魚。部分魟科魚類有毒尾刺。", rarity: 'rare', photo: null, displayName: "鯆魚（未辨種）", unidentified: true, risk: "可能有毒尾刺", source: "https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2"},
-  { name: '青斑', icon: '🐡', sci: "Epinephelus coioides", habitat: "河口·近岸礁區", desc: "斜帶石斑魚。", rarity: 'uncommon', photo: 'photos/orange-spotted-grouper', credit: {url: 'https://commons.wikimedia.org/wiki/File:Epinephelus_coioides_129018144.jpg', author: 'Bruce Deagle', license: 'CC BY', version: '4.0'}},
+  { name: '青斑', icon: '🐡', sci: "Epinephelus coioides", habitat: "河口·近岸礁區", desc: "斜帶石斑魚。", rarity: 'uncommon', photo: 'photos/青斑'},
   { name: '芝麻斑', icon: '🐡', sci: 'Epinephelus', habitat: '珊瑚礁·深海', desc: '石斑科，斑點如芝麻', rarity: 'rare', photo: 'photos/芝麻斑'},
   { name: '白鱲', icon: '🐟', sci: 'Acanthopagrus berda', habitat: '礁石區·沙底', desc: '底棲魚，礁石與沙底交界處', rarity: 'common', photo: 'photos/白鱲'},
   { name: '星點泥鯭', icon: '🐡', sci: 'Siganus guttatus', habitat: '淺水礁區', desc: "獨立的藍子魚物種，體側有橙黃斑點及毒棘。", rarity: 'uncommon', photo: 'photos/星點泥鯭'},
@@ -7538,6 +7538,46 @@ const POKEDEX_ALIASES = {
   '三刀': '斬三刀',
 };
 
+const POKEDEX_FOOD_GUIDE = 'https://www.cfs.gov.hk/tc_chi/consumer_zone/consumer_zone_5_Keys_to_Food_Safety.html';
+const POKEDEX_TOXIN_GUIDE = 'https://www.cfs.gov.hk/tc_chi/multimedia/multimedia_pub/multimedia_pub_fsf_12_02.html';
+const POKEDEX_REEF_GUIDE = 'https://www.cfs.gov.hk/tc_chi/whatsnew/whatsnew_fsf/whatsnew_fsf_poison_fish.html';
+const POKEDEX_NO_REPORTED_TOXICITY = {
+  '釘公': 'https://www.fishbase.se/summary/terapon-jarbua',
+  '黃腳鱲': 'https://www.fishbase.net.br/summary/Acanthopagrus-latus',
+  '黑鱲': 'https://www.fishbase.se/summary/SpeciesSummary.php?ID=6531',
+  '盲鰽': 'https://www.fishbase.se/summary/346',
+  '烏頭': 'https://www.fishbase.se/FieldGuide/FieldGuideSummary.php?c_code=608&genusname=Mugil&speciesname=cephalus',
+  '沙鑽': 'https://www.fishbase.se/summary/Sillago-japonica',
+  '左口': 'https://www.fishbase.org/summary/1351',
+  '馬友': 'https://www.fishbase.se/summary/340',
+};
+const POKEDEX_VENOM_SOURCES = {
+  '泥鯭': 'https://fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=344&genusname=Siganus&speciesname=fuscescens',
+  '石狗公': 'https://fmshk.org.hk/database/hkmd/hkmd201303.pdf#page=14',
+  '金鼓': 'https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=344&genusname=Scatophagus&speciesname=argus',
+  '星點泥鯭': 'https://www.fishbase.se/Country/CountryChecklist.php?c_code=608&resultPage=7&vhabitat=dangerous',
+};
+const POKEDEX_CIGUATERA_SOURCES = {
+  '牛廣GT': 'https://www.marinespecies.org/aphia.php?id=218414&p=taxdetails',
+};
+
+function getPokedexSafety(fish) {
+  const venomSource = POKEDEX_VENOM_SOURCES[fish.name];
+  const ciguateraSource = POKEDEX_CIGUATERA_SOURCES[fish.name];
+  const reviewedSource = POKEDEX_NO_REPORTED_TOXICITY[fish.name];
+  const risk = fish.risk || (venomSource ? '毒棘' : '');
+  const food = fish.food || (ciguateraSource ? '有雪卡毒風險，尤其要留意大型個體。' : '食用資料待核實。');
+  const documentedRisk = !!(risk || fish.food || ciguateraSource);
+  return {
+    risk, food,
+    category: fish.unidentified ? 'unknown' : documentedRisk ? 'toxic' : reviewedSource ? 'nonToxic' : 'unknown',
+    riskSource: fish.speciesSource || venomSource || ciguateraSource || fish.source || reviewedSource || POKEDEX_TOXIN_GUIDE,
+    hasSpeciesRiskSource: !!(fish.speciesSource || venomSource || ciguateraSource || fish.source || reviewedSource),
+    foodSource: fish.food ? fish.source : ciguateraSource ? POKEDEX_REEF_GUIDE : POKEDEX_FOOD_GUIDE,
+    foodSourceLabel: fish.food || ciguateraSource ? '食用資訊來源' : '一般食安指引',
+  };
+}
+
 function getPokedexEntries() {
   const catchesByName = new Map();
   for (const caught of state.catches) {
@@ -7546,21 +7586,25 @@ function getPokedexEntries() {
     catchesByName.get(caught.species).push(caught);
   }
   return FISH_SPECIES.flatMap((fish, index) => fish.custom ? [] : [{
-    fish, index, catches: catchesByName.get(fish.name) || [],
+    fish, index, safety: getPokedexSafety(fish), catches: catchesByName.get(fish.name) || [],
   }]);
 }
 
 function pokedexPhoto(fish) {
-  return fish.credit && fish.photo
+  return fish.photo
     ? speciesPhotoHtml(fish.name, { klass: 'pokedex-photo-img' })
-    : '<span class="fish-atlas-placeholder">實拍待補</span>';
+    : '<span class="fish-atlas-placeholder">魚圖待補</span>';
 }
 
-function renderPokedexCard({fish, index, catches}) {
+function renderPokedexCard({fish, index, catches, safety}, showCatchPhoto) {
   const name = escapeHtml(fish.displayName || fish.name);
-  const notice = fish.risk || (fish.food?.startsWith('不應食用') ? '不應食用' : fish.food ? '食用風險' : '');
+  const notice = safety.risk || (safety.food.startsWith('不應食用') ? '不應食用' : safety.category === 'toxic' ? '食用風險' : '');
+  const latestPhoto = showCatchPhoto && catches.filter(catchItem => catchItem.isMine && !catchItem.imported && catchItem.photoUrl)
+    .sort((a, b) => pokedexCatchTime(b).localeCompare(pokedexCatchTime(a)))[0];
+  const photo = latestPhoto ? catchThumbHtml(latestPhoto, { klass: 'pokedex-photo-img', zoom: false }) : pokedexPhoto(fish);
   return '<button type="button" class="fish-atlas-card" data-fish-index="' + index + '">'
-    + '<span class="fish-atlas-thumb">' + pokedexPhoto(fish)
+    + '<span class="fish-atlas-thumb' + (!latestPhoto && fish.photo && !fish.credit ? ' fish-atlas-illustration' : '') + '">' + photo
+    + (!latestPhoto && fish.photo && !fish.credit ? '<span class="fish-atlas-image-label">示意圖</span>' : '')
     + (notice ? '<span class="fish-atlas-notice">' + escapeHtml(notice) + '</span>' : '') + '</span>'
     + '<span class="fish-atlas-card-copy"><strong>' + name + '</strong>'
     + '<i>' + escapeHtml(fish.sci || '待辨種') + '</i>'
@@ -7570,71 +7614,81 @@ function renderPokedexCard({fish, index, catches}) {
 
 const POKEDEX_FILTERS = {
   all: ['全部', () => true],
-  grouper: ['石斑類', ({fish}) => /^Epinephelus(?: |$)/.test(fish.sci || '')],
-  safety: ['有安全提示', ({fish}) => !!(fish.risk || fish.food)],
+  nonToxic: ['無毒魚種', ({safety}) => safety.category === 'nonToxic'],
+  toxic: ['毒性魚種', ({safety}) => safety.category === 'toxic'],
   caught: ['已釣獲', ({catches}) => catches.length > 0],
 };
 
 function getPokedexHTML() {
-  const entries = getPokedexEntries();
-  const identified = entries.filter(({fish}) => !fish.unidentified);
-  const caughtCount = identified.filter(({catches}) => catches.length > 0).length;
   return '<section class="fish-atlas" aria-label="魚種圖鑑">'
-    + '<div class="fish-atlas-heading"><h2>魚類百科</h2><span>已收集 ' + caughtCount + '／' + identified.length + ' 種</span></div>'
+    + '<div class="fish-atlas-heading"><h2>魚類百科</h2><button type="button" data-fish-credits>相片來源</button></div>'
     + '<input type="search" class="fish-atlas-search" aria-label="搜尋魚種" placeholder="搜尋魚名、俗名或學名">'
     + '<div class="fish-atlas-filters" role="group" aria-label="魚種篩選">'
     + Object.entries(POKEDEX_FILTERS).map(([key, [label]]) => '<button type="button" data-fish-filter="'
       + key + '" aria-pressed="' + (key === 'all') + '">' + label + '</button>').join('') + '</div>'
+    + '<div class="fish-atlas-progress" hidden></div>'
     + '<p class="fish-atlas-results" aria-live="polite"></p><div class="fish-atlas-grid"></div>'
     + '<dialog class="fish-atlas-detail" aria-labelledby="fish-atlas-title"></dialog></section>';
 }
 
-function renderPokedexPhotoCredit(credit) {
-  if (!credit) return '';
-  const licensePath = credit.license === 'CC0' ? 'publicdomain/zero' : credit.license === 'CC BY-SA' ? 'licenses/by-sa' : 'licenses/by';
-  return '<footer class="fish-atlas-credit"><a href="' + escapeHtml(credit.url)
-    + '" target="_blank" rel="noopener noreferrer">相片 ' + escapeHtml(credit.author) + '</a> · '
-    + '<a href="https://creativecommons.org/' + licensePath + '/' + escapeHtml(credit.version)
-    + '/" target="_blank" rel="noopener noreferrer">' + escapeHtml(credit.license + ' ' + credit.version) + '</a> · 縮圖及轉檔</footer>';
+function pokedexLink(url, label) {
+  return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + '</a>';
 }
 
-function openPokedexDetail(dialog, {fish, catches}) {
+function renderPokedexPhotoCredit(fish) {
+  const credit = fish.credit;
+  const licensePath = credit.license === 'CC0' ? 'publicdomain/zero' : credit.license === 'CC BY-SA' ? 'licenses/by-sa' : 'licenses/by';
+  return '<li><strong>' + escapeHtml(fish.displayName || fish.name) + '</strong><p>'
+    + pokedexLink(credit.url, credit.author) + ' · '
+    + pokedexLink('https://creativecommons.org/' + licensePath + '/' + credit.version + '/', credit.license + ' ' + credit.version)
+    + ' · 縮圖及轉檔</p></li>';
+}
+
+function showPokedexDialog(dialog, title, contents) {
+  dialog.innerHTML = '<header class="fish-atlas-detail-bar"><button type="button" data-fish-close aria-label="返回魚類百科">←</button><strong>'
+    + title + '</strong></header>' + contents;
+  dialog.querySelector('[data-fish-close]').onclick = () => dialog.close();
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+function pokedexCatchTime(catchItem) {
+  return (catchItem.date || '') + 'T' + (catchItem.time || '00:00') + ' ' + (catchItem.createdAt || '');
+}
+
+function openPokedexDetail(dialog, {fish, catches, safety}) {
   const name = escapeHtml(fish.displayName || fish.name);
-  const source = fish.source ? '<a href="' + escapeHtml(fish.source) + '" target="_blank" rel="noopener noreferrer">查看資料來源</a>' : '';
-  const speciesSource = fish.speciesSource ? ' · <a href="' + escapeHtml(fish.speciesSource) + '" target="_blank" rel="noopener noreferrer">物種紀錄</a>' : '';
   const best = catches.reduce((max, caught) => Number.isFinite(caught.weight) && (max == null || caught.weight > max) ? caught.weight : max, null);
-  const sorted = [...catches].sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')));
+  const sorted = [...catches].sort((a, b) => pokedexCatchTime(b).localeCompare(pokedexCatchTime(a)));
+  const riskText = safety.risk || (safety.category === 'nonToxic' ? '所列物種資料未列為有毒。' : safety.category === 'toxic' || fish.food ? '見下方食用資訊。' : '毒性資料待核實。');
   const sections = [
     ['簡介', '<h3>基本資料</h3>'
       + (fish.habitat ? '<dl><dt>常見水域</dt><dd>' + escapeHtml(fish.habitat) + '</dd></dl>' : '')
       + '<p>' + escapeHtml(fish.desc || '物種資料待補。') + '</p>'],
     ['食用安全', '<h3>食用安全</h3>'
-      + (fish.risk ? '<p class="fish-atlas-warning">' + escapeHtml(fish.risk) + '</p>' : '')
-      + '<p>' + escapeHtml(fish.food || '食用資料待核實。') + '</p>' + source + speciesSource],
-    ['食用等級', '<h3>食用等級</h3><p>'
-      + (fish.food?.startsWith('不應食用') ? '不應食用。' : '未評定。') + '</p>' + source],
+      + '<dl class="fish-atlas-safety"><dt>毒性資料</dt><dd>' + escapeHtml(riskText) + ' '
+      + pokedexLink(safety.riskSource, safety.hasSpeciesRiskSource ? '毒性資料來源' : '一般毒素資料') + '</dd>'
+      + '<dt>食用資訊</dt><dd>' + escapeHtml(safety.food) + ' ' + pokedexLink(safety.foodSource, safety.foodSourceLabel) + '</dd>'
+      + '<dt>食用等級</dt><dd>' + (safety.food.startsWith('不應食用') ? '不應食用' : '未評定') + '</dd></dl>'],
     ['我的魚獲', '<h3>我的魚獲</h3>' + (sorted.length
       ? '<p>共 ' + sorted.length + ' 筆' + (best == null ? '' : ' · 最大 ' + fmtWeight(best)) + '</p>'
         + '<div class="pokedex-catches-list">' + sorted.map(renderPokedexCatchCard).join('') + '</div>'
       : '<p>暫無這種魚嘅紀錄。</p>')],
   ];
-  dialog.innerHTML = '<header class="fish-atlas-detail-bar"><button type="button" data-fish-close aria-label="返回魚類百科">←</button><strong>魚類詳情</strong></header>'
-    + (fish.credit ? '<div class="fish-atlas-hero">' + pokedexPhoto(fish) + '</div>' : '')
+  showPokedexDialog(dialog, '魚類詳情',
+    (fish.photo ? '<div class="fish-atlas-hero' + (fish.credit ? '' : ' fish-atlas-illustration') + '">' + pokedexPhoto(fish)
+      + (fish.credit ? '' : '<span class="fish-atlas-image-label">示意圖</span>') + '</div>' : '')
     + '<div class="fish-atlas-detail-head"><h2 id="fish-atlas-title">' + name + '</h2><i>'
     + escapeHtml(fish.sci || '待辨種') + '</i></div>'
     + '<div class="fish-atlas-tabs" role="group" aria-label="詳情分類">'
     + sections.map(([label], i) => '<button type="button" data-fish-panel="' + i + '" aria-pressed="' + (i === 0) + '">' + label + '</button>').join('') + '</div>'
-    + sections.map(([,content], i) => '<section class="fish-atlas-panel"' + (i ? ' hidden' : '') + '>' + content + '</section>').join('')
-    + renderPokedexPhotoCredit(fish.credit);
-  dialog.querySelector('[data-fish-close]').onclick = () => dialog.close();
+    + sections.map(([,content], i) => '<section class="fish-atlas-panel"' + (i ? ' hidden' : '') + '>' + content + '</section>').join(''));
   const tabs = [...dialog.querySelectorAll('[data-fish-panel]')];
   const panels = [...dialog.querySelectorAll('.fish-atlas-panel')];
   for (const [index, tab] of tabs.entries()) tab.onclick = () => {
     tabs.forEach((item, i) => item.setAttribute('aria-pressed', String(index === i)));
     panels.forEach((panel, i) => { panel.hidden = index !== i; });
   };
-  dialog.showModal();
-  dialog.scrollTop = 0;
 }
 
 function bindPokedex(view) {
@@ -7643,8 +7697,15 @@ function bindPokedex(view) {
   const search = atlas.querySelector('.fish-atlas-search');
   const filters = [...atlas.querySelectorAll('[data-fish-filter]')];
   const results = atlas.querySelector('.fish-atlas-results');
+  const progress = atlas.querySelector('.fish-atlas-progress');
   const dialog = atlas.querySelector('dialog');
-  const entries = getPokedexEntries().sort((a, b) => Number(!!b.fish.credit) - Number(!!a.fish.credit));
+  const entries = getPokedexEntries();
+  const identified = entries.filter(({fish}) => !fish.unidentified && fish.sci?.includes(' '));
+  const caughtCount = identified.filter(({catches}) => catches.length > 0).length;
+  progress.textContent = '已收集 ' + caughtCount + '／' + identified.length + ' 種';
+  atlas.querySelector('[data-fish-credits]').onclick = () => showPokedexDialog(dialog, '相片來源',
+    '<section class="fish-atlas-panel"><h2 id="fish-atlas-title">圖鑑相片</h2><ul class="fish-atlas-credits">'
+    + entries.filter(({fish}) => fish.credit && fish.photo).map(({fish}) => renderPokedexPhotoCredit(fish)).join('') + '</ul></section>');
   let active = 'all';
   function refresh() {
     const query = search.value.trim().normalize('NFKC').toLowerCase();
@@ -7654,7 +7715,8 @@ function bindPokedex(view) {
       return POKEDEX_FILTERS[active][1](entry) && names.includes(query);
     });
     results.textContent = shown.length ? shown.length + ' 個條目' : '搵唔到符合嘅魚種。';
-    grid.innerHTML = shown.map(renderPokedexCard).join('');
+    progress.hidden = active !== 'caught';
+    grid.innerHTML = shown.map(entry => renderPokedexCard(entry, active === 'caught')).join('');
   }
   search.oninput = refresh;
   for (const button of filters) button.onclick = () => {

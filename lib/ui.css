@@ -1140,7 +1140,9 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas { padding: 16px; background: #081c2a; border-radius: 18px; }
 .fish-atlas-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .fish-atlas-heading h2 { margin: 0; font-size: 24px; }
-.fish-atlas-heading span, .fish-atlas-results { color: var(--atlas-muted); font-size: 12px; }
+.fish-atlas-results, .fish-atlas-progress { color: var(--atlas-muted); font-size: 12px; }
+.fish-atlas-heading button { min-height: 36px; border: 0; padding: 0; background: none; color: var(--atlas-muted); font: inherit; font-size: 12px; text-decoration: underline; }
+.fish-atlas-progress { margin-bottom: 8px; font-weight: 700; }
 .fish-atlas-search { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--atlas-line); border-radius: 10px; background: var(--atlas-bg); color: var(--atlas-ink); font: inherit; }
 .fish-atlas-search::placeholder { color: var(--atlas-muted); }
 .fish-atlas-filters, .fish-atlas-tabs { display: flex; gap: 6px; }
@@ -1153,6 +1155,9 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas-card:focus-visible, .fish-atlas-detail button:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
 .fish-atlas-thumb, .fish-atlas-hero { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #102d3e; }
 .fish-atlas-thumb img, .fish-atlas-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fish-atlas-illustration { background: #fff; }
+.fish-atlas-illustration img { object-fit: contain; }
+.fish-atlas-image-label { position: absolute; right: 6px; top: 6px; padding: 2px 5px; border-radius: 5px; background: #0a2232; color: #ebf7ff; font-size: 10px; }
 .fish-atlas-placeholder { display: grid; place-items: center; height: 100%; color: var(--atlas-muted); font-size: 12px; }
 .fish-atlas-notice { position: absolute; left: 6px; bottom: 6px; padding: 3px 6px; border-radius: 5px; background: #432a1b; color: #ffe0a6; font-size: 11px; }
 .fish-atlas-card-copy { display: grid; gap: 3px; position: relative; padding: 9px 20px 10px 9px; }
@@ -1177,9 +1182,10 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas-panel dt { font-weight: 700; }
 .fish-atlas-panel dd { margin: 0; }
 .fish-atlas-panel a { color: #0c597e; text-decoration: underline; }
-.fish-atlas-warning { color: #743c12; font-weight: 750; }
-.fish-atlas-credit { margin-inline: 14px; color: var(--atlas-muted); font-size: 11px; }
-.fish-atlas-credit a { color: inherit; text-decoration: underline; }
+.fish-atlas-panel .fish-atlas-safety { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 0; margin: 0; border: 0; }
+.fish-atlas-safety a { display: inline-block; }
+.fish-atlas-credits { padding-inline-start: 20px; }
+.fish-atlas-credits li + li { margin-top: 10px; }
 .pokedex-rarity, .pokedex-custom-tag {
   display: inline-block;
   background: var(--glass-bg-strong);
