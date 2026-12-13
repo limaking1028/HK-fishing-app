@@ -940,7 +940,7 @@ const FISH_SPECIES = [
   { name: '坑鰜', icon: '🐟', sci: "Plotosus lineatus", habitat: "近岸·沙泥底", desc: "線紋鰻鯰，又稱坑鯰。背鰭及胸鰭有毒棘。", rarity: 'common', photo: "photos/striped-eel-catfish", risk: "毒棘", source: "https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2", credit: {"url":"https://commons.wikimedia.org/wiki/File:Plotosus_lineatus_-_striped_eel_catfish.jpg","author":"Revital9","license":"CC0","version":"1.0"}},
   { name: '連尖', icon: '🐟', sci: "", habitat: "", desc: "裸頰鯛類，待核實到種。", rarity: 'rare', photo: null, unidentified: true},
   { name: '哨牙妹', icon: '🐡', sci: "", habitat: "", desc: "待核實到種。", rarity: 'uncommon', photo: null, unidentified: true},
-  { name: '紅鮋', icon: '🐠', sci: "Lutjanus argentimaculatus", habitat: "河口·近岸岩礁", desc: "銀紋笛鯛，又稱紅槽。", rarity: 'uncommon', photo: "photos/mangrove-red-snapper", food: "有雪卡毒風險。外觀和氣味無法用來判斷有沒有雪卡毒素，烹煮也無法去除。", source: "https://www.cfs.gov.hk/tc_chi/whatsnew/whatsnew_fsf/whatsnew_fsf_poison_fish.html", credit: {"url":"https://commons.wikimedia.org/wiki/File:Lutjanus_argentimaculatus_109876871.jpg","author":"Sonny Jimm","license":"CC BY","version":"4.0"}},
+  { name: '紅鮋', icon: '🐠', sci: "Lutjanus argentimaculatus", habitat: "河口·近岸岩礁", desc: "銀紋笛鯛，又稱紅槽。", rarity: 'uncommon', photo: "photos/mangrove-red-snapper", food: "有雪卡毒風險。外觀和氣味無法用來判斷有沒有雪卡毒素，烹煮也無法去除。", source: "https://www.cfs.gov.hk/tc_chi/whatsnew/whatsnew_fsf/whatsnew_fsf_poison_fish.html", speciesSource: "https://www.fishbase.se/summary/Lutjanus_argentimaculatus.html", credit: {"url":"https://commons.wikimedia.org/wiki/File:Lutjanus_argentimaculatus_109876871.jpg","author":"Sonny Jimm","license":"CC BY","version":"4.0"}},
   { name: '三刀', icon: '🐟', sci: "Goniistius zonatus", habitat: "近岸礁區", desc: "又稱斬三刀，魚身有多條斜帶。", rarity: 'common', photo: 'photos/三刀'},
   { name: '細鱗', icon: '🐟', sci: "Diagramma pictum", habitat: "近岸礁區", desc: "石鱸科，成魚可見細密斑點。", rarity: 'common', photo: 'photos/細鱗'},
   { name: '白鬚公', icon: '🐟', sci: "", habitat: "", desc: "俗名同原配圖的物種對應有待確認。", rarity: 'common', photo: null, unidentified: true},
@@ -962,7 +962,7 @@ const FISH_SPECIES = [
   { name: '星點泥鯭', icon: '🐡', sci: 'Siganus guttatus', habitat: '淺水礁區', desc: "獨立的藍子魚物種，體側有橙黃斑點及毒棘。", rarity: 'uncommon', photo: 'photos/星點泥鯭'},
   {"name":"黑點土鯆","sci":"Taeniurops meyeni","icon":"🐟","rarity":"uncommon","desc":"邁氏條尾魟。","photo":"photos/blotched-fantail-ray","risk":"有毒尾刺","source":"https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2","credit":{"url":"https://commons.wikimedia.org/wiki/File:Blotched_Fantail_Ray%2C_Seychelles_imported_from_iNaturalist_photo_282446540.jpg","author":"Martin Gutewort","license":"CC BY","version":"4.0"}},
   {"name":"黑點多紀魨","sci":"Takifugu alboplumbeus","icon":"🐡","rarity":"uncommon","desc":"香港俗稱雞泡。","photo":"photos/spotted-puffer","food":"不應食用。河豚毒素耐熱。","source":"https://www.cfs.gov.hk/tc_chi/faq/faq_17.html","credit":{"url":"https://commons.wikimedia.org/wiki/File:Takifugu_alboplumbeus_Marinepia.jpg","author":"Totti（Togabi 調色）","license":"CC BY-SA","version":"4.0"}},
-  {"name":"石崇","sci":"Scorpaenopsis cirrosa","icon":"🐟","rarity":"uncommon","desc":"鬚擬鮋。","photo":"photos/weedy-stingfish","risk":"毒棘","source":"https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2","credit":{"url":"https://commons.wikimedia.org/wiki/File:OniKGg.jpg","author":"Izuzuki","license":"CC BY-SA","version":"3.0"}},
+  {"name":"石崇","sci":"Scorpaenopsis cirrosa","icon":"🐟","rarity":"uncommon","desc":"鬚擬鮋。","photo":"photos/weedy-stingfish","risk":"毒棘","source":"https://fishdb.sinica.edu.tw/e_books/fishshell2011pic.php?id=235","credit":{"url":"https://commons.wikimedia.org/wiki/File:OniKGg.jpg","author":"Izuzuki","license":"CC BY-SA","version":"3.0"}},
   { name: '其他', icon: '🐟', custom: true, photo: null},
 ];
 const FISHING_SPOTS = [
@@ -7601,6 +7601,7 @@ function renderPokedexPhotoCredit(credit) {
 function openPokedexDetail(dialog, {fish, catches}) {
   const name = escapeHtml(fish.displayName || fish.name);
   const source = fish.source ? '<a href="' + escapeHtml(fish.source) + '" target="_blank" rel="noopener noreferrer">查看資料來源</a>' : '';
+  const speciesSource = fish.speciesSource ? ' · <a href="' + escapeHtml(fish.speciesSource) + '" target="_blank" rel="noopener noreferrer">物種紀錄</a>' : '';
   const best = catches.reduce((max, caught) => Number.isFinite(caught.weight) && (max == null || caught.weight > max) ? caught.weight : max, null);
   const sorted = [...catches].sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')));
   const sections = [
@@ -7609,7 +7610,7 @@ function openPokedexDetail(dialog, {fish, catches}) {
       + '<p>' + escapeHtml(fish.desc || '物種資料待補。') + '</p>'],
     ['食用安全', '<h3>食用安全</h3>'
       + (fish.risk ? '<p class="fish-atlas-warning">' + escapeHtml(fish.risk) + '</p>' : '')
-      + '<p>' + escapeHtml(fish.food || '食用資料待核實。') + '</p>' + source],
+      + '<p>' + escapeHtml(fish.food || '食用資料待核實。') + '</p>' + source + speciesSource],
     ['食用等級', '<h3>食用等級</h3><p>'
       + (fish.food?.startsWith('不應食用') ? '不應食用。' : '未評定。') + '</p>' + source],
     ['我的魚獲', '<h3>我的魚獲</h3>' + (sorted.length
