@@ -7618,6 +7618,70 @@ const POKEDEX_EDIBILITY = {
   '黑點多紀魨': { rating: 0, cook: ['不可食用'], note: '含耐熱河豚毒素，切勿食用。' },
 };
 
+const POKEDEX_PROFILES = {
+  '泥鯭': { alias: '褐藍子魚、臭肚', habitat: '淺水礁區、碼頭、防波堤', season: '全年（春夏最旺）', size: '15–25 cm', methods: '手竿、磯釣、手絲', bait: '南極蝦、麵包、青蟲', tips: '群居覓食，見口快而密；背鰭、腹鰭及臀鰭均有毒刺，起魚切記用控魚器或毛巾。' },
+  '石狗公': { alias: '褐菖鮋、石九公', habitat: '礁石縫隙、海底石堆', season: '全年（秋冬較肥）', size: '15–25 cm', methods: '沉底、手絲、前打', bait: '生蝦、蝦仁、青蟲', tips: '底棲伏擊型，貼底作釣易中魚亦易掛底；背鰭具毒刺，解鉤時小心鰭棘。' },
+  '釘公': { alias: '花身鯻、條紋雞魚', habitat: '淺水礁區、河口、碼頭', season: '全年（夏秋活躍）', size: '12–22 cm', methods: '手絲、投竿、沉底', bait: '青蟲、蝦仁、南極蝦', tips: '魚身具明顯黑色縱紋，中魚後常發出「咯咯」聲，搶餌兇猛。' },
+  '黃腳鱲': { alias: '黃鰭棘鯛、黃腳立', habitat: '灣口、淺水礁區、蠔排', season: '全年（秋冬至初春最肥）', size: '20–35 cm', methods: '磯釣、筏竿、前打', bait: '南極蝦、生蝦、青蟲、生蠔', tips: '香港磯釣人氣主力魚，腹鰭及臀鰭帶鮮黃色，警戒心高，幼絲輕鉛效果更佳。' },
+  '雞泡': { alias: '河豚、氣鼓魚', habitat: '近岸淺水、碼頭、沙泥底', season: '全年', size: '10–25 cm', methods: '手絲、沉底（常作副漁獲）', bait: '蝦仁、青蟲', tips: '受驚會鼓脹身體，牙齒鋒利易咬斷魚絲；體內含致命河豚毒素，釣獲請直接放生。' },
+  '沙鯭': { alias: '剝皮魚、單棘魨', habitat: '近岸沙泥底、人工魚礁、魚排', season: '秋冬至春季', size: '18–30 cm', methods: '手絲、船釣筏釣、沉底', bait: '蝦仁、生蝦、南極蝦', tips: '口細牙利善於偷餌，魚訊細碎，適合用細鉤配硬身蝦肉作釣。' },
+  '黑鱲': { alias: '黑棘鯛、黑沙立', habitat: '岩礁區、防波堤、魚排', season: '秋冬至初春最旺', size: '25–45 cm', methods: '磯釣、前打、筏竿', bait: '南極蝦、生蝦、練餌、生蠔', tips: '體色深灰帶銀光，中魚後衝刺力強兼愛鑽石隙，需及時控魚離底。' },
+  '三鬚': { alias: '鬚鯛、大眼三鬚', habitat: '沙泥底、近岸淺海', season: '全年（春秋常見）', size: '15–25 cm', methods: '沉底、投竿、手絲', bait: '青蟲、蝦仁', tips: '下巴具觸鬚於沙底覓食，群聚性強，搵到魚群往往連口上魚。' },
+  '梳羅': { alias: '天竺鯛、大眼雞仔', habitat: '碼頭柱腳、礁石縫隙', season: '全年（夜間更活躍）', size: '8–15 cm', methods: '手絲、手竿', bait: '蝦仁、南極蝦、紅蟲', tips: '眼大體小，喜躲於暗處或柱腳，屬碼頭常見小魚，多作練手或放生。' },
+  '牛鰍': { alias: '印度牛尾魚、拐子魚', habitat: '沙泥底、淺海灣口', season: '春末至秋季', size: '25–50 cm', methods: '投竿、路亞、沉底', bait: '生蝦、青蟲、軟膠餌', tips: '頭部扁平善偽裝於沙底，鰓蓋兩側有銳刺，手捉時切勿直接抓鰓蓋。' },
+  '油蠟': { alias: '本地近岸雜魚俗名', habitat: '近岸淺海、碼頭、魚排', season: '全年', size: '15–25 cm', methods: '手絲、沉底、磯釣', bait: '南極蝦、蝦仁、青蟲', tips: '香港近岸偶見副漁獲，各地對俗名所指魚種略有差異。' },
+  '紅衫魚': { alias: '金線魚、瓜衫', habitat: '淺海沙泥底、外海艇釣區', season: '全年（秋冬較肥）', size: '18–30 cm', methods: '船釣筏釣、沉底', bait: '蝦仁、生蝦、魷魚絲', tips: '魚身粉紅帶金黃縱線，離水後極易變質，釣獲宜盡快放冰保持鮮甜。' },
+  '盲鰽': { alias: '尖吻鱸、金目鱸', habitat: '河口、紅樹林、近岸魚排', season: '春夏至初秋最活躍', size: '30–70 cm', methods: '路亞、放流、岸釣', bait: '生蝦、假餌（米諾／軟蟲）', tips: '夜行及晨昏掠食性強，中魚愛躍出水面洗鰓，收線時需壓低竿尖防脫鉤。' },
+  '金鼓': { alias: '金錢魚、黑星銀䱾', habitat: '河口、半鹹淡水、碼頭', season: '夏秋最旺', size: '15–25 cm', methods: '手竿、手絲、磯釣', bait: '南極蝦、麵包、蝦仁', tips: '體側佈滿深色圓斑，背鰭及臀鰭具毒刺，上魚時注意安全。' },
+  '烏頭': { alias: '鯔魚、正烏頭', habitat: '河口、蠔排、避風塘', season: '秋冬最肥美（黃油烏頭）', size: '25–45 cm', methods: '手竿、筏竿、磯釣', bait: '麵包、練餌、南極蝦', tips: '流浮山及蠔排主力魚，口部柔軟吸食輕微，調校靈敏浮標最見效。' },
+  '沙鑽': { alias: '日本鱚、沙鮻', habitat: '沙底淺灘、海灣近岸', season: '春夏至初秋', size: '14–22 cm', methods: '投竿、沉底、手絲', bait: '青蟲、紅蟲、細蝦仁', tips: '體型修長半透明，愛成群於沙底游動，緩慢拖動魚餌更易引發咬口。' },
+  '沙巴龍躉': { alias: '珍珠龍躉（雜交石斑）', habitat: '魚排周邊、近岸礁區', season: '全年（水溫暖時更活躍）', size: '35–70 cm', methods: '筏竿、放流、沉底', bait: '生蝦、活魚仔、大塊魚肉', tips: '老虎斑與花尾龍躉雜交種，爆發力強愛鑽底，建議用較粗子線應對。' },
+  '赤鱲': { alias: '紅鱲、赤立（待辨種）', habitat: '近岸礁區、外海深場', season: '秋冬至春季', size: '20–35 cm', methods: '船釣筏釣、磯釣、沉底', bait: '南極蝦、生蝦、青蟲', tips: '通體偏紅帶銀光，屬香港釣友喜愛的優質食用魚。' },
+  '火點': { alias: '勒氏笛鯛、黑點仔', habitat: '近岸礁區、河口、碼頭', season: '全年（夏秋最常見）', size: '18–32 cm', methods: '磯釣、沉底、路亞', bait: '生蝦、南極蝦、青蟲', tips: '體側背鰭下方有明顯黑斑，晨昏及夜間覓食積極，咬口乾脆。' },
+  '牙點': { alias: '約氏笛鯛、金絲牙點', habitat: '河口、近岸礁石、魚排', season: '夏秋至初冬', size: '25–50 cm', methods: '放流、筏竿、沉底', bait: '生蝦、活魚仔、蝦仁', tips: '體型比火點大，牙齒鋒利，拉力強勁，中大魚時需防子線磨石。' },
+  '左口': { alias: '褐牙鮃、比目魚', habitat: '沙底、淺海海床', season: '冬春較常見', size: '25–45 cm', methods: '投竿、沉底、路亞', bait: '生蝦、青蟲、活魚仔', tips: '雙眼位於體側左方，貼底伏擊獵物，起魚時常像掛住重物般貼水底。' },
+  '石蚌': { alias: '星點笛鯛、白點仔', habitat: '近岸礁區、防波堤', season: '全年（夏秋較多）', size: '20–38 cm', methods: '磯釣、沉底、前打', bait: '生蝦、南極蝦、青蟲', tips: '成魚側線上方有一粒明顯白點，喜於礁石邊巡游，夜間咬口更佳。' },
+  '坑鰜': { alias: '坑鯰、線紋鰻鯰、沙毛', habitat: '近岸沙泥底、碼頭、避風塘', season: '全年（夜間常見）', size: '15–28 cm', methods: '沉底、手絲（常作副漁獲）', bait: '青蟲、蝦仁', tips: '背鰭及胸鰭毒棘毒性極強，刺傷劇痛無比；夜間釣獲切記先開燈確認，建議直接剪線放生。' },
+  '連尖': { alias: '裸頰鯛、龍占（待辨種）', habitat: '珊瑚礁、近岸岩礁', season: '春夏至秋季', size: '25–45 cm', methods: '船釣筏釣、磯釣、沉底', bait: '生蝦、魷魚、南極蝦', tips: '嘴尖力猛，中魚衝勁十足，屬船釣及外礁熱門對象。' },
+  '哨牙妹': { alias: '本地礁魚俗名（待辨種）', habitat: '近岸礁區、碼頭', season: '全年', size: '12–22 cm', methods: '手絲、磯釣', bait: '南極蝦、蝦仁、青蟲', tips: '近岸礁石區常見小魚，搶餌積極但體型偏小。' },
+  '紅鮋': { alias: '紅槽、銀紋笛鯛', habitat: '河口、橋墩、近岸岩礁', season: '夏秋至初冬', size: '25–55 cm', methods: '路亞、放流、前打、筏竿', bait: '生蝦、活魚仔、假餌', tips: '港珠橋墩及礁區夢幻猛魚，爆發力極強愛鑽障礙物；大型個體需留意雪卡毒風險。' },
+  '三刀': { alias: '斬三刀、花尾鷹䱽', habitat: '近岸岩礁、離島峭壁', season: '全年（秋冬常見）', size: '20–35 cm', methods: '磯釣、手絲', bait: '南極蝦、青蟲', tips: '魚身有多條深色斜紋，常棲於礁石帶，咬口俐落。' },
+  '細鱗': { alias: '花尾胡椒鯛、石鱸', habitat: '近岸礁區、魚排、深水礁', season: '全年（秋冬肥美）', size: '25–50 cm', methods: '磯釣、筏竿、船釣筏釣', bait: '南極蝦、生蝦、青蟲', tips: '成魚體表佈滿細密深色斑點，拉力持久，磯釣及艇釣皆常見。' },
+  '白鬚公': { alias: '本地底棲魚俗名（待辨種）', habitat: '近岸沙泥底、碼頭', season: '全年', size: '12–22 cm', methods: '手絲、沉底', bait: '青蟲、蝦仁', tips: '底棲覓食為主，碼頭及魚排周邊偶有釣獲。' },
+  '海狼': { alias: '竹針魚、大梭魚', habitat: '中層水域、橋墩、外海', season: '夏秋最活躍', size: '35–80 cm', methods: '路亞、放流、岸釣', bait: '鐵板、米諾假餌、活魚仔', tips: '泳速極快、牙齒銳利，路亞作釣建議加裝鋼絲或粗碳線防剪線。' },
+  '煙仔': { alias: '小型鯖科／鰹魚俗名（待辨種）', habitat: '外海表層至中層、離島流帶', season: '夏秋洄游季', size: '25–45 cm', methods: '路亞、岸釣、船釣筏釣', bait: '鐵板、羽毛鉤、魚仔', tips: '高速洄游魚種，中魚衝刺感極爽；離水易變質，食用務必即時放血加冰。' },
+  '馬友': { alias: '四指馬鮁、午魚', habitat: '河口、近岸中層、外海', season: '秋冬至春季最肥', size: '30–60 cm', methods: '岸釣、路亞、放流、投竿', bait: '生蝦、活魚仔、假餌', tips: '群居掠食性強，油脂豐富，秋冬季節在西部水域尤為搶手。' },
+  '花鱸': { alias: '七星鱸、日本真鱸', habitat: '河口、岩礁、橋墩、防波堤', season: '冬春最旺', size: '35–70 cm', methods: '路亞、放流、磯釣', bait: '生蝦、米諾假餌、軟蟲', tips: '銀身帶黑點，晨昏及轉流時段極易中魚，中魚常洗鰓掙扎。' },
+  '星鱸': { alias: '近岸鱸類俗名（待辨種）', habitat: '河口、近岸岩礁', season: '冬春常見', size: '25–50 cm', methods: '路亞、放流、沉底', bait: '生蝦、假餌', tips: '喜於水流交匯處伏擊小魚小蝦，轉流時咬口較密。' },
+  '黃立鯧': { alias: '布氏鯧鰺、金鯧', habitat: '淺海岩礁、魚排周邊', season: '春夏至秋季', size: '25–45 cm', methods: '筏竿、磯釣、路亞', bait: '南極蝦、生蝦、練餌', tips: '體型扁圓銀身黃尾，中魚後側身頂水拉力極大，手感一流。' },
+  '石剎': { alias: '孟加拉豆娘魚、五間雀', habitat: '珊瑚礁、淺水岩岸、碼頭', season: '全年', size: '10–18 cm', methods: '手竿、手絲、磯釣', bait: '南極蝦、麵包、蝦仁', tips: '體側有明顯黑色橫帶，香港岩岸及碼頭最常見嘅小魚之一。' },
+  '黃花': { alias: '大黃魚、黃花魚', habitat: '沙泥底、深水航道、河口外', season: '秋冬至初春', size: '25–45 cm', methods: '船釣筏釣、沉底', bait: '生蝦、蝦仁、青蟲', tips: '體色金黃亮澤，肉質細嫩鮮美，屬傳統高級食用魚。' },
+  '䱛仔': { alias: '石首魚俗名、白花䱛（待辨種）', habitat: '沙泥底、河口、碼頭', season: '全年（秋冬較多）', size: '15–25 cm', methods: '沉底、投竿、手絲', bait: '青蟲、蝦仁', tips: '夜釣沙泥底常見魚種，中魚常發出輕微鳴聲。' },
+  '雞魚': { alias: '本地石鱸／笛鯛類俗名（待辨種）', habitat: '近岸礁區、魚排', season: '全年', size: '18–30 cm', methods: '沉底、磯釣、手絲', bait: '南極蝦、蝦仁、青蟲', tips: '香港不同水域對「雞魚」俗稱略有差異，多棲於近岸礁石邊。' },
+  '牛廣GT': { alias: '浪人鰺、珍鰺（GT）', habitat: '外海珊瑚礁、離島急流區', season: '夏秋最活躍', size: '40–100+ cm', methods: '路亞、岸釣、放流', bait: '波扒、鉛筆假餌、鐵板、活魚', tips: '香港海釣頂級夢幻對象，爆發力驚人；大型個體有雪卡毒風險，提倡拍照後放生。' },
+  '魔鬼魚': { alias: '鯆魚、刺魟（未辨種）', habitat: '沙泥底、海灣深槽', season: '春夏至秋季', size: '寬 30–80+ cm', methods: '投竿、沉底', bait: '生蝦、青蟲、魚肉', tips: '貼底吸盤感極重，切勿徒手接觸尾巴，部分種類尾刺具劇毒。' },
+  '青斑': { alias: '斜帶石斑魚、點帶石斑', habitat: '河口、近岸礁區、魚排', season: '全年（春夏較活躍）', size: '25–55 cm', methods: '沉底、筏竿、前打、路亞', bait: '生蝦、活魚仔、軟膠餌', tips: '香港最經典嘅石斑之一，愛躲於礁石洞口伏擊，中魚即要發力扯離石隙。' },
+  '芝麻斑': { alias: '石斑類、麻斑', habitat: '珊瑚礁、外海岩礁', season: '全年', size: '25–45 cm', methods: '船釣筏釣、沉底、磯釣', bait: '生蝦、魚肉、南極蝦', tips: '體表密佈如芝麻般嘅褐色斑點，棲息於較清澈礁區，清蒸極品。' },
+  '白鱲': { alias: '灰鰭棘鯛、白立', habitat: '礁石區與沙底交界、河口', season: '秋冬至春季', size: '20–38 cm', methods: '磯釣、前打、筏竿', bait: '南極蝦、生蝦、青蟲', tips: '銀白色體表配淡灰魚鰭，與黃腳鱲、黑鱲並列香港常見三大鱲魚。' },
+  '星點泥鯭': { alias: '點藍子魚、星泥鯭', habitat: '淺水礁區、珊瑚礁周邊', season: '春夏至秋季', size: '20–32 cm', methods: '磯釣、手竿、筏竿', bait: '南極蝦、麵包、海藻', tips: '體側佈滿橙黃斑點，體型常比普通泥鯭厚實；魚鰭同樣具毒棘，處理要小心。' },
+  '黑點土鯆': { alias: '邁氏條尾魟、大花鯆', habitat: '沙泥底、外海礁沙交界', season: '夏秋較常見', size: '寬 40–100+ cm', methods: '投竿、沉底', bait: '生蝦、魚塊、魷魚', tips: '體盤佈滿深色雲紋斑點，尾部具有毒尾刺，釣獲請遠離尾巴並小心剪線放生。' },
+  '黑點多紀魨': { alias: '斑點雞泡、星點河豚', habitat: '近岸淺水、河口、碼頭', season: '全年', size: '12–22 cm', methods: '手絲、沉底（常作副漁獲）', bait: '蝦仁、青蟲', tips: '背部有白色／深色斑點，含致命河豚毒素且烹煮無法破壞，嚴禁食用。' },
+  '石崇': { alias: '鬚擬鮋、虎魚', habitat: '深水岩礁、珊瑚礁底部', season: '全年（秋冬常見）', size: '18–30 cm', methods: '沉底、船釣筏釣、手絲', bait: '生蝦、魚肉、蝦仁', tips: '外型酷似礁石極善偽裝，背鰭毒棘毒性比石狗公更強，務必用工具處理；去棘後係公認煲湯極品。' },
+};
+
+function getPokedexProfile(fish) {
+  const p = POKEDEX_PROFILES[fish.name] || {};
+  return {
+    alias: p.alias || POKEDEX_ALIASES[fish.name] || '',
+    habitat: p.habitat || fish.habitat || '',
+    season: p.season || '全年',
+    size: p.size || '資料待補',
+    methods: p.methods || '手絲、沉底',
+    bait: p.bait || '蝦仁、青蟲',
+    tips: p.tips || fish.desc || '物種資料待補。',
+  };
+}
+
 function getPokedexEdibility(fish, safety) {
   const entry = POKEDEX_EDIBILITY[fish.name];
   const rating = safety.food.startsWith('不應食用') ? 0 : (entry ? entry.rating : null);
@@ -7681,9 +7745,11 @@ function pokedexPhoto(fish) {
     return fishPhotoImg(fish.atlasIllustration, fish.icon, 'pokedex-photo-img')
       .replace('alt=""', 'alt="' + escapeHtml(fish.displayName || fish.name) + '"');
   }
-  return fish.photo
-    ? speciesPhotoHtml(fish.name, { klass: 'pokedex-photo-img' })
-    : '<span class="fish-atlas-placeholder">魚圖待補</span>';
+  if (fish.photo) {
+    return speciesPhotoHtml(fish.name, { klass: 'pokedex-photo-img' });
+  }
+  const svg = typeof fishIconSvg === 'function' ? fishIconSvg(fish.name, 56) : '';
+  return '<span class="fish-atlas-placeholder">' + svg + '<span>魚圖待補</span></span>';
 }
 
 function pokedexIllustrationLabel(fish) {
@@ -7699,8 +7765,9 @@ function renderPokedexCard({fish, index, catches, safety, edibility}, showCatchP
     .sort((a, b) => pokedexCatchTime(b).localeCompare(pokedexCatchTime(a)))[0];
   const photo = latestPhoto ? catchThumbHtml(latestPhoto, { klass: 'pokedex-photo-img', zoom: false }) : pokedexPhoto(fish);
   const illustration = latestPhoto ? '' : pokedexIllustrationLabel(fish);
+  const isOceanCard = !latestPhoto && (!!illustration || (!fish.photo && !fish.atlasIllustration));
   return '<button type="button" class="fish-atlas-card" data-fish-index="' + index + '">'
-    + '<span class="fish-atlas-thumb' + (illustration ? ' fish-atlas-illustration' : '') + '">' + photo
+    + '<span class="fish-atlas-thumb' + (illustration ? ' fish-atlas-illustration' : '') + (isOceanCard ? ' fish-atlas-ocean' : '') + '">' + photo
     + (illustration ? '<span class="fish-atlas-image-label">' + illustration + '</span>' : '')
     + (notice ? '<span class="fish-atlas-notice"' + (isDoNotEat ? ' data-severity="danger"' : '') + '>' + escapeHtml(notice) + '</span>' : '') + '</span>'
     + '<span class="fish-atlas-card-copy"><strong>' + name + '</strong>'
@@ -7757,23 +7824,57 @@ function pokedexCatchTime(catchItem) {
 function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
   const name = escapeHtml(fish.displayName || fish.name);
   const illustration = pokedexIllustrationLabel(fish);
+  const profile = getPokedexProfile(fish);
   const best = catches.reduce((max, caught) => Number.isFinite(caught.weight) && (max == null || caught.weight > max) ? caught.weight : max, null);
   const sorted = [...catches].sort((a, b) => pokedexCatchTime(b).localeCompare(pokedexCatchTime(a)));
+  const myCatchPhotos = sorted.filter(c => c.isMine && !c.imported && c.photoUrl).slice(0, 6);
+  const hasPhoto = !!(fish.photo || fish.atlasIllustration);
+  const isOceanHero = !!illustration || !hasPhoto;
   const riskText = safety.risk || (safety.category === 'nonToxic' ? '所列物種資料未列為有毒。' : safety.category === 'toxic' || fish.food ? '見下方食用資訊。' : '毒性資料待核實。');
+  const isDoNotEat = safety.food.startsWith('不應食用');
+  const riskSeverity = safety.risk ? 'warn' : '';
+  const foodSeverity = isDoNotEat ? 'danger' : (safety.category === 'toxic' && !safety.risk ? 'warn' : '');
   const cookHtml = edibility.cook.length
     ? '<div class="fish-atlas-cook-list">' + edibility.cook.map(method => '<span class="fish-atlas-cook-chip"' + (edibility.rating === 0 ? ' data-tone="danger"' : '') + '>' + escapeHtml(method) + '</span>').join('') + '</div>'
-    : '暫無資料';
+    : '<p class="fish-atlas-safety-text">暫無資料</p>';
+  const specRows = [
+    ['常見水域', profile.habitat],
+    ['活躍季節', profile.season],
+    ['常見體型', profile.size],
+    ...(profile.alias ? [['別名／俗名', profile.alias]] : []),
+    ['推薦釣法', profile.methods],
+    ['推薦魚餌', profile.bait],
+  ];
+  const profilePhotoHtml = '<button type="button" class="fish-atlas-profile-photo' + (illustration ? ' fish-atlas-illustration' : '') + (isOceanHero ? ' fish-atlas-ocean' : '') + '"'
+    + (hasPhoto ? ' data-fish-zoom aria-label="放大檢視 ' + name + ' 相片"' : ' disabled') + '>'
+    + pokedexPhoto(fish)
+    + (illustration ? '<span class="fish-atlas-image-label">' + illustration + '</span>' : '')
+    + (hasPhoto ? '<span class="fish-atlas-zoom-hint">點擊放大</span>' : '')
+    + '</button>';
+  const myPhotosStripHtml = myCatchPhotos.length
+    ? '<div class="fish-atlas-my-photos"><h4>我嘅實釣照片（' + myCatchPhotos.length + '）</h4><div class="fish-atlas-my-photos-row">'
+      + myCatchPhotos.map(c => catchThumbHtml(c, { klass: 'fish-atlas-my-photo-item', zoom: true })).join('')
+      + '</div></div>'
+    : '';
   const sections = [
-    ['簡介', '<h3>基本資料</h3>'
-      + (fish.habitat ? '<dl><dt>常見水域</dt><dd>' + escapeHtml(fish.habitat) + '</dd></dl>' : '')
-      + '<p>' + escapeHtml(fish.desc || '物種資料待補。') + '</p>'],
-    ['食用安全', '<h3>食用安全</h3>'
-      + '<dl class="fish-atlas-safety"><dt>毒性資料</dt><dd>' + escapeHtml(riskText) + ' '
-      + pokedexLink(safety.riskSource, safety.hasSpeciesRiskSource ? '毒性資料來源' : '一般毒素資料') + '</dd>'
-      + '<dt>食用資訊</dt><dd>' + escapeHtml(safety.food) + ' ' + pokedexLink(safety.foodSource, safety.foodSourceLabel) + '</dd>'
-      + '<dt>食用等級</dt><dd class="fish-atlas-edibility-detail">' + renderPokedexEdibilityBadge(edibility, 'is-panel')
-      + (edibility.note ? '<p class="fish-atlas-edibility-note">' + escapeHtml(edibility.note) + '</p>' : '') + '</dd>'
-      + '<dt>建議煮法</dt><dd>' + cookHtml + '</dd></dl>'
+    ['簡介', profilePhotoHtml
+      + myPhotosStripHtml
+      + '<div class="fish-atlas-specs">'
+      + specRows.map(([label, val]) => '<div class="fish-atlas-spec-item"><span class="fish-atlas-spec-label">' + escapeHtml(label) + '</span><span class="fish-atlas-spec-val">' + escapeHtml(val) + '</span></div>').join('')
+      + '</div>'
+      + '<div class="fish-atlas-tips-box"><h4>辨識與釣魚貼士</h4><p>' + escapeHtml(profile.tips) + '</p></div>'],
+    ['食用安全', '<div class="fish-atlas-safety-stack">'
+      + '<div class="fish-atlas-safety-card" data-tone="' + edibility.tone + '"><div class="fish-atlas-safety-label">食用等級</div>'
+      + '<div class="fish-atlas-edibility-detail">' + renderPokedexEdibilityBadge(edibility, 'is-panel')
+      + (edibility.note ? '<p class="fish-atlas-edibility-note">' + escapeHtml(edibility.note) + '</p>' : '') + '</div></div>'
+      + '<div class="fish-atlas-safety-card"><div class="fish-atlas-safety-label">建議煮法</div>' + cookHtml + '</div>'
+      + '<div class="fish-atlas-safety-card"' + (riskSeverity ? ' data-severity="' + riskSeverity + '"' : '') + '><div class="fish-atlas-safety-label">毒性資料</div>'
+      + '<p class="fish-atlas-safety-text">' + escapeHtml(riskText) + '</p>'
+      + '<div class="fish-atlas-safety-link">' + pokedexLink(safety.riskSource, (safety.hasSpeciesRiskSource ? '毒性資料來源' : '一般毒素資料') + ' ↗') + '</div></div>'
+      + '<div class="fish-atlas-safety-card"' + (foodSeverity ? ' data-severity="' + foodSeverity + '"' : '') + '><div class="fish-atlas-safety-label">食用資訊</div>'
+      + '<p class="fish-atlas-safety-text">' + escapeHtml(safety.food) + '</p>'
+      + '<div class="fish-atlas-safety-link">' + pokedexLink(safety.foodSource, safety.foodSourceLabel + ' ↗') + '</div></div>'
+      + '</div>'
       + '<p class="fish-atlas-disclaimer">食用等級及煮法為香港釣友一般口碑參考，實際風味受水域、季節及處理方式影響；如有食安疑慮請勿食用。</p>'],
     ['我的魚獲', '<h3>我的魚獲</h3>' + (sorted.length
       ? '<p>共 ' + sorted.length + ' 筆' + (best == null ? '' : ' · 最大 ' + fmtWeight(best)) + '</p>'
@@ -7781,20 +7882,32 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
       : '<p>暫無這種魚嘅紀錄。</p>')],
   ];
   showPokedexDialog(dialog, '魚類詳情',
-    ((fish.photo || fish.atlasIllustration) ? '<div class="fish-atlas-hero' + (illustration ? ' fish-atlas-illustration' : '') + '">' + pokedexPhoto(fish)
-      + (illustration ? '<span class="fish-atlas-image-label">' + illustration + '</span>' : '') + '</div>' : '')
-    + '<div class="fish-atlas-detail-head"><div class="fish-atlas-detail-title-row"><h2 id="fish-atlas-title">' + name + '</h2>'
+    '<div class="fish-atlas-detail-head"><div class="fish-atlas-detail-title-row"><h2 id="fish-atlas-title">' + name + '</h2>'
     + renderPokedexEdibilityBadge(edibility) + '</div><i>'
     + escapeHtml(fish.sci || '待辨種') + '</i></div>'
     + '<div class="fish-atlas-tabs" role="group" aria-label="詳情分類">'
     + sections.map(([label], i) => '<button type="button" data-fish-panel="' + i + '" aria-pressed="' + (i === 0) + '">' + label + '</button>').join('') + '</div>'
-    + sections.map(([,content], i) => '<section class="fish-atlas-panel"' + (i ? ' hidden' : '') + '>' + content + '</section>').join(''));
+    + sections.map(([,content], i) => '<section class="fish-atlas-panel"' + (i ? ' hidden' : '') + '>' + content + '</section>').join('')
+    + '<div class="fish-atlas-lightbox" hidden><button type="button" class="fish-atlas-lightbox-close" aria-label="關閉放大圖片">✕</button><div class="fish-atlas-lightbox-body"></div></div>');
   const tabs = [...dialog.querySelectorAll('[data-fish-panel]')];
   const panels = [...dialog.querySelectorAll('.fish-atlas-panel')];
   for (const [index, tab] of tabs.entries()) tab.onclick = () => {
     tabs.forEach((item, i) => item.setAttribute('aria-pressed', String(index === i)));
     panels.forEach((panel, i) => { panel.hidden = index !== i; });
   };
+  const zoomBtn = dialog.querySelector('[data-fish-zoom]');
+  const lightbox = dialog.querySelector('.fish-atlas-lightbox');
+  if (zoomBtn && lightbox) {
+    const closeLightbox = () => { lightbox.hidden = true; };
+    zoomBtn.onclick = () => {
+      const body = lightbox.querySelector('.fish-atlas-lightbox-body');
+      body.className = 'fish-atlas-lightbox-body' + (illustration ? ' fish-atlas-illustration fish-atlas-ocean' : '');
+      body.innerHTML = pokedexPhoto(fish);
+      lightbox.hidden = false;
+    };
+    lightbox.querySelector('.fish-atlas-lightbox-close').onclick = closeLightbox;
+    lightbox.onclick = e => { if (e.target === lightbox) closeLightbox(); };
+  }
 }
 
 function bindPokedex(view) {
