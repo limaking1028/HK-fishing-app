@@ -7560,6 +7560,88 @@ const POKEDEX_VENOM_SOURCES = {
 const POKEDEX_CIGUATERA_SOURCES = {
   '牛廣GT': 'https://www.marinespecies.org/aphia.php?id=218414&p=taxdetails',
 };
+const POKEDEX_EDIBILITY_TIERS = {
+  5: { stars: '★★★★★', label: '極佳', tone: 'gold' },
+  4: { stars: '★★★★☆', label: '良好', tone: 'jade' },
+  3: { stars: '★★★☆☆', label: '一般', tone: 'slate' },
+  2: { stars: '★★☆☆☆', label: '較少食用', tone: 'amber' },
+  0: { stars: '⛔', label: '不應食用', tone: 'danger' },
+};
+const POKEDEX_EDIBILITY = {
+  '青斑': { rating: 5, cook: ['清蒸', '炒球'], note: '肉質嫩滑鮮甜，香港經典高級海魚。' },
+  '芝麻斑': { rating: 5, cook: ['清蒸', '蒸魚腩'], note: '石斑上品，肉質細滑鮮甜。' },
+  '沙巴龍躉': { rating: 5, cook: ['清蒸', '焖煮', '炒球'], note: '魚皮厚富膠質，肉質彈牙。' },
+  '黃花': { rating: 5, cook: ['香煎', '清蒸', '豉汁蒸'], note: '肉嫩味鮮，傳統高級食用魚。' },
+  '馬友': { rating: 5, cook: ['香煎', '清蒸', '鹹魚'], note: '油脂豐腴，肉質細滑帶香。' },
+  '花鱸': { rating: 5, cook: ['清蒸', '油浸', '香煎'], note: '肉質雪白細嫩，鮮味突出。' },
+  '黃立鯧': { rating: 5, cook: ['清蒸', '香煎', '豉汁蒸'], note: '無細骨，肉質嫩滑多汁。' },
+  '左口': { rating: 5, cook: ['清蒸', '香煎', '炒球'], note: '肉質極細嫩，鮮甜無腥。' },
+  '黃腳鱲': { rating: 5, cook: ['清蒸', '油浸', '滾湯'], note: '磯釣人氣目標，肉質鮮甜結實。' },
+  '黑鱲': { rating: 5, cook: ['清蒸', '香煎'], note: '秋冬肥美，肉質紮實鮮甜。' },
+  '白鱲': { rating: 5, cook: ['清蒸', '香煎'], note: '鱲魚類上品，肉質細滑甘甜。' },
+  '紅衫魚': { rating: 5, cook: ['香煎', '清蒸', '滾湯'], note: '香港家常鮮魚，肉嫩味甜。' },
+  '盲鰽': { rating: 5, cook: ['清蒸', '泰式明爐', '香煎'], note: '肉厚少骨，味鮮彈牙。' },
+  '石狗公': { rating: 5, cook: ['滾豆腐湯', '清蒸'], note: '煲湯極鮮甜；處理時小心背鰭毒棘。' },
+  '石崇': { rating: 5, cook: ['滾豆腐湯', '滾木瓜湯', '清蒸'], note: '公認煲湯極品；處理時小心毒棘。' },
+  '赤鱲': { rating: 5, cook: ['清蒸', '香煎'], note: '肉質嫩滑鮮甜（按本地常見俗名參考）。' },
+  '泥鯭': { rating: 4, cook: ['陳皮清蒸', '滾粥'], note: '香港經典海味，鮮味濃；小心背鰭毒棘。' },
+  '星點泥鯭': { rating: 4, cook: ['陳皮清蒸', '豉汁蒸'], note: '肉質厚實鮮甜；小心毒棘。' },
+  '金鼓': { rating: 4, cook: ['清蒸', '香煎', '椒鹽'], note: '肉質細滑鮮美；小心背鰭毒棘。' },
+  '烏頭': { rating: 4, cook: ['檸檬清蒸', '鹽焗', '煎封'], note: '秋冬肥美甘香，需留意水域泥味。' },
+  '沙鑽': { rating: 4, cook: ['香煎', '酥炸', '滾湯'], note: '肉質雪白細嫩，煎炸極佳。' },
+  '牛鰍': { rating: 4, cook: ['滾湯', '清蒸', '炒球'], note: '肉質爽滑鮮甜，頭骨煲湯極濃。' },
+  '火點': { rating: 4, cook: ['清蒸', '香煎', '豉汁蒸'], note: '笛鯛類，肉質結實鮮美。' },
+  '牙點': { rating: 4, cook: ['清蒸', '香煎', '紅燒'], note: '肉厚鮮甜，大條適合切件焖煮。' },
+  '石蚌': { rating: 4, cook: ['清蒸', '香煎', '滾湯'], note: '肉質緊緻鮮美，近岸人氣食用魚。' },
+  '紅鮋': { rating: 4, cook: ['清蒸', '香煎'], note: '肉質鮮美，但有雪卡毒風險，避免食用大型個體及內臟。' },
+  '細鱗': { rating: 4, cook: ['清蒸', '香煎', '滾湯'], note: '肉質嫩滑，新鮮清蒸味美。' },
+  '海狼': { rating: 4, cook: ['香煎', '椒鹽', '油浸'], note: '細條肉嫩味鮮，大型個體肉質較粗。' },
+  '沙鯭': { rating: 4, cook: ['椒鹽', '香煎', '滾湯'], note: '去皮後無細骨，肉質彈牙（按本地常見俗名參考）。' },
+  '三鬚': { rating: 4, cook: ['香煎', '清蒸', '滾湯'], note: '肉質細嫩鮮甜（按本地常見俗名參考）。' },
+  '連尖': { rating: 4, cook: ['清蒸', '香煎'], note: '肉質結實鮮美（按本地常見俗名參考）。' },
+  '煙仔': { rating: 4, cook: ['香煎', '豉汁蒸'], note: '放血保鮮後風味佳，易腥需快處理（按本地常見俗名參考）。' },
+  '星鱸': { rating: 4, cook: ['清蒸', '香煎'], note: '肉質細嫩（按本地常見俗名參考）。' },
+  '䱛仔': { rating: 4, cook: ['香煎', '滾湯', '豉汁蒸'], note: '石首魚類，肉質細嫩鮮甜（按本地常見俗名參考）。' },
+  '雞魚': { rating: 4, cook: ['香煎', '清蒸', '滾湯'], note: '肉質嫩滑（按本地常見俗名參考）。' },
+  '釘公': { rating: 3, cook: ['香煎', '滾湯'], note: '體型偏小多骨，煎香或滾湯味道不俗。' },
+  '三刀': { rating: 3, cook: ['清蒸', '香煎'], note: '肉質一般且較易帶草味，視乎個人口味。' },
+  '石剎': { rating: 3, cook: ['香煎', '酥炸', '滾湯'], note: '體型小多骨，較適合酥炸或煲湯。' },
+  '牛廣GT': { rating: 3, cook: ['香煎', '炒球'], note: '細條可食，大條肉粗且有雪卡毒風險，多作放生。' },
+  '梳羅': { rating: 3, cook: ['香煎', '滾湯'], note: '體型細小多骨，多作配湯或放生（按本地常見俗名參考）。' },
+  '哨牙妹': { rating: 3, cook: ['香煎', '滾湯'], note: '多骨肉少，風味普通（按本地常見俗名參考）。' },
+  '白鬚公': { rating: 3, cook: ['香煎', '滾湯'], note: '體型較小，適合香煎或滾湯（按本地常見俗名參考）。' },
+  '油蠟': { rating: 3, cook: ['香煎', '清蒸'], note: '風味普通，視乎季節肥瘦（按本地常見俗名參考）。' },
+  '坑鰜': { rating: 2, cook: ['一般不建議'], note: '毒棘劇痛危險，處理風險高，多數建議放生。' },
+  '黑點土鯆': { rating: 2, cook: ['豉汁蒸', '紅燒'], note: '肉帶氨味且具毒尾刺，處理繁複，多數建議放生。' },
+  '魔鬼魚': { rating: 2, cook: ['一般建議放生'], note: '部分具毒尾刺且帶氨味，處理繁複（按本地常見俗名參考）。' },
+  '雞泡': { rating: 0, cook: ['不可食用'], note: '含耐熱河豚毒素，切勿食用。' },
+  '黑點多紀魨': { rating: 0, cook: ['不可食用'], note: '含耐熱河豚毒素，切勿食用。' },
+};
+
+function getPokedexEdibility(fish, safety) {
+  const entry = POKEDEX_EDIBILITY[fish.name];
+  const rating = safety.food.startsWith('不應食用') ? 0 : (entry ? entry.rating : null);
+  const tier = rating != null ? POKEDEX_EDIBILITY_TIERS[rating] : null;
+  if (!tier) return { rating: null, stars: '', label: '未評定', tone: 'slate', cook: [], note: '' };
+  return {
+    rating,
+    stars: tier.stars,
+    label: tier.label,
+    tone: tier.tone,
+    cook: entry?.cook || (rating === 0 ? ['不可食用'] : []),
+    note: entry?.note || '',
+  };
+}
+
+function renderPokedexEdibilityBadge(edibility, extraClass) {
+  const cls = 'fish-atlas-edibility' + (extraClass ? ' ' + extraClass : '');
+  const aria = edibility.rating === 0 ? '食用等級：不應食用'
+    : edibility.rating != null ? '食用等級：' + edibility.rating + '星 ' + edibility.label
+    : '食用等級：未評定';
+  return '<span class="' + cls + '" data-tone="' + edibility.tone + '" aria-label="' + escapeHtml(aria) + '">'
+    + (edibility.stars ? '<span class="fish-atlas-stars" aria-hidden="true">' + edibility.stars + '</span>' : '')
+    + '<span>' + escapeHtml(edibility.label) + '</span></span>';
+}
 
 function getPokedexSafety(fish) {
   const venomSource = POKEDEX_VENOM_SOURCES[fish.name];
@@ -7585,9 +7667,13 @@ function getPokedexEntries() {
     if (!catchesByName.has(caught.species)) catchesByName.set(caught.species, []);
     catchesByName.get(caught.species).push(caught);
   }
-  return FISH_SPECIES.flatMap((fish, index) => fish.custom ? [] : [{
-    fish, index, safety: getPokedexSafety(fish), catches: catchesByName.get(fish.name) || [],
-  }]);
+  return FISH_SPECIES.flatMap((fish, index) => {
+    if (fish.custom) return [];
+    const safety = getPokedexSafety(fish);
+    return [{
+      fish, index, safety, edibility: getPokedexEdibility(fish, safety), catches: catchesByName.get(fish.name) || [],
+    }];
+  });
 }
 
 function pokedexPhoto(fish) {
@@ -7605,9 +7691,10 @@ function pokedexIllustrationLabel(fish) {
   return fish.photo && !fish.credit ? '示意圖' : '';
 }
 
-function renderPokedexCard({fish, index, catches, safety}, showCatchPhoto) {
+function renderPokedexCard({fish, index, catches, safety, edibility}, showCatchPhoto) {
   const name = escapeHtml(fish.displayName || fish.name);
-  const notice = safety.risk || (safety.food.startsWith('不應食用') ? '不應食用' : safety.category === 'toxic' ? '食用風險' : '');
+  const isDoNotEat = safety.food.startsWith('不應食用');
+  const notice = safety.risk || (isDoNotEat ? '不應食用' : safety.category === 'toxic' ? '食用風險' : '');
   const latestPhoto = showCatchPhoto && catches.filter(catchItem => catchItem.isMine && !catchItem.imported && catchItem.photoUrl)
     .sort((a, b) => pokedexCatchTime(b).localeCompare(pokedexCatchTime(a)))[0];
   const photo = latestPhoto ? catchThumbHtml(latestPhoto, { klass: 'pokedex-photo-img', zoom: false }) : pokedexPhoto(fish);
@@ -7615,9 +7702,10 @@ function renderPokedexCard({fish, index, catches, safety}, showCatchPhoto) {
   return '<button type="button" class="fish-atlas-card" data-fish-index="' + index + '">'
     + '<span class="fish-atlas-thumb' + (illustration ? ' fish-atlas-illustration' : '') + '">' + photo
     + (illustration ? '<span class="fish-atlas-image-label">' + illustration + '</span>' : '')
-    + (notice ? '<span class="fish-atlas-notice">' + escapeHtml(notice) + '</span>' : '') + '</span>'
+    + (notice ? '<span class="fish-atlas-notice"' + (isDoNotEat ? ' data-severity="danger"' : '') + '>' + escapeHtml(notice) + '</span>' : '') + '</span>'
     + '<span class="fish-atlas-card-copy"><strong>' + name + '</strong>'
     + '<i>' + escapeHtml(fish.sci || '待辨種') + '</i>'
+    + renderPokedexEdibilityBadge(edibility)
     + (catches.length ? '<span class="fish-atlas-caught">已記錄 ' + catches.length + ' 筆</span>' : '')
     + '<span class="fish-atlas-chevron" aria-hidden="true">›</span></span></button>';
 }
@@ -7666,12 +7754,15 @@ function pokedexCatchTime(catchItem) {
   return (catchItem.date || '') + 'T' + (catchItem.time || '00:00') + ' ' + (catchItem.createdAt || '');
 }
 
-function openPokedexDetail(dialog, {fish, catches, safety}) {
+function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
   const name = escapeHtml(fish.displayName || fish.name);
   const illustration = pokedexIllustrationLabel(fish);
   const best = catches.reduce((max, caught) => Number.isFinite(caught.weight) && (max == null || caught.weight > max) ? caught.weight : max, null);
   const sorted = [...catches].sort((a, b) => pokedexCatchTime(b).localeCompare(pokedexCatchTime(a)));
   const riskText = safety.risk || (safety.category === 'nonToxic' ? '所列物種資料未列為有毒。' : safety.category === 'toxic' || fish.food ? '見下方食用資訊。' : '毒性資料待核實。');
+  const cookHtml = edibility.cook.length
+    ? '<div class="fish-atlas-cook-list">' + edibility.cook.map(method => '<span class="fish-atlas-cook-chip"' + (edibility.rating === 0 ? ' data-tone="danger"' : '') + '>' + escapeHtml(method) + '</span>').join('') + '</div>'
+    : '暫無資料';
   const sections = [
     ['簡介', '<h3>基本資料</h3>'
       + (fish.habitat ? '<dl><dt>常見水域</dt><dd>' + escapeHtml(fish.habitat) + '</dd></dl>' : '')
@@ -7680,7 +7771,10 @@ function openPokedexDetail(dialog, {fish, catches, safety}) {
       + '<dl class="fish-atlas-safety"><dt>毒性資料</dt><dd>' + escapeHtml(riskText) + ' '
       + pokedexLink(safety.riskSource, safety.hasSpeciesRiskSource ? '毒性資料來源' : '一般毒素資料') + '</dd>'
       + '<dt>食用資訊</dt><dd>' + escapeHtml(safety.food) + ' ' + pokedexLink(safety.foodSource, safety.foodSourceLabel) + '</dd>'
-      + '<dt>食用等級</dt><dd>' + (safety.food.startsWith('不應食用') ? '不應食用' : '未評定') + '</dd></dl>'],
+      + '<dt>食用等級</dt><dd class="fish-atlas-edibility-detail">' + renderPokedexEdibilityBadge(edibility, 'is-panel')
+      + (edibility.note ? '<p class="fish-atlas-edibility-note">' + escapeHtml(edibility.note) + '</p>' : '') + '</dd>'
+      + '<dt>建議煮法</dt><dd>' + cookHtml + '</dd></dl>'
+      + '<p class="fish-atlas-disclaimer">食用等級及煮法為香港釣友一般口碑參考，實際風味受水域、季節及處理方式影響；如有食安疑慮請勿食用。</p>'],
     ['我的魚獲', '<h3>我的魚獲</h3>' + (sorted.length
       ? '<p>共 ' + sorted.length + ' 筆' + (best == null ? '' : ' · 最大 ' + fmtWeight(best)) + '</p>'
         + '<div class="pokedex-catches-list">' + sorted.map(renderPokedexCatchCard).join('') + '</div>'
@@ -7689,7 +7783,8 @@ function openPokedexDetail(dialog, {fish, catches, safety}) {
   showPokedexDialog(dialog, '魚類詳情',
     ((fish.photo || fish.atlasIllustration) ? '<div class="fish-atlas-hero' + (illustration ? ' fish-atlas-illustration' : '') + '">' + pokedexPhoto(fish)
       + (illustration ? '<span class="fish-atlas-image-label">' + illustration + '</span>' : '') + '</div>' : '')
-    + '<div class="fish-atlas-detail-head"><h2 id="fish-atlas-title">' + name + '</h2><i>'
+    + '<div class="fish-atlas-detail-head"><div class="fish-atlas-detail-title-row"><h2 id="fish-atlas-title">' + name + '</h2>'
+    + renderPokedexEdibilityBadge(edibility) + '</div><i>'
     + escapeHtml(fish.sci || '待辨種') + '</i></div>'
     + '<div class="fish-atlas-tabs" role="group" aria-label="詳情分類">'
     + sections.map(([label], i) => '<button type="button" data-fish-panel="' + i + '" aria-pressed="' + (i === 0) + '">' + label + '</button>').join('') + '</div>'
