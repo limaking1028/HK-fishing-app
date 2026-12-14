@@ -7827,7 +7827,6 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
   const profile = getPokedexProfile(fish);
   const best = catches.reduce((max, caught) => Number.isFinite(caught.weight) && (max == null || caught.weight > max) ? caught.weight : max, null);
   const sorted = [...catches].sort((a, b) => pokedexCatchTime(b).localeCompare(pokedexCatchTime(a)));
-  const myCatchPhotos = sorted.filter(c => c.isMine && !c.imported && c.photoUrl).slice(0, 6);
   const hasPhoto = !!(fish.photo || fish.atlasIllustration);
   const isOceanHero = !!illustration || !hasPhoto;
   const riskText = safety.risk || (safety.category === 'nonToxic' ? '所列物種資料未列為有毒。' : safety.category === 'toxic' || fish.food ? '見下方食用資訊。' : '毒性資料待核實。');
@@ -7850,14 +7849,8 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
     + pokedexPhoto(fish)
     + (illustration ? '<span class="fish-atlas-image-label">' + illustration + '</span>' : '')
     + '</button>';
-  const myPhotosStripHtml = myCatchPhotos.length
-    ? '<div class="fish-atlas-my-photos"><h4>我嘅實釣照片（' + myCatchPhotos.length + '）</h4><div class="fish-atlas-my-photos-row">'
-      + myCatchPhotos.map(c => catchThumbHtml(c, { klass: 'fish-atlas-my-photo-item', zoom: true })).join('')
-      + '</div></div>'
-    : '';
   const sections = [
     ['簡介', profilePhotoHtml
-      + myPhotosStripHtml
       + '<div class="fish-atlas-specs">'
       + specRows.map(([label, val]) => '<div class="fish-atlas-spec-item"><span class="fish-atlas-spec-label">' + escapeHtml(label) + '</span><span class="fish-atlas-spec-val">' + escapeHtml(val) + '</span></div>').join('')
       + '</div>'

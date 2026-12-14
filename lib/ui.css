@@ -1199,10 +1199,7 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas-profile-photo { aspect-ratio: 16 / 10; border: 1px solid #b5d6ea; border-radius: 12px; padding: 0; margin: 0 0 12px; cursor: pointer; }
 .fish-atlas-profile-photo.fish-atlas-illustration { padding: 6px; }
 .fish-atlas-profile-photo[disabled] { cursor: default; }
-.fish-atlas-my-photos { margin: 0 0 12px; }
-.fish-atlas-my-photos h4, .fish-atlas-tips-box h4 { margin: 0 0 6px; font-size: 14px; font-weight: 750; color: #0b3c54; }
-.fish-atlas-my-photos-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-.fish-atlas-my-photo-item { width: 72px; height: 72px; flex: 0 0 auto; border-radius: 10px; object-fit: cover; border: 1px solid #b5d6ea; }
+.fish-atlas-tips-box h4 { margin: 0 0 6px; font-size: 14px; font-weight: 750; color: #0b3c54; }
 .fish-atlas-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .fish-atlas-spec-item { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 10px; background: #f4fafe; border: 1px solid #c4dfef; }
 .fish-atlas-spec-label { font-size: 12px; font-weight: 700; color: #3a647c; }
