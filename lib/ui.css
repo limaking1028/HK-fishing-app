@@ -1156,8 +1156,8 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas-thumb, .fish-atlas-profile-photo { display: flex; align-items: center; justify-content: center; position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(155deg, #163e54 0%, #0d2a3c 100%); }
 .fish-atlas-thumb img, .fish-atlas-profile-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .fish-atlas-ocean { background: radial-gradient(circle at 50% 35%, #edf7ff 0%, #d4ecfa 58%, #b9dff4 100%); }
-.fish-atlas-illustration { padding: 10px; box-sizing: border-box; }
-.fish-atlas-illustration img { object-fit: contain; object-position: center; mix-blend-mode: multiply; }
+.fish-atlas-illustration { padding: 4px; box-sizing: border-box; }
+.fish-atlas-illustration img { object-fit: contain; object-position: center; filter: drop-shadow(0 4px 8px rgb(8 28 42 / .18)); }
 .fish-atlas-image-label { position: absolute; right: 6px; top: 6px; padding: 2px 6px; border-radius: 5px; background: rgb(10 34 50 / .84); color: #ebf7ff; font-size: 10px; font-weight: 600; }
 .fish-atlas-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; color: #315a72; font-size: 11px; font-weight: 650; }
 .fish-atlas-placeholder svg { opacity: 0.72; }
@@ -1197,9 +1197,8 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas-panel p:last-child { margin-bottom: 0; }
 .fish-atlas-panel a { color: #0c597e; text-decoration: none; }
 .fish-atlas-profile-photo { aspect-ratio: 16 / 10; border: 1px solid #b5d6ea; border-radius: 12px; padding: 0; margin: 0 0 12px; cursor: pointer; }
-.fish-atlas-profile-photo.fish-atlas-illustration { padding: 14px; }
+.fish-atlas-profile-photo.fish-atlas-illustration { padding: 6px; }
 .fish-atlas-profile-photo[disabled] { cursor: default; }
-.fish-atlas-zoom-hint { position: absolute; right: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgb(8 28 42 / .78); color: #ebf7ff; font-size: 11px; font-weight: 600; }
 .fish-atlas-my-photos { margin: 0 0 12px; }
 .fish-atlas-my-photos h4, .fish-atlas-tips-box h4 { margin: 0 0 6px; font-size: 14px; font-weight: 750; color: #0b3c54; }
 .fish-atlas-my-photos-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }

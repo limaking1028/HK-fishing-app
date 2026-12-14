@@ -55,5 +55,9 @@ test('every non-custom fish species has an edibility tier, cooking tips, note, a
     assert.ok(profile.methods.length > 0, `${fish.name} has fishing methods`);
     assert.ok(profile.bait.length > 0, `${fish.name} has bait`);
     assert.ok(profile.tips.length > 0, `${fish.name} has tips`);
+
+    const imgBase = fish.atlasIllustration || fish.photo;
+    assert.ok(imgBase, `${fish.name} has an atlas image`);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', imgBase + '.webp')), `${fish.name} image file exists: ${imgBase}.webp`);
   }
 });
