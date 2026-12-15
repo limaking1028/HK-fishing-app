@@ -31,7 +31,7 @@ test('every non-custom fish species has an edibility tier, cooking tips, note, a
     renderPokedexEdibilityBadge,
   } = loadAtlasData();
   const species = FISH_SPECIES.filter(f => !f.custom);
-  assert.equal(species.length, 48);
+  assert.equal(species.length, 50);
 
   for (const fish of species) {
     const safety = getPokedexSafety(fish);
@@ -65,7 +65,7 @@ test('every non-custom fish species has an edibility tier, cooking tips, note, a
 test('all venomous and do-not-eat species have valid toxic hotspot markers', () => {
   const { FISH_SPECIES, POKEDEX_TOXIC_HOTSPOTS, getPokedexSafety } = loadAtlasData();
   const speciesNames = new Set(FISH_SPECIES.filter(f => !f.custom).map(f => f.name));
-  const required = ['泥鯭', '星點泥鯭', '石狗公', '石崇', '金鼓', '坑鰜', '黑點土鯆', '魔鬼魚', '雞泡', '黑點多紀魨'];
+  const required = ['泥鯭', '星點泥鯭', '石狗公', '石崇', '老虎魚', '石頭魚', '金鼓', '坑鰜', '黑點土鯆', '魔鬼魚', '雞泡', '黑點多紀魨'];
   for (const name of required) {
     assert.ok(speciesNames.has(name), `${name} exists in FISH_SPECIES`);
     const pins = POKEDEX_TOXIC_HOTSPOTS[name];

@@ -748,7 +748,7 @@ button { touch-action: manipulation; }
 
 
   <dialog class="ui-glass-card" id="catch-supplement" aria-labelledby="catch-supplement-title">
-    <h2 id="catch-supplement-title">補資料</h2>
+    <h2 id="catch-supplement-title" tabindex="-1">補資料</h2>
     <p id="catch-supplement-countdown" class="supplement-time"></p>
     <form id="catch-supplement-form" onsubmit="saveCatchSupplement(event)">
       <div class="form-group">
@@ -968,6 +968,8 @@ const FISH_SPECIES = [
   {"name":"黑點土鯆","sci":"Taeniurops meyeni","icon":"🐟","rarity":"uncommon","desc":"邁氏條尾魟。","photo":"photos/blotched-fantail-ray","atlasIllustration":"photos/atlas-blotched-fantail-ray","risk":"有毒尾刺","source":"https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2","credit":{"url":"https://commons.wikimedia.org/wiki/File:Blotched_Fantail_Ray%2C_Seychelles_imported_from_iNaturalist_photo_282446540.jpg","author":"Martin Gutewort","license":"CC BY","version":"4.0"}},
   {"name":"黑點多紀魨","sci":"Takifugu alboplumbeus","icon":"🐡","rarity":"uncommon","desc":"香港俗稱雞泡。","photo":"photos/spotted-puffer","atlasIllustration":"photos/atlas-spotted-puffer","food":"不應食用。河豚毒素耐熱。","source":"https://www.cfs.gov.hk/tc_chi/faq/faq_17.html","credit":{"url":"https://commons.wikimedia.org/wiki/File:Takifugu_alboplumbeus_Marinepia.jpg","author":"Totti（Togabi 調色）","license":"CC BY-SA","version":"4.0"}},
   {"name":"石崇","sci":"Scorpaenopsis cirrosa","icon":"🐟","rarity":"uncommon","desc":"鬚擬鮋。","photo":"photos/weedy-stingfish","atlasIllustration":"photos/atlas-weedy-stingfish","risk":"毒棘","source":"https://fishdb.sinica.edu.tw/e_books/fishshell2011pic.php?id=235","credit":{"url":"https://commons.wikimedia.org/wiki/File:OniKGg.jpg","author":"Izuzuki","license":"CC BY-SA","version":"3.0"}},
+  { name: '老虎魚', icon: '🐡', sci: 'Paracentropogon rubripinnis', habitat: '淺水礁區·碼頭·海藻床', desc: '紅鰭蜂鮋，香港俗稱老虎魚，外形似細石狗公但背鰭毒棘極長且劇痛。', rarity: 'common', photo: null, atlasIllustration: 'photos/atlas-waspfish', risk: '劇毒背棘', source: 'https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2' },
+  { name: '石頭魚', icon: '🐡', sci: 'Synanceia verrucosa', habitat: '珊瑚礁·淺水石堆·沙石底', desc: '玫瑰毒鮋，全球毒性最強海魚之一，外型極似岩石，背鰭毒棘可致劇痛甚至休克。', rarity: 'rare', photo: null, atlasIllustration: 'photos/atlas-stonefish', risk: '致命劇毒棘', source: 'https://www.chp.gov.hk/files/pdf/grp-poison-en-20071130.pdf#page=2' },
   { name: '其他', icon: '🐟', custom: true, photo: null},
 ];
 const FISHING_SPOTS = [
@@ -1956,7 +1958,7 @@ function renderRecordView(entering = false) {
   })();
   const hasSpot = !!state.selectedSpot && (state.selectedSpot !== '其他' || !!state.customSpot.trim());
   view.innerHTML =
-      '<section class="record-section record-photos ui-glass-card"><div class="form-group"><label class="form-label">魚獲照片</label><button type="button" class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><span class="upload-icon">上載魚獲照片（上榜必備條件）</span></button><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="login-link" id="catch-gallery-button" onclick="document.getElementById(\'catch-photo-gallery\').click()">從相簿揀（拍攝超過 30 分鐘就唔計排行榜）</button><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
+      '<section class="record-section record-photos ui-glass-card"><div class="form-group"><label class="form-label">魚獲照片 <span class="req">*</span></label><button type="button" class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><span class="upload-icon">即時拍攝魚獲照片（必填）</span></button><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="login-link" id="catch-gallery-button" onclick="document.getElementById(\'catch-photo-gallery\').click()">從相簿揀（拍攝超過 30 分鐘就唔計排行榜）</button><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
     + '<div class="form-group"><label class="form-label">重量照片（選填）</label><button type="button" class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><span class="upload-icon">上載顯示重量照片（重量王者必備條件）</span></button><div class="record-help">冇磅都得，行程結束後 5 小時內可以補</div><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>'
     + '</section><div class="record-form-card record-species-card ui-glass-card">'
     + '<div class="form-group"><label class="form-label">魚種（選填・行程結束後 5 小時內補都得）</label><div id="species-selector"></div></div></div>'
@@ -2740,6 +2742,17 @@ function catchWeightPatch(c) {
 }
 function submitCatch() {
   if (tutorialOn()) { tutorialShowDone(); return; }
+  if (!getPhotoFile()) {
+    const btn = document.getElementById('catch-upload');
+    if (btn) {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      btn.classList.remove('flash-need');
+      void btn.offsetWidth;
+      btn.classList.add('flash-need');
+    }
+    toast('請先拍攝魚獲照片（其他資料可後補）');
+    return;
+  }
   let weightFields;
   try { weightFields = readOptionalWeight(document.getElementById('catch-weight'), state.weightInputUnit || weightLib.getPref()); }
   catch (e) {
@@ -4470,6 +4483,8 @@ function openCatchSupplement(id) {
   refreshSupplementCountdowns();
   dialog.dataset.catchId = id;
   dialog.showModal();
+  spSel.blur();
+  document.getElementById('catch-supplement-title')?.focus({ preventScroll: true });
 }
 
 document.addEventListener('click', e => {
@@ -7152,17 +7167,106 @@ function renderMapWeatherDashboard(view) {
   });
 }
 
+function toggleWeatherStation(code) {
+  state.weatherOpenStation = state.weatherOpenStation === code ? null : code;
+  if (state.weatherView && state.weatherResults) {
+    renderWeatherCards(state.weatherView, state.weatherResults);
+  }
+}
+
 function renderWeatherCards(view, results) {
   const nowMs = window.tidesLib.now();
-  const cards = results.map(r => {
+  // Sort nearest GPS station to the top if available
+  const nearestCode = state.nearestStation?.code || null;
+  const ordered = [...results].sort((a, b) => {
+    if (nearestCode && a.station.code === nearestCode) return -1;
+    if (nearestCode && b.station.code === nearestCode) return 1;
+    return 0;
+  });
+
+  // Default: expand the first valid station on initial load (only one open at a time)
+  if (state.weatherOpenStation === undefined) {
+    const firstValid = ordered.find(r => r.data);
+    state.weatherOpenStation = firstValid ? firstValid.station.code : null;
+  }
+
+  const valid = ordered.filter(r => r.data);
+  // 1) 7-day HK forecast (from first valid station with daily data)
+  const dailySource = valid.find(r => Array.isArray(r.data.daily) && r.data.daily.length)?.data;
+  const updateStrTop = dailySource?.now?.time
+    ? new Date(dailySource.now.time).toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit', hour12: false })
+    : '';
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+  const forecast7Html = dailySource?.daily?.length
+    ? `<section class="wx-section ui-glass-card">
+        <div class="wx-sec-head">
+          <h3 class="wx-sec-title">香港 7 日天氣預報</h3>
+          ${updateStrTop ? `<span class="wx-sec-meta">更新 ${updateStrTop}</span>` : ''}
+        </div>
+        <div class="wx-7d-strip">
+          ${dailySource.daily.map((day, idx) => {
+            const dt = new Date(day.date + 'T00:00:00+08:00');
+            const wd = idx === 0 ? '今日' : '週' + weekdays[dt.getDay()];
+            const md = (dt.getMonth() + 1) + '/' + dt.getDate();
+            const info = window.weatherLib.weatherCodeInfo(day.weatherCode);
+            const bfMax = day.windMax != null ? window.weatherLib.beaufortLevel(day.windMax) : null;
+            return `<div class="wx-7d-card${idx === 0 ? ' is-today' : ''}">
+              <span class="wx-7d-day">${wd}</span>
+              <span class="wx-7d-date">${md}</span>
+              <span class="wx-7d-icon" aria-hidden="true">${info.icon}</span>
+              <span class="wx-7d-hi">${day.tempMax != null ? Math.round(day.tempMax) + '°' : '—'}</span>
+              <span class="wx-7d-lo">${day.tempMin != null ? Math.round(day.tempMin) + '°' : '—'}</span>
+              <span class="wx-7d-rain">💧${day.precipProb != null ? Math.round(day.precipProb) + '%' : '—'}</span>
+              ${bfMax ? `<span class="wx-7d-wind" style="background:${bfMax.color}26;color:${bfMax.color};border-color:${bfMax.color}55">${bfMax.level}級</span>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+      </section>`
+    : '';
+
+  // 2) HK overall fishing index (average across valid stations using existing score logic)
+  let hkIndexHtml = '';
+  if (valid.length) {
+    const scored = valid.map(r => window.weatherLib.getFishingWeatherScore(r.data.now));
+    const avgScore = Math.round(scored.reduce((s, x) => s + x.score, 0) / scored.length);
+    const rep = avgScore >= 80 ? { label: '條件極佳', color: '#22c55e', summary: '風力平穩、天氣理想，整體非常適合出海或岸釣。' }
+      : avgScore >= 65 ? { label: '條件良好', color: '#38bdf8', summary: '整體風浪尚算平穩，適合大部分近岸及艇釣活動。' }
+      : avgScore >= 45 ? { label: '條件一般', color: '#eab308', summary: '部分海域有風或微雨，建議揀避風釣點並加重鉛。' }
+      : { label: '條件較差', color: '#ef4444', summary: '風浪偏大或有惡劣天氣，請以安全為先，不建議出海。' };
+    const r = 34, circ = 2 * Math.PI * r, dash = (circ * (1 - avgScore / 100)).toFixed(1);
+    hkIndexHtml = `<section class="wx-index-card ui-glass-card">
+      <div class="wx-index-gauge" aria-label="今日香港海釣指數 ${avgScore} 分">
+        <svg viewBox="0 0 84 84" class="wx-gauge-svg">
+          <circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(168,195,210,0.2)" stroke-width="7"/>
+          <circle cx="42" cy="42" r="${r}" fill="none" stroke="${rep.color}" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash}" transform="rotate(-90 42 42)"/>
+        </svg>
+        <div class="wx-gauge-text">
+          <span class="wx-gauge-val">${avgScore}</span>
+          <span class="wx-gauge-max">/100</span>
+        </div>
+      </div>
+      <div class="wx-index-copy">
+        <div class="wx-index-head">
+          <span class="wx-index-title">今日香港海釣指數</span>
+          <span class="wx-index-badge" style="background:${rep.color}24;color:${rep.color};border-color:${rep.color}66">${rep.label}</span>
+        </div>
+        <p class="wx-index-desc">${rep.summary}</p>
+      </div>
+    </section>`;
+  }
+
+  // 3) District accordion cards (only 1 open at a time; expanded hides compact summary row)
+  const cards = ordered.map(r => {
+    const code = r.station.code;
+    const isNearest = nearestCode && code === nearestCode;
     if (!r.data) {
-      return `<div class="weather-card ui-glass-card weather-card-error">
-        <div class="weather-card-head">
-          <span class="weather-card-name">${escapeHtml(r.station.name_zh)}</span>
-          <span class="weather-card-area">${escapeHtml(r.station.area)}</span>
+      return `<div class="wx-acc-card ui-glass-card weather-card-error">
+        <div class="wx-acc-top">
+          <div class="wx-acc-id"><strong>${escapeHtml(r.station.name_zh)}</strong><span>${escapeHtml(r.station.area)}</span></div>
         </div>
         <div class="weather-error-message">
-         暫時攞唔到天氣資料，可能係天氣來源繁忙，稍後再試<br><span class="weather-err-code">錯誤碼：${escapeHtml(r.error || '')}</span>
+          暫時攞唔到天氣資料，可能係天氣來源繁忙，稍後再試<br><span class="weather-err-code">錯誤碼：${escapeHtml(r.error || '')}</span>
         </div>
       </div>`;
     }
@@ -7170,73 +7274,130 @@ function renderWeatherCards(view, results) {
     const scoreObj = window.weatherLib.getFishingWeatherScore(w);
     const wcInfo = window.weatherLib.weatherCodeInfo(w.weatherCode);
     const isNightClear = w.weatherCode === 0 && w.weatherCodeAvailable !== false && isWeatherNight(r.station, nowMs);
+    const condIcon = isNightClear ? homeWeatherIcon('moon') : wcInfo.icon;
+    const condText = weatherConditionText(w.weatherCode, isNightClear);
     const wc = window.weatherLib.windCompass(w.windDir || 0);
     const bf = window.weatherLib.beaufortLevel(w.windSpeed || 0);
-    const sparkline = window.weatherLib.windSparklineSvg(r.data.hours, 280, 70);
-    // 整理 reasons 為短描述（只頭 3 條）
-    const reasonsShort = scoreObj.reasons.slice(0, 3).map(r => `<div>${escapeHtml(r.text)}</div>`).join('');
-    // 格式化最後更新時間
-    const updateStr = new Date(w.time).toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit', hour12: false });
-    const wEstBadge = r.station.estimated
-      ? `<span class="weather-card-est" title="潮汐基於 ${r.station.source} 站估算（誤差 ±10cm）；天氣實時">估算</span>`
+    const rain = window.weatherLib.rainInfo(w.precip, w.precipHour);
+    const rainVal = rain.short === '暴雨' ? `${w.precipHour.toFixed(1)} mm/h` : `${w.precip.toFixed(1)} mm`;
+    const isOpen = state.weatherOpenStation === code;
+    const wEstBadge = r.station.estimated ? `<span class="weather-card-est">估算</span>` : '';
+    const nearestBadge = isNearest ? `<span class="wx-nearest-tag">最近你</span>` : '';
+
+    if (!isOpen) {
+      // Collapsed: clean 2-row compact card (no 375px crowding)
+      return `<button type="button" class="wx-acc-card ui-glass-card is-collapsed" data-station="${escapeHtml(code)}" aria-expanded="false" onclick="toggleWeatherStation('${escapeHtml(code)}')">
+        <div class="wx-acc-row1">
+          <div class="wx-acc-id">
+            <strong>${escapeHtml(r.station.name_zh)}</strong>
+            ${nearestBadge}${wEstBadge}
+            <span class="wx-acc-area">${escapeHtml(r.station.area)}</span>
+          </div>
+          <div class="wx-acc-right">
+            <span class="wx-score-pill" data-rating="${scoreObj.label}"><b>${scoreObj.score}</b> ${scoreObj.label}</span>
+            <span class="wx-acc-chevron" aria-hidden="true">⌄</span>
+          </div>
+        </div>
+        <div class="wx-acc-row2">
+          <span class="wx-mini-item">${condIcon} ${w.temp !== null ? w.temp.toFixed(1) + '°C' : '—'}</span>
+          <span class="wx-mini-item">🌬 ${w.windSpeed.toFixed(1)} km/h</span>
+          <span class="wx-wind-chip" style="background:${bf.color}24;color:${bf.color};border-color:${bf.color}66">${bf.level}級 ${bf.name}</span>
+          <span class="wx-mini-item">💧 ${rainVal}</span>
+        </div>
+      </button>`;
+    }
+
+    // Expanded: hide compact summary row; top bar shows only station name + collapse chevron
+    const hourlySlice = (r.data.hours || []).filter((_, i) => i % 2 === 0).slice(0, 12);
+    const hourlyStripHtml = hourlySlice.length
+      ? `<div class="wx-24h-block">
+          <div class="wx-sub-title">未來 24 小時天氣</div>
+          <div class="wx-24h-strip">
+            ${hourlySlice.map(h => {
+              const hrStr = String(new Date(h.ms).getHours()).padStart(2, '0') + ':00';
+              const hi = window.weatherLib.weatherCodeInfo(h.weatherCode);
+              return `<div class="wx-24h-item">
+                <span class="wx-24h-time">${hrStr}</span>
+                <span class="wx-24h-icon" aria-hidden="true">${hi.icon}</span>
+                <span class="wx-24h-temp">${h.temp != null ? Math.round(h.temp) + '°' : '—'}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`
       : '';
-    return `<div class="weather-card ui-glass-card">
-      <div class="weather-card-head">
-        <span class="weather-card-name">${escapeHtml(r.station.name_zh)}</span>
-        <div style="display:flex;gap:4px;align-items:center;">
-          ${wEstBadge}
-          <span class="weather-card-area">${escapeHtml(r.station.area)}</span>
+    const windChart = window.weatherLib.windBandChartSvg(r.data.hours, 320, 104);
+    const reasonsShort = scoreObj.reasons.slice(0, 3).map(item => `<div>${escapeHtml(item.text)}</div>`).join('');
+    const visText = window.weatherLib.formatVisibility(w.visibility);
+    const apparentStr = w.apparentTemp != null ? `體感 ${Math.round(w.apparentTemp)}°C` : '';
+
+    return `<div class="wx-acc-card ui-glass-card is-open" data-station="${escapeHtml(code)}">
+      <button type="button" class="wx-acc-open-head" aria-expanded="true" onclick="toggleWeatherStation('${escapeHtml(code)}')">
+        <div class="wx-acc-id">
+          <strong>${escapeHtml(r.station.name_zh)}</strong>
+          ${nearestBadge}${wEstBadge}
+          <span class="wx-acc-area">${escapeHtml(r.station.area)}</span>
         </div>
-      </div>
-      <div class="weather-card-now">
-        <div class="weather-card-icon" aria-hidden="true">${isNightClear ? homeWeatherIcon('moon') : wcInfo.icon}</div>
-        <div class="weather-card-main">
-          <div class="weather-card-main-l">
-            <div class="weather-card-temp">${w.temp !== null ? w.temp.toFixed(1) : '—'}<span class="weather-card-temp-unit">°C</span></div>
-            <div class="weather-card-desc">${weatherConditionText(w.weatherCode, isNightClear)}</div>
+        <span class="wx-acc-chevron is-open" aria-hidden="true">⌃</span>
+      </button>
+      <div class="wx-exp-body">
+        <div class="wx-exp-hero">
+          <div class="wx-exp-now">
+            <div class="wx-sub-label">即時天氣</div>
+            <div class="wx-exp-temp-row">
+              <span class="wx-exp-icon" aria-hidden="true">${condIcon}</span>
+              <div>
+                <div class="wx-exp-temp">${w.temp !== null ? w.temp.toFixed(1) : '—'}<span>°C</span></div>
+                <div class="wx-exp-cond">${condText}${apparentStr ? ' · ' + apparentStr : ''}</div>
+              </div>
+            </div>
           </div>
-          <div class="weather-card-wind" data-wind-name="${bf.name}">
-            <div class="weather-card-wind-lvl">${bf.level} 級</div>
-            <div class="weather-card-wind-name">${bf.name}</div>
+          <div class="wx-exp-wind">
+            <div class="wx-sub-label">風力狀況</div>
+            <div class="wx-exp-wind-row">
+              <div>
+                <div class="wx-exp-wind-spd">${w.windSpeed.toFixed(1)} <span>km/h</span></div>
+                <div class="wx-exp-wind-dir">${wc.arrow} ${wc.dir}風</div>
+              </div>
+              <div class="wx-wind-box" style="background:${bf.color}24;color:${bf.color};border-color:${bf.color}70">
+                <b>${bf.level} 級</b>
+                <span>${bf.name}</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="weather-card-score" data-rating="${scoreObj.label}">
-          <div class="weather-card-score-val">${scoreObj.score}</div>
-          <div class="weather-card-score-lbl">${scoreObj.label}</div>
+        <div class="wx-env-grid">
+          <div class="wx-env-cell"><span class="wx-env-lbl">💧 降雨</span><strong>${rainVal}</strong><small>${rain.short}</small></div>
+          <div class="wx-env-cell"><span class="wx-env-lbl">🧭 氣壓</span><strong>${w.pressure !== null ? w.pressure.toFixed(0) + ' hPa' : '—'}</strong></div>
+          <div class="wx-env-cell"><span class="wx-env-lbl">💦 濕度</span><strong>${w.humidity !== null ? w.humidity.toFixed(0) + '%' : '—'}</strong></div>
+          <div class="wx-env-cell"><span class="wx-env-lbl">👁 能見度</span><strong>${visText}</strong></div>
         </div>
-      </div>
-      <div class="weather-card-metrics">
-        <div class="weather-metric">
-          <span class="weather-metric-icon">風</span>
-          <span class="weather-metric-val">${w.windSpeed.toFixed(1)} <span class="weather-metric-unit">km/h</span></span>
-          <span class="weather-metric-sub">${wc.arrow} ${wc.dir}風</span>
+        ${hourlyStripHtml}
+        <div class="wx-chart-block">
+          <div class="wx-chart-head">
+            <span class="wx-sub-title">24 小時風速與風力級別</span>
+            <span class="wx-chart-now-pill">目前 ${w.windSpeed.toFixed(1)} km/h（${bf.level}級）</span>
+          </div>
+          <div class="wx-chart-wrap">${windChart}</div>
         </div>
-        <div class="weather-metric">
-          <span class="weather-metric-icon">雨</span>
-          ${window.weatherLib.rainInfo(w.precip, w.precipHour).short === '暴雨'
-            ? `<span class="weather-metric-val">${w.precipHour.toFixed(1)} <span class="weather-metric-unit">mm/小時</span></span>`
-            : `<span class="weather-metric-val">${w.precip.toFixed(1)} <span class="weather-metric-unit">mm</span></span>`}
-          <span class="weather-metric-sub">${window.weatherLib.rainInfo(w.precip, w.precipHour).short}</span>
+        <div class="wx-ai-box">
+          <div class="wx-ai-head">
+            <span>🐟 天氣分析</span>
+            <span class="wx-score-pill" data-rating="${scoreObj.label}"><b>${scoreObj.score}</b> ${scoreObj.label}</span>
+          </div>
+          <div class="wx-ai-text">${reasonsShort}</div>
         </div>
-        <div class="weather-metric">
-          <span class="weather-metric-icon">準繩</span>
-          <span class="weather-metric-val">${w.pressure !== null ? w.pressure.toFixed(0) : '—'} <span class="weather-metric-unit">hPa</span></span>
-          <span class="weather-metric-sub">${w.humidity !== null ? '濕度 ' + w.humidity.toFixed(0) + '%' : '—'}</span>
-        </div>
-      </div>
-      <div class="weather-card-sparkline-label">24h 風速曲線 <span class="weather-chart-key">（<span class="weather-chart-now">●</span> 現在 · <span class="weather-chart-peak">●</span> 峰值）</span></div>
-      <div class="weather-card-sparkline">${sparkline}</div>
-      <div class="weather-card-reasons">${reasonsShort}</div>
-      <div class="weather-card-foot">
-        <span class="weather-card-update">更新 ${updateStr}</span>
-        <button class="weather-card-action" onclick="showStationOnMap('${r.station.code}')">在地圖上顯示位置</button>
+        <button type="button" class="wx-map-btn" onclick="showStationOnMap('${escapeHtml(code)}')">📍 查看 ${escapeHtml(r.station.name_zh)} 地圖位置 ›</button>
       </div>
     </div>`;
   }).join('');
-  view.innerHTML = (results.some(r => !r.data || r.savedAt) ? '<div class="weather-retry"><button class="btn btn-primary" id="weather-retry-btn" onclick="retryFailedWeather(this)">重新嘗試</button></div>' : '')   // v189
-    + weatherSavedNote(results)   // v192
-    + '<div class="weather-list"><div class="weather-list-grid">' + cards + '</div></div>'
-    + '<p class="tide-source ui-glass-card">天氣資料：Open-Meteo</p>';
+
+  view.innerHTML = (results.some(r => !r.data || r.savedAt) ? '<div class="weather-retry"><button class="btn btn-primary" id="weather-retry-btn" onclick="retryFailedWeather(this)">重新嘗試</button></div>' : '')
+    + weatherSavedNote(results)
+    + forecast7Html
+    + hkIndexHtml
+    + '<div class="wx-list-head"><h3>各區即時天氣</h3><span>點擊展開詳情</span></div>'
+    + '<div class="wx-acc-list">' + cards + '</div>'
+    + '<p class="tide-source ui-glass-card">天氣資料：Open-Meteo · 風級標準：香港天文台</p>';
   state.weatherResults = results; state.weatherView = view;
 }
 
@@ -7591,6 +7752,8 @@ const POKEDEX_ALIASES = {
   '石崇': '鬚擬鮋',
   '青斑': '斜帶石斑魚',
   '三刀': '斬三刀',
+  '老虎魚': '紅鰭蜂鮋 蜂鮋 細虎魚',
+  '石頭魚': '玫瑰毒鮋 毒鮋 石頭公',
 };
 
 const POKEDEX_FOOD_GUIDE = 'https://www.cfs.gov.hk/tc_chi/consumer_zone/consumer_zone_5_Keys_to_Food_Safety.html';
@@ -7634,6 +7797,14 @@ const POKEDEX_TOXIC_HOTSPOTS = {
     { x: 42, y: 23, lx: 45, ly: 9, part: '背鰭劇毒棘', warn: '背鰭毒棘毒性比石狗公更強，刺傷可致劇痛腫脹，必須用工具處理。' },
     { x: 27, y: 48, lx: 20, ly: 89, part: '鰓蓋棘刺', warn: '頭部及鰓蓋邊緣佈滿硬棘，切勿徒手捏頭。' },
     { x: 64, y: 67, lx: 73, ly: 89, part: '臀鰭毒棘', warn: '臀鰭硬棘具毒腺，劏洗前務必完全剪除。' },
+  ],
+  '老虎魚': [
+    { x: 37, y: 22, lx: 44, ly: 8, part: '背鰭劇毒棘', warn: '背鰭長棘具強毒腺，刺傷劇痛麻痺，外形似石狗公，夜釣切記先開燈分辨。', severity: 'danger' },
+    { x: 62, y: 74, lx: 72, ly: 90, part: '臀鰭毒棘', warn: '臀鰭硬棘同樣帶毒，建議用控魚器或直接剪線放生。' },
+  ],
+  '石頭魚': [
+    { x: 43, y: 24, lx: 46, ly: 9, part: '背鰭致命毒棘', warn: '背鰭 13 根毒棘含劇烈神經毒素，刺傷可致休克或致命，切勿徒手觸碰，如被刺中立即送院。', severity: 'danger' },
+    { x: 63, y: 68, lx: 72, ly: 89, part: '臀鰭毒棘', warn: '臀鰭硬棘同樣含毒，釣獲請保持距離直接剪線放生。', severity: 'danger' },
   ],
   '金鼓': [
     { x: 46, y: 22, lx: 46, ly: 9, part: '背鰭毒刺', warn: '背鰭前方硬棘帶毒，起魚時小心魚身彈跳刺傷。' },
@@ -7712,6 +7883,8 @@ const POKEDEX_EDIBILITY = {
   '魔鬼魚': { rating: 2, cook: ['一般建議放生'], note: '部分具毒尾刺且帶氨味，處理繁複（按本地常見俗名參考）。' },
   '雞泡': { rating: 0, cook: ['不可食用'], note: '含耐熱河豚毒素，切勿食用。' },
   '黑點多紀魨': { rating: 0, cook: ['不可食用'], note: '含耐熱河豚毒素，切勿食用。' },
+  '老虎魚': { rating: 2, cook: ['一般建議放生'], note: '體型細小且背鰭劇毒，處理風險極高，多數釣友直接放生。' },
+  '石頭魚': { rating: 2, cook: ['需專業去毒處理（一般建議放生）'], note: '背鰭含致命劇毒，非專業處理極度危險，強烈建議放生。' },
 };
 
 const POKEDEX_PROFILES = {
@@ -7763,6 +7936,8 @@ const POKEDEX_PROFILES = {
   '黑點土鯆': { alias: '邁氏條尾魟、大花鯆', habitat: '沙泥底、外海礁沙交界', season: '夏秋較常見', size: '寬 40–100+ cm', methods: '投竿、沉底', bait: '生蝦、魚塊、魷魚', tips: '體盤佈滿深色雲紋斑點，尾部具有毒尾刺，釣獲請遠離尾巴並小心剪線放生。' },
   '黑點多紀魨': { alias: '斑點雞泡、星點河豚', habitat: '近岸淺水、河口、碼頭', season: '全年', size: '12–22 cm', methods: '手絲、沉底（常作副漁獲）', bait: '蝦仁、青蟲', tips: '背部有白色／深色斑點，含致命河豚毒素且烹煮無法破壞，嚴禁食用。' },
   '石崇': { alias: '鬚擬鮋、虎魚', habitat: '深水岩礁、珊瑚礁底部', season: '全年（秋冬常見）', size: '18–30 cm', methods: '沉底、船釣筏釣、手絲', bait: '生蝦、魚肉、蝦仁', tips: '外型酷似礁石極善偽裝，背鰭毒棘毒性比石狗公更強，務必用工具處理；去棘後係公認煲湯極品。' },
+  '老虎魚': { alias: '紅鰭蜂鮋、蜂鮋', habitat: '淺水礁區、碼頭柱腳、海藻床', season: '全年（春夏常見）', size: '8–15 cm', methods: '手絲、沉底（常作副漁獲）', bait: '青蟲、蝦仁', tips: '外型極似細石狗公，但頭頂背鰭毒棘特別高聳尖銳且劇痛無比；夜釣起魚務必開燈看清，切勿徒手抓魚。' },
+  '石頭魚': { alias: '玫瑰毒鮋、毒鮋', habitat: '珊瑚礁、淺水石堆、沙石底', season: '全年（夏秋較常見）', size: '20–35 cm', methods: '沉底、手絲（偶見副漁獲）', bait: '生蝦、魚塊', tips: '世界毒性最強海魚之一，完美偽裝成粗糙石塊；背鰭硬棘含致命劇毒，釣獲切勿觸碰，建議直接剪線放生。' },
 };
 
 function getPokedexProfile(fish) {
@@ -8137,7 +8312,23 @@ function bindPokedex(view) {
   };
   grid.onclick = event => {
     const card = event.target.closest('[data-fish-index]');
-    if (card) openPokedexDetail(dialog, entries.find(entry => entry.index === Number(card.dataset.fishIndex)));
+    if (!card) return;
+    const entry = entries.find(item => item.index === Number(card.dataset.fishIndex));
+    if (!entry) return;
+    if (active === 'caught' && event.target.closest('.fish-atlas-thumb')) {
+      const latestPhoto = entry.catches.filter(c => c.isMine && !c.imported && c.photoUrl)
+        .sort((a, b) => pokedexCatchTime(b).localeCompare(pokedexCatchTime(a)))[0];
+      if (latestPhoto && typeof openPhotoZoom === 'function') {
+        openPhotoZoom(latestPhoto.photoUrl, entry.fish.displayName || entry.fish.name);
+        return;
+      }
+      const img = card.querySelector('.fish-atlas-thumb img');
+      if (img && img.src && typeof openPhotoZoom === 'function') {
+        openPhotoZoom(img.src, entry.fish.displayName || entry.fish.name);
+        return;
+      }
+    }
+    openPokedexDetail(dialog, entry);
   };
   refresh();
 }

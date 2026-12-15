@@ -3998,4 +3998,96 @@ body.com-panel-open #main { overflow: hidden; }
   cursor: grab;
 }
 #avatar-crop-dialog label { display: flex; align-items: center; gap: var(--ui-space-2); }
+
+/* ===== 天氣頁面改版（7日預報 + 海釣指數 + 單選展開各區手風琴）===== */
+.wx-section { padding: 14px; margin-bottom: 12px; background: #0a2232; border: 1px solid #254a60; color: #ebf7ff; }
+.wx-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.wx-sec-title { margin: 0; font-size: 16px; font-weight: 800; color: #ebf7ff; }
+.wx-sec-meta { font-size: 12px; color: #9ec0d4; }
+.wx-7d-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.wx-7d-card { flex: 0 0 64px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px; border-radius: 12px; background: rgb(16 47 68 / .72); border: 1px solid rgb(56 107 136 / .42); text-align: center; }
+.wx-7d-card.is-today { background: linear-gradient(180deg, rgb(24 94 128 / .85), rgb(12 52 74 / .92)); border-color: #38bdf8; box-shadow: 0 0 0 1px rgb(56 189 248 / .35); }
+.wx-7d-day { font-size: 12px; font-weight: 750; color: #ebf7ff; }
+.wx-7d-date { font-size: 11px; color: #9ec0d4; }
+.wx-7d-icon { font-size: 20px; line-height: 1.2; margin: 2px 0; }
+.wx-7d-hi { font-size: 15px; font-weight: 800; color: #fff; }
+.wx-7d-lo { font-size: 12px; color: #9ec0d4; }
+.wx-7d-rain { font-size: 11px; color: #7dd3fc; font-weight: 650; }
+.wx-7d-wind { margin-top: 2px; padding: 1px 6px; border-radius: 999px; border: 1px solid transparent; font-size: 10px; font-weight: 750; }
+
+.wx-index-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-bottom: 14px; background: linear-gradient(135deg, #0b2a3e 0%, #0d364d 100%); border: 1px solid #285670; color: #ebf7ff; }
+.wx-index-gauge { position: relative; width: 78px; height: 78px; flex: none; display: grid; place-items: center; }
+.wx-gauge-svg { width: 100%; height: 100%; display: block; }
+.wx-gauge-text { position: absolute; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.wx-gauge-val { font-size: 24px; font-weight: 850; color: #fff; }
+.wx-gauge-max { font-size: 10px; color: #9ec0d4; margin-top: 2px; }
+.wx-index-copy { flex: 1 1 auto; min-width: 0; }
+.wx-index-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.wx-index-title { font-size: 15px; font-weight: 800; color: #fff; }
+.wx-index-badge { padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; font-size: 12px; font-weight: 750; }
+.wx-index-desc { margin: 0; font-size: 13px; line-height: 1.5; color: #cbe3f2; }
+
+.wx-list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 2px 2px 8px; color: #ebf7ff; }
+.wx-list-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.wx-list-head span { font-size: 12px; color: #9ec0d4; }
+.wx-acc-list { display: grid; gap: 10px; margin-bottom: 12px; }
+.wx-acc-card { width: 100%; padding: 12px 14px; background: #0a2232; border: 1px solid #254a60; color: #ebf7ff; text-align: left; font: inherit; }
+.wx-acc-card.is-collapsed { display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+.wx-acc-card.is-open { padding: 0; overflow: hidden; border-color: #38bdf8; }
+.wx-acc-row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.wx-acc-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+.wx-acc-id strong { font-size: 16px; font-weight: 800; color: #fff; }
+.wx-acc-area { font-size: 12px; color: #9ec0d4; }
+.wx-nearest-tag { padding: 1px 6px; border-radius: 999px; background: rgb(56 189 248 / .22); color: #7dd3fc; font-size: 11px; font-weight: 750; }
+.wx-acc-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.wx-score-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 750; background: rgb(34 197 94 / .2); color: #86efac; border: 1px solid rgb(34 197 94 / .45); }
+.wx-score-pill[data-rating="良好"] { background: rgb(56 189 248 / .2); color: #7dd3fc; border-color: rgb(56 189 248 / .45); }
+.wx-score-pill[data-rating="一般"] { background: rgb(234 179 8 / .2); color: #fde047; border-color: rgb(234 179 8 / .45); }
+.wx-score-pill[data-rating="較差"], .wx-score-pill[data-rating="不建議"] { background: rgb(239 68 68 / .22); color: #fca5a5; border-color: rgb(239 68 68 / .5); }
+.wx-acc-chevron { font-size: 18px; color: #9ec0d4; line-height: 1; }
+.wx-acc-row2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #d6ecf9; }
+.wx-mini-item { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
+.wx-wind-chip { padding: 1px 7px; border-radius: 999px; border: 1px solid transparent; font-size: 11px; font-weight: 750; }
+
+.wx-acc-open-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border: 0; border-bottom: 1px solid #1e4257; background: #0e2e42; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.wx-exp-body { display: grid; gap: 12px; padding: 14px; }
+.wx-exp-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wx-exp-now, .wx-exp-wind { padding: 10px 11px; border-radius: 12px; background: rgb(16 47 68 / .65); border: 1px solid rgb(56 107 136 / .35); }
+.wx-sub-label { font-size: 11px; font-weight: 700; color: #9ec0d4; margin-bottom: 6px; }
+.wx-exp-temp-row { display: flex; align-items: center; gap: 8px; }
+.wx-exp-icon { font-size: 28px; line-height: 1; }
+.wx-exp-temp { font-size: 24px; font-weight: 850; color: #fff; line-height: 1.1; }
+.wx-exp-temp span { font-size: 13px; font-weight: 600; color: #9ec0d4; }
+.wx-exp-cond { font-size: 12px; color: #cbe3f2; margin-top: 2px; }
+.wx-exp-wind-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.wx-exp-wind-spd { font-size: 19px; font-weight: 850; color: #fff; line-height: 1.15; }
+.wx-exp-wind-spd span { font-size: 11px; color: #9ec0d4; font-weight: 600; }
+.wx-exp-wind-dir { font-size: 12px; color: #cbe3f2; margin-top: 2px; }
+.wx-wind-box { display: flex; flex-direction: column; align-items: center; padding: 4px 8px; border-radius: 8px; border: 1px solid transparent; line-height: 1.2; text-align: center; }
+.wx-wind-box b { font-size: 13px; }
+.wx-wind-box span { font-size: 10px; font-weight: 700; }
+
+.wx-env-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wx-env-cell { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 10px; background: rgb(16 47 68 / .55); border: 1px solid rgb(56 107 136 / .32); }
+.wx-env-lbl { font-size: 12px; color: #9ec0d4; font-weight: 650; }
+.wx-env-cell strong { font-size: 15px; font-weight: 800; color: #fff; }
+.wx-env-cell small { font-size: 11px; color: #9ec0d4; }
+
+.wx-sub-title { font-size: 13px; font-weight: 750; color: #d6ecf9; margin-bottom: 6px; }
+.wx-24h-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.wx-24h-item { flex: 0 0 54px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px; border-radius: 10px; background: rgb(16 47 68 / .55); border: 1px solid rgb(56 107 136 / .28); }
+.wx-24h-time { font-size: 11px; color: #9ec0d4; }
+.wx-24h-icon { font-size: 18px; }
+.wx-24h-temp { font-size: 13px; font-weight: 750; color: #fff; }
+
+.wx-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.wx-chart-head .wx-sub-title { margin: 0; }
+.wx-chart-now-pill { padding: 2px 8px; border-radius: 999px; background: rgb(56 189 248 / .18); color: #7dd3fc; font-size: 11px; font-weight: 700; }
+.wx-chart-wrap { padding: 8px 6px 4px; border-radius: 10px; background: rgb(8 27 40 / .85); border: 1px solid rgb(56 107 136 / .35); }
+.wx-band-svg { width: 100%; height: auto; display: block; }
+
+.wx-ai-box { padding: 11px 12px; border-radius: 11px; background: rgb(14 48 68 / .75); border: 1px solid rgb(56 189 248 / .35); }
+.wx-ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 800; color: #7dd3fc; }
+.wx-ai-text { display: grid; gap: 4px; font-size: 13px; line-height: 1.5; color: #e2f2fc; }
+.wx-map-btn { width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid #2aabed; background: rgb(42 171 237 / .16); color: #ebf7ff; font: inherit; font-size: 14px; font-weight: 750; text-align: center; cursor: pointer; }
 #avatar-crop-dialog input { flex: 1; min-width: 0; }
