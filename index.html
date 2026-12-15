@@ -7949,9 +7949,9 @@ const POKEDEX_PROFILES = {
   '星點泥鯭': { alias: '點藍子魚、星泥鯭', habitat: '淺水礁區、珊瑚礁周邊', season: '春夏至秋季', size: '20–32 cm', methods: '磯釣、手竿、筏竿', bait: '南極蝦、麵包、海藻', tips: '體側佈滿橙黃斑點，體型常比普通泥鯭厚實；魚鰭同樣具毒棘，處理要小心。' },
   '黑點土鯆': { alias: '邁氏條尾魟、大花鯆', habitat: '沙泥底、外海礁沙交界', season: '夏秋較常見', size: '寬 40–100+ cm', methods: '投竿、沉底', bait: '生蝦、魚塊、魷魚', tips: '體盤佈滿深色雲紋斑點，尾部具有毒尾刺，釣獲請遠離尾巴並小心剪線放生。' },
   '黑點多紀魨': { alias: '斑點雞泡、星點河豚', habitat: '近岸淺水、河口、碼頭', season: '全年', size: '12–22 cm', methods: '手絲、沉底（常作副漁獲）', bait: '蝦仁、青蟲', tips: '背部有白色／深色斑點，含致命河豚毒素且烹煮無法破壞，嚴禁食用。' },
-  '石崇': { alias: '鬚擬鮋、虎魚', habitat: '深水岩礁、珊瑚礁底部', season: '全年（秋冬常見）', size: '18–30 cm', methods: '沉底、船釣筏釣、手絲', bait: '生蝦、魚肉、蝦仁', tips: '外型酷似礁石極善偽裝，背鰭毒棘毒性比石狗公更強，務必用工具處理；去棘後係公認煲湯極品。' },
+  '石崇': { alias: '鬚擬鮋、虎魚', habitat: '深水岩礁、珊瑚礁底部', season: '全年（秋冬常見）', size: '18–30 cm', methods: '沉底、船釣筏釣、手絲', bait: '生蝦、魚肉、蝦仁', tips: '外型酷似礁石極善偽裝，背鰭毒棘毒性比石狗公更強，務必用工具處理；去棘後係公認煲湯極品。易混淆提示：常被誤稱石頭魚，但石崇體型較修長、帶紅啡皮瓣，毒性遠低於致命毒魚「石頭魚（玫瑰毒鮋）」。' },
   '老虎魚': { alias: '紅鰭蜂鮋、蜂鮋', habitat: '淺水礁區、碼頭柱腳、海藻床', season: '全年（春夏常見）', size: '8–15 cm', methods: '手絲、沉底（常作副漁獲）', bait: '青蟲、蝦仁', tips: '外型極似細石狗公，但頭頂背鰭毒棘特別高聳尖銳且劇痛無比；夜釣起魚務必開燈看清，切勿徒手抓魚。' },
-  '石頭魚': { alias: '玫瑰毒鮋、毒鮋', habitat: '珊瑚礁、淺水石堆、沙石底', season: '全年（夏秋較常見）', size: '20–35 cm', methods: '沉底、手絲（偶見副漁獲）', bait: '生蝦、魚塊', tips: '世界毒性最強海魚之一，完美偽裝成粗糙石塊；背鰭硬棘含致命劇毒，釣獲切勿觸碰，建議直接剪線放生。' },
+  '石頭魚': { alias: '玫瑰毒鮋、毒鮋', habitat: '珊瑚礁、淺水石堆、沙石底', season: '全年（夏秋較常見）', size: '20–35 cm', methods: '沉底、手絲（偶見副漁獲）', bait: '生蝦、魚塊', tips: '世界毒性最強海魚之一，完美偽裝成粗糙石塊；背鰭硬棘含致命劇毒，釣獲切勿觸碰，建議直接剪線放生。易混淆提示：比石崇更粗壯臃腫、滿身粗糙石疣，毒性屬致命級別，切勿當作石崇徒手處理！' },
 };
 
 function getPokedexProfile(fish) {
@@ -8197,10 +8197,43 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
     + '<div class="fish-atlas-lightbox" hidden><button type="button" class="fish-atlas-lightbox-close" aria-label="關閉放大圖片">✕</button><div class="fish-atlas-lightbox-body"></div></div>');
   const tabs = [...dialog.querySelectorAll('[data-fish-panel]')];
   const panels = [...dialog.querySelectorAll('.fish-atlas-panel')];
-  for (const [index, tab] of tabs.entries()) tab.onclick = () => {
+  let activePanel = 0;
+  function selectPanel(index, dir = 0) {
+    if (index < 0 || index >= panels.length || index === activePanel) return;
+    activePanel = index;
     tabs.forEach((item, i) => item.setAttribute('aria-pressed', String(index === i)));
-    panels.forEach((panel, i) => { panel.hidden = index !== i; });
+    panels.forEach((panel, i) => {
+      panel.hidden = index !== i;
+      panel.classList.remove('slide-from-right', 'slide-from-left');
+      if (index === i && dir !== 0) {
+        void panel.offsetWidth;
+        panel.classList.add(dir > 0 ? 'slide-from-right' : 'slide-from-left');
+      }
+    });
+  }
+  for (const [index, tab] of tabs.entries()) tab.onclick = () => selectPanel(index, index > activePanel ? 1 : -1);
+  // 魚類詳情左右滑動切換分頁（簡介 ⇄ 食用安全 ⇄ 我的魚獲）
+  let swipeStart = null;
+  dialog.ontouchstart = e => {
+    if (e.touches.length !== 1) { swipeStart = null; return; }
+    if (e.target.closest('.fish-atlas-profile-photo, .fish-atlas-lightbox')) { swipeStart = null; return; }
+    const t = e.touches[0];
+    swipeStart = { x: t.clientX, y: t.clientY, time: Date.now() };
   };
+  dialog.ontouchend = e => {
+    if (!swipeStart || !e.changedTouches.length) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - swipeStart.x;
+    const dy = t.clientY - swipeStart.y;
+    const dt = Date.now() - swipeStart.time;
+    swipeStart = null;
+    if (dt > 700) return;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) selectPanel(activePanel + 1, 1);
+      else selectPanel(activePanel - 1, -1);
+    }
+  };
+  dialog.ontouchcancel = () => { swipeStart = null; };
   const zoomBtn = dialog.querySelector('[data-fish-zoom]');
   const lightbox = dialog.querySelector('.fish-atlas-lightbox');
   if (zoomBtn) {

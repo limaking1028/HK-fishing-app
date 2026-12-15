@@ -1132,26 +1132,26 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas, .fish-atlas-detail {
   --atlas-ink: #ebf7ff;
   --atlas-muted: #a8c3d2;
-  --atlas-line: #284b60;
-  --atlas-bg: #0a2232;
+  --atlas-line: rgb(148 202 232 / .28);
+  --atlas-bg: rgb(8 30 46 / .72);
   --atlas-accent: #2aabed;
   color: var(--atlas-ink);
 }
-.fish-atlas { padding: 16px; background: #081c2a; border-radius: 18px; }
-.fish-atlas-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.fish-atlas-heading h2 { margin: 0; font-size: 24px; }
+.fish-atlas { padding: 4px 0 0; background: transparent; border-radius: 0; }
+.fish-atlas-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.fish-atlas-heading h2 { margin: 0; font-size: 22px; }
 .fish-atlas-results, .fish-atlas-progress { color: var(--atlas-muted); font-size: 12px; }
 .fish-atlas-heading button { min-height: 36px; border: 0; padding: 0; background: none; color: var(--atlas-muted); font: inherit; font-size: 12px; text-decoration: underline; }
 .fish-atlas-progress { margin-bottom: 8px; font-weight: 700; }
-.fish-atlas-search { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--atlas-line); border-radius: 10px; background: var(--atlas-bg); color: var(--atlas-ink); font: inherit; }
+.fish-atlas-search { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--atlas-line); border-radius: 12px; background: var(--atlas-bg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--atlas-ink); font: inherit; }
 .fish-atlas-search::placeholder { color: var(--atlas-muted); }
 .fish-atlas-filters, .fish-atlas-tabs { display: flex; gap: 6px; }
-.fish-atlas-filters { margin-block: 12px 8px; flex-wrap: wrap; }
-.fish-atlas-filters button, .fish-atlas-tabs button, .fish-atlas-detail-bar button { color: var(--atlas-ink); border: 1px solid var(--atlas-line); background: var(--atlas-bg); min-height: 40px; font: inherit; font-size: 13px; font-weight: 650; border-radius: 9px; padding: 0 8px; }
+.fish-atlas-filters { margin-block: 10px 8px; flex-wrap: wrap; }
+.fish-atlas-filters button, .fish-atlas-tabs button, .fish-atlas-detail-bar button { color: var(--atlas-ink); border: 1px solid var(--atlas-line); background: var(--atlas-bg); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); min-height: 38px; font: inherit; font-size: 13px; font-weight: 650; border-radius: 10px; padding: 0 10px; }
 :is(.fish-atlas-filters, .fish-atlas-tabs) [aria-pressed="true"] { color: #061d2a; background: var(--atlas-accent); border-color: var(--atlas-accent); }
 .fish-atlas-results { margin: 0 0 8px; }
 .fish-atlas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
-.fish-atlas-card { display: flex; flex-direction: column; height: 100%; min-width: 0; padding: 0; border: 1px solid var(--atlas-line); border-radius: 12px; background: #0d293b; color: var(--atlas-ink); overflow: hidden; text-align: left; font: inherit; cursor: pointer; }
+.fish-atlas-card { display: flex; flex-direction: column; height: 100%; min-width: 0; padding: 0; border: 1px solid var(--atlas-line); border-radius: 14px; background: rgb(9 34 52 / .76); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--atlas-ink); overflow: hidden; text-align: left; font: inherit; cursor: pointer; }
 .fish-atlas-card:focus-visible, .fish-atlas-detail button:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
 .fish-atlas-thumb, .fish-atlas-profile-photo { display: flex; align-items: center; justify-content: center; position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(155deg, #163e54 0%, #0d2a3c 100%); }
 .fish-atlas-thumb img, .fish-atlas-profile-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -1193,6 +1193,16 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas-tabs { padding: 10px 14px; }
 .fish-atlas-tabs button { flex: 1 1 0; min-width: 0; padding-inline: 3px; }
 .fish-atlas-panel { margin: 4px 14px 14px; padding: 14px; border-radius: 14px; background: #e8f4fb; color: #0d2a3a; font-size: 15px; line-height: 1.6; }
+.fish-atlas-panel.slide-from-right { animation: atlas-slide-right .2s ease-out; }
+.fish-atlas-panel.slide-from-left { animation: atlas-slide-left .2s ease-out; }
+@keyframes atlas-slide-right {
+  from { opacity: 0.4; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes atlas-slide-left {
+  from { opacity: 0.4; transform: translateX(-22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
 .fish-atlas-panel h3, .fish-atlas-panel p { margin: 0 0 8px; }
 .fish-atlas-panel p:last-child { margin-bottom: 0; }
 .fish-atlas-panel a { color: #0c597e; text-decoration: none; }
