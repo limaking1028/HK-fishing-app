@@ -7168,9 +7168,23 @@ function renderMapWeatherDashboard(view) {
 }
 
 function toggleWeatherStation(code) {
-  state.weatherOpenStation = state.weatherOpenStation === code ? null : code;
+  const willOpen = state.weatherOpenStation !== code;
+  state.weatherOpenStation = willOpen ? code : null;
   if (state.weatherView && state.weatherResults) {
     renderWeatherCards(state.weatherView, state.weatherResults);
+    if (willOpen) {
+      requestAnimationFrame(() => {
+        const card = state.weatherView.querySelector('.wx-acc-card[data-station="' + CSS.escape(code) + '"]');
+        if (!card) return;
+        const scroller = document.getElementById('main');
+        if (scroller && scroller.scrollHeight > scroller.clientHeight) {
+          const top = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8;
+          scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        } else {
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
   }
 }
 
@@ -7325,7 +7339,7 @@ function renderWeatherCards(view, results) {
           </div>
         </div>`
       : '';
-    const windChart = window.weatherLib.windBandChartSvg(r.data.hours, 320, 104);
+    const windChart = window.weatherLib.windBandChartSvg(r.data.hours, 320, 74);
     const reasonsShort = scoreObj.reasons.slice(0, 3).map(item => `<div>${escapeHtml(item.text)}</div>`).join('');
     const visText = window.weatherLib.formatVisibility(w.visibility);
     const apparentStr = w.apparentTemp != null ? `體感 ${Math.round(w.apparentTemp)}°C` : '';
