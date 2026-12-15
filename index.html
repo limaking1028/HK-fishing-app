@@ -1519,11 +1519,12 @@ function speciesPhotoHtml(name, opts) {
   const klass = opts.klass || '';
   const f = getFishInfo(name);
   const safeAlt = escapeHtml(name);
-  if (f.photo) {
+  const imgSrc = f.atlasIllustration || f.photo;
+  if (imgSrc) {
     if (klass) {
-      return fishPhotoImg(f.photo, f.icon, klass).replace('alt=""', 'alt="' + safeAlt + '"');
+      return fishPhotoImg(imgSrc, f.icon, klass).replace('alt=""', 'alt="' + safeAlt + '"');
     }
-    return fishPhotoImg(f.photo, f.icon, 'pokedex-photo-img').replace('alt=""', 'alt="' + safeAlt + '"');
+    return fishPhotoImg(imgSrc, f.icon, 'pokedex-photo-img').replace('alt=""', 'alt="' + safeAlt + '"');
   }
   return window.fishIconSvg ? window.fishIconSvg(name, opts.size || 96) : '';
 }
@@ -2165,9 +2166,10 @@ function renderSpeciesSelector() {
     const isSelected = state.selectedSpecies === item.idx;
     const isCustom = f.custom;
     const isPinned = pinned || pinnedNames.has(f.name);
-    // Image vs emoji：如有 photo 就用真實魚圖 (auto try .jpg/.png/.webp)，否則 fallback 為 emoji
-    const iconHtml = f.photo
-      ? fishPhotoImg(f.photo, f.icon, detail ? 'sp-detail-img' : 'sp-icon-img')
+    // Image vs emoji：優先套用魚類百科統一插圖，否則 fallback 為 emoji
+    const imgSrc = f.atlasIllustration || f.photo;
+    const iconHtml = imgSrc
+      ? fishPhotoImg(imgSrc, f.icon, detail ? 'sp-detail-img' : 'sp-icon-img')
       : '<span class="sp-icon-emoji" aria-hidden="true">🐟</span>';
     const name = escapeHtml(f.name);
     const nameHtml = `<span class="sp-name">${escapeHtml(f.displayName || f.name)}</span>`;
@@ -7560,6 +7562,47 @@ const POKEDEX_VENOM_SOURCES = {
 const POKEDEX_CIGUATERA_SOURCES = {
   '牛廣GT': 'https://www.marinespecies.org/aphia.php?id=218414&p=taxdetails',
 };
+const POKEDEX_TOXIC_HOTSPOTS = {
+  '泥鯭': [
+    { x: 47, y: 27, part: '背鰭毒刺', warn: '背鰭硬棘具毒腺，刺傷會紅腫劇痛，起魚及解鉤請用控魚器或毛巾。' },
+    { x: 35, y: 71, part: '腹鰭毒刺', warn: '腹鰭同樣具銳利毒刺，切勿徒手托住魚腹。' },
+    { x: 58, y: 66, part: '臀鰭毒刺', warn: '臀鰭硬棘帶毒，劏魚前建議先用鉸剪剪走全部硬棘。' },
+  ],
+  '星點泥鯭': [
+    { x: 47, y: 25, part: '背鰭毒刺', warn: '背鰭毒棘刺傷劇痛，起魚時切勿徒手抓魚背。' },
+    { x: 35, y: 73, part: '腹鰭毒刺', warn: '腹鰭具毒刺，處理時保持距離。' },
+    { x: 58, y: 69, part: '臀鰭毒刺', warn: '臀鰭硬棘具毒腺，烹調前請先剪除毒棘。' },
+  ],
+  '石狗公': [
+    { x: 43, y: 27, part: '背鰭毒棘', warn: '背鰭棘刺帶毒腺，受驚時會豎起，抓魚切記握下顎或用魚夾。' },
+    { x: 63, y: 69, part: '臀鰭毒棘', warn: '臀鰭硬棘同樣鋒利帶毒，解鉤時留意下腹。' },
+  ],
+  '石崇': [
+    { x: 42, y: 23, part: '背鰭劇毒棘', warn: '背鰭毒棘毒性比石狗公更強，刺傷可致劇痛腫脹，必須用工具處理。' },
+    { x: 27, y: 48, part: '鰓蓋棘刺', warn: '頭部及鰓蓋邊緣佈滿硬棘，切勿徒手捏頭。' },
+    { x: 64, y: 67, part: '臀鰭毒棘', warn: '臀鰭硬棘具毒腺，劏洗前務必完全剪除。' },
+  ],
+  '金鼓': [
+    { x: 46, y: 22, part: '背鰭毒刺', warn: '背鰭前方硬棘帶毒，起魚時小心魚身彈跳刺傷。' },
+    { x: 60, y: 75, part: '臀鰭毒刺', warn: '臀鰭前棘具毒腺，處理時避免觸碰。' },
+  ],
+  '坑鰜': [
+    { x: 36, y: 34, part: '背鰭毒棘', warn: '背鰭主棘具鋸齒及強毒腺，刺傷劇痛無比，建議直接剪線放生。' },
+    { x: 33, y: 56, part: '胸鰭毒棘', warn: '左右胸鰭各有一根劇毒鋸齒棘，切勿徒手接觸魚身。' },
+  ],
+  '黑點土鯆': [
+    { x: 73, y: 37, part: '尾部毒刺', warn: '尾巴上方具鋸齒毒刺，能大力甩尾攻擊，切勿靠近或踩踏魚尾。' },
+  ],
+  '魔鬼魚': [
+    { x: 74, y: 44, part: '尾部毒刺', warn: '部分鯆魚尾部具劇毒尾刺，釣獲請遠離尾巴並剪線放生。' },
+  ],
+  '雞泡': [
+    { x: 48, y: 48, part: '河豚毒素・切勿食用', warn: '內臟、皮膚及魚肉均可含耐熱河豚毒素，烹煮無法去除，嚴禁食用。', severity: 'danger' },
+  ],
+  '黑點多紀魨': [
+    { x: 48, y: 48, part: '河豚毒素・切勿食用', warn: '含致命河豚毒素且耐熱，切勿食用或自行處理。', severity: 'danger' },
+  ],
+};
 const POKEDEX_EDIBILITY_TIERS = {
   5: { stars: '★★★★★', label: '極佳', tone: 'gold' },
   4: { stars: '★★★★☆', label: '良好', tone: 'jade' },
@@ -7844,11 +7887,32 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
     ['推薦釣法', profile.methods],
     ['推薦魚餌', profile.bait],
   ];
-  const profilePhotoHtml = '<button type="button" class="fish-atlas-profile-photo' + (illustration ? ' fish-atlas-illustration' : '') + (isOceanHero ? ' fish-atlas-ocean' : '') + '"'
-    + (hasPhoto ? ' data-fish-zoom aria-label="放大檢視 ' + name + ' 相片"' : ' disabled') + '>'
-    + pokedexPhoto(fish)
+  const hotspots = POKEDEX_TOXIC_HOTSPOTS[fish.name] || [];
+  const hotspotsHtml = hotspots.length
+    ? '<div class="fish-atlas-hotspots">'
+      + hotspots.map((h, i) => '<button type="button" class="fish-atlas-hotspot' + (i === 0 ? ' is-active' : '') + '"'
+        + (h.severity === 'danger' ? ' data-severity="danger"' : '')
+        + ' data-hotspot-idx="' + i + '" style="left:' + h.x + '%;top:' + h.y + '%;"'
+        + ' aria-label="有毒部位：' + escapeHtml(h.part) + '">'
+        + '<span class="fish-atlas-hotspot-dot" aria-hidden="true"></span>'
+        + '<span class="fish-atlas-hotspot-tag">' + escapeHtml(h.part) + '</span></button>').join('')
+      + '</div>'
+    : '';
+  const profilePhotoHtml = '<div class="fish-atlas-stage">'
+    + '<div class="fish-atlas-profile-photo' + (illustration ? ' fish-atlas-illustration' : '') + (isOceanHero ? ' fish-atlas-ocean' : '') + '"'
+    + (hasPhoto ? ' data-fish-zoom role="button" tabindex="0" aria-label="檢視 ' + name + ' 相片（拖曳可立體傾斜，點擊可放大）"' : '') + '>'
+    + '<div class="fish-atlas-tilt-layer">' + pokedexPhoto(fish) + '</div>'
+    + '<div class="fish-atlas-sheen" aria-hidden="true"></div>'
+    + hotspotsHtml
     + (illustration ? '<span class="fish-atlas-image-label">' + illustration + '</span>' : '')
-    + '</button>';
+    + '</div>'
+    + (hotspots.length
+      ? '<div class="fish-atlas-hazard-bar" data-severity="' + (hotspots[0].severity === 'danger' ? 'danger' : 'warn') + '">'
+        + '<div class="fish-atlas-hazard-head"><strong>⚠️ ' + escapeHtml(hotspots[0].part) + '</strong>'
+        + '<button type="button" class="fish-atlas-hazard-toggle" data-hazard-toggle aria-pressed="true">隱藏標示</button></div>'
+        + '<p class="fish-atlas-hazard-note">' + escapeHtml(hotspots[0].warn) + '</p></div>'
+      : '')
+    + '</div>';
   const sections = [
     ['簡介', profilePhotoHtml
       + '<div class="fish-atlas-specs">'
@@ -7889,16 +7953,87 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
   };
   const zoomBtn = dialog.querySelector('[data-fish-zoom]');
   const lightbox = dialog.querySelector('.fish-atlas-lightbox');
-  if (zoomBtn && lightbox) {
-    const closeLightbox = () => { lightbox.hidden = true; };
-    zoomBtn.onclick = () => {
-      const body = lightbox.querySelector('.fish-atlas-lightbox-body');
-      body.className = 'fish-atlas-lightbox-body' + (illustration ? ' fish-atlas-illustration fish-atlas-ocean' : '');
-      body.innerHTML = pokedexPhoto(fish);
-      lightbox.hidden = false;
+  if (zoomBtn) {
+    const tiltLayer = zoomBtn.querySelector('.fish-atlas-tilt-layer');
+    const sheen = zoomBtn.querySelector('.fish-atlas-sheen');
+    let dragStart = null;
+    let moved = false;
+    const resetTilt = () => {
+      if (tiltLayer) tiltLayer.style.transform = '';
+      if (sheen) sheen.style.opacity = '0';
     };
-    lightbox.querySelector('.fish-atlas-lightbox-close').onclick = closeLightbox;
-    lightbox.onclick = e => { if (e.target === lightbox) closeLightbox(); };
+    const applyTilt = (clientX, clientY) => {
+      if (!tiltLayer) return;
+      const rect = zoomBtn.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height - 0.5) * 2));
+      const rotY = (nx * 14).toFixed(2);
+      const rotX = (-ny * 10).toFixed(2);
+      tiltLayer.style.transform = 'perspective(720px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) scale(1.03)';
+      if (sheen) {
+        sheen.style.opacity = '1';
+        sheen.style.background = 'radial-gradient(circle at ' + Math.round((nx + 1) * 50) + '% ' + Math.round((ny + 1) * 50) + '%, rgba(255,255,255,0.34), transparent 58%)';
+      }
+    };
+    zoomBtn.addEventListener('pointerdown', e => {
+      if (e.target.closest('.fish-atlas-hotspot')) return;
+      dragStart = { x: e.clientX, y: e.clientY };
+      moved = false;
+      applyTilt(e.clientX, e.clientY);
+    });
+    zoomBtn.addEventListener('pointermove', e => {
+      if (!dragStart) return;
+      if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) > 8) moved = true;
+      applyTilt(e.clientX, e.clientY);
+    });
+    const endDrag = () => { dragStart = null; resetTilt(); };
+    zoomBtn.addEventListener('pointerup', endDrag);
+    zoomBtn.addEventListener('pointercancel', endDrag);
+    zoomBtn.addEventListener('pointerleave', endDrag);
+    if (lightbox) {
+      const closeLightbox = () => { lightbox.hidden = true; };
+      const openZoom = () => {
+        const body = lightbox.querySelector('.fish-atlas-lightbox-body');
+        body.className = 'fish-atlas-lightbox-body' + (illustration ? ' fish-atlas-illustration fish-atlas-ocean' : '');
+        body.innerHTML = pokedexPhoto(fish);
+        lightbox.hidden = false;
+      };
+      zoomBtn.onclick = e => {
+        if (e.target.closest('.fish-atlas-hotspot') || moved) return;
+        openZoom();
+      };
+      zoomBtn.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(); }
+      };
+      lightbox.querySelector('.fish-atlas-lightbox-close').onclick = closeLightbox;
+      lightbox.onclick = e => { if (e.target === lightbox) closeLightbox(); };
+    }
+  }
+  const hotspotLayer = dialog.querySelector('.fish-atlas-hotspots');
+  const hazardToggle = dialog.querySelector('[data-hazard-toggle]');
+  const hazardHead = dialog.querySelector('.fish-atlas-hazard-head strong');
+  const hazardNote = dialog.querySelector('.fish-atlas-hazard-note');
+  if (hotspotLayer && hotspots.length) {
+    const pins = [...hotspotLayer.querySelectorAll('.fish-atlas-hotspot')];
+    for (const pin of pins) {
+      pin.onclick = e => {
+        e.stopPropagation();
+        const idx = Number(pin.dataset.hotspotIdx);
+        const h = hotspots[idx];
+        if (!h) return;
+        pins.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+        if (hazardHead) hazardHead.textContent = '⚠️ ' + h.part;
+        if (hazardNote) hazardNote.textContent = h.warn;
+      };
+    }
+    if (hazardToggle) {
+      hazardToggle.onclick = () => {
+        const visible = hotspotLayer.hidden;
+        hotspotLayer.hidden = !visible;
+        hazardToggle.setAttribute('aria-pressed', String(visible));
+        hazardToggle.textContent = visible ? '隱藏標示' : '顯示標示';
+      };
+    }
   }
 }
 
@@ -7962,7 +8097,7 @@ function renderPokedexCatchCard(c) {
 /* ===== 首頁 ===== */
 const homeShortcuts = [
   ['釣港圈', "switchView('community')", '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m4 9v-2a5 5 0 0 0-3-4.6"/>'],
-  ['我的行程', 'openMyTrips()', '<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-12 5h3"/>'],
+  ['魚類百科', "state.mySubTab='pokedex';switchView('my')", '<path d="M5 12c2.5-3.8 6.5-5.6 10.8-4.7 2 .4 3.7 1.7 5.2 4.7-1.5 3-3.2 4.3-5.2 4.7C11.5 17.6 7.5 15.8 5 12z"/><path d="M5 12 2.5 8.8M5 12l-2.5 3.2"/><circle cx="15.8" cy="10.8" r="1"/>'],
   ['我的統計', "state.mySubTab='stats';switchView('my')", '<path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/>'],
   ['漁具店・船家', "switchView('shops')", '<path d="M3 14h18l-3 5H6zM7 14V8h8l2 6M12 8V4m-9 18h18"/>']
 ];

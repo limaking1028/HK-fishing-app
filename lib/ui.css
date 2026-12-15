@@ -1196,9 +1196,30 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas-panel h3, .fish-atlas-panel p { margin: 0 0 8px; }
 .fish-atlas-panel p:last-child { margin-bottom: 0; }
 .fish-atlas-panel a { color: #0c597e; text-decoration: none; }
-.fish-atlas-profile-photo { aspect-ratio: 16 / 10; border: 1px solid #b5d6ea; border-radius: 12px; padding: 0; margin: 0 0 12px; cursor: pointer; }
+.fish-atlas-stage { margin: 0 0 12px; }
+.fish-atlas-profile-photo { aspect-ratio: 4 / 3; border: 1px solid #b5d6ea; border-radius: 12px; padding: 0; margin: 0; cursor: pointer; touch-action: pan-y; user-select: none; }
 .fish-atlas-profile-photo.fish-atlas-illustration { padding: 6px; }
-.fish-atlas-profile-photo[disabled] { cursor: default; }
+.fish-atlas-tilt-layer { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; transition: transform .18s ease-out; will-change: transform; }
+.fish-atlas-sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s ease; border-radius: inherit; }
+.fish-atlas-hotspots { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.fish-atlas-hotspots[hidden] { display: none; }
+.fish-atlas-hotspot { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 4px; border: 1.5px solid #fff; border-radius: 999px; background: rgb(185 28 28 / .92); color: #fff; font: inherit; font-size: 11px; font-weight: 750; line-height: 1.25; box-shadow: 0 2px 8px rgb(0 0 0 / .32); cursor: pointer; white-space: nowrap; }
+.fish-atlas-hotspot.is-active { background: #dc2626; box-shadow: 0 0 0 3px rgb(254 202 202 / .75), 0 3px 10px rgb(0 0 0 / .36); z-index: 3; }
+.fish-atlas-hotspot[data-severity="danger"] { background: #991b1b; }
+.fish-atlas-hotspot-dot { width: 8px; height: 8px; border-radius: 999px; background: #fef08a; box-shadow: 0 0 0 0 rgb(254 240 138 / .85); animation: atlas-pulse 1.8s infinite; flex: none; }
+@keyframes atlas-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(254 240 138 / .85); }
+  70% { box-shadow: 0 0 0 8px rgb(254 240 138 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(254 240 138 / 0); }
+}
+.fish-atlas-hazard-bar { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #fff7ed; border: 1px solid #fdba74; border-left: 4px solid #ea580c; }
+.fish-atlas-hazard-bar[data-severity="danger"] { background: #fef2f2; border-color: #fca5a5; border-left-color: #dc2626; }
+.fish-atlas-hazard-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.fish-atlas-hazard-head strong { font-size: 14px; color: #9a3412; }
+.fish-atlas-hazard-bar[data-severity="danger"] .fish-atlas-hazard-head strong { color: #991b1b; }
+.fish-atlas-hazard-toggle { padding: 2px 9px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.fish-atlas-hazard-note { margin: 0; font-size: 14px; line-height: 1.5; color: #431407; }
+.fish-atlas-hazard-bar[data-severity="danger"] .fish-atlas-hazard-note { color: #7f1d1d; }
 .fish-atlas-tips-box h4 { margin: 0 0 6px; font-size: 14px; font-weight: 750; color: #0b3c54; }
 .fish-atlas-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .fish-atlas-spec-item { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 10px; background: #f4fafe; border: 1px solid #c4dfef; }
@@ -1483,14 +1504,17 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 #species-pin-help { margin-block: var(--ui-space-1) var(--ui-space-2); }
 .sp-name { font-size: var(--ui-small); font-weight: 750; overflow-wrap: anywhere; }
 .sp-icon {
-  display: grid;
-  place-items: center;
-  width: min(100%, 56px);
-  aspect-ratio: 1;
-  background: var(--glass-bg-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 66px);
+  aspect-ratio: 4 / 3;
+  padding: 3px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 35%, #edf7ff 0%, #d4ecfa 58%, #b9dff4 100%);
   border-radius: var(--glass-radius-sm);
 }
-.sp-icon-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sp-icon-img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 2px 4px rgb(8 28 42 / .16)); }
 .sp-icon-emoji { font-size: var(--ui-number); }
 .sp-chosen { display: flex; align-items: center; gap: var(--ui-space-2); }
 .sp-chosen-detail { position: relative; }
@@ -1504,29 +1528,33 @@ html:has(#catch-preview[open]) { overflow: hidden; }
   height: auto;
   min-height: 112px;
   flex-direction: column;
-  justify-content: start;
-  align-items: start;
+  justify-content: center;
+  align-items: center;
   gap: var(--ui-space-2);
-  padding: var(--ui-space-2);
-  text-align: start;
+  padding: var(--ui-space-3) var(--ui-space-2);
+  text-align: center;
   background-image: none;
   background-color: rgb(3 24 40 / .24);
   color: var(--ui-on-dark);
 }
 .sp-chosen-detail .sp-detail-photo {
   position: relative;
-  width: 42%;
+  width: min(68%, 220px);
   flex: none;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
-  background: var(--glass-bg-strong);
+  aspect-ratio: 4 / 3;
+  padding: 6px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 35%, #edf7ff 0%, #d4ecfa 58%, #b9dff4 100%);
+  border: 1px solid rgb(181 214 234 / .65);
   border-radius: var(--glass-radius-md);
 }
-.sp-chosen-detail .sp-detail-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sp-chosen-detail .sp-detail-img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 4px 8px rgb(8 28 42 / .18)); }
 .sp-chosen-detail .sp-name {
-  max-width: calc(100% - 90px);
+  max-width: calc(100% - 140px);
   overflow-wrap: anywhere;
   font-size: var(--ui-heading);
   font-weight: 800;

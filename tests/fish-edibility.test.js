@@ -14,7 +14,7 @@ function loadAtlasData() {
     escapeHtml: s => String(s ?? ''),
   };
   vm.runInNewContext(
-    `${speciesMatch[0]}\n${atlasMatch[0]}\nthis.exported = { FISH_SPECIES, POKEDEX_EDIBILITY_TIERS, POKEDEX_EDIBILITY, POKEDEX_PROFILES, getPokedexProfile, getPokedexSafety, getPokedexEdibility, renderPokedexEdibilityBadge };`,
+    `${speciesMatch[0]}\n${atlasMatch[0]}\nthis.exported = { FISH_SPECIES, POKEDEX_EDIBILITY_TIERS, POKEDEX_EDIBILITY, POKEDEX_PROFILES, POKEDEX_TOXIC_HOTSPOTS, getPokedexProfile, getPokedexSafety, getPokedexEdibility, renderPokedexEdibilityBadge };`,
     ctx
   );
   return ctx.exported;
@@ -59,5 +59,23 @@ test('every non-custom fish species has an edibility tier, cooking tips, note, a
     const imgBase = fish.atlasIllustration || fish.photo;
     assert.ok(imgBase, `${fish.name} has an atlas image`);
     assert.ok(fs.existsSync(path.join(__dirname, '..', imgBase + '.webp')), `${fish.name} image file exists: ${imgBase}.webp`);
+  }
+});
+
+test('all venomous and do-not-eat species have valid toxic hotspot markers', () => {
+  const { FISH_SPECIES, POKEDEX_TOXIC_HOTSPOTS, getPokedexSafety } = loadAtlasData();
+  const speciesNames = new Set(FISH_SPECIES.filter(f => !f.custom).map(f => f.name));
+  const required = ['泥鯭', '星點泥鯭', '石狗公', '石崇', '金鼓', '坑鰜', '黑點土鯆', '魔鬼魚', '雞泡', '黑點多紀魨'];
+  for (const name of required) {
+    assert.ok(speciesNames.has(name), `${name} exists in FISH_SPECIES`);
+    const pins = POKEDEX_TOXIC_HOTSPOTS[name];
+    assert.ok(Array.isArray(pins) && pins.length > 0, `${name} has hotspot pins`);
+    for (const pin of pins) {
+      assert.ok(pin.x >= 5 && pin.x <= 95 && pin.y >= 5 && pin.y <= 95, `${name} ${pin.part} coordinates in bounds`);
+      assert.ok(pin.part.length > 0 && pin.warn.length > 0, `${name} pin has part and warn`);
+    }
+    const fish = FISH_SPECIES.find(f => f.name === name);
+    const safety = getPokedexSafety(fish);
+    assert.ok(safety.risk || safety.food.startsWith('不應食用'), `${name} has documented risk`);
   }
 });
