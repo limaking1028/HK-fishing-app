@@ -71,7 +71,9 @@ test('all venomous and do-not-eat species have valid toxic hotspot markers', () 
     const pins = POKEDEX_TOXIC_HOTSPOTS[name];
     assert.ok(Array.isArray(pins) && pins.length > 0, `${name} has hotspot pins`);
     for (const pin of pins) {
-      assert.ok(pin.x >= 5 && pin.x <= 95 && pin.y >= 5 && pin.y <= 95, `${name} ${pin.part} coordinates in bounds`);
+      assert.ok(pin.x >= 5 && pin.x <= 95 && pin.y >= 5 && pin.y <= 95, `${name} ${pin.part} anchor in bounds`);
+      assert.ok(pin.lx >= 5 && pin.lx <= 95 && pin.ly >= 5 && pin.ly <= 95, `${name} ${pin.part} label in bounds`);
+      assert.ok(Math.hypot(pin.lx - pin.x, pin.ly - pin.y) >= 10, `${name} ${pin.part} leader line pulls label off fish`);
       assert.ok(pin.part.length > 0 && pin.warn.length > 0, `${name} pin has part and warn`);
     }
     const fish = FISH_SPECIES.find(f => f.name === name);

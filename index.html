@@ -752,6 +752,11 @@ button { touch-action: manipulation; }
     <p id="catch-supplement-countdown" class="supplement-time"></p>
     <form id="catch-supplement-form" onsubmit="saveCatchSupplement(event)">
       <div class="form-group">
+        <label class="form-label" for="supplement-species">魚種（選填）</label>
+        <select class="form-select" id="supplement-species" onchange="onSupplementSpeciesChange(this.value)"></select>
+        <input class="form-input" id="supplement-custom-species" type="text" placeholder="輸入魚種名稱..." hidden style="margin-top:8px;">
+      </div>
+      <div class="form-group">
         <label class="form-label" for="supplement-weight">重量（選填）</label>
         <div class="input-suffix supplement-weight-field"><input class="form-input" id="supplement-weight" type="number" step="any" inputmode="decimal">
           <span class="supplement-unit-wrap"><select class="weight-unit-select" id="supplement-unit" aria-label="重量單位"></select></span></div>
@@ -1812,14 +1817,20 @@ function renderRecordView(entering = false) {
   releasePhotoPreviews();
   state.photoAgeSec = null;
   if (state.formSuccess) {
-    const oldWrap = document.getElementById('score-card-wrap'), keep = oldWrap && oldWrap.querySelector('.sc-box') ? oldWrap.innerHTML : '';   // v177：成績卡唔好消失再重建
-    const {text, showRules} = successEligInfo();
-    view.innerHTML = '<div class="success-screen success-banner" role="status"><span class="success-circle" aria-hidden="true">✓</span><span class="success-title">魚獲已記錄！</span></div>'
-      + '<p class="success-note' + (showRules ? ' success-note-warning' : '') + '"><span>' + escapeHtml(text) + '</span>'
-      + (showRules ? '<button type="button" class="success-rules-link" onclick="openLbRules()">點樣先可以上榜？</button>' : '')
-      + '</p><button type="button" class="btn btn-primary record-next" onclick="resetForm()">記錄下一條</button><div id="score-card-wrap" style="text-align:center;margin:8px 0 12px;"></div><button class="btn btn-outline mt-2" onclick="goToView(\'my\')">查看我的魚獲</button><button class="btn btn-outline mt-2" onclick="goToView(\'leaderboard\')">查看排行榜</button>'+(state.activeTrip ? '' : '<button class="btn btn-outline mt-2" onclick="startQuickTrip()">開始行程（下一條可以上數量／品種榜）</button>');   // v175
-    { const w = document.getElementById('score-card-wrap'); if (w && keep) w.innerHTML = keep; }   // v177
-    renderScoreCard(state.lastCatchId);
+    const lastCatch = state.catches.find(c => String(c.id) === String(state.lastCatchId));
+    const photoSrc = state.lastSuccessPhotoUrl || lastCatch?.photoUrl || '';
+    const spName = state.lastSuccessSpecies || lastCatch?.species || '';
+    const photoHtml = photoSrc
+      ? '<div class="success-photo-wrap"><img class="success-photo-img" src="' + escapeHtml(photoSrc) + '" alt="已記錄魚獲照片"></div>'
+      : (spName && spName !== '待補魚種'
+        ? '<div class="success-photo-wrap is-atlas">' + speciesPhotoHtml(spName, { klass: 'success-photo-atlas-img' }) + '</div>'
+        : '<div class="success-photo-wrap is-empty"><span class="success-photo-placeholder">🐟 已記錄（未附魚照）</span></div>');
+    view.innerHTML = '<div class="success-card ui-glass-card" role="status">'
+      + '<div class="success-screen success-banner"><span class="success-circle" aria-hidden="true">✓</span><span class="success-title">魚獲記錄成功</span></div>'
+      + photoHtml
+      + '<p class="success-supplement-note">其他資料可在行程結束後5小時內補充</p>'
+      + '<button type="button" class="btn btn-primary record-next" onclick="resetForm()">記錄下一條魚獲</button>'
+      + '</div>';
     return;
   }
   // Route H+: 行程中自動從 activeTrip 預填(用戶直接按「記錄」tab 都會自動帶入,不用每次按「加魚」)
@@ -1948,7 +1959,7 @@ function renderRecordView(entering = false) {
       '<section class="record-section record-photos ui-glass-card"><div class="form-group"><label class="form-label">魚獲照片</label><button type="button" class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><span class="upload-icon">上載魚獲照片（上榜必備條件）</span></button><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="login-link" id="catch-gallery-button" onclick="document.getElementById(\'catch-photo-gallery\').click()">從相簿揀（拍攝超過 30 分鐘就唔計排行榜）</button><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
     + '<div class="form-group"><label class="form-label">重量照片（選填）</label><button type="button" class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><span class="upload-icon">上載顯示重量照片（重量王者必備條件）</span></button><div class="record-help">冇磅都得，行程結束後 5 小時內可以補</div><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>'
     + '</section><div class="record-form-card record-species-card ui-glass-card">'
-    + '<div class="form-group"><label class="form-label">魚種 <span class="req">*</span></label><div id="species-selector"></div></div></div>'
+    + '<div class="form-group"><label class="form-label">魚種（選填・行程結束後 5 小時內補都得）</label><div id="species-selector"></div></div></div>'
     + '<section class="record-section ui-glass-card">'
     + '<details class="catch-weight-later"><summary>重量／長度（選填・行程結束後 5 小時內補都得）</summary>'
     + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-weight">重量</label><div class="input-suffix"><input type="number" class="form-input" id="catch-weight" placeholder="0.0" step="any" min="0" inputmode="decimal" oninput="updateWeightConv()"><select id="catch-weight-unit" aria-label="重量單位" class="weight-unit-select" onchange="onWeightUnitChange(this)">'+weightUnitOptionsHtml(state.weightInputUnit||weightLib.getPref())+'</select></div><div class="login-hint" id="catch-weight-conv" style="min-height:14px"></div></div><div class="form-group"><label class="form-label" for="catch-length">長度</label><div class="input-suffix"><input type="number" class="form-input" id="catch-length" placeholder="0" step="0.5" min="0"><span class="suffix">cm</span></div></div></div>'
@@ -2729,7 +2740,6 @@ function catchWeightPatch(c) {
 }
 function submitCatch() {
   if (tutorialOn()) { tutorialShowDone(); return; }
-  if (state.selectedSpecies === null) { toast('請選擇魚種'); return; }
   let weightFields;
   try { weightFields = readOptionalWeight(document.getElementById('catch-weight'), state.weightInputUnit || weightLib.getPref()); }
   catch (e) {
@@ -2783,9 +2793,10 @@ function submitCatch() {
   } else {
     spot = spotDetail ? (spotRaw + '（' + spotDetail + '）') : spotRaw;
   }
-  const fish = FISH_SPECIES[state.selectedSpecies];
-  let speciesName = fish.name, speciesIcon = fish.icon;
-  if (fish.custom) {
+  const fish = state.selectedSpecies != null ? FISH_SPECIES[state.selectedSpecies] : null;
+  let speciesName = fish ? fish.name : '待補魚種';
+  let speciesIcon = fish ? fish.icon : '🐟';
+  if (fish && fish.custom) {
     speciesName = (state.customSpecies || '').trim();
     if (!speciesName) { toast('請輸入魚種名稱'); return; }
     speciesIcon = '🐠';
@@ -2891,6 +2902,11 @@ function submitCatch() {
   } else {
     saveCatches(state.catches);
   }
+  if (state.lastSuccessPhotoUrl && state.lastSuccessPhotoUrl.startsWith('blob:')) {
+    try { URL.revokeObjectURL(state.lastSuccessPhotoUrl); } catch (_) {}
+  }
+  state.lastSuccessPhotoUrl = catchItem._photoFile ? URL.createObjectURL(catchItem._photoFile) : (catchItem.photoUrl || '');
+  state.lastSuccessSpecies = speciesName;
   state.formSuccess = true; state.selectedSpecies = null; state.customSpecies = ''; state.selectedMethod = ''; state.customMethod = ''; state.selectedBait = ''; state.customBait = ''; state.selectedSpot = ''; state.customSpot = ''; state.lastCatchId = catchItem.id;
   // Route E: 清空照片 input 與預覽，避免下次開表單殘留舊圖
   clearPhotoInputs();
@@ -2912,6 +2928,11 @@ function submitCatch() {
   }
 }
 function resetForm() {
+  if (state.lastSuccessPhotoUrl && state.lastSuccessPhotoUrl.startsWith('blob:')) {
+    try { URL.revokeObjectURL(state.lastSuccessPhotoUrl); } catch (_) {}
+  }
+  state.lastSuccessPhotoUrl = '';
+  state.lastSuccessSpecies = '';
   state.formSuccess = false;
   state.selectedSpecies = null; state.customSpecies = '';
   // Route H+: 不清空 spot/method/bait/catchLat — 下次 addCatchInTrip() 會從 activeTrip 重新預填
@@ -4369,7 +4390,8 @@ function catchSupplementInfo(c, trip = tripForCatch(c)) {
   const deadline = tripsLib.supplementDeadlineMs(c, trip);
   const open = Number.isFinite(deadline) && deadline >= Date.now() && !c.unsynced && !String(c.id).startsWith('temp-');
   const ineligible = c.eligible === false && c.eligibleReason !== 'admin_excluded';
-  const missing = ineligible ? [] : tripsLib.catchMissingFields(c);
+  const missing = [...(ineligible ? [] : tripsLib.catchMissingFields(c))];
+  if (c.species === '待補魚種') missing.unshift('魚種');
   const missingHtml = open && missing.length
     ? '<span class="supplement-missing">' + missing.map(field => '欠' + field).join('・') + '</span>'
     : '';
@@ -4403,6 +4425,13 @@ function refreshSupplementCountdowns() {
 }
 setInterval(refreshSupplementCountdowns, 60000);
 
+function onSupplementSpeciesChange(val) {
+  const customInput = document.getElementById('supplement-custom-species');
+  if (!customInput) return;
+  customInput.hidden = val !== '其他';
+  if (val === '其他') customInput.focus();
+}
+
 function openCatchSupplement(id) {
   const c = state.catches.find(c => String(c.id) === id);
   if (tutorialOn() || !state.user) return;
@@ -4411,6 +4440,23 @@ function openCatchSupplement(id) {
   const form = document.getElementById('catch-supplement-form');
   const unit = weightLib.isUnit(c.weightUnit) ? c.weightUnit : 'kg';
   form.reset();
+  const spSel = document.getElementById('supplement-species');
+  const spCustom = document.getElementById('supplement-custom-species');
+  const isListed = FISH_SPECIES.some(f => !f.custom && f.name === c.species);
+  const currentSpecies = c.species || '待補魚種';
+  spSel.innerHTML = '<option value="待補魚種">待補魚種（稍後再揀）</option>'
+    + FISH_SPECIES.filter(f => !f.custom).map(f => '<option value="' + escapeHtml(f.name) + '">' + escapeHtml(f.displayName || f.name) + '</option>').join('')
+    + '<option value="其他">其他（自己輸入）</option>';
+  if (currentSpecies === '待補魚種' || isListed) {
+    spSel.value = currentSpecies;
+    spCustom.hidden = true;
+    spCustom.value = '';
+  } else {
+    spSel.value = '其他';
+    spCustom.hidden = false;
+    spCustom.value = currentSpecies;
+  }
+  spSel.dataset.originalSpecies = currentSpecies;
   document.getElementById('supplement-unit').innerHTML = weightUnitOptionsHtml(c.weight == null ? weightLib.getPref() : unit);
   document.getElementById('supplement-weight').value = c.weightInput ?? (c.weight == null ? '' : weightLib.fromKg(c.weight, unit));
   const input = document.getElementById('supplement-weight');
@@ -4452,7 +4498,14 @@ async function saveCatchSupplement(event) {
   catch (e) { toast(e.message); weightInput.focus(); return; }
   const length = Number(document.getElementById('supplement-length').value) || null;
   const proof = document.getElementById('supplement-proof').files[0];
+  const spSel = document.getElementById('supplement-species');
+  const spCustom = document.getElementById('supplement-custom-species');
+  const chosenSpecies = spSel.value === '其他' ? (spCustom.value || '').trim() : spSel.value;
+  if (spSel.value === '其他' && !chosenSpecies) { toast('請輸入魚種名稱'); spCustom.focus(); return; }
   const patch = {};
+  if (chosenSpecies && chosenSpecies !== spSel.dataset.originalSpecies) {
+    patch.species = chosenSpecies;
+  }
   if (weightInput.value !== weightInput.dataset.originalValue || unit !== weightInput.dataset.originalUnit) {
     Object.assign(patch, catchWeightPatch(fields));
   }
@@ -7564,43 +7617,43 @@ const POKEDEX_CIGUATERA_SOURCES = {
 };
 const POKEDEX_TOXIC_HOTSPOTS = {
   '泥鯭': [
-    { x: 47, y: 27, part: '背鰭毒刺', warn: '背鰭硬棘具毒腺，刺傷會紅腫劇痛，起魚及解鉤請用控魚器或毛巾。' },
-    { x: 35, y: 71, part: '腹鰭毒刺', warn: '腹鰭同樣具銳利毒刺，切勿徒手托住魚腹。' },
-    { x: 58, y: 66, part: '臀鰭毒刺', warn: '臀鰭硬棘帶毒，劏魚前建議先用鉸剪剪走全部硬棘。' },
+    { x: 47, y: 27, lx: 47, ly: 10, part: '背鰭毒刺', warn: '背鰭硬棘具毒腺，刺傷會紅腫劇痛，起魚及解鉤請用控魚器或毛巾。' },
+    { x: 35, y: 71, lx: 24, ly: 89, part: '腹鰭毒刺', warn: '腹鰭同樣具銳利毒刺，切勿徒手托住魚腹。' },
+    { x: 58, y: 66, lx: 70, ly: 89, part: '臀鰭毒刺', warn: '臀鰭硬棘帶毒，劏魚前建議先用鉸剪剪走全部硬棘。' },
   ],
   '星點泥鯭': [
-    { x: 47, y: 25, part: '背鰭毒刺', warn: '背鰭毒棘刺傷劇痛，起魚時切勿徒手抓魚背。' },
-    { x: 35, y: 73, part: '腹鰭毒刺', warn: '腹鰭具毒刺，處理時保持距離。' },
-    { x: 58, y: 69, part: '臀鰭毒刺', warn: '臀鰭硬棘具毒腺，烹調前請先剪除毒棘。' },
+    { x: 47, y: 25, lx: 47, ly: 10, part: '背鰭毒刺', warn: '背鰭毒棘刺傷劇痛，起魚時切勿徒手抓魚背。' },
+    { x: 35, y: 73, lx: 24, ly: 89, part: '腹鰭毒刺', warn: '腹鰭具毒刺，處理時保持距離。' },
+    { x: 58, y: 69, lx: 70, ly: 89, part: '臀鰭毒刺', warn: '臀鰭硬棘具毒腺，烹調前請先剪除毒棘。' },
   ],
   '石狗公': [
-    { x: 43, y: 27, part: '背鰭毒棘', warn: '背鰭棘刺帶毒腺，受驚時會豎起，抓魚切記握下顎或用魚夾。' },
-    { x: 63, y: 69, part: '臀鰭毒棘', warn: '臀鰭硬棘同樣鋒利帶毒，解鉤時留意下腹。' },
+    { x: 43, y: 27, lx: 43, ly: 10, part: '背鰭毒棘', warn: '背鰭棘刺帶毒腺，受驚時會豎起，抓魚切記握下顎或用魚夾。' },
+    { x: 63, y: 69, lx: 69, ly: 89, part: '臀鰭毒棘', warn: '臀鰭硬棘同樣鋒利帶毒，解鉤時留意下腹。' },
   ],
   '石崇': [
-    { x: 42, y: 23, part: '背鰭劇毒棘', warn: '背鰭毒棘毒性比石狗公更強，刺傷可致劇痛腫脹，必須用工具處理。' },
-    { x: 27, y: 48, part: '鰓蓋棘刺', warn: '頭部及鰓蓋邊緣佈滿硬棘，切勿徒手捏頭。' },
-    { x: 64, y: 67, part: '臀鰭毒棘', warn: '臀鰭硬棘具毒腺，劏洗前務必完全剪除。' },
+    { x: 42, y: 23, lx: 45, ly: 9, part: '背鰭劇毒棘', warn: '背鰭毒棘毒性比石狗公更強，刺傷可致劇痛腫脹，必須用工具處理。' },
+    { x: 27, y: 48, lx: 20, ly: 89, part: '鰓蓋棘刺', warn: '頭部及鰓蓋邊緣佈滿硬棘，切勿徒手捏頭。' },
+    { x: 64, y: 67, lx: 73, ly: 89, part: '臀鰭毒棘', warn: '臀鰭硬棘具毒腺，劏洗前務必完全剪除。' },
   ],
   '金鼓': [
-    { x: 46, y: 22, part: '背鰭毒刺', warn: '背鰭前方硬棘帶毒，起魚時小心魚身彈跳刺傷。' },
-    { x: 60, y: 75, part: '臀鰭毒刺', warn: '臀鰭前棘具毒腺，處理時避免觸碰。' },
+    { x: 46, y: 22, lx: 46, ly: 9, part: '背鰭毒刺', warn: '背鰭前方硬棘帶毒，起魚時小心魚身彈跳刺傷。' },
+    { x: 60, y: 75, lx: 68, ly: 90, part: '臀鰭毒刺', warn: '臀鰭前棘具毒腺，處理時避免觸碰。' },
   ],
   '坑鰜': [
-    { x: 36, y: 34, part: '背鰭毒棘', warn: '背鰭主棘具鋸齒及強毒腺，刺傷劇痛無比，建議直接剪線放生。' },
-    { x: 33, y: 56, part: '胸鰭毒棘', warn: '左右胸鰭各有一根劇毒鋸齒棘，切勿徒手接觸魚身。' },
+    { x: 36, y: 34, lx: 38, ly: 12, part: '背鰭毒棘', warn: '背鰭主棘具鋸齒及強毒腺，刺傷劇痛無比，建議直接剪線放生。' },
+    { x: 33, y: 56, lx: 28, ly: 87, part: '胸鰭毒棘', warn: '左右胸鰭各有一根劇毒鋸齒棘，切勿徒手接觸魚身。' },
   ],
   '黑點土鯆': [
-    { x: 73, y: 37, part: '尾部毒刺', warn: '尾巴上方具鋸齒毒刺，能大力甩尾攻擊，切勿靠近或踩踏魚尾。' },
+    { x: 73, y: 37, lx: 64, ly: 13, part: '尾部毒刺', warn: '尾巴上方具鋸齒毒刺，能大力甩尾攻擊，切勿靠近或踩踏魚尾。' },
   ],
   '魔鬼魚': [
-    { x: 74, y: 44, part: '尾部毒刺', warn: '部分鯆魚尾部具劇毒尾刺，釣獲請遠離尾巴並剪線放生。' },
+    { x: 74, y: 44, lx: 65, ly: 14, part: '尾部毒刺', warn: '部分鯆魚尾部具劇毒尾刺，釣獲請遠離尾巴並剪線放生。' },
   ],
   '雞泡': [
-    { x: 48, y: 48, part: '河豚毒素・切勿食用', warn: '內臟、皮膚及魚肉均可含耐熱河豚毒素，烹煮無法去除，嚴禁食用。', severity: 'danger' },
+    { x: 48, y: 48, lx: 48, ly: 12, part: '河豚毒素・切勿食用', warn: '內臟、皮膚及魚肉均可含耐熱河豚毒素，烹煮無法去除，嚴禁食用。', severity: 'danger' },
   ],
   '黑點多紀魨': [
-    { x: 48, y: 48, part: '河豚毒素・切勿食用', warn: '含致命河豚毒素且耐熱，切勿食用或自行處理。', severity: 'danger' },
+    { x: 48, y: 48, lx: 48, ly: 12, part: '河豚毒素・切勿食用', warn: '含致命河豚毒素且耐熱，切勿食用或自行處理。', severity: 'danger' },
   ],
 };
 const POKEDEX_EDIBILITY_TIERS = {
@@ -7890,11 +7943,19 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
   const hotspots = POKEDEX_TOXIC_HOTSPOTS[fish.name] || [];
   const hotspotsHtml = hotspots.length
     ? '<div class="fish-atlas-hotspots">'
-      + hotspots.map((h, i) => '<button type="button" class="fish-atlas-hotspot' + (i === 0 ? ' is-active' : '') + '"'
+      + '<svg class="fish-atlas-leader-svg" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">'
+      + hotspots.map((h, i) => '<line class="fish-atlas-leader-line' + (i === 0 ? ' is-active' : '') + '"'
         + (h.severity === 'danger' ? ' data-severity="danger"' : '')
-        + ' data-hotspot-idx="' + i + '" style="left:' + h.x + '%;top:' + h.y + '%;"'
+        + ' data-leader-idx="' + i + '" x1="' + h.x + '" y1="' + (h.y * 0.75).toFixed(2)
+        + '" x2="' + h.lx + '" y2="' + (h.ly * 0.75).toFixed(2) + '"/>').join('')
+      + '</svg>'
+      + hotspots.map((h, i) => '<span class="fish-atlas-anchor' + (i === 0 ? ' is-active' : '') + '"'
+        + (h.severity === 'danger' ? ' data-severity="danger"' : '')
+        + ' data-anchor-idx="' + i + '" style="left:' + h.x + '%;top:' + h.y + '%;" aria-hidden="true"></span>'
+        + '<button type="button" class="fish-atlas-hotspot' + (i === 0 ? ' is-active' : '') + '"'
+        + (h.severity === 'danger' ? ' data-severity="danger"' : '')
+        + ' data-hotspot-idx="' + i + '" style="left:' + h.lx + '%;top:' + h.ly + '%;"'
         + ' aria-label="有毒部位：' + escapeHtml(h.part) + '">'
-        + '<span class="fish-atlas-hotspot-dot" aria-hidden="true"></span>'
         + '<span class="fish-atlas-hotspot-tag">' + escapeHtml(h.part) + '</span></button>').join('')
       + '</div>'
     : '';
@@ -8015,6 +8076,8 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
   const hazardNote = dialog.querySelector('.fish-atlas-hazard-note');
   if (hotspotLayer && hotspots.length) {
     const pins = [...hotspotLayer.querySelectorAll('.fish-atlas-hotspot')];
+    const anchors = [...hotspotLayer.querySelectorAll('.fish-atlas-anchor')];
+    const lines = [...hotspotLayer.querySelectorAll('.fish-atlas-leader-line')];
     for (const pin of pins) {
       pin.onclick = e => {
         e.stopPropagation();
@@ -8022,6 +8085,8 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
         const h = hotspots[idx];
         if (!h) return;
         pins.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+        anchors.forEach((a, i) => a.classList.toggle('is-active', i === idx));
+        lines.forEach((l, i) => l.classList.toggle('is-active', i === idx));
         if (hazardHead) hazardHead.textContent = '⚠️ ' + h.part;
         if (hazardNote) hazardNote.textContent = h.warn;
       };
