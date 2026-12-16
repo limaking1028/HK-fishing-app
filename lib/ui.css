@@ -4121,4 +4121,9 @@ body.com-panel-open #main { overflow: hidden; }
 .ad-card-title { font-size: 14px; font-weight: 800; color: #fff; }
 .ad-card-sub { margin: 0; font-size: 12px; line-height: 1.4; color: #cbe3f2; }
 .ad-card-chevron { font-size: 18px; color: #fcd34d; flex: none; }
+.ad-card-cta { padding: 5px 10px; border-radius: 999px; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #0b1f2e; font-size: 12px; font-weight: 800; white-space: nowrap; flex: none; }
+.ad-card-banner { display: block; padding: 0; overflow: hidden; }
+.ad-card-banner-media { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: rgb(8 26 40 / .6); }
+.ad-card-banner-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-card-banner-foot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 #avatar-crop-dialog input { flex: 1; min-width: 0; }
