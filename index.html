@@ -8324,6 +8324,22 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
       lightbox.onclick = e => { if (e.target === lightbox) closeLightbox(); };
     }
   }
+  if (lightbox) {
+    const catchList = dialog.querySelector('.pokedex-catches-list');
+    if (catchList) {
+      catchList.addEventListener('click', e => {
+        const img = e.target.closest('img');
+        if (!img) return;
+        const src = img.dataset.zoom || img.currentSrc || img.src;
+        if (!src) return;
+        e.stopPropagation();
+        const body = lightbox.querySelector('.fish-atlas-lightbox-body');
+        body.className = 'fish-atlas-lightbox-body';
+        body.innerHTML = '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(img.alt || '魚獲相片') + '">';
+        lightbox.hidden = false;
+      });
+    }
+  }
   const hotspotLayer = dialog.querySelector('.fish-atlas-hotspots');
   const hazardToggle = dialog.querySelector('[data-hazard-toggle]');
   const hazardHead = dialog.querySelector('.fish-atlas-hazard-head strong');
