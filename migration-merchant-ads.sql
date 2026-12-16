@@ -37,14 +37,14 @@ create policy "merchant_ads public active read" on public.merchant_ads
     (is_active = true
       and (starts_at is null or starts_at <= now())
       and (ends_at is null or ends_at >= now()))
-    or exists (select 1 from public.users u where u.id = auth.uid() and u.is_admin = true)
+    or (select public.is_admin())
   );
 
 drop policy if exists "merchant_ads admin write" on public.merchant_ads;
 create policy "merchant_ads admin write" on public.merchant_ads
   for all to authenticated
-  using (exists (select 1 from public.users u where u.id = auth.uid() and u.is_admin = true))
-  with check (exists (select 1 from public.users u where u.id = auth.uid() and u.is_admin = true));
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
 
 create or replace function public.increment_merchant_ad_click(p_ad_id uuid)
 returns void language sql volatile security definer set search_path = '' as $$
