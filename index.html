@@ -1746,7 +1746,7 @@ function closePhotoZoom() {
 }
 document.addEventListener('click', e => {
   const img = e.target && e.target.closest ? e.target.closest('img[data-zoom]') : null;
-  if (!img) return;
+  if (!img || img.closest('dialog[open]')) return;
   e.preventDefault(); e.stopPropagation();
   const userPhoto = img.matches('.user-photo, .ui-catch-upload');
   openPhotoZoom(img.getAttribute('data-zoom'), img.getAttribute('alt'), undefined, false, undefined, userPhoto);
@@ -8306,7 +8306,6 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
     zoomBtn.addEventListener('pointercancel', endDrag);
     zoomBtn.addEventListener('pointerleave', endDrag);
     if (lightbox) {
-      const closeLightbox = () => { lightbox.hidden = true; };
       const openZoom = () => {
         const body = lightbox.querySelector('.fish-atlas-lightbox-body');
         body.className = 'fish-atlas-lightbox-body' + (illustration ? ' fish-atlas-illustration fish-atlas-ocean' : '');
@@ -8320,18 +8319,21 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
       zoomBtn.onkeydown = e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(); }
       };
-      lightbox.querySelector('.fish-atlas-lightbox-close').onclick = closeLightbox;
-      lightbox.onclick = e => { if (e.target === lightbox) closeLightbox(); };
     }
   }
   if (lightbox) {
+    const closeLightbox = () => { lightbox.hidden = true; };
+    lightbox.querySelector('.fish-atlas-lightbox-close').onclick = closeLightbox;
+    lightbox.onclick = e => { if (e.target === lightbox) closeLightbox(); };
     const catchList = dialog.querySelector('.pokedex-catches-list');
     if (catchList) {
       catchList.addEventListener('click', e => {
-        const img = e.target.closest('img');
+        const thumb = e.target.closest('.pokedex-catch-thumb');
+        const img = e.target.closest('img') || (thumb && thumb.querySelector('img'));
         if (!img) return;
         const src = img.dataset.zoom || img.currentSrc || img.src;
         if (!src) return;
+        e.preventDefault();
         e.stopPropagation();
         const body = lightbox.querySelector('.fish-atlas-lightbox-body');
         body.className = 'fish-atlas-lightbox-body';
@@ -8431,7 +8433,7 @@ function bindPokedex(view) {
 // Route G: 圖鑑展開用的簡化版 catch card
 function renderPokedexCatchCard(c) {
   // Route Real-photo: 用戶上傳照片 → 魚種真實照片 → SVG fallback
-  const thumb = catchThumbHtml(c, { klass: 'pokedex-catch-thumb-img' });
+  const thumb = catchThumbHtml(c, { klass: 'pokedex-catch-thumb-img', zoom: false });
   const pkWd = weightDisplay(c);
   return '<div class="pokedex-catch-row ui-glass-card">'
     + '<div class="pokedex-catch-thumb">' + thumb + '</div>'
