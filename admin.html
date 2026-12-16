@@ -513,6 +513,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 <script src="./lib/admin-dashboard.js?v=4"></script>
 <script src="./lib/admin-centers.js?v=1"></script>
 <script src="./lib/merchants.js"></script>
+<script src="./lib/ads.js?v=1"></script>
 <script src="./lib/weight.js?v=fishport-web-1.4"></script>
 <script src="./lib/community.js?v=admin-centers-1"></script>
 <script>
@@ -545,7 +546,7 @@ const rt=c=>(window.lbLib&&lbLib.reasonText)?lbLib.reasonText(c):(c||'');
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);};
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw Object.assign(new Error(error.message||'發生錯誤'),{code:error.code});return data;}
 const S={tab:'overview',detail:null,pending:0,fbNew:0,fbFilter:'new',photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,fbCat:'all',users:[],queue:[],updated:null,email:''};
-const TABS=[['overview','營運總覽','home'],['review','統一審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶管理中心','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','store'],['community','釣港圈營運中心','shield']];
+const TABS=[['overview','營運總覽','home'],['review','統一審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶管理中心','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','store'],['ads','商家廣告','spark'],['community','釣港圈營運中心','shield']];
 
 /* ---------- Dialog ---------- */
 function ask(o){ // {title, body, ok, danger, note, confirm}
@@ -638,7 +639,7 @@ function navItem(t){
   return '<a href="#'+t[0]+'" data-tab="'+t[0]+'" '+(S.tab===t[0]?'aria-current="page"':'')+' onclick="event.preventDefault();navGo(\''+t[0]+'\')">'
     +ic(t[2])+'<span class="lbl">'+t[1]+'</span>'+navBadge(t[0])+'</a>';
 }
-const NAV_GROUPS=[['工作台',['overview','review','reports','feedback']],['內容與用戶',['community','users','catches','trips','photos','names','merchants']],['數據與增長',['usage','insights','promo','lbpromo']],['系統',['monitor','audit']],['工具',['cleanup','todo','tester'],1]];
+const NAV_GROUPS=[['工作台',['overview','review','reports','feedback']],['內容與用戶',['community','users','catches','trips','photos','names','merchants','ads']],['數據與增長',['usage','insights','promo','lbpromo']],['系統',['monitor','audit']],['工具',['cleanup','todo','tester'],1]];
 function navHtml(kind){
   if(kind!=='tab'){const T=k=>TABS.find(t=>t[0]===k);let tOpen;try{tOpen=localStorage.getItem('adm_tools')==='1';}catch(e){}
     return NAV_GROUPS.map(g=>{const items=g[1].map(k=>navItem(T(k))).join('');
@@ -699,7 +700,7 @@ function header(title,extra){
 function loading(tab){ // 骨架形狀跟返每頁實際版面
   const sk=(c,n)=>('<div class="sk '+c+'"></div>').repeat(n||1),kp=n=>'<div class="grid kpis">'+sk('kpi-s',n)+'</div>',two='<div class="grid two" style="margin-top:12px">'+sk('panel',2)+'</div>';
   const map={overview:sk('bar')+kp(7)+two,review:sk('panel tall',2),feedback:sk('chips-s')+sk('panel',3),photos:sk('chips-s')+'<div class="photos">'+sk('sq',10)+'</div>',
-    usage:kp(4)+two,promo:kp(4)+two,insights:kp(3)+two,users:sk('bar')+'<div class="sk-rows">'+sk('row',7)+'</div>',audit:'<div class="sk-rows">'+sk('row',8)+'</div>',cleanup:'<div class="sk-rows">'+sk('row',6)+'</div>',todo:'<div class="sk-rows">'+sk('row',6)+'</div>',tester:'<div class="sk-rows">'+sk('row',6)+'</div>',monitor:'<div class="sk-rows">'+sk('row',6)+'</div>',names:'<div class="sk-rows">'+sk('row',6)+'</div>',reports:'<div class="sk-rows">'+sk('row',6)+'</div>',merchants:'<div class="sk-rows">'+sk('row',6)+'</div>',stories:'<div class="sk-rows">'+sk('row',6)+'</div>'};
+    usage:kp(4)+two,promo:kp(4)+two,insights:kp(3)+two,users:sk('bar')+'<div class="sk-rows">'+sk('row',7)+'</div>',audit:'<div class="sk-rows">'+sk('row',8)+'</div>',cleanup:'<div class="sk-rows">'+sk('row',6)+'</div>',todo:'<div class="sk-rows">'+sk('row',6)+'</div>',tester:'<div class="sk-rows">'+sk('row',6)+'</div>',monitor:'<div class="sk-rows">'+sk('row',6)+'</div>',names:'<div class="sk-rows">'+sk('row',6)+'</div>',reports:'<div class="sk-rows">'+sk('row',6)+'</div>',merchants:'<div class="sk-rows">'+sk('row',6)+'</div>',ads:'<div class="sk-rows">'+sk('row',6)+'</div>',stories:'<div class="sk-rows">'+sk('row',6)+'</div>'};
   return '<div aria-busy="true" aria-label="載入中">'+(map[tab]||map.overview)+'</div>';
 }
 async function vStories(){
@@ -712,6 +713,10 @@ function vMerchants(){
   $('main').innerHTML=header('商戶')+'<section class="card" id="admin-merchants"></section>';
   window.merchantsLib.renderAdmin($('admin-merchants'), {client:sb, serviceUrl:SB_URL, escape:esc, notify:toast});
 }
+function vAds(){
+  $('main').innerHTML=header('商家廣告')+'<section class="card" id="admin-ads"></section>';
+  window.adsLib.renderAdmin($('admin-ads'), {client:sb, escape:esc, notify:toast});
+}
 let pageRequest=0;
 async function go(tab,keep){
   const request=++pageRequest;
@@ -723,7 +728,7 @@ async function go(tab,keep){
   S.tab=tab;history.replaceState(null,'','#'+tab);renderNav();
   window.scrollTo({top:0,behavior:'instant'});
   const m=$('main');m.classList.add('enter');clearTimeout(S.enterT);m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+loading(tab);
-  try{await ({stories:vStories,community:()=>community.admin(centerCommunityOptions(m,()=>S.tab==='community'&&request===pageRequest)),merchants:vMerchants,overview:vOverview,catches:vCatches,trips:vTrips,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
+  try{await ({stories:vStories,community:()=>community.admin(centerCommunityOptions(m,()=>S.tab==='community'&&request===pageRequest)),merchants:vMerchants,ads:vAds,overview:vOverview,catches:vCatches,trips:vTrips,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
   catch(e){if(request!==pageRequest)return;m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+'<div class="card err" role="alert"><h2>載入失敗</h2><p class="hint" style="color:inherit">'+esc(e.message)+'</p><button class="btn" onclick="go(S.tab)">'+ic('refresh')+'再試一次</button></div>';}
   if(request!==pageRequest)return;
   S.enterT=setTimeout(()=>{const mm=$('main');if(mm)mm.classList.remove('enter');},900);
