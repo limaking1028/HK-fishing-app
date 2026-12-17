@@ -7989,7 +7989,8 @@ function getPokedexProfile(fish) {
 
 function getPokedexEdibility(fish, safety) {
   const entry = POKEDEX_EDIBILITY[fish.name];
-  const rating = safety.food.startsWith('不應食用') ? 0 : (entry ? entry.rating : null);
+  const isDoNotEat = !!(safety && typeof safety.food === 'string' && safety.food.startsWith('不應食用'));
+  const rating = isDoNotEat ? 0 : (entry ? entry.rating : null);
   const tier = rating != null ? POKEDEX_EDIBILITY_TIERS[rating] : null;
   if (!tier) return { rating: null, stars: '', label: '未評定', tone: 'slate', cook: [], note: '' };
   return {
@@ -8604,25 +8605,31 @@ function getDailyFishEntry() {
 }
 
 function dailyFishCardHtml() {
-  const entry = getDailyFishEntry();
-  if (!entry) return '';
-  const { fish } = entry;
-  const ed = getPokedexEdibility(fish);
-  const toxic = typeof getFishToxicHotspots === 'function' && getFishToxicHotspots(fish).length > 0;
-  const name = escapeHtml(fish.displayName || fish.name);
-  const profile = typeof getPokedexProfile === 'function' ? getPokedexProfile(fish) : null;
-  const desc = ed.cook && ed.cook.length ? '推介煮法：' + ed.cook.slice(0, 2).join('、') : (ed.note || profile?.tips || '');
-  return '<button type="button" class="ui-glass-card daily-fish-card" onclick="openDailyFish(\'' + escapeHtml(fish.name) + '\')">'
-    + '<div class="daily-fish-thumb">' + pokedexPhoto(fish) + '</div>'
-    + '<div class="daily-fish-body">'
-    +   '<div class="daily-fish-top"><span class="daily-fish-tag">📅 每日一魚</span>'
-    +     (toxic ? '<span class="daily-fish-warn">⚠️ 有毒</span>' : '')
-    +   '</div>'
-    +   '<div class="daily-fish-title-row"><strong>' + name + '</strong>' + renderPokedexEdibilityBadge(ed) + '</div>'
-    +   (desc ? '<p class="daily-fish-desc">' + escapeHtml(desc) + '</p>' : '')
-    + '</div>'
-    + '<span class="ui-link-chevron" aria-hidden="true">›</span>'
-    + '</button>';
+  try {
+    const entry = getDailyFishEntry();
+    if (!entry) return '';
+    const { fish, safety } = entry;
+    const ed = entry.edibility || getPokedexEdibility(fish, safety);
+    const toxic = !!(POKEDEX_TOXIC_HOTSPOTS && POKEDEX_TOXIC_HOTSPOTS[fish.name] && POKEDEX_TOXIC_HOTSPOTS[fish.name].length)
+      || !!(safety && safety.toxic);
+    const name = escapeHtml(fish.displayName || fish.name);
+    const profile = typeof getPokedexProfile === 'function' ? getPokedexProfile(fish) : null;
+    const desc = ed.cook && ed.cook.length ? '推介煮法：' + ed.cook.slice(0, 2).join('、') : (ed.note || profile?.tips || '');
+    return '<button type="button" class="ui-glass-card daily-fish-card" onclick="openDailyFish(\'' + escapeHtml(fish.name) + '\')">'
+      + '<div class="daily-fish-thumb">' + pokedexPhoto(fish) + '</div>'
+      + '<div class="daily-fish-body">'
+      +   '<div class="daily-fish-top"><span class="daily-fish-tag">📅 每日一魚</span>'
+      +     (toxic ? '<span class="daily-fish-warn">⚠️ 有毒</span>' : '')
+      +   '</div>'
+      +   '<div class="daily-fish-title-row"><strong>' + name + '</strong>' + renderPokedexEdibilityBadge(ed) + '</div>'
+      +   (desc ? '<p class="daily-fish-desc">' + escapeHtml(desc) + '</p>' : '')
+      + '</div>'
+      + '<span class="ui-link-chevron" aria-hidden="true">›</span>'
+      + '</button>';
+  } catch (e) {
+    console.warn('dailyFishCardHtml failed', e);
+    return '';
+  }
 }
 
 function openDailyFish(fishName) {
