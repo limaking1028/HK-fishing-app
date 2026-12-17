@@ -4152,4 +4152,6 @@ body.com-panel-open #main { overflow: hidden; }
 .daily-fish-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 2px; }
 .daily-fish-title-row strong { font-size: 15px; font-weight: 800; color: #fff; }
 .daily-fish-desc { margin: 0; font-size: 12px; color: #cbe3f2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-founder-row { margin-top: 2px; line-height: 1.2; }
+.lb-founder-row .founder-badge { margin-left: 0; }
 #avatar-crop-dialog input { flex: 1; min-width: 0; }
