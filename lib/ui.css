@@ -4126,4 +4126,28 @@ body.com-panel-open #main { overflow: hidden; }
 .ad-card-banner-media { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: rgb(8 26 40 / .6); }
 .ad-card-banner-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ad-card-banner-foot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+#header { position: relative; }
+#global-notification-bell {
+  position: absolute;
+  right: 10px;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  transform: none;
+  z-index: 3;
+}
+#global-notification-bell[hidden] { display: none; }
+.com-author-name { color: #7dd3fc; font-weight: 800; }
+.com-author-name.is-admin { color: #fbbf24; }
+.com-admin-badge { display: inline-flex; align-items: center; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: rgb(251 191 36 / .2); border: 1px solid rgb(251 191 36 / .55); color: #fde68a; font-size: 10px; font-weight: 800; vertical-align: middle; }
+.com-celebration-badge { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; padding: 2px 9px; border-radius: 999px; background: rgb(251 191 36 / .18); border: 1px solid rgb(251 191 36 / .5); color: #fde68a; font-size: 11px; font-weight: 800; }
+.com-post.is-celebration { border-color: rgb(251 191 36 / .45); }
+.daily-fish-card { width: 100%; display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; padding: 10px 12px; text-align: left; color: #ebf7ff; cursor: pointer; }
+.daily-fish-thumb { width: 76px; height: 58px; flex: none; border-radius: 10px; overflow: hidden; background: linear-gradient(155deg, #dff3ff 0%, #b9e3f7 52%, #8ccce8 100%); display: grid; place-items: center; padding: 4px; }
+.daily-fish-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.daily-fish-body { flex: 1 1 auto; min-width: 0; }
+.daily-fish-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.daily-fish-tag { font-size: 11px; font-weight: 800; color: #7dd3fc; letter-spacing: .2px; }
+.daily-fish-warn { padding: 1px 6px; border-radius: 999px; background: rgb(239 68 68 / .22); border: 1px solid rgb(248 113 113 / .5); color: #fecaca; font-size: 10px; font-weight: 700; }
+.daily-fish-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 2px; }
+.daily-fish-title-row strong { font-size: 15px; font-weight: 800; color: #fff; }
+.daily-fish-desc { margin: 0; font-size: 12px; color: #cbe3f2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #avatar-crop-dialog input { flex: 1; min-width: 0; }
