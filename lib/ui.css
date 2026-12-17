@@ -4135,9 +4135,11 @@ body.com-panel-open #main { overflow: hidden; }
   z-index: 3;
 }
 #global-notification-bell[hidden] { display: none; }
+.com-name-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .com-author-name { color: #7dd3fc; font-weight: 800; }
 .com-author-name.is-admin { color: #fbbf24; }
 .com-admin-badge { display: inline-flex; align-items: center; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: rgb(251 191 36 / .2); border: 1px solid rgb(251 191 36 / .55); color: #fde68a; font-size: 10px; font-weight: 800; vertical-align: middle; }
+.com-name-row .com-admin-badge { margin-left: 0; }
 .com-celebration-badge { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; padding: 2px 9px; border-radius: 999px; background: rgb(251 191 36 / .18); border: 1px solid rgb(251 191 36 / .5); color: #fde68a; font-size: 11px; font-weight: 800; }
 .com-post.is-celebration { border-color: rgb(251 191 36 / .45); }
 .daily-fish-card { width: 100%; display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; padding: 10px 12px; text-align: left; color: #ebf7ff; cursor: pointer; }
