@@ -694,6 +694,9 @@ button { touch-action: manipulation; }
   <div id="login-screen"></div>
   <header id="header">
     <div class="header-title" id="header-title"></div>
+    <button type="button" id="global-notification-bell" class="com-notification-bell" aria-label="通知" hidden>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+    </button>
   </header>
   <main id="main">
     <!-- Route H: 進行中行程 banner（無行程時隱藏） — 永遠黏在 main 頂部，跨所有 view 顯示 -->
@@ -8591,6 +8594,46 @@ function homeCatchListHtml() {
   }).join('') + '<button type="button" class="ui-glass-card ui-home-more" onclick="openMyAllRecords()">更多 <span class="ui-link-chevron" aria-hidden="true">›</span></button></div>';
 }
 
+function getDailyFishEntry() {
+  const entries = getPokedexEntries().filter(({ fish }) => !fish.unidentified && fish.name !== '其他');
+  if (!entries.length) return null;
+  const hkDate = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Hong_Kong' });
+  const dayNum = Math.floor(Date.parse(hkDate + 'T00:00:00Z') / 86400000);
+  const idx = ((dayNum * 17 + 7) % entries.length + entries.length) % entries.length;
+  return entries[idx];
+}
+
+function dailyFishCardHtml() {
+  const entry = getDailyFishEntry();
+  if (!entry) return '';
+  const { fish } = entry;
+  const ed = getPokedexEdibility(fish);
+  const toxic = typeof getFishToxicHotspots === 'function' && getFishToxicHotspots(fish).length > 0;
+  const name = escapeHtml(fish.displayName || fish.name);
+  const profile = typeof getPokedexProfile === 'function' ? getPokedexProfile(fish) : null;
+  const desc = ed.cook && ed.cook.length ? '推介煮法：' + ed.cook.slice(0, 2).join('、') : (ed.note || profile?.tips || '');
+  return '<button type="button" class="ui-glass-card daily-fish-card" onclick="openDailyFish(\'' + escapeHtml(fish.name) + '\')">'
+    + '<div class="daily-fish-thumb">' + pokedexPhoto(fish) + '</div>'
+    + '<div class="daily-fish-body">'
+    +   '<div class="daily-fish-top"><span class="daily-fish-tag">📅 每日一魚</span>'
+    +     (toxic ? '<span class="daily-fish-warn">⚠️ 有毒</span>' : '')
+    +   '</div>'
+    +   '<div class="daily-fish-title-row"><strong>' + name + '</strong>' + renderPokedexEdibilityBadge(ed) + '</div>'
+    +   (desc ? '<p class="daily-fish-desc">' + escapeHtml(desc) + '</p>' : '')
+    + '</div>'
+    + '<span class="ui-link-chevron" aria-hidden="true">›</span>'
+    + '</button>';
+}
+
+function openDailyFish(fishName) {
+  state.mySubTab = 'pokedex';
+  switchView('my');
+  const view = document.getElementById('view-my');
+  const dialog = view?.querySelector('.fish-atlas dialog');
+  const entry = getPokedexEntries().find(({ fish }) => fish.name === fishName);
+  if (dialog && entry) openPokedexDetail(dialog, entry);
+}
+
 function renderHomeView() {
   const view = document.getElementById('view-home');
   const station = window.tidesLib?.getStationMeta(state.nearestStations?.[0]?.code)
@@ -8612,7 +8655,7 @@ function renderHomeView() {
     + '<div>下次低潮<strong data-reading="low">—</strong><span class="ui-home-tide-reading" hidden></span></div></div>'
     + '<p id="home-weather-status" role="status"></p>'
     + '<button type="button" class="ui-view-back ui-home-retry" hidden>重新嘗試</button></section>'
-    + (tutorialOn() ? '' : '<section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section><div class="ad-slot" data-ad-slot="home" hidden></div>');
+    + (tutorialOn() ? '' : dailyFishCardHtml() + '<div class="ad-slot" data-ad-slot="home" hidden></div><section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section>');
   view.firstElementChild.after(banner);
   const summary = view.querySelector('#home-summary');
   summary.dataset.station = station?.code || '';
@@ -8621,6 +8664,7 @@ function renderHomeView() {
   if (!tutorialOn()) {
     loadHomeWeather(summary, station);
     if (window.adsLib && sb) window.adsLib.renderSlot(view.querySelector('[data-ad-slot="home"]'), 'home', sb);
+    if (window.community && typeof window.community.refreshGlobalBell === 'function') window.community.refreshGlobalBell();
   }
   else if (state.tutorial.step === 1) tutorialPaint();
 }
@@ -8789,6 +8833,7 @@ function switchView(name, {fromMyTripHistory = false, communityTab = 'feed', com
     headerTitle.textContent = titles[name] ?? name;
   }
   renderView(name, entering);
+  if (window.community && typeof window.community.refreshGlobalBell === 'function') window.community.refreshGlobalBell();
   if (entering) {
     document.getElementById('main').scrollTop = 0;
     window.scrollTo(0, 0);
