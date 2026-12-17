@@ -6659,24 +6659,30 @@ function lbPastChampionsHtml(period, anchor, useServer) {
 
 function lbEntryHtml(type, item, rank, useServer, today) {
   const champion = {biggest: '全港重量霸主', quantity: '全港魚獲霸主', species: '全港魚種霸主'};
+  const podium = rank <= 3;
   let detail;
   if (type === 'biggest') {
     detail = escapeHtml(item.species) + lbCatchAge(item.date, today)
       + (item.pending ? ' · <span title="管理員審核後其他人先睇到" style="color:#b45309;font-weight:700;">待審核</span>' : '');
   } else if (type === 'quantity') {
-    detail = item.speciesCount + ' 種魚 · ' + item.spotCount + ' 個釣點';
+    detail = podium
+      ? '魚種：' + item.speciesCount + '種<br>釣點：' + item.spotCount + '個'
+      : '魚種：' + item.speciesCount + '種 · 釣點：' + item.spotCount + '個';
   } else {
-    detail = '最大 ' + lbWeightHtml(item.biggestWeight) + ' · 釣過 ' + item.spotCount + ' 個釣點';
+    const maxW = item.biggestWeight ? lbWeightHtml(item.biggestWeight) : '未填';
+    detail = podium
+      ? '最大：' + maxW + '<br>釣點：' + item.spotCount + '個'
+      : '最大：' + maxW + ' · 釣點：' + item.spotCount + '個';
   }
   const meTag = item.isMine ? ' <span class="lb-me-tag">（我）</span>' : '';
   const fTag = founderTag((state.lbFounders || {})[item.id || item.likeKey]);
   const actions = useServer ? lbLikeHtml(item) + lbMoreHtml(item) : '';
-  const podium = rank <= 3;
   return '<div class="lb-item ui-glass-card' + (rank === 1 ? ' lb-item-champion' : '') + (item.isMine ? ' mine' : '')
     + '" data-rank="' + rank + '">'
     + '<div class="lb-rank ' + (['gold', 'silver', 'bronze'][rank - 1] || 'normal') + '">' + rank + '</div>'
     + (podium || useServer ? lbThumbHtml(item) : '')
-    + '<div class="lb-user"><div class="lb-username">' + escapeHtml(item.user) + fTag + meTag + '</div>'
+    + '<div class="lb-user"><div class="lb-username">' + escapeHtml(item.user) + meTag + '</div>'
+    + (fTag ? '<div class="lb-founder-row">' + fTag + '</div>' : '')
     + (rank === 1 ? '<div class="lb-champion-badge">' + champion[type] + '</div>' : '')
     + '<div class="lb-detail">' + detail + '</div></div>'
     + '<div class="lb-entry-result"><div class="lb-value">' + lbValueHtml(type, item) + '</div>'
