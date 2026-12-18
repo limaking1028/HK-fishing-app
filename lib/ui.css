@@ -1174,6 +1174,9 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .fish-atlas-placeholder svg { opacity: 0.72; }
 .fish-atlas-notice { position: absolute; left: 6px; bottom: 6px; padding: 3px 6px; border-radius: 5px; background: rgb(67 42 27 / .92); color: #ffe0a6; font-size: 11px; font-weight: 650; }
 .fish-atlas-notice[data-severity="danger"] { background: rgb(127 29 29 / .94); color: #fee2e2; }
+.fish-atlas-unlock { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 750; letter-spacing: .2px; border: 1px solid transparent; }
+.fish-atlas-unlock.is-unlocked { background: rgb(5 122 85 / .92); border-color: rgb(52 211 153 / .55); color: #d1fae5; }
+.fish-atlas-unlock.is-locked { background: rgb(15 23 42 / .72); border-color: rgb(148 163 184 / .35); color: #cbd5e1; }
 .fish-atlas-card-copy { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; position: relative; padding: 9px 22px 10px 9px; }
 .fish-atlas-card-copy strong { font-size: 15px; line-height: 1.25; }
 .fish-atlas-card-copy i { color: var(--atlas-muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
