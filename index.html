@@ -8074,8 +8074,7 @@ function pokedexPhoto(fish) {
 }
 
 function pokedexIllustrationLabel(fish) {
-  if (fish.atlasIllustration) return fish.unidentified ? '類別插圖' : '插圖';
-  return fish.photo && !fish.credit ? '示意圖' : '';
+  return (fish.atlasIllustration || fish.photo) ? '示意圖' : '';
 }
 
 function renderPokedexCard({fish, index, catches, safety, edibility}, showCatchPhoto) {
@@ -8087,10 +8086,12 @@ function renderPokedexCard({fish, index, catches, safety, edibility}, showCatchP
   const photo = latestPhoto ? catchThumbHtml(latestPhoto, { klass: 'pokedex-photo-img', zoom: false }) : pokedexPhoto(fish);
   const illustration = latestPhoto ? '' : pokedexIllustrationLabel(fish);
   const isOceanCard = !latestPhoto && (!!illustration || (!fish.photo && !fish.atlasIllustration));
+  const unlocked = catches.length > 0;
   return '<button type="button" class="fish-atlas-card" data-fish-index="' + index + '">'
     + '<span class="fish-atlas-thumb' + (illustration ? ' fish-atlas-illustration' : '') + (isOceanCard ? ' fish-atlas-ocean' : '') + '">' + photo
     + (illustration ? '<span class="fish-atlas-image-label">' + illustration + '</span>' : '')
-    + (notice ? '<span class="fish-atlas-notice"' + (isDoNotEat ? ' data-severity="danger"' : '') + '>' + escapeHtml(notice) + '</span>' : '') + '</span>'
+    + (notice ? '<span class="fish-atlas-notice"' + (isDoNotEat ? ' data-severity="danger"' : '') + '>' + escapeHtml(notice) + '</span>' : '')
+    + '<span class="fish-atlas-unlock ' + (unlocked ? 'is-unlocked' : 'is-locked') + '">' + (unlocked ? '已解鎖' : '未解鎖') + '</span></span>'
     + '<span class="fish-atlas-card-copy"><strong>' + name + '</strong>'
     + '<i>' + escapeHtml(fish.sci || '待辨種') + '</i>'
     + renderPokedexEdibilityBadge(edibility)
@@ -8107,7 +8108,7 @@ const POKEDEX_FILTERS = {
 
 function getPokedexHTML() {
   return '<section class="fish-atlas" aria-label="魚種圖鑑">'
-    + '<div class="fish-atlas-heading"><h2>魚類百科</h2><button type="button" data-fish-credits>相片來源</button></div>'
+    + '<div class="fish-atlas-heading"><h2>魚類百科</h2></div>'
     + '<input type="search" class="fish-atlas-search" aria-label="搜尋魚種" placeholder="搜尋魚名、俗名或學名">'
     + '<div class="fish-atlas-filters" role="group" aria-label="魚種篩選">'
     + Object.entries(POKEDEX_FILTERS).map(([key, [label]]) => '<button type="button" data-fish-filter="'
@@ -8414,7 +8415,8 @@ function bindPokedex(view) {
     + '<div class="fish-atlas-prog-track"><div class="fish-atlas-prog-fill" style="width:' + pct + '%"></div></div>'
     + '<div class="fish-atlas-prog-goal">' + goalText + '</div>'
     + '</div></div>';
-  atlas.querySelector('[data-fish-credits]').onclick = () => showPokedexDialog(dialog, '相片來源',
+  const creditsBtn = atlas.querySelector('[data-fish-credits]');
+  if (creditsBtn) creditsBtn.onclick = () => showPokedexDialog(dialog, '相片來源',
     '<section class="fish-atlas-panel"><h2 id="fish-atlas-title">圖鑑相片</h2><ul class="fish-atlas-credits">'
     + entries.filter(({fish}) => fish.credit && fish.photo).map(({fish}) => renderPokedexPhotoCredit(fish)).join('') + '</ul></section>');
   let active = 'all';
