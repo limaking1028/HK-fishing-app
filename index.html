@@ -8393,9 +8393,27 @@ function bindPokedex(view) {
   const progress = atlas.querySelector('.fish-atlas-progress');
   const dialog = atlas.querySelector('dialog');
   const entries = getPokedexEntries();
-  const identified = entries.filter(({fish}) => !fish.unidentified && fish.sci?.includes(' '));
-  const caughtCount = identified.filter(({catches}) => catches.length > 0).length;
-  progress.textContent = '已收集 ' + caughtCount + '／' + identified.length + ' 種';
+  const collectable = entries.filter(({fish}) => !fish.unidentified && fish.name !== '其他');
+  const caughtCount = collectable.filter(({catches}) => catches.length > 0).length;
+  const totalCount = collectable.length;
+  const pct = totalCount ? Math.round((caughtCount / totalCount) * 100) : 0;
+  const remain = Math.max(0, totalCount - caughtCount);
+  const ringOffset = (113.1 * (1 - pct / 100)).toFixed(1);
+  const goalText = remain > 0 ? '再解鎖 ' + remain + ' 種達成全圖鑑' : '已達成全圖鑑！';
+  progress.innerHTML = '<div class="fish-atlas-prog-card">'
+    + '<div class="fish-atlas-prog-ring" aria-hidden="true">'
+    + '<svg width="46" height="46" viewBox="0 0 44 44">'
+    + '<circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,202,232,0.18)" stroke-width="4"/>'
+    + '<circle cx="22" cy="22" r="18" fill="none" stroke="#51efda" stroke-width="4" stroke-linecap="round"'
+    + ' stroke-dasharray="113.1" stroke-dashoffset="' + ringOffset + '" transform="rotate(-90 22 22)"/>'
+    + '</svg><span>' + pct + '%</span></div>'
+    + '<div class="fish-atlas-prog-body">'
+    + '<div class="fish-atlas-prog-head">'
+    + '<span>已收集 <strong class="fish-atlas-prog-num">' + caughtCount + '</strong> / ' + totalCount + ' 種</span>'
+    + '</div>'
+    + '<div class="fish-atlas-prog-track"><div class="fish-atlas-prog-fill" style="width:' + pct + '%"></div></div>'
+    + '<div class="fish-atlas-prog-goal">' + goalText + '</div>'
+    + '</div></div>';
   atlas.querySelector('[data-fish-credits]').onclick = () => showPokedexDialog(dialog, '相片來源',
     '<section class="fish-atlas-panel"><h2 id="fish-atlas-title">圖鑑相片</h2><ul class="fish-atlas-credits">'
     + entries.filter(({fish}) => fish.credit && fish.photo).map(({fish}) => renderPokedexPhotoCredit(fish)).join('') + '</ul></section>');
