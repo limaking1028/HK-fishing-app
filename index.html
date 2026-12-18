@@ -8393,7 +8393,7 @@ function bindPokedex(view) {
   const progress = atlas.querySelector('.fish-atlas-progress');
   const dialog = atlas.querySelector('dialog');
   const entries = getPokedexEntries();
-  const collectable = entries.filter(({fish}) => !fish.unidentified && fish.name !== '其他');
+  const collectable = entries.filter(({fish}) => fish.name !== '其他');
   const caughtCount = collectable.filter(({catches}) => catches.length > 0).length;
   const totalCount = collectable.length;
   const pct = totalCount ? Math.round((caughtCount / totalCount) * 100) : 0;
@@ -8620,7 +8620,7 @@ function homeCatchListHtml() {
 }
 
 function getDailyFishEntry() {
-  const entries = getPokedexEntries().filter(({ fish }) => !fish.unidentified && fish.name !== '其他');
+  const entries = getPokedexEntries().filter(({ fish }) => fish.name !== '其他');
   if (!entries.length) return null;
   const hkDate = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Hong_Kong' });
   const dayNum = Math.floor(Date.parse(hkDate + 'T00:00:00Z') / 86400000);
