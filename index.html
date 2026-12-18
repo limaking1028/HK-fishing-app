@@ -1508,19 +1508,20 @@ function catchThumbHtml(c, opts) {
   const fishInfo = getFishInfo(c.species);
   const fallbackSvg = window.fishIconSvg ? window.fishIconSvg(c.species, 80) : (fishInfo.icon || '🐟');
   const safeAlt = escapeHtml(c.species);
+  const speciesImg = fishInfo.atlasIllustration || fishInfo.photo;
   // 1) 用戶上傳照片（最高優先）
   if (c.photoUrl) {
-    const fallback = fishInfo.photo
-      ? fishPhotoImg(fishInfo.photo, fishInfo.icon, klass).replace('alt=""', 'alt="' + safeAlt + '"')
+    const fallback = speciesImg
+      ? fishPhotoImg(speciesImg, fishInfo.icon, klass).replace('alt=""', 'alt="' + safeAlt + '"')
       : fallbackSvg;
     // fallback HTML 放入 data 屬性（escape 後），載入失敗時由 photoFallback 還原
     const zoomAttr = opts.zoom !== false && /^https:\/\//.test(c.photoUrl) ? ' data-zoom="' + escapeHtml(c.photoUrl) + '"' : '';   // v138：點相放大
     return '<img class="' + klass + ' ui-catch-upload"' + zoomAttr + ' src="' + escapeHtml(c.photoUrl) + '" alt="' + safeAlt + '" loading="lazy" '
       + 'data-fallback="' + escapeHtml(fallback) + '" onerror="photoFallback(this)">';
   }
-  // 2) 魚種真實照片
-  if (fishInfo.photo) {
-    return fishPhotoImg(fishInfo.photo, fishInfo.icon, klass).replace('alt=""', 'alt="' + safeAlt + '"');
+  // 2) 魚種圖鑑插圖／照片
+  if (speciesImg) {
+    return fishPhotoImg(speciesImg, fishInfo.icon, klass).replace('alt=""', 'alt="' + safeAlt + '"');
   }
   // 3) SVG fallback
   return fallbackSvg;
@@ -8612,10 +8613,10 @@ function homeCatchListHtml() {
     .sort((a, b) => dateTime(b).localeCompare(dateTime(a))).slice(0, 3);
   if (!recent.length) return '<p class="ui-glass-card ui-home-empty">仲未有魚獲，撳快速釣魚開始啦</p>';
   return '<div class="ui-home-catches">' + recent.map(c => {
-    const photo = c.photoUrl ? catchThumbHtml(c, {klass:'ui-home-catch-image', zoom:false})
-      : (window.fishIconSvg ? window.fishIconSvg(c.species, 80) : '🐟');
+    const photo = catchThumbHtml(c, {klass:'ui-home-catch-image', zoom:false});
+    const isSpeciesArt = !c.photoUrl;
     return '<button type="button" class="ui-glass-card ui-home-catch" data-catch-id="' + escapeHtml(String(c.id)) + '" onclick="openHomeCatchPreview(this)">'
-      + '<span class="ui-home-catch-photo">' + photo + '</span><strong>' + escapeHtml(c.species) + '</strong>'
+      + '<span class="ui-home-catch-photo' + (isSpeciesArt ? ' is-species-art' : '') + '">' + photo + '</span><strong>' + escapeHtml(c.species) + '</strong>'
       + '<span>' + escapeHtml(fmtWeight(c.weight)) + '</span>'
       + '<time>' + escapeHtml(c.date || '—') + '</time></button>';
   }).join('') + '<button type="button" class="ui-glass-card ui-home-more" onclick="openMyAllRecords()">更多 <span class="ui-link-chevron" aria-hidden="true">›</span></button></div>';

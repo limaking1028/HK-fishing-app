@@ -882,6 +882,8 @@ html:has(#catch-preview[open]) { overflow: hidden; }
   background-color: var(--glass-bg-strong);
 }
 .ui-home-catch-photo img { width: 100%; height: 100%; object-fit: cover; }
+.ui-home-catch-photo.is-species-art { background: radial-gradient(circle at 50% 35%, #edf7ff 0%, #d4ecfa 58%, #b9dff4 100%); padding: 4px; box-sizing: border-box; }
+.ui-home-catch-photo.is-species-art img { object-fit: contain; object-position: center; }
 .ui-home-catch-photo svg { width: 54%; height: auto; }
 .ui-home-empty { text-align: center; }
 .ui-home-empty .btn { margin-top: var(--ui-space-2); }
