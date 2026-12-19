@@ -1,6 +1,6 @@
 // iOS-only output: never modify the web/Android sources.
 const fs = require('fs'), path = require('path');
-const {transform} = require('./ios/transform');
+const {transform, communityEnabled} = require('./ios/transform');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'www');
 // Remove generated output first: an invalid build must not leave a stale prod bundle.
@@ -35,6 +35,7 @@ visit(out, f => {
   if (relative === 'index.html' || relative.endsWith('.js')) fs.writeFileSync(f,transform(relative,fs.readFileSync(f,'utf8'),manifest));
 });
 fs.copyFileSync(path.join(__dirname,'ios/runtime.js'),path.join(out,'lib/hkf-runtime.js'));
+if (communityEnabled(manifest)) fs.copyFileSync(path.join(__dirname,'ios/community.js'),path.join(out,'lib/hkf-community.js'));
 fs.writeFileSync(path.join(out,'hkf-env.js'),'window.HKF_MANIFEST=' + JSON.stringify(manifest) + ';\n');
 fs.writeFileSync(path.join(out,'hkf-env.json'),JSON.stringify(manifest,null,2));
 const forbiddenRef = env === 'test' ? 'lucizjohiycxdynrkjus' : 'qyijyrcbzalvqiautvjf';
