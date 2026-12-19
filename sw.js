@@ -1,4 +1,4 @@
-const CACHE = 'hk-fishing-v226';  // v192 跟 App 版本號；v182: 只快取魚種相同內置頭像（WebP）
+const CACHE = 'hk-fishing-v227';  // v227：同步新版魚類百科透明圖與介面更新
 // v180：v102 起 SW 停用（舊版網絡優先快取 index/lib 引起問題）。目前處理魚種相同內置頭像：
 //   install 時 預先快取圖片；fetch 對已列出嘅頭像同魚種相用 cache-first；其他請求唔 respondWith，行返瀏覽器正常網絡。
 //   activate 時刪走所有舊 cache（包括 v101–v179 留低嘅）。
