@@ -76,9 +76,9 @@ symbol .d{fill:currentColor;stroke:none;opacity:.2}   /* 自訂雙色調圖示�
 .side .foot .who{display:block;color:var(--ink-tx);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:10px}
 .side .foot .btn{background:transparent;border-color:rgba(255,255,255,.18);color:var(--ink-tx)}
 .side .foot .btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
-.main{min-width:0;padding:28px 32px 56px;max-width:1240px;width:100%;margin-inline:auto;outline:none}
+.main{min-width:0;padding:28px 36px 64px;max-width:1380px;width:100%;margin-inline:auto;outline:none}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-.top h1{font-size:26px;margin:0;line-height:1.2;font-weight:700;letter-spacing:-.5px}
+.top h1{font-size:25px;margin:0;line-height:1.2;font-weight:750;letter-spacing:-.5px}
 .top .sp{flex:1}
 .top small{color:var(--mu);font-size:12px}
 .mbar{display:none}
@@ -100,13 +100,13 @@ symbol .d{fill:currentColor;stroke:none;opacity:.2}   /* 自訂雙色調圖示�
 .btn.ghost-bad:hover{background:var(--bad-weak)}
 
 /* ---- 卡片 / KPI ---- */
-.card{background:var(--surface);border:1px solid transparent;border-radius:var(--r);padding:18px 20px 20px;box-shadow:var(--e1)}
-.card h2{font-size:15px;margin:0 0 2px;line-height:1.4;font-weight:700;letter-spacing:-.1px}
+.card{background:var(--surface);border:1px solid var(--bd-2);border-radius:var(--r);padding:20px 22px 22px;box-shadow:var(--e1)}
+.card h2{font-size:15.5px;margin:0 0 4px;line-height:1.4;font-weight:700;letter-spacing:-.1px}
 .card .hint{color:var(--mu);font-size:12.5px;margin:0 0 14px}
-.grid{display:grid;gap:12px}
+.grid{display:grid;gap:16px}
 .grid>*{min-width:0}   /* 格仔可以縮，唔會被入面嘅內容撐闊 */
 .kpis{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.kpi{position:relative;background:var(--surface);border:1px solid transparent;border-radius:var(--r);padding:16px 18px 16px;box-shadow:var(--e1);display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi{position:relative;background:var(--surface);border:1px solid var(--bd-2);border-radius:var(--r);padding:18px 20px;box-shadow:var(--e1);display:flex;flex-direction:column;gap:5px;min-width:0}
 .kpi .l{font-size:12.5px;color:var(--mu);display:flex;align-items:center;gap:9px;font-weight:500}
 .kpi .l svg.i{width:28px;height:28px;padding:6px;border-radius:8px;background:var(--brand-weak);color:var(--brand);stroke-width:2}
 .kpi .v{font-size:30px;font-weight:650;line-height:1.1;letter-spacing:-.04em;margin-top:8px;overflow-wrap:anywhere}
@@ -117,10 +117,10 @@ symbol .d{fill:currentColor;stroke:none;opacity:.2}   /* 自訂雙色調圖示�
 .pill.bad{background:var(--bad-weak);color:var(--bad);border-color:transparent}
 .pill.warn{background:var(--warn-weak);color:var(--warn);border-color:transparent}
 .pill.brand{background:var(--brand-weak);color:var(--brand);border-color:transparent}
-.alert{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px 10px 16px;border-radius:var(--r-sm);background:var(--warn-weak);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 18%,transparent);border-left:3px solid var(--warn);margin-bottom:10px;font-weight:600;font-size:14px}
+.alert{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px 12px 16px;border-radius:var(--r-sm);background:var(--warn-weak);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 18%,transparent);border-left:3px solid var(--warn);margin-bottom:14px;font-weight:600;font-size:14px}
 .alert .btn{margin-left:auto;min-height:34px;padding:0 12px;font-size:13px}
 .two{grid-template-columns:1.25fr 1fr}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border-radius:17px;border:1px solid var(--bd);background:var(--surface);cursor:pointer;font-size:13px;font-weight:600;color:var(--mu);transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease),transform .1s}
 .chip:active{transform:scale(.97)}
 .chip:hover{color:var(--tx);border-color:color-mix(in srgb,var(--mu) 40%,var(--bd))}
@@ -132,40 +132,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:var
 label.f{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-2);border:1px solid var(--bd-2);border-radius:6px;padding:1px 6px}
 
-/* ---- v146：數據格排列 ---- */
-.kpi-bar{display:flex;align-items:center;gap:8px;margin:2px 0 10px;min-height:36px;flex-wrap:wrap}
-.kpi-bar .hint{font-size:12.5px;color:var(--mu);margin:0;flex:1 1 220px}
-.kpi-bar .sp{flex:1}
-.sec-t{font-size:15px;font-weight:700;margin:0;letter-spacing:-.1px}
-.kpi-hint{font-size:12.5px;color:var(--mu);margin:-4px 0 10px}
-.kpi.drag{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .16s ease-out,background .16s ease-out}
-.kpi.drag:hover{box-shadow:var(--e2)}
-.kpi.drag:focus-visible{box-shadow:var(--ring)}
-.kpi.kpi-press{background:var(--surface-2);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 35%,transparent)}
-.kpi.kpi-slot{background:transparent;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--brand) 50%,var(--bd))}
-.kpi.kpi-slot>*{visibility:hidden}
-.kpi-ghost{position:fixed;z-index:90;margin:0;pointer-events:none;box-shadow:0 18px 40px rgba(6,26,31,.22),0 0 0 2px var(--brand);will-change:transform,translate}
-body.kpi-dragging,body.kpi-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
-.kpi-editing .kpi{border-style:dashed;border-color:color-mix(in srgb,var(--brand) 40%,var(--bd));cursor:default}
-.kpi-ctl{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd-2)}
-.kpi-mv{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);cursor:pointer;transition:background .12s ease-out}
-.kpi-mv:hover:not(:disabled){background:var(--brand-weak);border-color:color-mix(in srgb,var(--brand) 40%,var(--bd));color:var(--brand)}
-.kpi-mv:active:not(:disabled){background:color-mix(in srgb,var(--brand) 18%,var(--surface))}
-.kpi-mv:disabled{opacity:.4;cursor:not-allowed}
-.kpi-mv svg.i{width:18px;height:18px}
-.kpi-pos{font-size:12px;color:var(--mu);min-width:38px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpi-handle{margin-left:auto;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--mu);cursor:grab;touch-action:none}
-.kpi-handle:hover{background:var(--surface-2);color:var(--tx)}
 @media (max-width:1023px){
-  html{scroll-padding-top:64px;scroll-padding-bottom:84px} /* 焦點唔會被頂欄／底部分頁遮住 */
-  .kpi-mv,.kpi-handle{width:44px;height:44px}
-  .kpi-editing .kpi{padding-left:12px;padding-right:12px}
-  .kpi-ctl{gap:6px}
-  .kpi-pos{position:absolute;top:12px;right:12px;min-width:0;padding:1px 7px;border-radius:9px;background:var(--surface-2);border:1px solid var(--bd-2);font-size:11px;line-height:18px;white-space:nowrap}
-  .kpi-handle{margin-left:auto}
-  .kpi-editing .kpi .l{padding-right:44px}          /* 留位畀角落嘅位置標記，長標籤會換行唔會重疊 */
+  html{scroll-padding-top:64px;scroll-padding-bottom:84px}
 }
-@media (prefers-reduced-motion:reduce){.kpi-ghost{box-shadow:0 0 0 2px var(--brand)}}
 /* ---- v147：略過連結、待處理、提示、骨架、進場 ---- */
 .skip{position:fixed;left:12px;top:-64px;z-index:100;padding:10px 16px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;box-shadow:var(--shadow-lg);transition:top .15s}
 .skip:focus{top:12px}
@@ -464,15 +433,16 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 #admin-merchants .mer-boat-details .hint{color:var(--ink-tx)}
 #admin-merchants .hint{display:block;color:var(--mu);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="./lib/admin-navigation.css?v=1">
-<link rel="stylesheet" href="./lib/admin-dashboard.css?v=3">
-<link rel="stylesheet" href="./lib/admin-centers.css?v=1">
+<link rel="stylesheet" href="./lib/admin-navigation.css?v=2">
+<link rel="stylesheet" href="./lib/admin-dashboard.css?v=5">
+<link rel="stylesheet" href="./lib/admin-centers.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-home" viewBox="0 0 24 24"><path class="d" d="M3.5 16a8.5 8.5 0 0 1 17 0z"/><path d="M3.5 16a8.5 8.5 0 0 1 17 0"/><path d="M3.5 19.5h17"/><path d="m12 16 3.8-4.6"/><circle cx="12" cy="16" r="1.3"/><path d="M7.3 11.3l.8.8M12 8.6v1.1"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><rect class="d" x="5" y="4.5" width="14" height="16.5" rx="2.5"/><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5v-.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5"/><path d="m9 13 2.1 2.1L15.3 11"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path class="d" d="M4 10.5h16V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 10.5h16V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 10.5V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5v6"/><path d="M8.5 14.5h7"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect class="d" x="3" y="5" width="18" height="14" rx="2.5"/><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4.5 7 7.5 5.5L19.5 7"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect class="d" x="3" y="4" width="18" height="16" rx="2.5"/><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15.5-4.5-4.5L6.5 20"/></symbol>
   <symbol id="i-photos" viewBox="0 0 24 24"><rect class="d" x="7" y="7" width="14" height="14" rx="2.5"/><rect x="7" y="7" width="14" height="14" rx="2.5"/><path d="M17 7V5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17H7"/><path d="m7.5 18.5 4-4 3 3 2-2 4.3 4.3"/><circle cx="16.3" cy="11.2" r="1.2"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><rect class="d" x="3" y="3" width="18" height="18" rx="3"/><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 16.5v-3M12 16.5V10M16.5 16.5V7.5"/></symbol>
@@ -509,13 +479,13 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./lib/leaderboard.js"></script>
-<script src="./lib/admin-navigation.js?v=1"></script>
-<script src="./lib/admin-dashboard.js?v=4"></script>
-<script src="./lib/admin-centers.js?v=1"></script>
+<script src="./lib/admin-navigation.js?v=2"></script>
+<script src="./lib/admin-dashboard.js?v=5"></script>
+<script src="./lib/admin-centers.js?v=2"></script>
 <script src="./lib/merchants.js"></script>
 <script src="./lib/ads.js?v=3"></script>
 <script src="./lib/weight.js?v=fishport-web-1.4"></script>
-<script src="./lib/community.js?v=admin-centers-1"></script>
+<script src="./lib/community.js?v=admin-redesign-1"></script>
 <script>
 const TEST_MODE=new URLSearchParams(location.search).get('env')==='test';
 const TEST_REF='qyijyrcbzalvqiautvjf';
@@ -545,8 +515,62 @@ const ago=t=>{if(!t)return'從未登入';const d=(Date.now()-new Date(t))/864e5;
 const rt=c=>(window.lbLib&&lbLib.reasonText)?lbLib.reasonText(c):(c||'');
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);};
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw Object.assign(new Error(error.message||'發生錯誤'),{code:error.code});return data;}
-const S={tab:'overview',detail:null,pending:0,fbNew:0,fbFilter:'new',photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,fbCat:'all',users:[],queue:[],updated:null,email:''};
-const TABS=[['overview','營運總覽','home'],['review','統一審核中心','shield'],['feedback','意見箱','chat'],['catches','魚獲','fish'],['trips','行程','trip'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶管理中心','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','store'],['ads','商家廣告','spark'],['community','釣港圈營運中心','shield']];
+const S={
+  tab:'overview',detail:null,pending:0,reportsPending:0,fbNew:0,fbFilter:'new',
+  photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,
+  fbCat:'all',users:[],queue:[],lbp:[],spp:[],done:[],updated:null,email:'',
+  reviewSub:'weight',communitySub:'posts',recordsSub:'catches',
+  businessSub:'merchants',analyticsSub:'usage',monitorSub:'ops',logsSub:'audit'
+};
+const TABS=[
+  ['overview','營運首頁','home'],
+  ['review','審核與檢舉','shield'],
+  ['feedback','意見箱','chat'],
+  ['community','釣港圈','users'],
+  ['users','用戶管理','users'],
+  ['records','魚獲與行程','fish'],
+  ['business','商戶與廣告','store'],
+  ['analytics','深度分析','chart'],
+  ['monitor','系統與提醒','pulse'],
+  ['logs','紀錄與工具','log']
+];
+const TAB_ALIAS={
+  reports:['review','reports'],
+  stories:['community','stories'],
+  catches:['records','catches'],
+  photos:['records','photos'],
+  trips:['records','trips'],
+  merchants:['business','merchants'],
+  ads:['business','ads'],
+  lbpromo:['business','lbpromo'],
+  usage:['analytics','usage'],
+  promo:['analytics','promo'],
+  insights:['analytics','insights'],
+  audit:['logs','audit'],
+  names:['logs','names'],
+  tester:['logs','tester'],
+  cleanup:['users',null],
+  todo:['overview',null]
+};
+const SUB_PROP={review:'reviewSub',community:'communitySub',records:'recordsSub',business:'businessSub',analytics:'analyticsSub',monitor:'monitorSub',logs:'logsSub'};
+function resolveTab(raw){
+  const key=String(raw||'overview').replace(/^#/,'').split('/')[0];
+  if(TABS.some(t=>t[0]===key))return {tab:key,sub:null};
+  if(TAB_ALIAS[key])return {tab:TAB_ALIAS[key][0],sub:TAB_ALIAS[key][1]};
+  return {tab:'overview',sub:null};
+}
+function subTabsBar(tab,items,active){
+  return '<div class="subtabs" role="tablist" aria-label="子分頁">'+items.map(([key,label,count])=>
+    '<button type="button" class="subtab" role="tab" aria-selected="'+(active===key)+'" onclick="goSub(\''+tab+'\',\''+key+'\')">'
+    +esc(label)+(Number.isFinite(count)&&count>0?'<span class="badge">'+count+'</span>':'')+'</button>'
+  ).join('')+'</div>';
+}
+function goSub(tab,sub){
+  const prop=SUB_PROP[tab];
+  if(prop&&sub)S[prop]=sub;
+  const wasOpen=S.navOpen;if(wasOpen)navClose(true);
+  go(tab);
+}
 
 /* ---------- Dialog ---------- */
 function ask(o){ // {title, body, ok, danger, note, confirm}
@@ -608,30 +632,21 @@ async function boot(){
   if(!session){showLogin(oauthError());return;}
   let ok=false;try{ok=await rpc('is_admin');}catch(e){ok=false;}
   if(!ok){$('app').innerHTML='<div class="login"><div class="card"><div class="brand"><img src="icon-192.png" alt=""><div><b>釣港 管理後台</b></div></div><h2>冇權限</h2><p class="hint" style="color:var(--mu)">呢個帳戶唔係管理員，或者資料庫（v112）未設定好。</p><button class="btn" onclick="logout()">登出</button></div></div>';return;}
-  try {
-    const stories=await rpc('community_admin_story_list');
-    if(Array.isArray(stories)){
-      if(!TABS.some(t=>t[0]==='stories')){
-        TABS.push(['stories','釣友故事','chat']);
-        NAV_GROUPS.find(g=>g[0]==='內容與用戶')[1].push('stories');
-      }
-      if(location.hash==='#stories') S.initialStories=stories;
-    }
-  } catch(e){
-    if(!missingRPC(e)) console.warn('未能載入釣友故事分頁',e);
-  }
   S.email=(session.user&&session.user.email)||'管理員';
-  const h=(location.hash||'').replace('#','');if(TABS.some(t=>t[0]===h))S.tab=h;
+  const init=resolveTab(location.hash);
+  S.tab=init.tab;
+  if(init.sub&&SUB_PROP[init.tab])S[SUB_PROP[init.tab]]=init.sub;
   shell();
   await refreshBadges(true);
   go(S.tab);
   clearInterval(S.poll);S.poll=setInterval(()=>{if(!document.hidden)refreshBadges(false);},60000);
 }
-/* ---------- v147：導航（桌面可收合側欄、手機底部 4 + 更多 → 抽屜）---------- */
+/* ---------- 導航（桌面可收合側欄、手機底部 4 + 更多 → 抽屜）---------- */
 const PRIMARY=['overview','review','feedback','users'];
 const navMQ=window.matchMedia('(max-width:1023px)');
 function navBadge(k){
-  if(k==='review'&&S.pending)return '<span class="badge" aria-label="'+S.pending+' 項待審核">'+S.pending+'</span>';
+  const revTotal=(S.pending||0)+(S.reportsPending||0);
+  if(k==='review'&&revTotal)return '<span class="badge" aria-label="'+revTotal+' 項待審核及檢舉">'+revTotal+'</span>';
   if(k==='feedback'&&S.fbNew)return '<span class="badge" aria-label="'+S.fbNew+' 則新意見">'+S.fbNew+'</span>';
   return '';
 }
@@ -639,13 +654,17 @@ function navItem(t){
   return '<a href="#'+t[0]+'" data-tab="'+t[0]+'" '+(S.tab===t[0]?'aria-current="page"':'')+' onclick="event.preventDefault();navGo(\''+t[0]+'\')">'
     +ic(t[2])+'<span class="lbl">'+t[1]+'</span>'+navBadge(t[0])+'</a>';
 }
-const NAV_GROUPS=[['工作台',['overview','review','reports','feedback']],['內容與用戶',['community','users','catches','trips','photos','names','merchants','ads']],['數據與增長',['usage','insights','promo','lbpromo']],['系統',['monitor','audit']],['工具',['cleanup','todo','tester'],1]];
+const NAV_GROUPS=[
+  ['工作台',['overview','review','feedback']],
+  ['內容與用戶',['community','users','records']],
+  ['商業與分析',['business','analytics']],
+  ['系統與工具',['monitor','logs']]
+];
 function navHtml(kind){
-  if(kind!=='tab'){const T=k=>TABS.find(t=>t[0]===k);let tOpen;try{tOpen=localStorage.getItem('adm_tools')==='1';}catch(e){}
-    return NAV_GROUPS.map(g=>{const items=g[1].map(k=>navItem(T(k))).join('');
-      if(!g[2])return '<div class="ng" role="presentation">'+g[0]+'</div>'+items;
-      const open=tOpen||g[1].includes(S.tab);
-      return '<details'+(open?' open':'')+' ontoggle="try{localStorage.setItem(\'adm_tools\',this.open?\'1\':\'0\')}catch(e){}"><summary class="ng">'+g[0]+'</summary>'+items+'</details>';}).join('');}
+  if(kind!=='tab'){
+    const T=k=>TABS.find(t=>t[0]===k);
+    return NAV_GROUPS.map(g=>'<div class="ng" role="presentation">'+g[0]+'</div>'+g[1].map(k=>navItem(T(k))).join('')).join('');
+  }
   const sec=!PRIMARY.includes(S.tab),cur=TABS.find(t=>t[0]===S.tab);
   return TABS.filter(t=>PRIMARY.includes(t[0])).map(navItem).join('')
     +'<button type="button" class="more'+(sec?' on':'')+'" aria-expanded="'+!!S.navOpen+'" aria-controls="side" onclick="navOpen(this)">'
@@ -695,59 +714,125 @@ function railToggle(){
 function header(title,extra){
   return '<div class="top"><h1>'+esc(title)+'</h1><span class="sp"></span>'+(S.updated?'<small>更新於 '+esc(S.updated)+'</small>':'')+(extra||'')
    +'<button type="button" class="btn sm admin-find" title="快速前往 (Ctrl / ⌘ + K)" aria-label="搜尋功能" onclick="adminFinder()">'+ic('search')+'<span>搜尋功能</span></button>'
-   +'<button class="btn sm" onclick="go(S.tab,\'keep\')" aria-label="重新整理">'+ic('refresh')+'<span>重新整理</span></button></div>'+workflowLinks();
+   +'<button class="btn sm" onclick="go(S.tab,\'keep\')" aria-label="重新整理">'+ic('refresh')+'<span>重新整理</span></button></div>';
 }
 function loading(tab){ // 骨架形狀跟返每頁實際版面
-  const sk=(c,n)=>('<div class="sk '+c+'"></div>').repeat(n||1),kp=n=>'<div class="grid kpis">'+sk('kpi-s',n)+'</div>',two='<div class="grid two" style="margin-top:12px">'+sk('panel',2)+'</div>';
-  const map={overview:sk('bar')+kp(7)+two,review:sk('panel tall',2),feedback:sk('chips-s')+sk('panel',3),photos:sk('chips-s')+'<div class="photos">'+sk('sq',10)+'</div>',
-    usage:kp(4)+two,promo:kp(4)+two,insights:kp(3)+two,users:sk('bar')+'<div class="sk-rows">'+sk('row',7)+'</div>',audit:'<div class="sk-rows">'+sk('row',8)+'</div>',cleanup:'<div class="sk-rows">'+sk('row',6)+'</div>',todo:'<div class="sk-rows">'+sk('row',6)+'</div>',tester:'<div class="sk-rows">'+sk('row',6)+'</div>',monitor:'<div class="sk-rows">'+sk('row',6)+'</div>',names:'<div class="sk-rows">'+sk('row',6)+'</div>',reports:'<div class="sk-rows">'+sk('row',6)+'</div>',merchants:'<div class="sk-rows">'+sk('row',6)+'</div>',ads:'<div class="sk-rows">'+sk('row',6)+'</div>',stories:'<div class="sk-rows">'+sk('row',6)+'</div>'};
+  const sk=(c,n)=>('<div class="sk '+c+'"></div>').repeat(n||1),kp=n=>'<div class="grid kpis">'+sk('kpi-s',n)+'</div>',two='<div class="grid two" style="margin-top:16px">'+sk('panel',2)+'</div>';
+  const map={overview:sk('bar')+two+kp(3)+two,review:sk('chips-s')+sk('panel tall',2),feedback:sk('chips-s')+sk('panel',3),
+    community:sk('chips-s')+sk('panel',2),users:sk('bar')+'<div class="sk-rows">'+sk('row',7)+'</div>',
+    records:sk('chips-s')+'<div class="sk-rows">'+sk('row',7)+'</div>',business:sk('chips-s')+sk('panel',2),
+    analytics:sk('chips-s')+kp(4)+two,monitor:sk('chips-s')+sk('panel',2),logs:sk('chips-s')+'<div class="sk-rows">'+sk('row',8)+'</div>'};
   return '<div aria-busy="true" aria-label="載入中">'+(map[tab]||map.overview)+'</div>';
 }
-async function vStories(){
-  const stories=S.initialStories ?? await rpc('community_admin_story_list');
-  delete S.initialStories;
-  const {renderStories}=await import('./lib/admin-stories.js?v=admin-centers-1');
-  if(S.tab==='stories'){renderStories({main:$('main'), stories, header, rpc, db:sb, safeImg, ask, toast, reload:vStories});$('main').querySelector('section.card')?.classList.add('story-list');}
+function communitySubTabs(){
+  return subTabsBar('community',[['posts','動態與留言'],['stories','釣友故事'],['ops','社群設定與統計']],S.communitySub);
 }
-function vMerchants(){
-  $('main').innerHTML=header('商戶')+'<section class="card" id="admin-merchants"></section>';
-  window.merchantsLib.renderAdmin($('admin-merchants'), {client:sb, serviceUrl:SB_URL, escape:esc, notify:toast});
+async function vCommunity(request){
+  const m=$('main');
+  if(S.communitySub==='stories'){
+    const stories=await rpc('community_admin_story_list');
+    const {renderStories}=await import('./lib/admin-stories.js?v=admin-centers-1');
+    if(S.tab==='community'&&S.communitySub==='stories'&&request===pageRequest){
+      renderStories({main:m,stories,header:()=>header('釣港圈')+communitySubTabs(),rpc,db:sb,safeImg,ask,toast,reload:()=>vCommunity(request)});
+      m.querySelector('section.card')?.classList.add('story-list');
+    }
+    return;
+  }
+  if(S.communitySub==='ops'){
+    m.innerHTML=header('釣港圈')+communitySubTabs()+'<section class="card center-queue" id="center-community-ops"></section>';
+    await loadCommunityCenter($('center-community-ops'));
+    return;
+  }
+  await community.admin({
+    db:sb,main:m,header:header('釣港圈')+communitySubTabs(),
+    active:()=>S.tab==='community'&&S.communitySub==='posts'&&request===pageRequest,
+    ask,toast,section:'posts',
+    onRender:root=>attachCommunityPostHighlights(root)
+  });
 }
-function vAds(){
-  $('main').innerHTML=header('商家廣告')+'<section class="card" id="admin-ads"></section>';
-  window.adsLib.renderAdmin($('admin-ads'), {client:sb, escape:esc, notify:toast});
+function recordsSubTabs(){
+  return subTabsBar('records',[['catches','魚獲列表'],['photos','相片牆'],['trips','行程紀錄']],S.recordsSub);
+}
+async function vRecords(){
+  if(S.recordsSub==='photos')return vPhotos(true);
+  if(S.recordsSub==='trips')return vTrips(false);
+  return vCatches(false);
+}
+function businessSubTabs(){
+  return subTabsBar('business',[['merchants','漁具店與船家'],['ads','商家廣告位'],['lbpromo','排行榜贊助與比賽']],S.businessSub);
+}
+async function vBusiness(){
+  if(S.businessSub==='ads'){
+    $('main').innerHTML=header('商戶與廣告')+businessSubTabs()+'<section class="card" id="admin-ads"></section>';
+    window.adsLib.renderAdmin($('admin-ads'),{client:sb,escape:esc,notify:toast});
+    return;
+  }
+  if(S.businessSub==='lbpromo')return vLeaderboardPromo();
+  $('main').innerHTML=header('商戶與廣告')+businessSubTabs()+'<section class="card" id="admin-merchants"></section>';
+  window.merchantsLib.renderAdmin($('admin-merchants'),{client:sb,serviceUrl:SB_URL,escape:esc,notify:toast});
+}
+function analyticsSubTabs(){
+  return subTabsBar('analytics',[['usage','時段與熱門'],['promo','推廣轉化漏斗'],['insights','付費準備']],S.analyticsSub);
+}
+async function vAnalytics(){
+  if(S.analyticsSub==='promo')return vPromo();
+  if(S.analyticsSub==='insights')return vInsights();
+  return vUsage();
+}
+function logsSubTabs(){
+  return subTabsBar('logs',[['audit','管理操作記錄'],['names','用戶改名紀錄'],['tester','封測 14 日進度']],S.logsSub);
+}
+async function vLogs(){
+  if(S.logsSub==='names')return vNames();
+  if(S.logsSub==='tester')return vTester();
+  return vAudit();
 }
 let pageRequest=0;
-async function go(tab,keep){
+async function go(rawTab,keep){
+  const resolved=resolveTab(rawTab);
+  const tab=resolved.tab;
+  if(resolved.sub&&SUB_PROP[tab])S[SUB_PROP[tab]]=resolved.sub;
   const request=++pageRequest;
   clearTimeout(sT);
   userListRequest++;
   moderationRequest++;
-  if(tab==='trips'&&S.tab!=='trips')S.tripUser=null;
+  if(tab==='records'&&S.recordsSub==='trips'&&S.tab!=='records')S.tripUser=null;
   if(keep!=='keep')S.detail=null;
   S.tab=tab;history.replaceState(null,'','#'+tab);renderNav();
   window.scrollTo({top:0,behavior:'instant'});
-  const m=$('main');m.classList.add('enter');clearTimeout(S.enterT);m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+loading(tab);
-  try{await ({stories:vStories,community:()=>community.admin(centerCommunityOptions(m,()=>S.tab==='community'&&request===pageRequest)),merchants:vMerchants,ads:vAds,overview:vOverview,catches:vCatches,trips:vTrips,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
-  catch(e){if(request!==pageRequest)return;m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+'<div class="card err" role="alert"><h2>載入失敗</h2><p class="hint" style="color:inherit">'+esc(e.message)+'</p><button class="btn" onclick="go(S.tab)">'+ic('refresh')+'再試一次</button></div>';}
+  const m=$('main');m.classList.add('enter');clearTimeout(S.enterT);
+  const tabMeta=TABS.find(t=>t[0]===tab)||TABS[0];
+  m.innerHTML=header(tabMeta[1])+loading(tab);
+  try{
+    await ({
+      overview:vOverview,
+      review:vReview,
+      feedback:vFeedback,
+      community:()=>vCommunity(request),
+      users:()=>S.detail?vUserDetail():vUsers(),
+      records:vRecords,
+      business:vBusiness,
+      analytics:vAnalytics,
+      monitor:vMonitor,
+      logs:vLogs
+    })[tab]();
+    S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});
+  }
+  catch(e){if(request!==pageRequest)return;m.innerHTML=header(tabMeta[1])+'<div class="card err" role="alert"><h2>載入失敗</h2><p class="hint" style="color:inherit">'+esc(e.message)+'</p><button class="btn" onclick="go(S.tab)">'+ic('refresh')+'再試一次</button></div>';}
   if(request!==pageRequest)return;
   S.enterT=setTimeout(()=>{const mm=$('main');if(mm)mm.classList.remove('enter');},900);
 }
 const empty=(icn,t,s)=>'<div class="empty">'+ic(icn)+'<b>'+esc(t)+'</b><span>'+esc(s||'')+'</span></div>';
 
-
 /* v199: read-only drilldown; no production database writes. */
 function missingRPC(e){return e.code==='PGRST202'||/PGRST202|could not find the function|function .*does not exist/i.test(e.message||'');}
 function usersDrill(filter){S.userFilter=filter||'all';S.userQ='';go('users');}
-function catchesDrill(f){S.catchFilters=f||{};go('catches');}
-function kpiOpen(key){if(S.kpiEdit)return;const actions={users:()=>usersDrill('all'),active:()=>usersDrill('active7'),catches:()=>catchesDrill({}),catches7:()=>catchesDrill({days:7}),trips:()=>go('trips'),photo:()=>catchesDrill({filter:'photo'}),eligible:()=>catchesDrill({filter:'ineligible'}),excluded:()=>catchesDrill({filter:'excluded'})};actions[key]();}
-function clearDrill(tab){if(tab==='users')S.userFilter=null;else S.catchFilters={};go(tab);}
+function catchesDrill(f){S.catchFilters=f||{};goSub('records','catches');}
+function clearDrill(tab){if(tab==='users'){S.userFilter=null;go('users');}else{S.catchFilters={};goSub('records','catches');}}
 function filterBar(tab){const f=S.catchFilters||{};let label=tab==='users'?({all:'全部註冊用戶（總覽口徑）',registered7:'近 7 日註冊',active7:'近 7 日有使用紀錄'}[S.userFilter]||'全部用戶'):tab==='trips'?'全部行程':[
  ({photo:'有相片',ineligible:'未能上榜',excluded:'管理員已排除'})[f.filter],f.days?'近 '+f.days+' 日':'',f.date||'',f.reason?rt(f.reason):''
  ].filter(Boolean).join(' · ')||'全部魚獲';
  return '<div class="card filterbar"><span>篩選：'+esc(label)+'</span><button type="button" class="btn sm" data-tab="'+tab+'" onclick="clearDrill(this.dataset.tab)">清除篩選</button></div>';}
-function overviewDaily(dl,max){return '<div class="bars" aria-label="近 14 日每日魚獲">'+dl.map(d=>'<button type="button" class="c" data-date="'+d.d+'" onclick="catchesDrill({date:this.dataset.date})" title="'+esc(d.d+'：'+d.n+' 條；魚獲用戶 '+d.u+'；新用戶 '+(d.new_users??'—')+'；活躍用戶 '+(d.active_users??'—'))+'"><b>'+d.n+'</b><i style="height:'+Math.max(3,Math.round(d.n*100/max))+'%"></i></button>').join('')+'</div><div class="xl" aria-hidden="true">'+dl.map(d=>'<span>'+d.d.slice(5)+'</span>').join('')+'</div><details class="tbl"><summary>查看數據表</summary><div class="tw"><table class="t"><thead><tr><th>日期</th><th>魚獲</th><th>魚獲用戶</th><th>新用戶</th><th>活躍用戶</th></tr></thead><tbody>'+dl.map(d=>'<tr><td data-l="日期">'+d.d+'</td><td data-l="魚獲">'+d.n+'</td><td data-l="魚獲用戶">'+d.u+'</td><td data-l="新用戶">'+(d.new_users??'—')+'</td><td data-l="活躍用戶">'+(d.active_users??'—')+'</td></tr>').join('')+'</tbody></table></div></details>';}
-function overviewReasons(rs,total){return rs.length?rs.map(r=>'<button type="button" class="reason-link" data-reason="'+esc(r.reason)+'" onclick="catchesDrill({filter:\'ineligible\',days:30,reason:this.dataset.reason})"><span class="hb"><span>'+esc(rt(r.reason))+'</span><span class="t"><i style="width:'+Math.max(2,Math.round(r.n*100/total))+'%"></i></span><b>'+r.n+' · '+Math.round(r.n*100/total)+'%</b></span><small>涉及 '+(r.users??'—')+' 位用戶；新用戶 '+(r.new_users??'—')+' 位（'+(r.users?Math.round(r.new_users*100/r.users)+'%':'—')+'）</small></button>').join(''):empty('check','冇未能上榜嘅魚獲');}
 function sortUserRows(rows){const key=S.usageMissing&&(!S.userSort||S.userSort==='last_usage_at')?'created_at':S.userSort||'last_usage_at',dir=S.userDir||-1;rows.sort((a,b)=>{if(a[key]==null&&b[key]==null)return String(a.id).localeCompare(String(b.id));if(a[key]==null)return 1;if(b[key]==null)return -1;const n=typeof a[key]==='number'?a[key]-b[key]:String(a[key]).localeCompare(String(b[key]));return n*dir||String(a.id).localeCompare(String(b.id));});}
 function userSortTh(key,label){const active=(S.userSort||'last_usage_at')===key;return '<th aria-sort="'+(active?((S.userDir||-1)===1?'ascending':'descending'):'none')+'"><button type="button" data-sort="'+key+'" onclick="sortUsers(this.dataset.sort)">'+label+(active?((S.userDir||-1)===1?' ↑':' ↓'):'')+'</button></th>';}
 function sortUsers(key){S.userDir=(S.userSort||'last_usage_at')===key?-(S.userDir||-1):-1;S.userSort=key;vUsers().catch(e=>toast(e.message));}
@@ -760,9 +845,10 @@ async function vCatches(more=false){
 }
 function userLink(row){return '<a href="#users" data-user="'+esc(row.user_id)+'" onclick="event.preventDefault();openUser(this.dataset.user)">'+esc(row.display_name||'（未命名）')+'</a>';}
 function catchWeightLabel(kg){return kg==null?'未填重量':kg+' kg';}
-function drawCatches(){const rows=S.catchRows||[];$('main').innerHTML=header('魚獲')+filterBar('catches')+'<section class="card">'+(rows.length?'<div class="tw"><table class="t"><thead><tr><th>時間</th><th>用戶</th><th>魚種</th><th>重量 kg</th><th>釣點</th><th>相片</th><th>上榜／原因</th><th>行程內</th></tr></thead><tbody>'+rows.map(c=>'<tr><td data-l="時間">'+esc(fmt(c.created_at))+'</td><td data-l="用戶">'+userLink(c)+'</td><td data-l="魚種">'+esc(c.species||'—')+'</td><td data-l="重量 kg">'+esc(c.weight_kg??'未填重量')+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="相片">'+(safeImg(c.photo_url)?'<button type="button" class="btn sm" data-url="'+esc(c.photo_url)+'" onclick="zoom(this.dataset.url)">查看相片</button>':'—')+'</td><td data-l="上榜／原因">'+(c.excluded?'管理員已排除 · ':'')+esc(c.eligible?'符合':rt(c.reason)||'未能上榜')+'</td><td data-l="行程內">'+(c.trip_id?'是':'否')+'</td></tr>').join('')+'</tbody></table></div>':empty('fish','冇符合篩選嘅魚獲'))+(S.catchMore?'<button type="button" class="btn" onclick="loadDrill(this,\'catches\')">載入更多</button>':'')+'</section>';}
+function drawCatches(){const rows=S.catchRows||[];$('main').innerHTML=header('魚獲與行程')+recordsSubTabs()+filterBar('catches')+'<section class="card">'+(rows.length?'<div class="tw"><table class="t"><thead><tr><th>時間</th><th>用戶</th><th>魚種</th><th>重量 kg</th><th>釣點</th><th>相片</th><th>上榜／原因</th><th>行程內</th></tr></thead><tbody>'+rows.map(c=>'<tr><td data-l="時間">'+esc(fmt(c.created_at))+'</td><td data-l="用戶">'+userLink(c)+'</td><td data-l="魚種">'+esc(c.species||'—')+'</td><td data-l="重量 kg">'+esc(c.weight_kg??'未填重量')+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="相片">'+(safeImg(c.photo_url)?'<button type="button" class="btn sm" data-url="'+esc(c.photo_url)+'" onclick="zoom(this.dataset.url)">查看相片</button>':'—')+'</td><td data-l="上榜／原因">'+(c.excluded?'管理員已排除 · ':'')+esc(c.eligible?'符合':rt(c.reason)||'未能上榜')+'</td><td data-l="行程內">'+(c.trip_id?'是':'否')+'</td></tr>').join('')+'</tbody></table></div>':empty('fish','冇符合篩選嘅魚獲'))+(S.catchMore?'<button type="button" class="btn" style="margin-top:12px" onclick="loadDrill(this,\'catches\')">載入更多</button>':'')+'</section>';}
 /* 行程：先選用戶，再載入該用戶的行程。 */
 let tripSearchTimer=null;
+const onTripsTab=()=>S.tab==='records'&&S.recordsSub==='trips';
 async function vTrips(more=false){
   if(more&&!S.tripUser&&(S.tripSearch||'')!==S.tripUsersQuery)return vTrips();
   const user=S.tripUser||null,query=S.tripSearch||'',offset=more?(user?S.userTripRows||[]:S.tripUsers||[]).length:0;
@@ -774,12 +860,12 @@ async function vTrips(more=false){
       catch(e){if(!missingRPC(e))throw e;rows=await rpc('admin_user_trips',{p_user:user.id,p_limit:50,p_offset:offset});summaryMissing=true;}
     }else rows=await rpc('admin_trip_users',{p_search:query.trim()||null,p_limit:50,p_offset:offset});
   }catch(e){
-    if(request!==S.tripRequest||S.tab!=='trips')return;
+    if(request!==S.tripRequest||!onTripsTab())return;
     if(more){toast(missingRPC(e)?'請先部署 migration-v200-admin-trip-users.sql':e.message);return;}
     if(!missingRPC(e))throw e;
-    $('main').innerHTML=header('行程')+(user?tripUserActions():'')+'<section class="card">'+empty('trip','行程功能尚未部署','請先部署 migration-v200-admin-trip-users.sql')+'</section>';return;
+    $('main').innerHTML=header('魚獲與行程')+recordsSubTabs()+(user?tripUserActions():'')+'<section class="card">'+empty('trip','行程功能尚未部署','請先部署 migration-v200-admin-trip-users.sql')+'</section>';return;
   }
-  if(request!==S.tripRequest||S.tab!=='trips'||(S.tripUser?.id||null)!==(user?.id||null))return;
+  if(request!==S.tripRequest||!onTripsTab()||(S.tripUser?.id||null)!==(user?.id||null))return;
   if(user){S.tripSummaryMissing=summaryMissing;if(!more)S.tripDetails={};S.userTripRows=more?(S.userTripRows||[]).concat(rows):rows;S.userTripMore=rows.length===50;drawUserTrips();}
   else{
     const input=$('trip-search'),focused=input&&document.activeElement===input,pos=focused?input.selectionStart:null;
@@ -789,17 +875,17 @@ async function vTrips(more=false){
 }
 function drawTripUsers(){
   const rows=S.tripUsers||[];
-  $('main').innerHTML=header('行程')+'<section class="card" style="margin-bottom:12px"><label class="f" for="trip-search">搜尋用戶名</label><input id="trip-search" type="search" value="'+esc(S.tripSearch||'')+'" placeholder="輸入用戶名" oninput="tripSearchChanged(this.value)"><p class="hint">只顯示有行程的用戶，按最近行程排序。</p></section>'
-    +'<section class="card">'+(rows.length?'<div class="tw"><table class="t"><thead><tr><th>用戶名</th><th>行程總數</th><th>進行中</th><th>最近行程</th></tr></thead><tbody>'+rows.map(u=>'<tr><td class="first" data-l="用戶名"><a href="#trips" data-user="'+esc(u.user_id)+'" data-name="'+esc(u.display_name||'未命名用戶')+'" onclick="event.preventDefault();openTripUser(this.dataset.user,this.dataset.name)">'+esc(u.display_name||'未命名用戶')+'</a></td><td data-l="行程總數">'+esc(u.trip_count)+'</td><td data-l="進行中">'+esc(u.open_count)+'</td><td data-l="最近行程">'+esc(fmt(u.last_trip_at))+'</td></tr>').join('')+'</tbody></table></div>':empty('users',S.tripSearch?'搵唔到用戶':'未有行程'))
-    +(S.tripUsersMore?'<button type="button" class="btn" onclick="loadDrill(this,\'trips\')">載入更多</button>':'')+'</section>';
+  $('main').innerHTML=header('魚獲與行程')+recordsSubTabs()+'<section class="card" style="margin-bottom:14px"><label class="f" for="trip-search">搜尋用戶名</label><input id="trip-search" type="search" value="'+esc(S.tripSearch||'')+'" placeholder="輸入用戶名" oninput="tripSearchChanged(this.value)"><p class="hint" style="margin:6px 0 0">只顯示有行程的用戶，按最近行程排序。</p></section>'
+    +'<section class="card">'+(rows.length?'<div class="tw" style="box-shadow:none"><table class="t"><thead><tr><th>用戶名</th><th>行程總數</th><th>進行中</th><th>最近行程</th></tr></thead><tbody>'+rows.map(u=>'<tr><td class="first" data-l="用戶名"><a href="#trips" data-user="'+esc(u.user_id)+'" data-name="'+esc(u.display_name||'未命名用戶')+'" onclick="event.preventDefault();openTripUser(this.dataset.user,this.dataset.name)">'+esc(u.display_name||'未命名用戶')+'</a></td><td data-l="行程總數">'+esc(u.trip_count)+'</td><td data-l="進行中">'+esc(u.open_count)+'</td><td data-l="最近行程">'+esc(fmt(u.last_trip_at))+'</td></tr>').join('')+'</tbody></table></div>':empty('users',S.tripSearch?'搵唔到用戶':'未有行程'))
+    +(S.tripUsersMore?'<button type="button" class="btn" style="margin-top:12px" onclick="loadDrill(this,\'trips\')">載入更多</button>':'')+'</section>';
 }
 function tripSearchChanged(value){
   S.tripSearch=value;S.tripRequest=(S.tripRequest||0)+1;clearTimeout(tripSearchTimer);
-  tripSearchTimer=setTimeout(()=>{if(S.tab==='trips'&&!S.tripUser)vTrips().catch(tripLoadError);},350);
+  tripSearchTimer=setTimeout(()=>{if(onTripsTab()&&!S.tripUser)vTrips().catch(tripLoadError);},350);
 }
 function openTripUser(id,name){
   clearTimeout(tripSearchTimer);S.tripListScroll=window.scrollY;S.tripUser={id,name};S.userTripRows=[];
-  $('main').innerHTML=header(name+'的行程')+tripUserActions()+loading('trips');window.scrollTo({top:0,behavior:'instant'});
+  $('main').innerHTML=header(name+'的行程')+recordsSubTabs()+tripUserActions()+loading('records');window.scrollTo({top:0,behavior:'instant'});
   vTrips().catch(tripLoadError);
 }
 function tripUserActions(){return '<div class="filterbar"><button type="button" class="btn sm" onclick="tripUsersBack()">'+ic('undo')+'返回用戶列表</button><button type="button" class="btn sm" onclick="openUser(S.tripUser.id)">'+ic('users')+'用戶詳情</button></div>';}
@@ -815,7 +901,7 @@ function tripWeight(v){return v==null?'未記錄':tripValue(Math.round(Number(v)
 function tripField(label,value){return '<div><span class="hint">'+esc(label)+'</span><div>'+value+'</div></div>';}
 function drawUserTrips(){
   const rows=S.userTripRows||[];
-  $('main').innerHTML=header(S.tripUser.name+'的行程')+tripUserActions()
+  $('main').innerHTML=header(S.tripUser.name+'的行程')+recordsSubTabs()+tripUserActions()
     +(S.tripSummaryMissing?'<p class="alert info">詳細摘要尚未部署，請部署 migration-v201-admin-trip-details.sql；仍可查看原有行程資料。</p>':'')
     +(rows.length?rows.map((t,i)=>{const cached=S.tripDetails&&S.tripDetails[t.id];return '<details class="card trip-record" data-trip-index="'+i+'"'+(cached&&cached.open?' open':'')+' ontoggle="toggleTripDetail(this)"><summary><div class="trip-record-title"><b>'+esc(t.spot||'未記錄釣點')+'</b> <span class="pill '+(t.ended_at?'':'brand')+'">'+(t.ended_at?'已結束':'進行中')+'</span></div><div class="trip-summary-grid">'
       +tripField('開始時間',esc(fmt(t.started_at)))+tripField('結束時間',t.ended_at?esc(fmt(t.ended_at)):'進行中')+tripField('行程時長',tripDuration(t.duration_seconds))
@@ -825,7 +911,7 @@ function drawUserTrips(){
     +(S.userTripMore?'<button type="button" class="btn" onclick="loadDrill(this,\'trips\')">載入更多行程</button>':'');
 }
 function toggleTripDetail(el){
-  if(S.tab!=='trips'||!S.tripUser)return;
+  if(!onTripsTab()||!S.tripUser)return;
   const i=Number(el.dataset.tripIndex),t=(S.userTripRows||[])[i];if(!t)return;
   S.tripDetails=S.tripDetails||{};const c=S.tripDetails[t.id]||(S.tripDetails[t.id]={open:false});c.open=el.open;
   el.querySelector('.trip-detail-label').textContent=el.open?'收起詳情':'查看詳情';
@@ -837,11 +923,11 @@ async function fetchTripDetail(i,more){
   c.loading=true;c.error=null;renderTripDetail(i,c,t);
   try{
     const d=await rpc('admin_trip_detail',{p_user:user.id,p_trip:t.id,p_limit:50,p_offset:more&&c.data?c.data.catches.length:0});
-    if(S.tab!=='trips'||S.tripUser?.id!==user.id||S.tripDetails!==cache)return;
+    if(!onTripsTab()||S.tripUser?.id!==user.id||S.tripDetails!==cache)return;
     if(!d||d.id!==t.id||d.user_id!==user.id)throw new Error('行程資料不符');
     c.data=more&&c.data?{...d,catches:c.data.catches.concat(d.catches||[])}:d;
-  }catch(e){if(S.tab!=='trips'||S.tripUser?.id!==user.id||S.tripDetails!==cache)return;c.error=missingRPC(e)?'請先部署 migration-v201-admin-trip-details.sql':e.message;}
-  finally{c.loading=false;if(S.tab==='trips'&&S.tripUser?.id===user.id&&S.tripDetails===cache)renderTripDetail(i,c,t);}
+  }catch(e){if(!onTripsTab()||S.tripUser?.id!==user.id||S.tripDetails!==cache)return;c.error=missingRPC(e)?'請先部署 migration-v201-admin-trip-details.sql':e.message;}
+  finally{c.loading=false;if(onTripsTab()&&S.tripUser?.id===user.id&&S.tripDetails===cache)renderTripDetail(i,c,t);}
 }
 function renderTripDetail(i,c,t){const node=$('trip-detail-'+i);if(node)node.innerHTML=tripDetailHtml(c,t,i);}
 function tripPhotos(urls,label){const safe=(Array.isArray(urls)?urls:[]).filter(u=>safeImg(u));return safe.length?'<div class="trip-photo-row">'+safe.map(u=>'<button type="button" class="btn" data-url="'+esc(u)+'" onclick="zoom(this.dataset.url)"><img src="'+esc(u)+'" alt="'+esc(label)+'" loading="lazy"></button>').join('')+'</div>':'<p class="hint">未記錄</p>';}
@@ -868,283 +954,98 @@ function tripDetailHtml(c,t,i){
   return h+(c.loading?'<p role="status">載入中…</p>':'');
 }
 
-function tripLoadError(e){if(S.tab!=='trips')return;$('main').innerHTML=header('行程')+(S.tripUser?tripUserActions():'')+'<section class="card err" role="alert"><h2>載入失敗</h2><p>'+esc(e.message)+'</p><button type="button" class="btn" onclick="vTrips().catch(tripLoadError)">再試一次</button></section>';}
+function tripLoadError(e){if(!onTripsTab())return;$('main').innerHTML=header('魚獲與行程')+recordsSubTabs()+(S.tripUser?tripUserActions():'')+'<section class="card err" role="alert"><h2>載入失敗</h2><p>'+esc(e.message)+'</p><button type="button" class="btn" onclick="vTrips().catch(tripLoadError)">再試一次</button></section>';}
 
 async function loadDrill(btn,tab){btn.disabled=true;try{await (tab==='catches'?vCatches(true):vTrips(true));}finally{btn.disabled=false;}}
 
-/* ---------- 總覽 ---------- */
+/* ---------- 營運首頁（新版 3 層優先級設計，移除舊版重複總覽） ---------- */
 async function vOverview(){
-  $('main').innerHTML = header('營運總覽')+'<section id="dashboard-v2" aria-label="營運數據">'+loading('overview')+'</section>'
-    +'<details class="dash-legacy"><summary>更多營運及魚獲數據</summary><div id="overview-legacy"></div></details>';
-  const dashboard = $('dashboard-v2'), legacy = $('overview-legacy');
-  const results = await Promise.allSettled([dashLoad(dashboard), vOverviewLegacy(legacy)]);
-  if ($('dashboard-v2') !== dashboard) return;
-  if (results.every(result => result.status === 'rejected')) throw results[0].reason;
-  [dashboard, legacy].forEach((panel,i) => {
-    if (results[i].status === 'rejected') panel.innerHTML='<p class="card err" role="alert">'+esc(results[i].reason.message)+'</p>';
-  });
-}
-async function vOverviewLegacy(target){
-  let o;try{o=await rpc('admin_overview_drilldown');}catch(e){if(!missingRPC(e))throw e;o=await rpc('admin_overview');}if ($('overview-legacy') !== target) return; S.overview=o;
-  const pct=o.catches_total?Math.round(o.eligible_total*100/o.catches_total):0;
-  const N=x=>(x==null||x===''||Number.isNaN(x))?'—':x;
-  const k=(icn,l,v,s,ex)=>'<div class="kpi"><span class="l">'+ic(icn)+l+'</span><span class="v">'+esc(N(v))+(ex&&ex.d||'')+'</span><span class="s">'+esc(String(s||'').replace(/undefined|null|NaN/g,'—'))+'</span>'+(ex&&ex.sp||'')+'</div>';
-  const ser=dailySeries(o.daily,14),c7=ser.slice(7).reduce((a,d)=>a+d.n,0),p7=ser.slice(0,7).reduce((a,d)=>a+d.n,0);
-  const tr={d:deltaTag(c7,p7),sp:sparkSvg(ser.map(d=>d.n),'近 14 日每日魚獲')},sp={sp:sparkSvg(ser.map(d=>d.n),'近 14 日每日魚獲')};
-  const rs=o.reasons||[],rsum=rs.reduce((a,r)=>a+r.n,0)||1;
-  const dl=dailySeries(o.daily,14),dmax=Math.max(1,...dl.map(d=>d.n));
-  let h='';
-  const todo=[];
-  if(o.pending_reviews)todo.push('<button type="button" class="todo-i" onclick="go(\'review\')">'+ic('shield')+'<span><b>'+o.pending_reviews+'</b> 項魚獲等緊審核</span>'+ic('chev-r','go')+'</button>');
-  if(S.fbNew)todo.push('<button type="button" class="todo-i" onclick="go(\'feedback\')">'+ic('chat')+'<span><b>'+S.fbNew+'</b> 則新意見</span>'+ic('chev-r','go')+'</button>');
-  if(todo.length)h+='<section class="todo" aria-label="待處理">'+todo.join('')+'</section>';
-  if(window.Notification&&Notification.permission==='default')h+='<div class="alert info">'+ic('alert')+'開啟通知：有新審核或新意見時彈出提示（要保持後台頁面開住）<button class="btn sm" onclick="enableNotify()">開啟通知</button></div>';
-  const tiles={
-    users:k('users','註冊用戶',o.users_total,'近 7 日新增 '+o.users_7d),
-    active:k('pulse','近 7 日活躍',o.users_active_7d,'近 7 日有使用紀錄'),
-    catches:k('fish','魚獲總數',o.catches_total,'今日 +'+N(o.catches_today),sp),
-    catches7:k('cal','近 7 日魚獲',o.catches_7d,'對上 7 日 '+p7,tr),
-    trips:k('trip','行程總數',o.trips_total,''),
-    photo:k('image','有相片魚獲',o.with_photo,o.catches_total?Math.round(o.with_photo*100/o.catches_total)+'% 有相':''),
-    eligible:k('pct','符合上榜比例',pct+'%',o.eligible_total+' / '+o.catches_total),
-    excluded:k('ban','管理員已排除',o.excluded_total,'')};
-  Object.keys(tiles).forEach(key=>{
-    let tile=tiles[key];
-    if(key==='users')tile=tile.replace(/<span class="s">.*?<\/span>/,'');
-    tiles[key]=tile.replace('<span class="l">','<button type="button" class="kpi-link" data-kpi="'+key+'" onclick="kpiOpen(this.dataset.kpi)"><span class="l">').replace(/<\/div>$/,'</button>'+(key==='users'?'<button type="button" class="btn sm" data-filter="registered7" onclick="usersDrill(this.dataset.filter)">近 7 日新增 '+o.users_7d+'</button>':'')+'</div>');
-  });
-  S.kpiTiles=tiles;
-  h+='<section id="kpiWrap" aria-label="主要數據"></section><div class="grid two" style="margin-top:12px">'
-   +'<section class="card" aria-labelledby="h1"><h2 id="h1">近 14 日每日魚獲</h2><p class="hint">柱頂數字＝魚獲條數</p>'
-   +overviewDaily(dl,dmax)+'</section>'
-   +'<section class="card" aria-labelledby="h2"><h2 id="h2">近 30 日未能上榜原因</h2><p class="hint">新用戶：記錄魚獲時註冊未滿 7 日；比例按涉及用戶計。</p>'
-   +overviewReasons(rs,rsum)+'</section></div>';
-  target.innerHTML=h;
-  kpiRender();
+  $('main').innerHTML = header('營運首頁') + '<section id="dashboard-v2" aria-label="營運數據">' + loading('overview') + '</section>';
+  const dashboard = $('dashboard-v2');
+  await dashLoad(dashboard);
 }
 
-/* ---------- v146：總覽數據格排列（按 ui-ux-pro-max 規範重做）----------
- * 三種方法都得（WCAG 2.2 dragging-alternative）：
- *   1. 拖動：滑鼠按住移動；手機長按 0.35 秒；「調整排列」模式入面由把手即刻拖
- *   2. 單指點按：「調整排列」模式每格有「向前／向後」掣（44px）
- *   3. 鍵盤：選取數據格後 Alt + 方向鍵
- * 次序存喺呢部瀏覽器；有自訂次序時可以「重設排列」。 */
-const KPI_KEY='adm_kpi_order_v1';
-const KPI_MOTION={lift:160,settle:220,drop:110,press:350}; // 統一動畫時間（入場較慢、離場較快）
-const kpiReduce=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-function kpiSaved(){try{const a=JSON.parse(localStorage.getItem(KPI_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
-function kpiOrder(keys){const sv=kpiSaved().filter(x=>keys.includes(x));return sv.concat(keys.filter(x=>!sv.includes(x)));}
-function kpiSave(grid){try{localStorage.setItem(KPI_KEY,JSON.stringify([...grid.querySelectorAll('.kpi[data-k]')].map(e=>e.dataset.k)));}catch(e){}}
-function kpiLabel(el){return ((el.querySelector('.l')||{}).textContent||'').trim();}
-function kpiStatus(msg){const st=$('kpiStatus');if(st){st.textContent='';requestAnimationFrame(()=>{st.textContent=msg;});}}
-
-function kpiRender(){
-  const wrap=$('kpiWrap'),tiles=S.kpiTiles;if(!wrap||!tiles)return;
-  const order=kpiOrder(Object.keys(tiles)),custom=kpiSaved().length>0,ed=!!S.kpiEdit,n=order.length;
-  wrap.innerHTML='<div class="kpi-bar"><h2 class="sec-t">主要數據</h2><span class="sp"></span>'
-    +(custom?'<button class="btn sm" type="button" onclick="kpiReset()">'+ic('undo')+'<span>重設</span></button>':'')
-    +'<button class="btn sm'+(ed?' pri':'')+'" type="button" aria-pressed="'+ed+'" onclick="kpiToggleEdit()">'+(ed?ic('check')+'<span>完成</span>':ic('grip')+'<span>調整排列</span>')+'</button></div>'
-    +(ed?'<p class="kpi-hint" id="kpiHint">拖動把手或者用箭咀掣調整次序，完成後撳「完成」或者按 Esc。</p>':'<p class="sr" id="kpiHint">按住數據格可以拖動排列，或者撳「調整排列」。</p>')
-    +'<p id="kpiStatus" class="sr" role="status" aria-atomic="true"></p>'
-    +'<div class="grid kpis'+(ed?' kpi-editing':'')+'" id="kpiGrid" aria-describedby="kpiHelp">'
-    +order.map((key,i)=>tiles[key].replace('<div class="kpi">','<div class="kpi drag" data-k="'+key+'" tabindex="0" aria-roledescription="可移動數據格">')
-       .replace(/<\/div>$/,(ed?kpiCtl(i,n):'')+'</div>')).join('')
-    +'</div><p id="kpiHelp" class="sr">選取數據格後，用 Alt 加方向鍵移動位置。</p>';
-  wrap.querySelectorAll('.kpi-link,.kpi .btn[data-filter]').forEach(b=>{b.disabled=ed;});
-  kpiDragInit($('kpiGrid'));
-}
-function kpiCtl(i,n){
-  return '<div class="kpi-ctl">'
-    +'<button type="button" class="kpi-mv" data-d="-1" aria-label="向前移" '+(i===0?'disabled':'')+'>'+ic('chev-l')+'</button>'
-    +'<span class="kpi-pos" aria-hidden="true">'+(i+1)+' / '+n+'</span>'
-    +'<button type="button" class="kpi-mv" data-d="1" aria-label="向後移" '+(i===n-1?'disabled':'')+'>'+ic('chev-r')+'</button>'
-    +'<span class="kpi-handle" aria-hidden="true" title="拖動">'+ic('grip')+'</span></div>';
-}
-function kpiToggleEdit(){S.kpiEdit=!S.kpiEdit;kpiRender();kpiStatus(S.kpiEdit?'已進入調整排列模式':'已完成調整排列');
-  const b=document.querySelector('.kpi-bar [aria-pressed]');if(b)b.focus();}
-function kpiReset(){try{localStorage.removeItem(KPI_KEY);}catch(e){}kpiRender();kpiStatus('已重設為原本次序');toast('已重設排列');}
-// 每次次序改變後：更新位置數字同掣嘅可用狀態（唔重畫，保持焦點）
-function kpiRefreshCtl(grid){
-  const kids=[...grid.querySelectorAll('.kpi[data-k]')],n=kids.length;
-  kids.forEach((el,i)=>{const p=el.querySelector('.kpi-pos');if(p)p.textContent=(i+1)+' / '+n;
-    el.querySelectorAll('.kpi-mv').forEach(b=>{b.disabled=(b.dataset.d==='-1'&&i===0)||(b.dataset.d==='1'&&i===n-1);});});
-  const bar=document.querySelector('.kpi-bar');
-  if(bar&&kpiSaved().length&&!bar.querySelector('[onclick="kpiReset()"]'))bar.querySelector('[aria-pressed]').insertAdjacentHTML('beforebegin','<button class="btn sm" type="button" onclick="kpiReset()">'+ic('undo')+'<span>重設</span></button>');
-}
-// FLIP：其他格順滑讓位；減少動態效果時直接跳位
-function kpiFlip(grid,mutate){
-  if(kpiReduce()){mutate();return;}
-  const els=[...grid.querySelectorAll('.kpi[data-k]')],r0=new Map(els.map(e=>[e,e.getBoundingClientRect()]));
-  mutate();
-  els.forEach(e=>{const a=r0.get(e),b=e.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(!dx&&!dy)return;
-    e.style.transition='none';e.style.transform='translate('+dx+'px,'+dy+'px)';
-    requestAnimationFrame(()=>{e.style.transition='transform '+KPI_MOTION.settle+'ms cubic-bezier(.2,.9,.25,1)';e.style.transform='';});});
-}
-function kpiMoveBy(el,d){
-  const grid=el.parentNode,kids=[...grid.querySelectorAll('.kpi[data-k]')],i=kids.indexOf(el),j=i+d;
-  if(j<0||j>=kids.length)return false;
-  kpiFlip(grid,()=>{grid.insertBefore(el,d>0?kids[j].nextSibling:kids[j]);});
-  kpiSave(grid);kpiRefreshCtl(grid);kpiStatus('「'+kpiLabel(el)+'」移到第 '+(j+1)+' 位，共 '+kids.length+' 位');
-  return true;
-}
-function kpiDragInit(grid){
-  if(!grid)return;
-  let st=null;
-  function start(el,x,y,touch){
-    const r=el.getBoundingClientRect(),g=el.cloneNode(true);
-    g.classList.add('kpi-ghost');['tabindex','data-k','aria-roledescription'].forEach(a=>g.removeAttribute(a));g.setAttribute('aria-hidden','true');
-    g.querySelectorAll('button').forEach(b=>b.setAttribute('tabindex','-1'));
-    Object.assign(g.style,{width:r.width+'px',height:r.height+'px',left:r.left+'px',top:r.top+'px'});
-    document.body.appendChild(g);
-    if(!kpiReduce()){g.animate([{transform:'scale(1)'},{transform:'scale(1.03)'}],{duration:KPI_MOTION.lift,easing:'cubic-bezier(.2,.9,.25,1)',fill:'forwards'});}
-    el.classList.add('kpi-slot');document.body.classList.add('kpi-dragging');
-    st={el,g,offX:x-r.left,offY:y-r.top,x,y,raf:0,startIdx:[...grid.children].indexOf(el)};
-    if(touch&&navigator.vibrate)try{navigator.vibrate(10);}catch(e){}
-    kpiStatus('已拎起「'+kpiLabel(el)+'」，拖到新位置後放手；按 Esc 取消');
-    loop();
-  }
-  function move(x,y){
-    if(!st)return;st.x=x;st.y=y;
-    st.g.style.translate=(x-st.offX-parseFloat(st.g.style.left))+'px '+(y-st.offY-parseFloat(st.g.style.top))+'px';
-    const hit=document.elementFromPoint(x,y),over=hit&&hit.closest&&hit.closest('#kpiGrid .kpi[data-k]');
-    if(!over||over===st.el)return;
-    const kids=[...grid.querySelectorAll('.kpi[data-k]')],from=kids.indexOf(st.el),to=kids.indexOf(over);
-    kpiFlip(grid,()=>{grid.insertBefore(st.el,to>from?over.nextSibling:over);});
-    kpiRefreshCtl(grid);
-  }
-  function loop(){ // 拖到頂／底邊緣自動捲動（避開頂欄同底部分頁）
-    if(!st)return;const top=90,bot=innerHeight-110;
-    const v=st.y<top?-(top-st.y)/5:(st.y>bot?(st.y-bot)/5:0);
-    if(v){window.scrollBy({top:v,behavior:'instant'});move(st.x,st.y);}
-    st.raf=requestAnimationFrame(loop);
-  }
-  function end(cancel){
-    if(!st)return;const s0=st;st=null;cancelAnimationFrame(s0.raf);
-    if(cancel){const kids=[...grid.querySelectorAll('.kpi[data-k]')].filter(e=>e!==s0.el);kpiFlip(grid,()=>grid.insertBefore(s0.el,kids[s0.startIdx]||null));}
-    const done=()=>{s0.g.remove();s0.el.classList.remove('kpi-slot');document.body.classList.remove('kpi-dragging');kpiRefreshCtl(grid);};
-    if(kpiReduce())done();
-    else{const r=s0.el.getBoundingClientRect();
-      s0.g.animate([{translate:s0.g.style.translate||'0 0',transform:'scale(1.03)'},{translate:(r.left-parseFloat(s0.g.style.left))+'px '+(r.top-parseFloat(s0.g.style.top))+'px',transform:'scale(1)'}],
-        {duration:KPI_MOTION.drop,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=done;}
-    const n=[...grid.querySelectorAll('.kpi[data-k]')].indexOf(s0.el)+1;
-    if(cancel)kpiStatus('已取消，「'+kpiLabel(s0.el)+'」返回原位');
-    else{kpiSave(grid);if(n-1!==s0.startIdx){kpiStatus('「'+kpiLabel(s0.el)+'」移到第 '+n+' 位');if(navigator.vibrate&&s0.touch)try{navigator.vibrate(6);}catch(e){}}else kpiStatus('次序冇改變');}
-  }
-  // 箭咀掣（單指點按替代方案）
-  grid.addEventListener('click',e=>{const b=e.target.closest('.kpi-mv');if(!b||b.disabled)return;
-    const el=b.closest('.kpi[data-k]');kpiMoveBy(el,+b.dataset.d);
-    // 移到盡頭時掣會停用，焦點轉去另一個掣
-    requestAnimationFrame(()=>{(b.disabled?el.querySelector('.kpi-mv:not([disabled])'):b)?.focus();});});
-  // 滑鼠／觸控筆：移動 5px 先開始（避免誤觸）
-  grid.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='touch'||e.button!==0||e.target.closest('button'))return;
-    const el=e.target.closest('.kpi[data-k]');if(!el)return;
-    const sx=e.clientX,sy=e.clientY;e.preventDefault();
-    const off=()=>{removeEventListener('pointermove',mm);removeEventListener('pointerup',up);removeEventListener('pointercancel',cc);};
-    const mm=ev=>{if(!st&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>5)start(el,sx,sy,false);if(st)move(ev.clientX,ev.clientY);};
-    const up=()=>{off();if(st)end(false);else el.focus();};
-    const cc=()=>{off();end(true);};
-    addEventListener('pointermove',mm);addEventListener('pointerup',up);addEventListener('pointercancel',cc);
-  });
-  // 手指：一般模式長按 0.35 秒；調整模式由把手即刻開始。開始前移動超過 8px 當捲動
-  grid.addEventListener('touchstart',e=>{
-    if(e.touches.length!==1||e.target.closest('button'))return;
-    const el=e.target.closest('.kpi[data-k]');if(!el)return;
-    const handle=!!e.target.closest('.kpi-handle'),t=e.touches[0],sx=t.clientX,sy=t.clientY;
-    if(S.kpiEdit&&!handle)return; // 調整模式：卡身留畀捲動同點按
-    let timer=0;
-    if(handle){e.preventDefault();start(el,sx,sy,true);st.touch=true;}
-    else{el.classList.add('kpi-press');timer=setTimeout(()=>{timer=0;el.classList.remove('kpi-press');start(el,sx,sy,true);st.touch=true;},KPI_MOTION.press);}
-    const off=()=>{removeEventListener('touchmove',tm);removeEventListener('touchend',te);removeEventListener('touchcancel',te);};
-    const tm=ev=>{const p=ev.touches[0];if(st){ev.preventDefault();move(p.clientX,p.clientY);}
-      else if(timer&&Math.hypot(p.clientX-sx,p.clientY-sy)>8){clearTimeout(timer);timer=0;el.classList.remove('kpi-press');}};
-    const te=ev=>{clearTimeout(timer);el.classList.remove('kpi-press');off();if(st)end(ev.type==='touchcancel');};
-    addEventListener('touchmove',tm,{passive:false});addEventListener('touchend',te);addEventListener('touchcancel',te);
-  },{passive:false});
-  grid.addEventListener('contextmenu',e=>{if(e.target.closest('.kpi[data-k]'))e.preventDefault();});
-  // 鍵盤：Alt + 方向鍵移動；拖動中 Esc 取消；調整模式 Esc 完成
-  grid.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){if(st){e.preventDefault();end(true);}else if(S.kpiEdit){e.preventDefault();kpiToggleEdit();}return;}
-    const el=e.target.closest('.kpi[data-k]');if(!el||!e.altKey||e.target!==el)return;
-    const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!d)return;
-    e.preventDefault();if(kpiMoveBy(el,d))el.focus();
-  });
-  if(!grid._esc){grid._esc=1;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st)end(true);});}
-}
-
-/* ---------- 審核 ---------- */
+/* ---------- 審核與檢舉（4 粒清晰子分頁，零重複清單） ---------- */
 let reviewRequest = 0;
+function reviewSubTabs(){
+  return subTabsBar('review',[
+    ['weight','重量王者',(S.lbp||[]).length],
+    ['species','品種王者',(S.spp||[]).length],
+    ['bulk','大量魚獲與紀錄',(S.queue||[]).length],
+    ['reports','檢舉處理',S.reportsPending||0]
+  ],S.reviewSub);
+}
 async function vReview(){
-  const request = ++reviewRequest, section = S.reviewSection;
-  S.reviewSection = null;
-  const [q,done]=await Promise.all([rpc('admin_review_queue'),rpc('admin_review_done')]);
+  const request = ++reviewRequest;
+  const sub = S.reviewSub || 'weight';
+  const [qRes, doneRes, lbpRes, sppRes, rpRes] = await Promise.allSettled([
+    rpc('admin_review_queue'),
+    rpc('admin_review_done'),
+    rpc('admin_lb_pending'),
+    rpc('admin_species_pending'),
+    rpc('admin_reports_list',{p_status:'open',p_limit:300})
+  ]);
   if (S.tab !== 'review' || request !== reviewRequest) return;
-  S.queue=q;S.pending=q.length;renderNav();
-  let h=header('統一審核中心')+'<nav id="review-jumps" aria-label="魚獲審核分類"></nav>'+centerQueueMarkup();
-  h+='<p class="hint" style="color:var(--mu);margin:-6px 0 14px">同一行程、同一魚種超過 30 條需要人手審核。批准後先計入數量榜同品種榜；請留意相片有冇重複、盜用或同一條魚影多次。</p>';
-  h+='<section id="bulk-card" aria-label="大量魚獲審核">';
-  if(!q.length)h+='<div class="card"><h2>待審核：同一行程同一魚種超過 30 條</h2>'+empty('check','冇待審核項目','全部處理好咗')+'</div>';   // v172：加標題，免得同上面兩張卡混淆
-  q.forEach((g,i)=>{
-    h+='<section data-center-id="'+esc(g.trip_id)+'" data-center-label="'+esc(g.species)+'" class="card" style="margin-bottom:12px" aria-label="審核項目 '+(i+1)+'"><div class="top" style="margin-bottom:0"><div><b style="font-size:16px">'+esc(g.display_name||'（未命名）')+'</b> <span class="pill warn">'+esc(g.species)+' · '+g.catch_count+' 條</span><div class="d" style="color:var(--mu);font-size:13px">行程 '+fmt(g.started_at)+(g.spot?' · '+esc(g.spot):'')+'</div></div></div>'
-     +'<div class="rv-photos">'+(g.catches||[]).map(c=>{const u=safeImg(c.photo_url);return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(g.species)+' '+esc(catchWeightLabel(c.weight_kg))+' · '+fmt(c.created_at)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(g.species)+'"></button>':'<div class="noimg">無相片</div>')+'<div class="m"><span>'+fmt(c.created_at).slice(5)+'</span><span class="d">'+esc(c.weight_kg)+' kg</span></div></div>';}).join('')+'</div>'
-     +'<div class="act" style="justify-content:flex-start"><button class="btn ok" onclick="decide('+i+',\'approved\')">'+ic('check')+'批准</button><button class="btn bad" onclick="decide('+i+',\'rejected\')">'+ic('x')+'拒絕</button></div></section>';
-  });
-  h+='</section><section class="card" id="review-history" style="margin-top:16px"><h2>最近審核紀錄</h2>'+(done.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>魚種</th><th>結果</th><th>時間</th><th></th></tr></thead><tbody>'
-    +done.map((d,j)=>'<tr data-center-id="'+esc(d.trip_id)+'" data-center-label="'+esc(d.species)+'"><td class="first" data-l="用戶"><b>'+esc(d.display_name||'—')+'</b></td><td data-l="魚種">'+esc(d.species)+'</td><td data-l="結果"><span class="pill '+(d.status==='approved'?'ok':'bad')+'">'+(d.status==='approved'?'已批准':'已拒絕')+'</span></td><td data-l="時間">'+fmt(d.reviewed_at)+(d.note?'<span class="sub">'+esc(d.note)+'</span>':'')+'</td><td class="actions"><button class="btn sm" onclick="undo('+j+')">'+ic('undo')+'撤銷</button></td></tr>').join('')
-    +'</tbody></table></div>':empty('shield','未有審核紀錄'))+'</section>';
-  S.done=done;
-  $('main').innerHTML=h;
-  const centerReady=activateCenterQueue();
-  await vLbPending(request);
-  await vSpPending(request);
-  await centerReady;
-  if (S.tab !== 'review' || request !== reviewRequest) return;
-  reviewJumpLinks();
-  if (S.tab === 'review' && request === reviewRequest && section) {
-    const queue = $(section);
-    if (queue) { queue.tabIndex = -1; queue.focus({preventScroll:true}); queue.scrollIntoView(); }
-    else toast('暫未能載入指定審核清單');
+  S.queue = qRes.status==='fulfilled' ? (qRes.value||[]) : [];
+  S.done = doneRes.status==='fulfilled' ? (doneRes.value||[]) : [];
+  S.lbp = lbpRes.status==='fulfilled' ? (lbpRes.value||[]) : [];
+  S.spp = sppRes.status==='fulfilled' ? (sppRes.value||[]) : [];
+  const openRpCount = rpRes.status==='fulfilled' ? (rpRes.value||[]).length : 0;
+  S.pending = S.queue.length + S.lbp.length + S.spp.length;
+  S.reportsPending = openRpCount + (S.dashboard?.community_reports || 0);
+  renderNav();
+
+  if (sub === 'reports') {
+    await vReports(request);
+    return;
   }
-}
-/* 重量王者頭 10 名／魚種紀錄：批准前其他用戶睇唔到 */
-async function vLbPending(request = reviewRequest){
-  let rows;try{rows=await rpc('admin_lb_pending');}catch(e){return;}   // 未執行 v156 就唔顯示
-  const pending=rows||[];
-  await Promise.all(pending.map(async c=>{if(!c.proof_path)return;try{const r=await sb.storage.from('catch-proof').createSignedUrl(c.proof_path,600);c.proof_url=r.data&&r.data.signedUrl;}catch(e){}}));   // v159：私人 bucket，用 10 分鐘 signed URL
-  if (S.tab !== 'review' || request !== reviewRequest) return;
-  S.lbp=pending;
-  S.pending=(S.queue||[]).length+S.lbp.length;renderNav();
-  let h='<section class="card" id="lbp-card" style="margin-bottom:16px"><h2>待審核：重量王者</h2><p class="hint" style="color:var(--mu);margin:4px 0 10px">重量王者只顯示已批准嘅魚獲（每個時段頭 10 名）。每條都要睇磅／尺相；「超重」= 超過該魚種一般上限，只係提示。改魚種、重量或磅相後要重新審核。</p><p><button class="btn sm ghost-bad" type="button" onclick="purgeTest(null)">'+ic('ban')+'清走所有測試魚獲</button></p>';
-  if(!S.lbp.length)h+=empty('check','冇待審核魚獲');
-  else h+='<div class="rv-photos">'+S.lbp.map((c,i)=>{const u=safeImg(c.photo_url);return '<div class="ph" data-center-id="'+esc(c.id)+'">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+' '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
-    +(c.proof_url&&safeImg(c.proof_url)?'<button class="im" type="button" aria-label="放大磅／尺相" onclick="zoom(\''+esc(c.proof_url)+'\',\'磅／尺相 '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" src="'+esc(c.proof_url)+'" alt="磅／尺相"></button>':'<div class="noimg">無磅相</div>')
-    +'<div class="m"><b>'+esc(c.display_name||'（未命名）')+'</b><span>'+(c.is_test?'<span class="pill warn">測試</span> ':'')+(c.over_limit?'<span class="pill bad">超重</span> ':'')+esc(c.species)+' · '+esc(catchWeightLabel(c.weight_kg))+(c.max_kg?'（上限 '+esc(c.max_kg)+'）':'')+'</span><span class="d">'+fmt(c.created_at)+'</span>'
-    +'<span><button class="btn sm ok" type="button"'+(c.proof_url&&safeImg(c.proof_url)?'':' disabled title="冇磅相（或者攞唔到相），唔可以批准"')+' onclick="lbpDecide('+i+',true)">'+ic('check')+'批准</button> <button class="btn sm ghost-bad" type="button" onclick="lbpDecide('+i+',false)">'+ic('ban')+'排除</button>'+(c.is_test?' <button class="btn sm ghost-bad" type="button" onclick="purgeTest('+i+')">刪除測試</button>':'')+'</span></div></div>';}).join('')+'</div>';
-  h+='</section>';
-  const m=$('main');const hd=m.querySelector('.card,section');if(hd)hd.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('beforeend',h);
-}
-/* v172：品種王者 — 每人每個新魚種審一次（只睇魚相，認得出魚種就得）。決定由 DB（SECURITY DEFINER + is_admin）執行 */
-async function vSpPending(request = reviewRequest){
-  let rows;try{rows=await rpc('admin_species_pending');}catch(e){return;}   // 未執行 v172 migration 就唔顯示
-  if (S.tab !== 'review' || request !== reviewRequest) return;
-  S.spp=rows||[];
-  S.pending=(S.queue||[]).length+(S.lbp||[]).length+S.spp.length;renderNav();
-  let h='<section class="card" id="spp-card" style="margin-bottom:16px"><h2>待審核：品種王者</h2><p class="hint" style="color:var(--mu);margin:4px 0 10px">每人每個新魚種第一次要審一次：睇魚相認得出係呢個魚種就批准（唔使磅／尺相）。批准後呢個魚種一直計；拒絕後用戶下一條同魚種會再排隊。</p>';
-  if(!S.spp.length)h+=empty('check','冇待審核新魚種');
-  else h+='<div class="rv-photos">'+S.spp.map((c,i)=>{const u=safeImg(c.photo_url);return '<div class="ph" data-center-id="'+esc(c.catch_id)+'">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
-    +'<div class="m"><b>'+esc(c.display_name||'（未命名）')+'</b><span>'+(c.rejected_before?'<span class="pill warn">曾拒絕</span> ':'')+'🐟 '+esc(c.species)+'</span><span class="d">'+esc(c.date||'')+' · '+fmt(c.created_at)+'</span>'
-    +'<span><button class="btn sm ok" type="button"'+(u?'':' disabled title="冇相，唔可以批准"')+' onclick="sppDecide('+i+',true)">'+ic('check')+'批准</button> <button class="btn sm ghost-bad" type="button" onclick="sppDecide('+i+',false)">'+ic('ban')+'拒絕</button></span></div></div>';}).join('')+'</div>';
-  h+='</section>';
-  const m=$('main'),lc=document.getElementById('lbp-card'),hd=m.querySelector('.card,section');
-  if(lc)lc.insertAdjacentHTML('afterend',h);else if(hd)hd.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('beforeend',h);
+
+  let h = header('審核與檢舉') + reviewSubTabs();
+
+  if (sub === 'weight') {
+    await Promise.all(S.lbp.map(async c=>{
+      if(!c.proof_path)return;
+      try{const r=await sb.storage.from('catch-proof').createSignedUrl(c.proof_path,600);c.proof_url=r.data&&r.data.signedUrl;}catch(e){}
+    }));
+    if (S.tab !== 'review' || request !== reviewRequest) return;
+    h += '<section class="card" id="lbp-card"><div class="dash-head"><div><h2>重量王者待審核</h2><p class="hint" style="margin:2px 0 0">每個時段頭 10 名須核對磅／尺相。「超重」只係提示；改魚種、重量或磅相後須重審。</p></div>'
+      + '<button class="btn sm ghost-bad" type="button" onclick="purgeTest(null)">'+ic('ban')+'清走所有測試魚獲</button></div>';
+    if (!S.lbp.length) h += empty('check','冇待審核魚獲','全部重量王者項目已處理');
+    else h += '<div class="rv-photos">'+S.lbp.map((c,i)=>{const u=safeImg(c.photo_url);return '<div class="ph" data-center-id="'+esc(c.id)+'">'
+      +(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+' '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
+      +(c.proof_url&&safeImg(c.proof_url)?'<button class="im" type="button" aria-label="放大磅／尺相" onclick="zoom(\''+esc(c.proof_url)+'\',\'磅／尺相 '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" src="'+esc(c.proof_url)+'" alt="磅／尺相"></button>':'<div class="noimg">無磅相</div>')
+      +'<div class="m"><b>'+esc(c.display_name||'（未命名）')+'</b><span>'+(c.is_test?'<span class="pill warn">測試</span> ':'')+(c.over_limit?'<span class="pill bad">超重</span> ':'')+esc(c.species)+' · '+esc(catchWeightLabel(c.weight_kg))+(c.max_kg?'（上限 '+esc(c.max_kg)+'）':'')+'</span><span class="d">'+fmt(c.created_at)+'</span>'
+      +'<span class="act"><button class="btn sm ok" type="button"'+(c.proof_url&&safeImg(c.proof_url)?'':' disabled title="冇磅相，唔可以批准"')+' onclick="lbpDecide('+i+',true)">'+ic('check')+'批准</button><button class="btn sm ghost-bad" type="button" onclick="lbpDecide('+i+',false)">'+ic('ban')+'排除</button>'+(c.is_test?'<button class="btn sm ghost-bad" type="button" onclick="purgeTest('+i+')">刪除測試</button>':'')+'</span></div></div>';}).join('')+'</div>';
+    h += '</section>';
+  } else if (sub === 'species') {
+    h += '<section class="card" id="spp-card"><h2>品種王者待審核</h2><p class="hint">每人每個新魚種首次需審一次（只需睇魚相確認魚種，毋須磅相）。批准後該魚種一直計入品種榜。</p>';
+    if (!S.spp.length) h += empty('check','冇待審核新魚種','全部新魚種申請已處理');
+    else h += '<div class="rv-photos">'+S.spp.map((c,i)=>{const u=safeImg(c.photo_url);return '<div class="ph" data-center-id="'+esc(c.catch_id)+'">'
+      +(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
+      +'<div class="m"><b>'+esc(c.display_name||'（未命名）')+'</b><span>'+(c.rejected_before?'<span class="pill warn">曾拒絕</span> ':'')+esc(c.species)+'</span><span class="d">'+esc(c.date||'')+' · '+fmt(c.created_at)+'</span>'
+      +'<span class="act"><button class="btn sm ok" type="button"'+(u?'':' disabled title="冇相，唔可以批准"')+' onclick="sppDecide('+i+',true)">'+ic('check')+'批准</button><button class="btn sm ghost-bad" type="button" onclick="sppDecide('+i+',false)">'+ic('ban')+'拒絕</button></span></div></div>';}).join('')+'</div>';
+    h += '</section>';
+  } else {
+    h += '<section id="bulk-card" aria-label="大量魚獲審核">';
+    if (!S.queue.length) h += '<div class="card"><h2>大量魚獲待審核（同行程同魚種超過 30 條）</h2>'+empty('check','冇待審核項目','全部處理好咗')+'</div>';
+    S.queue.forEach((g,i)=>{
+      h+='<section data-center-id="'+esc(g.trip_id)+'" data-center-label="'+esc(g.species)+'" class="card" style="margin-bottom:14px"><div class="top" style="margin-bottom:0"><div><b style="font-size:16px">'+esc(g.display_name||'（未命名）')+'</b> <span class="pill warn">'+esc(g.species)+' · '+g.catch_count+' 條</span><div class="d" style="color:var(--mu);font-size:13px">行程 '+fmt(g.started_at)+(g.spot?' · '+esc(g.spot):'')+'</div></div></div>'
+       +'<div class="rv-photos">'+(g.catches||[]).map(c=>{const u=safeImg(c.photo_url);return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(g.species)+' '+esc(catchWeightLabel(c.weight_kg))+' · '+fmt(c.created_at)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(g.species)+'"></button>':'<div class="noimg">無相片</div>')+'<div class="m"><span>'+fmt(c.created_at).slice(5)+'</span><span class="d">'+esc(c.weight_kg)+' kg</span></div></div>';}).join('')+'</div>'
+       +'<div class="act"><button class="btn ok" onclick="decide('+i+',\'approved\')">'+ic('check')+'批准</button><button class="btn bad" onclick="decide('+i+',\'rejected\')">'+ic('x')+'拒絕</button></div></section>';
+    });
+    h += '</section><section class="card" id="review-history" style="margin-top:16px"><h2>最近審核紀錄</h2>'
+      +(S.done.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>魚種</th><th>結果</th><th>時間</th><th></th></tr></thead><tbody>'
+      +S.done.map((d,j)=>'<tr data-center-id="'+esc(d.trip_id)+'" data-center-label="'+esc(d.species)+'"><td class="first" data-l="用戶"><b>'+esc(d.display_name||'—')+'</b></td><td data-l="魚種">'+esc(d.species)+'</td><td data-l="結果"><span class="pill '+(d.status==='approved'?'ok':'bad')+'">'+(d.status==='approved'?'已批准':'已拒絕')+'</span></td><td data-l="時間">'+fmt(d.reviewed_at)+(d.note?'<span class="sub">'+esc(d.note)+'</span>':'')+'</td><td class="actions"><button class="btn sm" onclick="undo('+j+')">'+ic('undo')+'撤銷</button></td></tr>').join('')
+      +'</tbody></table></div>':empty('shield','未有審核紀錄'))+'</section>';
+  }
+  $('main').innerHTML = h;
 }
 async function sppDecide(i,ok){
   const c=S.spp[i];if(!c)return;if(ok&&!safeImg(c.photo_url))return;
   const r=await ask({title:ok?'批准呢個新魚種？':'拒絕呢個新魚種？',body:(c.display_name||'')+' 嘅 '+c.species+'。'+(ok?'批准後呢個魚種喺品種王者一直計。':'呢個魚種暫時唔計；用戶下一條同魚種會再排隊審核。'),ok:ok?'批准':'拒絕',danger:!ok,note:true});
   if(!r)return;
-  try{await rpc('admin_species_review_set',{p_user:c.user_id,p_species:c.species,p_catch:c.catch_id,p_status:ok?'approved':'rejected',p_note:r.note||null});toast('已更新');vReviewRefresh('spp-card');}catch(e){toast(e.message);}
+  try{await rpc('admin_species_review_set',{p_user:c.user_id,p_species:c.species,p_catch:c.catch_id,p_status:ok?'approved':'rejected',p_note:r.note||null});toast('已更新');vReviewRefresh();}catch(e){toast(e.message);}
 }
-/* v160：清走測試魚獲（null = 全部）。資料庫記錄由 RPC 刪；相檔用 Storage API 刪（policy 只容許刪自己資料夾） */
 async function purgeTest(i){
   const c=i==null?null:S.lbp[i];if(i!=null&&!c)return;
   const r=await ask({title:c?'刪除呢條測試魚獲？':'清走所有測試魚獲？',body:c?(c.species+' '+catchWeightLabel(c.weight_kg)+'（測試）。連同批准、讚、代表相一齊刪，唔可以還原。'):'所有標記為測試嘅魚獲連同批准、讚、代表相都會刪除，唔可以還原。',ok:'刪除',danger:true});
@@ -1157,25 +1058,25 @@ async function purgeTest(i){
   toast('已刪除 '+(rows||[]).length+' 條測試魚獲'+(skip?'（'+skip+' 條唔係你帳戶嘅相檔要喺 Dashboard 刪）':''));vReviewRefresh();
 }
 async function lbpDecide(i,ok){
-  if(ok&&!(S.lbp[i]&&S.lbp[i].proof_url))return;   // v159：冇磅相唔可以批准
+  if(ok&&!(S.lbp[i]&&S.lbp[i].proof_url))return;
   const c=S.lbp[i];if(!c)return;
   const r=await ask({title:ok?'批准呢條魚獲？':'排除呢條魚獲？',body:(c.display_name||'')+' 嘅 '+c.species+' '+catchWeightLabel(c.weight_kg)+'。'+(ok?'批准後所有人都睇到。':'標為「不計排行榜」，用戶自己仍然睇到。'),ok:ok?'批准':'排除',danger:!ok,note:true});
   if(!r)return;
-  try{if(ok)await rpc('admin_lb_approve',{p_catch:c.id,p_reason:r.note||null});else await rpcR('admin_set_excluded',{p_catch:c.id,p_excluded:true},r.note);toast('已更新');vReviewRefresh('lbp-card');}catch(e){toast(e.message);}
+  try{if(ok)await rpc('admin_lb_approve',{p_catch:c.id,p_reason:r.note||null});else await rpcR('admin_set_excluded',{p_catch:c.id,p_excluded:true},r.note);toast('已更新');vReviewRefresh();}catch(e){toast(e.message);}
 }
 async function decide(i,status){
   const g=S.queue[i];
   const r=await ask({title:(status==='approved'?'批准':'拒絕')+'呢組魚獲？',body:(g.display_name||'')+' 嘅 '+g.species+' '+g.catch_count+' 條。'+(status==='approved'?'批准後會計入數量榜同品種榜。':'拒絕後唔會計入排行榜。'),ok:status==='approved'?'批准':'拒絕',danger:status!=='approved',note:true});
   if(!r)return;
-  try{await rpc('admin_review_set',{p_trip:g.trip_id,p_species:g.species,p_status:status,p_note:r.note||null});toast('已更新');vReviewRefresh('bulk-card');}catch(e){toast(e.message);}
+  try{await rpc('admin_review_set',{p_trip:g.trip_id,p_species:g.species,p_status:status,p_note:r.note||null});toast('已更新');vReviewRefresh();}catch(e){toast(e.message);}
 }
 async function undo(j){
   const d=S.done[j];
   const r=await ask({title:'撤銷審核結果？',body:'會返回「待審核」狀態。',ok:'撤銷'});
   if(!r)return;
-  try{await rpc('admin_review_set',{p_trip:d.trip_id,p_species:d.species,p_status:'pending'});toast('已撤銷');vReviewRefresh('review-history');}catch(e){toast(e.message);}
+  try{await rpc('admin_review_set',{p_trip:d.trip_id,p_species:d.species,p_status:'pending'});toast('已撤銷');vReviewRefresh();}catch(e){toast(e.message);}
 }
-function vReviewRefresh(section){if(S.tab==='review')dashOpenReview(section);}
+function vReviewRefresh(){if(S.tab==='review')go('review','keep');}
 
 /* ---------- 相片牆 ---------- */
 async function vPhotos(reset=true){
@@ -1191,7 +1092,7 @@ function drawPhotos(){
   const F=[['all','全部'],['ok','已上榜'],['no','未上榜'],['ex','已排除']];
   const vis=S.photos.filter(p=>S.photoFilter==='all'||(S.photoFilter==='ok'&&p.eligible)||(S.photoFilter==='no'&&!p.eligible&&!p.excluded)||(S.photoFilter==='ex'&&p.excluded));
   const tag=p=>p.excluded?'<span class="pill bad">已排除</span>':p.eligible?'<span class="pill ok">已上榜</span>':'<span class="pill" title="'+esc(rt(p.reason))+'">未上榜</span>';
-  let h=header('相片牆');
+  let h=header('魚獲與行程')+recordsSubTabs();
   h+='<div class="chips" role="group" aria-label="篩選">'+F.map(f=>'<button type="button" class="chip" aria-pressed="'+(S.photoFilter===f[0])+'" onclick="photoFilter(\''+f[0]+'\')">'+f[1]+'</button>').join('')
     +(S.photoUser?'<button type="button" class="chip" aria-pressed="true" onclick="photoUser(null)">只睇：'+esc(S.photoUserName||'此用戶')+' '+ic('x')+'</button>':'')+'</div>';
   if(!vis.length)h+='<div class="card">'+empty('image','冇符合條件嘅相片','試下轉換篩選條件')+'</div>';
@@ -1203,7 +1104,7 @@ function drawPhotos(){
   $('main').innerHTML=h;
 }
 function photoFilter(f){S.photoFilter=f;drawPhotos();}
-function photoUser(id,name){S.photoUser=id;S.photoUserName=id?(name||''):'';go('photos');}
+function photoUser(id,name){S.photoUser=id;S.photoUserName=id?(name||''):'';goSub('records','photos');}
 async function excl(i){
   const p=S.photos[i],to=!p.excluded;
   const r=await ask({title:to?'排除呢條魚獲？':'恢復呢條魚獲？',body:to?'標為「不計排行榜」，用戶自己仍然睇到。':'會重新判定上榜資格。',ok:to?'排除':'恢復',danger:to,note:true});
@@ -1220,45 +1121,34 @@ async function vUsage(){
   let u,t;
   try{[u,t]=await Promise.all([rpc('admin_usage'),rpc('admin_trends')]);}
   catch(e){
-    if(/admin_usage|admin_trends|function/i.test(e.message)){$('main').innerHTML=header('使用分析')+'<div class="card">'+empty('alert','未啟用使用分析','請先喺 Supabase SQL Editor 執行 migration-v120-usage.sql')+'</div>';return;}
+    if(/admin_usage|admin_trends|function/i.test(e.message)){$('main').innerHTML=header('深度分析')+analyticsSubTabs()+'<div class="card">'+empty('alert','未啟用使用分析','請先喺 Supabase SQL Editor 執行 migration-v120-usage.sql')+'</div>';return;}
     throw e;
   }
   const k=(icn,l,v,s)=>'<div class="kpi"><span class="l">'+ic(icn)+l+'</span><span class="v">'+esc(v)+'</span><span class="s">'+esc(s||'')+'</span></div>';
   const dl=u.daily||[],dmax=Math.max(1,...dl.map(d=>d.min));
   const hr=Array.from({length:24},(_,h)=>({h,min:((u.hours||[]).find(x=>x.h===h)||{min:0}).min})),hmax=Math.max(1,...hr.map(x=>x.min));
   const wk=t.weekly||[],wmax=Math.max(1,...wk.map(w=>w.n));
-  let h=header('使用分析');
-  h+='<p class="hint" style="color:var(--mu);margin:-6px 0 14px">'+(u.tracking_since?'由 '+esc(u.tracking_since)+' 開始記錄；':'')+'只記 App 喺前景嘅時間，唔記用戶做過乜。早期數字偏少屬正常（需要用戶更新到 v120）。</p>';
-  h+='<div class="grid kpis">'+k('users','今日活躍',u.dau_today,'今日有開過 App')+k('users','7 日活躍',u.wau,'')+k('users','30 日活躍',u.mau,'')+k('trip','平均使用時間',u.avg_min_per_active_7d+' 分','近 7 日 · 每位活躍用戶')+'</div>';
-  h+='<div class="grid two" style="margin-top:12px"><section class="card" aria-labelledby="u1"><h2 id="u1">近 14 日使用分鐘</h2><p class="hint">柱頂＝全部用戶合計分鐘</p>'
+  let h=header('深度分析')+analyticsSubTabs();
+  h+='<p class="hint page-intro">'+(u.tracking_since?'由 '+esc(u.tracking_since)+' 開始記錄；':'')+'即時在線、今日上線與各頁停留時間請於首頁查看；此頁聚焦中長期留存、高峰時段與熱門內容。</p>';
+  h+='<div class="grid kpis">'+k('users','7 日活躍 (WAU)',u.wau,'近 7 日去重')+k('users','30 日活躍 (MAU)',u.mau,'近 30 日去重')+k('trip','近 7 日人均使用',u.avg_min_per_active_7d+' 分','每位活躍用戶')+'</div>';
+  h+='<div class="grid two" style="margin-top:16px"><section class="card" aria-labelledby="u1"><h2 id="u1">近 14 日總使用分鐘</h2><p class="hint">柱頂＝全部用戶合計分鐘</p>'
     +(dl.length?'<div class="bars" role="img" aria-label="近 14 日使用分鐘圖表">'+dl.map(d=>'<div class="c" title="'+esc(d.d)+'：'+d.min+' 分 / '+d.u+' 人"><b>'+Math.round(d.min)+'</b><i style="height:'+Math.max(3,Math.round(d.min*100/dmax))+'%"></i></div>').join('')+'</div><div class="xl" aria-hidden="true">'+dl.map(d=>'<span>'+esc(String(d.d).slice(5))+'</span>').join('')+'</div>'
       +'<details class="tbl"><summary>查看數據表</summary><div class="tw" style="margin-top:8px"><table class="t"><thead><tr><th>日期</th><th>活躍用戶</th><th>分鐘</th></tr></thead><tbody>'+dl.map(d=>'<tr><td data-l="日期">'+esc(d.d)+'</td><td data-l="活躍用戶">'+d.u+'</td><td data-l="分鐘">'+d.min+'</td></tr>').join('')+'</tbody></table></div></details>'
       :empty('pulse','未有數據','用戶更新並開 App 後會顯示'))+'</section>'
     +'<section class="card" aria-labelledby="u2"><h2 id="u2">一日之中幾點用得多（近 30 日，香港時間）</h2><p class="hint">用嚟決定幾時推出更新或維護</p>'
     +'<div class="bars" role="img" aria-label="每個鐘頭使用分鐘圖表" style="height:120px">'+hr.map(x=>'<div class="c" title="'+x.h+':00 · '+x.min+' 分"><i style="height:'+(x.min?Math.max(3,Math.round(x.min*100/hmax)):0)+'%"></i></div>').join('')+'</div><div class="xl" aria-hidden="true">'+hr.map(x=>'<span>'+(x.h%6===0?x.h:'')+'</span>').join('')+'</div></section></div>';
-  h+='<section class="card" style="margin-top:12px"><h2>近 7 日最常使用嘅用戶</h2>'+((u.top_users||[]).length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>分鐘</th><th>使用日數</th><th></th></tr></thead><tbody>'
+  h+='<section class="card" style="margin-top:16px"><h2>近 7 日最常使用嘅用戶</h2>'+((u.top_users||[]).length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>分鐘</th><th>使用日數</th><th></th></tr></thead><tbody>'
     +u.top_users.map(x=>'<tr><td class="first"><b>'+esc(x.display_name||'—')+'</b></td><td class="num" data-l="分鐘">'+x.min+'</td><td class="num" data-l="使用日數">'+x.days+'</td><td class="actions"><button class="btn sm" onclick="photoUser(\''+esc(x.id)+'\',\''+esc(x.display_name||'')+'\')">'+ic('image')+'相片</button></td></tr>').join('')+'</tbody></table></div>':empty('users','未有數據'))+'</section>';
-  h+='<div class="grid two" style="margin-top:12px"><section class="card" aria-labelledby="t1"><h2 id="t1">熱門魚種（近 30 日）</h2><p class="hint">魚獲條數 · 幾多人釣到</p>'+((t.species||[]).length?hbars(t.species,'n',' 條'):empty('fish','未有數據'))+'</section>'
+  h+='<div class="grid two" style="margin-top:16px"><section class="card" aria-labelledby="t1"><h2 id="t1">熱門魚種（近 30 日）</h2><p class="hint">魚獲條數 · 幾多人釣到</p>'+((t.species||[]).length?hbars(t.species,'n',' 條'):empty('fish','未有數據'))+'</section>'
     +'<section class="card" aria-labelledby="t2"><h2 id="t2">熱門釣點（近 30 日）</h2><p class="hint">按用戶輸入嘅釣點名稱統計</p>'+((t.spots||[]).length?hbars(t.spots,'n',' 條'):empty('fish','未有數據'))+'</section></div>';
-  h+='<section class="card" style="margin-top:12px"><h2>每週魚獲趨勢（近 8 週）</h2><p class="hint">每週一開始計</p>'+(wk.length?'<div class="bars" role="img" aria-label="每週魚獲條數圖表">'+wk.map(w=>'<div class="c" title="'+esc(w.w)+'：'+w.n+' 條"><b>'+w.n+'</b><i style="height:'+Math.max(3,Math.round(w.n*100/wmax))+'%"></i></div>').join('')+'</div><div class="xl" aria-hidden="true">'+wk.map(w=>'<span>'+esc(String(w.w).slice(5))+'</span>').join('')+'</div>':empty('fish','未有數據'))+'</section>';
+  h+='<section class="card" style="margin-top:16px"><h2>每週魚獲趨勢（近 8 週）</h2><p class="hint">每週一開始計</p>'+(wk.length?'<div class="bars" role="img" aria-label="每週魚獲條數圖表">'+wk.map(w=>'<div class="c" title="'+esc(w.w)+'：'+w.n+' 條"><b>'+w.n+'</b><i style="height:'+Math.max(3,Math.round(w.n*100/wmax))+'%"></i></div>').join('')+'</div><div class="xl" aria-hidden="true">'+wk.map(w=>'<span>'+esc(String(w.w).slice(5))+'</span>').join('')+'</div>':empty('fish','未有數據'))+'</section>';
   $('main').innerHTML=h;
-  // 第一期：新用戶每日總數已搬去「推廣追蹤」頁
 }
 
-/* ---------- 第一期：KPI 趨勢小工具（只用現有 RPC 數據） ---------- */
-function dailySeries(rows,days){ // 補齊冇數據嘅日子（香港日期）
-  const m={};(rows||[]).forEach(r=>{m[String(r.d||r.day).slice(0,10)]=r;});
-  const out=[];for(let i=days-1;i>=0;i--){const d=new Date(Date.now()+8*36e5-i*864e5).toISOString().slice(0,10);const r=m[d]||{};out.push({...r,d,n:+r.n||0,u:+r.u||0});}
-  return out;
-}
+/* ---------- 趨勢小工具 ---------- */
 function deltaTag(cur,prev){
   if(!prev)return cur?'<span class="dl up" title="對上一期為 0">▲ 新</span>':'';
   const p=Math.round((cur-prev)*100/prev);return '<span class="dl '+(p>=0?'up':'dn')+'" title="對上一期 '+prev+'">'+(p>=0?'▲':'▼')+Math.abs(p)+'%</span>';
-}
-function sparkSvg(vals,label){
-  if(!vals||!vals.length)return '';const mx=Math.max(1,...vals),w=100,h=28,st=vals.length>1?w/(vals.length-1):0;
-  const pts=vals.map((v,i)=>(i*st).toFixed(1)+','+(h-2-(v*(h-4)/mx)).toFixed(1)).join(' ');
-  return '<svg class="spk" viewBox="0 0 100 28" preserveAspectRatio="none" role="img" aria-label="'+esc(label)+'"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
 }
 function lineChart(rows,keys){ // keys: [[欄位,名稱,顏色]]
   const n=rows.length;if(!n)return '';const W=600,H=180,P=24,mx=Math.max(1,...rows.flatMap(r=>keys.map(k=>+r[k[0]]||0)));
@@ -1269,58 +1159,72 @@ function lineChart(rows,keys){ // keys: [[欄位,名稱,顏色]]
   return '<svg class="lc" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="近 30 日推廣趨勢折線圖">'+g+'</svg><div class="lg">'+keys.map(k=>'<span style="--c:'+k[2]+'">'+esc(k[1])+'</span>').join('')+'</div>';
 }
 
-/* ---------- 第一期：推廣追蹤（用現有 admin_daily_counts，唔使 migration） ---------- */
+/* ---------- 推廣轉化漏斗 ---------- */
 async function vPromo(){
   let rows;
   try{rows=await rpc('admin_daily_counts',{p_days:30});}
-  catch(e){$('main').innerHTML=header('推廣追蹤')+'<div class="card">'+empty('alert','未啟用新用戶計數','要先套用 v173 migration')+'</div>';return;}
+  catch(e){$('main').innerHTML=header('深度分析')+analyticsSubTabs()+'<div class="card">'+empty('alert','未啟用新用戶計數','要先套用 v173 migration')+'</div>';return;}
   rows=(rows||[]).slice().sort((a,b)=>String(a.day).localeCompare(String(b.day)));
   const tot=k=>rows.reduce((a,r)=>a+(+r[k]||0),0),half=k=>{const m=Math.floor(rows.length/2);return [rows.slice(m).reduce((a,r)=>a+(+r[k]||0),0),rows.slice(0,m).reduce((a,r)=>a+(+r[k]||0),0)];};
   const st=[['share_open','分享連結打開'],['share_entry','由分享入 App'],['signups','註冊'],['first_catches','第一條魚']].map(([k,l])=>({k,l,n:tot(k)}));
   const top=Math.max(1,st[0].n,...st.map(s=>s.n));
   const k=(icn,l,v,s,d)=>'<div class="kpi"><span class="l">'+ic(icn)+l+'</span><span class="v">'+esc(v)+(d||'')+'</span><span class="s">'+esc(s||'')+'</span></div>';
   const rate=(a,b)=>b?Math.round(a*100/b)+'%':'—';
-  let h=header('推廣追蹤')+'<p class="hint page-intro">近 30 日（香港時間）。只存每日總數，冇 IP、冇位置、冇個人資料。▲▼ 係近 15 日對上 15 日。</p>';
+  let h=header('深度分析')+analyticsSubTabs()+'<p class="hint page-intro">近 30 日（香港時間）。只存每日總數，冇 IP、冇位置、冇個人資料。▲▼ 係近 15 日對上 15 日。</p>';
   h+='<div class="grid kpis">'+st.map((s,i)=>{const [c,p]=half(s.k);return k(['spark','image','users','fish'][i],s.l,s.n,i?'上一步轉化 '+rate(s.n,st[i-1].n):'30 日合計',deltaTag(c,p));}).join('')+'</div>';
-  h+='<section class="card" style="margin-top:12px" aria-labelledby="pf"><h2 id="pf">轉化漏斗</h2><p class="hint">分享打開 → 入 App → 註冊 → 第一條魚</p><div class="fun">'
+  h+='<section class="card" style="margin-top:16px" aria-labelledby="pf"><h2 id="pf">轉化漏斗</h2><p class="hint">分享打開 → 入 App → 註冊 → 第一條魚</p><div class="fun">'
     +st.map((s,i)=>'<div class="st"><span>'+esc(s.l)+'</span><b>'+s.n+'</b><em>'+(i?'由上一步 '+rate(s.n,st[i-1].n):'起點')+'</em><i style="width:'+Math.max(3,Math.round(s.n*100/top))+'%"></i></div>').join('')+'</div></section>';
-  h+='<section class="card" style="margin-top:12px" aria-labelledby="pt"><h2 id="pt">30 日趨勢</h2><p class="hint">每日總數</p>'
+  h+='<section class="card" style="margin-top:16px" aria-labelledby="pt"><h2 id="pt">30 日趨勢</h2><p class="hint">每日總數</p>'
     +(rows.length?lineChart(rows,[['share_open','分享連結打開','#0b6e79'],['share_entry','由分享入 App','#3a8f99'],['signups','註冊','#a36a00'],['first_catches','第一條魚','#1a9a5b']]):empty('pulse','暫時冇資料','有人打開分享連結後會顯示'))+'</section>';
   $('main').innerHTML=h;
-  growthCard();   // v173：14 日明細表（原本喺使用分析頁）
+  growthCard();
 }
 
-/* ---------- v185：檢舉（content_reports；Apple 1.2） ---------- */
+/* ---------- 檢舉處理（合併排行榜／用戶檢舉 + 釣港圈檢舉） ---------- */
 const RP_REASON={spam:'垃圾／廣告',offensive:'冒犯或騷擾',fake:'虛假魚獲',photo:'不當相片',name:'不當名稱',other:'其他'};
 const RP_STATUS={open:'未處理',resolved:'已處理',dismissed:'已駁回'};
 let moderationRequest = 0;
-async function vReports(){
-  if (S.tab !== 'reports') return;
+async function vReports(revReq){
+  if (S.tab !== 'review' || S.reviewSub !== 'reports') return;
   const request = ++moderationRequest;
   if(!S.rpFilter)S.rpFilter='open';
   let rows;
   try{rows=await rpc('admin_reports_list',{p_status:S.rpFilter==='all'?null:S.rpFilter,p_limit:300});}
-  catch(e){if(request !== moderationRequest)return;if(/admin_reports_list|schema cache|function/i.test(e.message)){$('main').innerHTML=header('檢舉')+'<div class="card">'+empty('alert','未啟用檢舉功能','要先套用 v185 migration')+'</div>';return;}throw e;}
-  if (request !== moderationRequest || S.tab !== 'reports') return;
+  catch(e){if(request !== moderationRequest)return;if(/admin_reports_list|schema cache|function/i.test(e.message)){$('main').innerHTML=header('審核與檢舉')+reviewSubTabs()+'<div class="card">'+empty('alert','未啟用檢舉功能','要先套用 v185 migration')+'</div>';return;}throw e;}
+  if (request !== moderationRequest || S.tab !== 'review' || S.reviewSub !== 'reports') return;
   S.rpRows=rows=rows||[];
-  const f=['open','resolved','dismissed','all'].map(k=>'<button type="button" class="btn'+(S.rpFilter===k?' pri':'')+'" onclick="S.rpFilter=\''+k+'\';vReports()">'+(k==='all'?'全部':RP_STATUS[k])+'</button>').join(' ');
-  $('main').innerHTML=header('檢舉')+'<p class="hint page-intro">用戶喺排行榜檢舉嘅內容同用戶（香港時間）。可以標為已處理／駁回、隱藏魚獲（唔計排行榜）或者停用用戶。被檢舉人唔會知道係邊個檢舉。</p>'
-   +'<div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">'+f+'</div>'
+  const f=['open','resolved','dismissed','all'].map(k=>'<button type="button" class="chip" aria-pressed="'+(S.rpFilter===k)+'" onclick="S.rpFilter=\''+k+'\';vReports()">'+(k==='all'?'全部':RP_STATUS[k])+'</button>').join('');
+  $('main').innerHTML=header('審核與檢舉')+reviewSubTabs()
+   +'<section class="card" style="margin-bottom:16px"><h2>排行榜與用戶檢舉</h2><p class="hint">用戶喺排行榜檢舉嘅內容同用戶（香港時間）。被檢舉人唔會知道係邊個檢舉。</p>'
+   +'<div class="chips" role="group" aria-label="檢舉狀態">'+f+'</div>'
    +(rows.length?listSearch('搜尋已載入檢舉、用戶或原因'):'')
-   +'<section class="card">'+(rows.length?'<div class="tw" style="box-shadow:none"><table class="t"><thead><tr><th>時間</th><th>類型</th><th>原因</th><th>被檢舉</th><th>內容</th><th>檢舉人</th><th>狀態</th><th>處理</th></tr></thead><tbody>'
+   +(rows.length?'<div class="tw" style="box-shadow:none;border:1px solid var(--bd)"><table class="t"><thead><tr><th>時間</th><th>類型</th><th>原因</th><th>被檢舉</th><th>內容</th><th>檢舉人</th><th>狀態</th><th>處理</th></tr></thead><tbody>'
    +rows.map((r,i)=>'<tr data-search-row data-center-id="'+esc(r.id)+'"><td class="first" data-l="時間">'+esc(fmt(r.created_at))+'</td><td data-l="類型">'+(r.kind==='user'?'用戶':'內容')+'</td><td data-l="原因">'+esc(RP_REASON[r.reason]||r.reason)+(r.details?'<br><small class="hint">'+esc(r.details)+'</small>':'')+'</td>'
      +'<td data-l="被檢舉"><b>'+esc(r.target_name||'—')+'</b>'+(r.open_against_user>1?' <small class="hint">（'+esc(r.open_against_user)+' 單未處理）</small>':'')+'</td>'
-     +'<td data-l="內容">'+(r.catch_id?esc(r.species||'')+' '+esc(catchWeightLabel(r.weight_kg))+(safeImg(r.photo_url)?' <button type="button" class="btn" onclick="zoom(S.rpRows['+i+'].photo_url,\'被檢舉相片\')">睇相</button>':'')+(r.catch_excluded?' <small class="hint">（已隱藏）</small>':''):'—')+'</td>'
+     +'<td data-l="內容">'+(r.catch_id?esc(r.species||'')+' '+esc(catchWeightLabel(r.weight_kg))+(safeImg(r.photo_url)?' <button type="button" class="btn sm" onclick="zoom(S.rpRows['+i+'].photo_url,\'被檢舉相片\')">睇相</button>':'')+(r.catch_excluded?' <small class="hint">（已隱藏）</small>':''):'—')+'</td>'
      +'<td data-l="檢舉人">'+esc(r.reporter_name||'—')+'</td><td data-l="狀態">'+esc(RP_STATUS[r.status]||r.status)+(r.admin_note?'<br><small class="hint">'+esc(r.admin_note)+'</small>':'')+'</td>'
-     +'<td data-l="處理"><div class="row" style="flex-wrap:wrap;gap:4px">'
-       +(r.status!=='resolved'?'<button type="button" class="btn pri" onclick="rpSet('+i+',\'resolved\')">已處理</button>':'')
-       +(r.status!=='dismissed'?'<button type="button" class="btn" onclick="rpSet('+i+',\'dismissed\')">駁回</button>':'')
-       +(r.status!=='open'?'<button type="button" class="btn" onclick="rpSet('+i+',\'open\')">重開</button>':'')
-       +(r.catch_id&&!r.catch_excluded?'<button type="button" class="btn bad" onclick="rpHide('+i+')">隱藏魚獲</button>':'')
-       +(r.target_user_id?'<button type="button" class="btn bad" onclick="rpBan('+i+')">停用用戶</button>':'')
+     +'<td data-l="處理"><div class="act">'
+       +(r.status!=='resolved'?'<button type="button" class="btn sm pri" onclick="rpSet('+i+',\'resolved\')">已處理</button>':'')
+       +(r.status!=='dismissed'?'<button type="button" class="btn sm" onclick="rpSet('+i+',\'dismissed\')">駁回</button>':'')
+       +(r.status!=='open'?'<button type="button" class="btn sm" onclick="rpSet('+i+',\'open\')">重開</button>':'')
+       +(r.catch_id&&!r.catch_excluded?'<button type="button" class="btn sm bad" onclick="rpHide('+i+')">隱藏魚獲</button>':'')
+       +(r.target_user_id?'<button type="button" class="btn sm bad" onclick="rpBan('+i+')">停用用戶</button>':'')
      +'</div></td></tr>').join('')
-   +'</tbody></table></div>':empty('shield',S.rpFilter==='open'?'冇未處理嘅檢舉':'暫時冇檢舉','用戶喺排行榜撳「⋯」檢舉後會顯示喺呢度'))+'</section>';
+   +'</tbody></table></div>':empty('shield',S.rpFilter==='open'?'冇未處理嘅排行榜檢舉':'暫時冇檢舉','用戶喺排行榜撳「⋯」檢舉後會顯示喺呢度'))+'</section>'
+   +'<div id="community-reports-mount"><section class="card"><p class="hint">載入釣港圈待處理檢舉中…</p></section></div>';
   restoreListSearch();
+  const mount=$('community-reports-mount');
+  if(mount&&window.community?.admin){
+    try{
+      await community.admin({
+        db:sb,main:mount,header:'',
+        active:()=>S.tab==='review'&&S.reviewSub==='reports'&&request===moderationRequest&&mount.isConnected,
+        ask,toast,section:'reports'
+      });
+    }catch(e){
+      if(mount.isConnected)mount.innerHTML='<section class="card"><p class="hint">未能載入釣港圈檢舉：'+esc(e.message)+'</p></section>';
+    }
+  }
 }
 async function rpSet(i,st){const r=S.rpRows[i];const a=await ask({title:'標為「'+RP_STATUS[st]+'」？',body:(r.target_name||'')+'：'+(RP_REASON[r.reason]||r.reason),note:true});if(!a)return;
   try{await rpc('admin_report_set',{p_id:r.id,p_status:st,p_note:a.note||null});toast('已更新');vReports();}catch(e){toast(e.message);}}
@@ -1329,28 +1233,28 @@ async function rpHide(i){const r=S.rpRows[i];const a=await ask({title:'隱藏呢
 async function rpBan(i){const r=S.rpRows[i];const a=await ask({title:'停用「'+(r.target_name||'')+'」？',body:'同用戶頁「停用」一樣；檢舉會標為已處理。',danger:true,ok:'停用',note:true});if(!a)return;
   try{await rpcR('admin_set_ban',{p_user:r.target_user_id,p_banned:true},a.note||'檢舉');await rpc('admin_report_set',{p_id:r.id,p_status:'resolved',p_note:a.note||'已停用用戶'});toast('已停用');vReports();}catch(e){toast(e.message);}}
 
-/* ---------- v184：改名紀錄（admin_name_changes，只限管理員） ---------- */
+/* ---------- 改名紀錄（歸入「紀錄與工具」） ---------- */
 async function vNames(){
   let rows;
   try{rows=await rpc('admin_name_changes',{p_limit:200});}
-  catch(e){if(/admin_name_changes|schema cache|function/i.test(e.message)){$('main').innerHTML=header('改名紀錄')+'<div class="card">'+empty('alert','未啟用改名紀錄','要先套用 v184 migration')+'</div>';return;}throw e;}
+  catch(e){if(/admin_name_changes|schema cache|function/i.test(e.message)){$('main').innerHTML=header('紀錄與工具')+logsSubTabs()+'<div class="card">'+empty('alert','未啟用改名紀錄','要先套用 v184 migration')+'</div>';return;}throw e;}
   rows=rows||[];
-  $('main').innerHTML=header('改名紀錄')+'<p class="hint page-intro">每次改名都會記低（最新 200 條，香港時間）。規則：2–12 個字、唔准撞名、每 30 日改一次、禁用「官方」「管理員」「釣港」同粗口；管理員唔受字數、禁用字同 30 日限制。</p>'
+  $('main').innerHTML=header('紀錄與工具')+logsSubTabs()+'<p class="hint page-intro">每次改名都會記低（最新 200 條，香港時間）。規則：2–12 個字、唔准撞名、每 30 日改一次、禁用「官方」「管理員」「釣港」同粗口。</p>'
    +'<section class="card">'+(rows.length?'<div class="tw" style="box-shadow:none"><table class="t"><thead><tr><th>時間</th><th>舊名</th><th>新名</th><th>而家個名</th><th>改嘅人</th></tr></thead><tbody>'
    +rows.map(r=>'<tr><td class="first" data-l="時間">'+esc(fmt(r.changed_at))+'</td><td data-l="舊名">'+esc(r.old_name||'—')+'</td><td data-l="新名"><b>'+esc(r.new_name)+'</b></td><td data-l="而家個名">'+esc(r.current_name||'—')+'</td><td data-l="改嘅人">'+(r.changed_by==null?'系統／Dashboard':r.by_other?'管理員代改':'用戶自己')+'</td></tr>').join('')
    +'</tbody></table></div>':empty('users','未有改名紀錄','用戶改名後會顯示喺呢度'))+'</section>';
 }
 
-/* ---------- v173：新用戶每日總數（只係總數，冇 IP／位置／個人資料） ---------- */
+/* ---------- 新用戶每日總數 ---------- */
 const SRC_LBL={direct:'冇標籤',fb:'FB',ig:'IG',yt:'YouTube',wa:'WhatsApp',threads:'Threads',tg:'Telegram',x:'X',other:'其他'};
 async function growthCard(){
-  const box=document.createElement('section');box.className='card';box.style.marginTop='12px';box.id='growth-card';
-  box.innerHTML='<h2>新用戶每日總數（近 14 日明細，香港時間）</h2><p class="hint">分享連結打開＝Worker 計（唔計預覽機械人）；由分享入 App／新訪客＝App 計；註冊同第一條魚＝由帳戶同魚獲記錄計。只存每日總數，冇 IP、冇位置、冇個人資料。</p><div class="gc-body">載入中…</div>';
+  const box=document.createElement('section');box.className='card';box.style.marginTop='16px';box.id='growth-card';
+  box.innerHTML='<h2>新用戶每日總數（近 14 日明細，香港時間）</h2><p class="hint">分享連結打開＝Worker 計（唔計預覽機械人）；由分享入 App／新訪客＝App 計；註冊同第一條魚＝由帳戶同魚獲記錄計。</p><div class="gc-body">載入中…</div>';
   $('main').appendChild(box);
   let rows;
   try{rows=await rpc('admin_daily_counts',{p_days:14});}
   catch(e){box.querySelector('.gc-body').innerHTML=empty('alert','未啟用新用戶計數','要先套用 v173 migration');return;}
-  rows=(rows||[]).slice().sort((a,b)=>String(b.day).localeCompare(String(a.day))).slice(0,14);   // 只顯示最近 14 日，合計同標題一致
+  rows=(rows||[]).slice().sort((a,b)=>String(b.day).localeCompare(String(a.day))).slice(0,14);
   const tot=k=>rows.reduce((a,r)=>a+(+r[k]||0),0);
   const srcs=r=>Object.entries(r.by_src||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const [ev,s]=k.split(':');return esc((ev==='share_open'?'開':ev==='share_entry'?'入':'新')+'·'+(SRC_LBL[s]||s))+' '+v;}).join('、')||'—';
   box.querySelector('.gc-body').innerHTML='<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>日期</th><th>分享連結打開</th><th>由分享入 App</th><th>新訪客</th><th>註冊</th><th>第一條魚</th><th>來源</th></tr></thead><tbody>'
@@ -1359,39 +1263,38 @@ async function growthCard(){
     +'</tbody></table></div><p class="hint" style="margin-top:6px">來源：開＝分享連結打開、入＝由分享入 App、新＝新訪客。註冊同第一條魚冇來源分類。</p>';
 }
 
-/* ---------- v143：付費準備 ---------- */
+/* ---------- 付費準備（歸入「深度分析」） ---------- */
 const PRICE_ORDER=['唔會付費','每月 HK$10 以下','每月 HK$10–20','每月 HK$20–40','每月 HK$40 以上'];
 async function vInsights(){
   let d;
   try{d=await rpc('admin_insights');}
   catch(e){
-    if(/admin_insights|schema cache|function/i.test(e.message)){$('main').innerHTML=header('付費準備')+'<div class="card">'+empty('alert','未啟用付費準備','請先喺 Supabase SQL Editor 執行 migration-v143-admin-insights.sql')+'</div>';return;}
+    if(/admin_insights|schema cache|function/i.test(e.message)){$('main').innerHTML=header('深度分析')+analyticsSubTabs()+'<div class="card">'+empty('alert','未啟用付費準備','請先喺 Supabase SQL Editor 執行 migration-v143-admin-insights.sql')+'</div>';return;}
     throw e;
   }
   const it=d.interest||{},dt=d.data||{};
   const k=(icn,l,v,s)=>'<div class="kpi"><span class="l">'+ic(icn)+l+'</span><span class="v">'+esc(v)+'</span><span class="s">'+esc(s||'')+'</span></div>';
   const pc=(a,b)=>b?Math.round(a*100/b)+'%':'—';
-  // 價錢：保持選項次序（係有次序嘅尺度，唔按人數排）
   const pr=(it.prices||[]).slice().sort((a,b)=>{const ia=PRICE_ORDER.indexOf(a.name),ib=PRICE_ORDER.indexOf(b.name);return (ia<0?99:ia)-(ib<0?99:ib);});
   const priced=pr.reduce((s,x)=>s+x.n,0),willing=pr.filter(x=>x.name!=='唔會付費').reduce((s,x)=>s+x.n,0);
   const top=(it.features||[])[0];
-  let h=header('付費準備');
-  h+='<p class="hint" style="color:var(--mu);margin:-6px 0 14px">用嚟判斷「進階分析」值唔值得做、點樣定價。興趣登記嚟自 App 統計頁嘅「我有興趣」（同一用戶只計最新一次）。環境數據（潮汐、天氣等）只有開咗匿名統計嘅用戶先會記錄。</p>';
-  h+='<h2 style="font-size:16px;margin:0 0 10px">進階分析興趣登記</h2><div class="grid kpis">'
+  let h=header('深度分析')+analyticsSubTabs();
+  h+='<p class="hint page-intro">用嚟判斷「進階分析」值唔值得做、點樣定價。興趣登記嚟自 App 統計頁嘅「我有興趣」（同一用戶只計最新一次）。</p>';
+  h+='<h2 style="font-size:16px;margin:0 0 12px">進階分析興趣登記</h2><div class="grid kpis">'
    +k('users','登記人數',it.users||0,'累計')
    +k('pct','願意付費',pc(willing,priced),priced?willing+' / '+priced+' 位有揀價錢':'未有人揀價錢')
    +k('spark','最想要',top?top.name:'—',top?top.n+' 人':'').replace('class="v"','class="v" style="font-size:20px;line-height:1.3"')
    +'</div>';
-  h+='<div class="grid two" style="margin-top:12px"><section class="card" aria-labelledby="in1"><h2 id="in1">想要嘅功能</h2><p class="hint">可多選 · 幾多人揀</p>'
+  h+='<div class="grid two" style="margin-top:16px"><section class="card" aria-labelledby="in1"><h2 id="in1">想要嘅功能</h2><p class="hint">可多選 · 幾多人揀</p>'
    +((it.features||[]).length?hbars(it.features,'n',' 人'):empty('spark','未有登記','用戶喺 App「我的統計」撳「我有興趣」後會顯示'))+'</section>'
    +'<section class="card" aria-labelledby="in2"><h2 id="in2">可接受價錢</h2><p class="hint">每位用戶揀一個</p>'
    +(pr.length?hbars(pr,'n',' 人'):empty('pct','未有數據'))+'</section></div>';
   const rc=it.recent||[];
-  h+='<section class="card" style="margin-top:12px"><h2>最近登記</h2>'+(rc.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>想要</th><th>價錢</th><th>其他想法</th><th>時間</th><th></th></tr></thead><tbody>'
+  h+='<section class="card" style="margin-top:16px"><h2>最近登記</h2>'+(rc.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>想要</th><th>價錢</th><th>其他想法</th><th>時間</th><th></th></tr></thead><tbody>'
    +rc.map(x=>'<tr><td class="first" data-l="用戶"><b>'+esc(x.display_name||'—')+'</b><span class="sub">'+esc(x.email||'')+'</span></td><td data-l="想要">'+esc(x.feats||'—')+'</td><td data-l="價錢">'+esc(x.price||'—')+'</td><td data-l="其他想法">'+esc(x.note||'—')+'</td><td data-l="時間">'+esc(fmt(x.created_at))+'</td><td class="actions"><button class="btn sm" onclick="openUser(\''+esc(x.user_id)+'\')">'+ic('users')+'詳情</button></td></tr>').join('')
    +'</tbody></table></div>':empty('spark','未有登記'))+'</section>';
 
-  h+='<h2 style="font-size:16px;margin:22px 0 4px">分析數據儲備（近 30 日）</h2><p class="hint" style="color:var(--mu);margin:0 0 10px">由 '+esc(dt.since||'')+' 起計。進階分析要靠呢啲數據，越多越準。</p>';
+  h+='<h2 style="font-size:16px;margin:24px 0 4px">分析數據儲備（近 30 日）</h2><p class="hint" style="color:var(--mu);margin:0 0 12px">由 '+esc(dt.since||'')+' 起計。進階分析要靠呢啲數據，越多越準。</p>';
   if(dt.recording_users&&dt.consent_users*2<dt.recording_users)h+='<div class="alert" role="status">'+ic('alert')+'過半有記錄嘅用戶未開「匿名統計」，佢哋唔會有環境數據。推出付費功能前，可以考慮喺 App 提示用戶開返。</div>';
   if(dt.trips_stale)h+='<div class="alert" role="status">'+ic('trip')+dt.trips_stale+' 個行程開咗超過 24 小時仲未結束，用戶可能忘記撳結束，會令時長同有魚率唔準。</div>';
   h+='<div class="grid kpis">'
@@ -1402,7 +1305,7 @@ async function vInsights(){
    +k('trip','行程有結束快照',pc(dt.trips_end,dt.trips_ended),(dt.trips_end||0)+' / '+(dt.trips_ended||0)+' 個已結束')
    +k('pct','空軍率',pc(dt.trips_empty,dt.trips_ended),(dt.trips_empty||0)+' 個已結束行程冇魚')
    +'</div>';
-  h+='<h2 style="font-size:16px;margin:22px 0 10px">累積數據（全期）</h2><div class="grid kpis">'
+  h+='<h2 style="font-size:16px;margin:24px 0 12px">累積數據（全期）</h2><div class="grid kpis">'
    +k('fish','有環境數據嘅魚獲',dt.all_catches_stats||0,'條 · 一直累積')
    +k('trip','有環境快照嘅行程',dt.all_trips_snap||0,'個 · 一直累積')+'</div>';
   $('main').innerHTML=h;
@@ -1516,99 +1419,18 @@ async function fbDone(i,status){
   try{await rpc('admin_feedback_set',{p_id:f.id,p_status:status,p_note:r.note||null});toast('已更新');await refreshBadges(true);vFeedback();}catch(e){toast(e.message);}
 }
 
-/* ---------- 測試清理（用戶級別，唔影響其他用戶） ---------- */
-function cleanupBack(){S.cleanupUser=null;go('cleanup','keep');}
-async function vCleanup(){
-  if(S.cleanupUser)return vCleanupDetail();
-  S.cleanupUsers=(await rpc('admin_users',{p_limit:200}))||[];
-  let h=header('測試清理');
-  h+='<p class="hint" style="color:var(--mu);margin:-6px 0 14px">揀一個帳戶，先查看佢嘅數據數量。建議先移出排行榜；只有確定係測試數據先做永久刪除（不可復原，帳戶本身會保留）。</p>';
-  h+='<section class="card"><label class="f" for="cuq">搜尋（電郵或名稱）</label><input type="search" id="cuq" value="'+esc(S.cleanupQ||'')+'" oninput="cleanupFilter(this.value)" autocomplete="off" style="width:100%"></section>';
-  h+='<div id="cuTable" style="margin-top:12px"></div>';
-  $('main').innerHTML=h;
-  drawCleanupTable();
-}
-function cleanupFilter(q){S.cleanupQ=q;drawCleanupTable();}
-function drawCleanupTable(){
-  const box=$('cuTable');if(!box)return;
-  const q=(S.cleanupQ||'').trim().toLowerCase(),all=S.cleanupUsers||[];
-  const rows=all.filter(u=>!q||(String(u.email||'')+' '+String(u.display_name||'')).toLowerCase().includes(q));
-  box.innerHTML=!rows.length?'<div class="card">'+empty('search','找不到帳戶','試下其他關鍵字')+'</div>'
-   :'<div class="tw"><table class="t"><thead><tr><th>電郵</th><th>名稱</th><th>魚獲數</th><th>狀態</th><th></th></tr></thead><tbody>'
-    +rows.map(u=>'<tr><td class="first" data-l="電郵">'+esc(u.email||'—')+'</td><td data-l="名稱">'+esc(u.display_name||'（未命名）')+'</td><td data-l="魚獲數">'+(u.catch_count||0)+'</td><td data-l="狀態">'+(u.is_admin?'<span class="pill warn">管理員</span>':u.banned?'<span class="pill bad">已停用</span>':'—')+'</td><td data-l=""><button type="button" class="btn sm" onclick="cleanupOpen(\''+esc(u.id)+'\')">查看</button></td></tr>').join('')
-    +'</tbody></table></div>';
-}
-async function cleanupOpen(id){S.cleanupUser=id;await go('cleanup','keep');}
-async function vCleanupDetail(){
-  const s=await rpc('admin_user_stats',{p_user:S.cleanupUser});
-  const off=s.is_admin?' disabled':'';
-  let h=header('測試清理');
-  h+='<button type="button" class="btn sm" onclick="cleanupBack()">'+ic('chev-l')+'<span>返回名單</span></button>';
-  h+='<section class="card" style="margin-top:12px"><h2>'+esc(s.display_name||'（未命名）')+'</h2>'
-   +(s.is_admin?'<p class="pill bad" role="note">此帳戶係管理員，無法刪除數據</p>':'')
-   +'<dl style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0">'
-   +'<dt>魚獲</dt><dd style="margin:0">'+s.catch_count+' 條（已移出排行榜 '+s.excluded_count+' 條）</dd>'
-   +'<dt>行程</dt><dd style="margin:0">'+s.trip_count+' 個（未結束 '+s.open_trip_count+' 個）</dd>'
-   +'<dt>最早魚獲</dt><dd style="margin:0">'+(s.first_catch_at?esc(fmt(s.first_catch_at)):'—')+'</dd>'
-   +'<dt>最近魚獲</dt><dd style="margin:0">'+(s.last_catch_at?esc(fmt(s.last_catch_at)):'—')+'</dd></dl>'
-   +'<div style="display:flex;flex-wrap:wrap;gap:8px">'
-   +'<button type="button" class="btn" onclick="cleanupExclude(true)"'+off+'>移出排行榜</button>'
-   +'<button type="button" class="btn" onclick="cleanupExclude(false)"'+off+'>恢復排行榜</button>'
-   +'<button type="button" class="btn bad" onclick="cleanupDelete()"'+off+'>永久刪除全部魚獲與行程</button></div>'
-   +'<p class="hint" style="color:var(--mu);margin-top:10px">永久刪除唔會刪除帳戶；相片檔案暫時仍保留喺儲存空間，需要另外清理。</p></section>';
-  $('main').innerHTML=h;
-}
-async function cleanupExclude(excluded){
-  if(!S.cleanupUser)return;
-  const r=await ask({title:excluded?'將全部魚獲移出排行榜？':'恢復全部魚獲嘅排行榜資格？',body:'只影響排行榜顯示，唔會刪除數據。',ok:'確定',note:true});
-  if(r===null)return;
-  try{const n=await rpc('admin_set_user_excluded',{p_user:S.cleanupUser,p_excluded:excluded,p_reason:r.note||null});toast((excluded?'已移出 ':'已恢復 ')+n+' 條魚獲');await go('cleanup','keep');}
-  catch(e){toast(e.message);}
-}
-async function cleanupDelete(){
-  if(!S.cleanupUser)return;
-  const r=await ask({title:'永久刪除全部魚獲與行程？',body:'不可復原。帳戶會保留，但呢個用戶嘅魚獲同行程會全部消失。請確定已經匯出或者備份。',ok:'永久刪除',danger:true,note:true,confirm:true});
-  if(r===null)return;
-  if(r.confirm!=='DELETE'){toast('未有正確輸入 DELETE，已取消');return;}
-  try{const res=await rpc('admin_delete_user_records',{p_user:S.cleanupUser,p_confirm:'DELETE',p_reason:r.note||null});toast('已刪除 '+res.catches+' 條魚獲、'+res.trips+' 個行程');S.cleanupUser=null;await go('cleanup','keep');}
-  catch(e){toast(e.message);}
-}
-
-/* ---------- 上架待辦 ---------- */
-const TODO_ST={todo:['待辦','warn'],doing:['進行中',''],done:['已完成','ok']};
-const TODO_NEXT={todo:'doing',doing:'done',done:'todo'};
-async function vTodo(){
-  const rows=(await rpc('admin_todo_list'))||[];
-  S.todoRows=rows;
-  const finished=rows.filter(t=>t.status==='done').length;
-  let h=header('上架待辦');
-  h+='<p class="hint" style="color:var(--mu);margin:-6px 0 14px">Play 上架用嘅待辦清單，只有管理員睇到。已完成 '+finished+' / '+rows.length+'。點擊狀態按鈕會順序切換：待辦 → 進行中 → 已完成。</p>';
-  h+='<section class="card"><form onsubmit="todoAdd(event)" style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="tdt" maxlength="200" required autocomplete="off" placeholder="新增待辦事項" aria-label="新增待辦事項" style="flex:1;min-width:200px"><button type="submit" class="btn pri">新增</button></form></section>';
-  h+='<section class="card" style="margin-top:12px">';
-  h+=rows.length?rows.map((t,i)=>'<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)">'
-    +'<button type="button" class="btn sm" onclick="todoCycle('+i+')" aria-label="更改狀態：'+esc(t.title)+'（現為'+TODO_ST[t.status][0]+'）"><span class="pill '+TODO_ST[t.status][1]+'">'+TODO_ST[t.status][0]+'</span></button>'
-    +'<span style="flex:1;min-width:0;word-break:break-word;'+(t.status==='done'?'text-decoration:line-through;color:var(--mu)':'')+'">'+esc(t.title)+(t.note?'<small style="display:block;color:var(--mu)">'+esc(t.note)+'</small>':'')+'</span>'
-    +'<button type="button" class="btn sm bad" onclick="todoDelete('+i+')" aria-label="刪除：'+esc(t.title)+'">'+ic('x')+'</button></div>').join('')
-    :empty('check','未有待辦事項','在上面新增第一項');
-  h+='</section>';
-  $('main').innerHTML=h;
-}
-async function todoCycle(i){const t=S.todoRows[i];if(!t)return;try{await rpc('admin_todo_save',{p_id:t.id,p_status:TODO_NEXT[t.status]});await go('todo','keep');}catch(e){toast(e.message);}}
-async function todoAdd(ev){ev.preventDefault();const v=($('tdt').value||'').trim();if(!v)return;try{await rpc('admin_todo_save',{p_title:v});await go('todo','keep');}catch(e){toast(e.message);}}
-async function todoDelete(i){const t=S.todoRows[i];if(!t)return;const r=await ask({title:'刪除呢項待辦？',body:t.title,ok:'刪除',danger:true});if(r===null)return;try{await rpc('admin_todo_delete',{p_id:t.id});await go('todo','keep');}catch(e){toast(e.message);}}
-
-/* ---------- 測試進度（Play 封閉測試：12 人 × 14 日） ---------- */
+/* ---------- 測試進度（Play 封閉測試：12 人 × 14 日；歸入「紀錄與工具」） ---------- */
 function hkDateStr(offsetDays){return new Date(Date.now()+8*3600e3+(offsetDays||0)*864e5).toISOString().slice(0,10);}
 function annLocal(iso){return iso?new Date(new Date(iso).getTime()+8*3600e3).toISOString().slice(0,16):'';}
 async function vTester(){
   const d=await rpc('admin_tester_progress',{p_start:S.testerStart||hkDateStr(-13)});
   const users=d.users||[];
-  let h=header('測試進度');
-  h+='<p class="hint" style="color:var(--mu);margin:-6px 0 14px">計算 App 內每位用戶連續活躍嘅日數（香港時間，以前景使用時間為準）。Play 封閉測試要求 12 位測試者連續 14 日參與，呢度只計 App 用戶，請同 Play Console 測試者名單對照。</p>';
+  let h=header('紀錄與工具')+logsSubTabs();
+  h+='<p class="hint page-intro">計算 App 內每位用戶連續活躍嘅日數（香港時間，以前景使用時間為準）。Play 封閉測試要求 12 位測試者連續 14 日參與，請同 Play Console 測試者名單對照。</p>';
   h+='<section class="card"><form onsubmit="testerSet(event)" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end"><div><label class="f" for="tsd">統計起始日（香港）</label><input type="date" id="tsd" value="'+esc(d.start)+'" required></div><button type="submit" class="btn pri">套用</button><button type="button" class="btn" onclick="testerSet(null,\'reset\')">近 14 日</button></form></section>';
-  h+='<div class="grid two" style="margin-top:12px"><section class="card"><h2>已達 14 日連續</h2><p style="font-size:28px;margin:6px 0 0"><b>'+(d.qualified||0)+'</b> <span style="color:var(--mu);font-size:16px">/ 12 目標</span></p></section>'
-   +'<section class="card"><h2>統計區間</h2><p style="margin:6px 0 0">'+esc(d.start)+' → '+esc(d.today)+'（'+(d.days_elapsed||0)+' 日）</p><p class="hint" style="color:var(--mu);margin-top:4px">有活躍用戶 '+users.length+' 人</p></section></div>';
-  h+='<section class="card" style="margin-top:12px"><h2>用戶連續活躍</h2>'
+  h+='<div class="grid two" style="margin-top:16px"><section class="card"><h2>已達 14 日連續</h2><p style="font-size:28px;margin:6px 0 0"><b>'+(d.qualified||0)+'</b> <span style="color:var(--mu);font-size:16px">/ 12 目標</span></p></section>'
+   +'<section class="card"><h2>統計區間</h2><p style="margin:6px 0 0">'+esc(d.start)+' → '+esc(d.today)+'（'+(d.days_elapsed||0)+' 日）</p><p class="hint" style="margin:4px 0 0">有活躍用戶 '+users.length+' 人</p></section></div>';
+  h+='<section class="card" style="margin-top:16px"><h2>用戶連續活躍</h2>'
    +(users.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>最長連續</th><th>活躍日數</th><th>最近活躍</th><th></th></tr></thead><tbody>'
     +users.map(u=>'<tr><td class="first" data-l="用戶"><b>'+esc(u.display_name||'（未命名）')+'</b><div style="color:var(--mu);font-size:12px">'+esc(u.email||'—')+'</div></td><td data-l="最長連續"><span class="pill '+(u.best_streak>=14?'ok':'')+'">'+u.best_streak+' 日</span></td><td data-l="活躍日數">'+u.active_days+'</td><td data-l="最近活躍">'+esc(u.last_day||'—')+'</td><td data-l=""><button type="button" class="btn sm" onclick="openUser(\''+esc(u.id)+'\')">查看</button></td></tr>').join('')
     +'</tbody></table></div>':empty('users','期間內未有活躍用戶','試下調整統計起始日'))
@@ -1618,50 +1440,88 @@ async function vTester(){
 async function testerSet(ev,mode){
   if(ev)ev.preventDefault();
   S.testerStart=mode==='reset'?null:(($('tsd')&&$('tsd').value)||null);
-  await go('tester','keep');
+  await goSub('logs','tester');
 }
 
-/* ---------- 系統監察：公告橫幅 + 客戶端錯誤 ---------- */
+/* ---------- 系統與提醒：備份與郵件紀錄 + 全 App 公告橫幅 + 客戶端錯誤 ---------- */
+function monitorSubTabs(){
+  return subTabsBar('monitor',[['ops','備份與郵件紀錄'],['announce','全 App 公告橫幅'],['errors','客戶端錯誤']],S.monitorSub);
+}
 async function vMonitor(){
-  const [ann,errs]=await Promise.all([rpc('admin_get_announcement'),rpc('admin_client_errors',{p_days:S.errDays||7})]);
-  const a=ann||{enabled:false,message:'',level:'info',until:null};
-  const lvOpt=(v,t)=>'<option value="'+v+'"'+(a.level===v?' selected':'')+'>'+t+'</option>';
-  let h=header('系統監察');
-  h+='<section class="card"><h2>公告橫幅</h2><p class="hint" style="color:var(--mu)">開啟後，所有用戶打開 App 頂部會見到公告。用戶按「關閉」後，除非你更新內容，否則唔會再見到。</p>'
-   +'<form onsubmit="annSave(event)" style="display:grid;gap:10px;margin-top:10px">'
-   +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="annOn"'+(a.enabled?' checked':'')+'> 開啟公告</label>'
-   +'<div><label class="f" for="annMsg">內容（最多 200 字）</label><textarea id="annMsg" maxlength="200" rows="2" style="width:100%">'+esc(a.message||'')+'</textarea></div>'
-   +'<div><label class="f" for="annLv">類別</label><select id="annLv">'+lvOpt('info','一般（藍色）')+lvOpt('warn','注意（橙色）')+lvOpt('bad','緊急（紅色）')+'</select></div>'
-   +'<div><label class="f" for="annUntil">自動過期（可選，香港時間）</label><input type="datetime-local" id="annUntil" value="'+esc(annLocal(a.until))+'"></div>'
-   +'<div><button type="submit" class="btn pri">儲存公告</button></div></form></section>';
-  h+='<section class="card" style="margin-top:12px"><h2>App 客戶端錯誤</h2>'
-   +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="errD">期間</label><select id="errD" onchange="errDays(this.value)">'
+  const sub=S.monitorSub||'ops';
+  let h=header('系統與提醒')+monitorSubTabs();
+  if(sub==='ops'){
+    let ops=null,errMsg=null;
+    try{ops=await rpc('admin_ops_history',{p_limit:50});}
+    catch(e){errMsg=missingRPC(e)?'尚未套用 migration-admin-redesign.sql，請先於 Supabase SQL Editor 執行以啟用備份回報與 Gmail 同步紀錄。':e.message;}
+    if(S.tab!=='monitor'||S.monitorSub!=='ops')return;
+    if(errMsg){
+      $('main').innerHTML=h+'<section class="card">'+empty('alert','備份與郵件同步未啟用',errMsg)+'</section>';
+      return;
+    }
+    const runs=ops?.backups||[];
+    const latestMap={};
+    runs.forEach(r=>{if(!latestMap[r.job_name])latestMap[r.job_name]=r;});
+    const jobLabel=k=>(DASH_BACKUP_JOBS.find(j=>j.key===k)?.label||k);
+    h+='<div class="ops-stack" style="margin-bottom:18px">'+dashRenderGmailBlock(ops?.gmail)+dashRenderBackupBlock(latestMap)+'</div>';
+    h+='<section class="card"><h2>Google Drive 備份執行歷史（最近 50 筆）</h2><p class="hint">由私有 repo <code>limaking1028/fishport-backup</code> 嘅 GitHub Actions 每次跑完自動寫入（詳細設定見 <code>docs/admin-ops-sync-setup.md</code>）。</p>';
+    h+=runs.length?'<div class="tw" style="box-shadow:none;border:1px solid var(--bd)"><table class="t"><thead><tr><th>執行時間（香港）</th><th>任務</th><th>狀態</th><th>耗時</th><th>摘要</th><th>連結</th></tr></thead><tbody>'
+      +runs.map(r=>'<tr><td class="first" data-l="執行時間">'+esc(fmt(r.ran_at))+'</td><td data-l="任務"><b>'+esc(jobLabel(r.job_name))+'</b><span class="sub">'+esc(r.job_name)+'</span></td>'
+        +'<td data-l="狀態"><span class="sem-pill '+(r.status==='success'?'live':'danger')+'">'+(r.status==='success'?'成功':'失敗')+'</span></td>'
+        +'<td class="num" data-l="耗時">'+(r.duration_sec!=null?esc(dashDur(r.duration_sec)):'—')+'</td>'
+        +'<td data-l="摘要">'+esc(r.summary||'—')+'</td>'
+        +'<td data-l="連結">'+(r.run_url&&/^https:\/\/github\.com\//.test(r.run_url)?'<a href="'+esc(r.run_url)+'" target="_blank" rel="noopener noreferrer">Actions ↗</a>':'—')+'</td></tr>').join('')
+      +'</tbody></table></div>':empty('shield','尚未收到備份回報','完成 docs/admin-ops-sync-setup.md 設定後，每次執行紀錄都會自動顯示喺呢度');
+    h+='</section>';
+    $('main').innerHTML=h;
+    return;
+  }
+  if(sub==='announce'){
+    const ann=await rpc('admin_get_announcement');
+    if(S.tab!=='monitor'||S.monitorSub!=='announce')return;
+    const a=ann||{enabled:false,message:'',level:'info',until:null};
+    const lvOpt=(v,t)=>'<option value="'+v+'"'+(a.level===v?' selected':'')+'>'+t+'</option>';
+    h+='<section class="card"><h2>全 App 頂部公告橫幅</h2><p class="hint">開啟後，所有用戶打開 App 頂部會見到公告（釣港圈專用公告請喺「釣港圈 → 社群設定與統計」編輯）。</p>'
+     +'<form onsubmit="annSave(event)" style="display:grid;gap:12px;margin-top:12px;max-width:680px">'
+     +'<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="annOn"'+(a.enabled?' checked':'')+'> 開啟公告</label>'
+     +'<div><label class="f" for="annMsg">內容（最多 200 字）</label><textarea id="annMsg" maxlength="200" rows="3" style="width:100%">'+esc(a.message||'')+'</textarea></div>'
+     +'<div><label class="f" for="annLv">類別</label><select id="annLv">'+lvOpt('info','一般（藍色）')+lvOpt('warn','注意（橙色）')+lvOpt('bad','緊急（紅色）')+'</select></div>'
+     +'<div><label class="f" for="annUntil">自動過期（可選，香港時間）</label><input type="datetime-local" id="annUntil" value="'+esc(annLocal(a.until))+'"></div>'
+     +'<div><button type="submit" class="btn pri">儲存公告</button></div></form></section>';
+    $('main').innerHTML=h;
+    return;
+  }
+  const errs=await rpc('admin_client_errors',{p_days:S.errDays||7});
+  if(S.tab!=='monitor'||S.monitorSub!=='errors')return;
+  h+='<section class="card"><h2>App 客戶端錯誤</h2>'
+   +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px"><label for="errD">期間</label><select id="errD" onchange="errDays(this.value)">'
    +[[1,'今日'],[7,'近 7 日'],[30,'近 30 日']].map(([v,t])=>'<option value="'+v+'"'+((S.errDays||7)===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
-   +'<p class="hint" style="color:var(--mu)">同一條錯誤會合併計算。次數多、影響人數多嘅優先修正。</p>'
-   +(errs.length?errs.map(e=>'<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill bad">'+e.count+' 次</span><span class="pill warn">'+e.users+' 人</span>'+(e.versions||[]).map(v=>'<span class="pill">'+esc(v)+'</span>').join('')+'<small style="color:var(--mu)">'+esc(fmt(e.last_at))+'</small></div><div style="margin-top:6px;word-break:break-word;font-family:monospace;font-size:13px">'+esc(e.message)+'</div>'+(e.sample_stack?'<details style="margin-top:4px"><summary>堆疊追蹤</summary><pre style="white-space:pre-wrap;font-size:12px;overflow:auto">'+esc(e.sample_stack)+'</pre></details>':'')+'</div>').join(''):empty('check','期間內無錯誤','未有記錄到客戶端錯誤'))
+   +'<p class="hint">同一條錯誤會合併計算。次數多、影響人數多嘅優先修正。</p>'
+   +(errs.length?errs.map(e=>'<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill bad">'+e.count+' 次</span><span class="pill warn">'+e.users+' 人</span>'+(e.versions||[]).map(v=>'<span class="pill">'+esc(v)+'</span>').join('')+'<small style="color:var(--mu)">'+esc(fmt(e.last_at))+'</small></div><div style="margin-top:6px;word-break:break-word;font-family:monospace;font-size:13px">'+esc(e.message)+'</div>'+(e.sample_stack?'<details style="margin-top:4px"><summary>堆疊追蹤</summary><pre style="white-space:pre-wrap;font-size:12px;overflow:auto">'+esc(e.sample_stack)+'</pre></details>':'')+'</div>').join(''):empty('check','期間內無錯誤','未有記錄到客戶端錯誤'))
    +'</section>';
   $('main').innerHTML=h;
 }
-function errDays(v){S.errDays=Number(v)||7;go('monitor','keep');}
+function errDays(v){S.errDays=Number(v)||7;goSub('monitor','errors');}
 async function annSave(ev){
   ev.preventDefault();
   const on=$('annOn').checked,msg=($('annMsg').value||'').trim(),lv=$('annLv').value,u=$('annUntil').value;
   if(on&&!msg){toast('請輸入公告內容');return;}
   const r=await ask({title:on?'發佈公告？':'關閉公告？',body:on?'所有用戶會即時見到呢個公告（已關閉嘅用戶除外）。':'用戶將唔再見到公告。',ok:'確定'});
   if(r===null)return;
-  try{await rpc('admin_set_announcement',{p_enabled:on,p_message:msg||null,p_level:lv,p_until:u?u+':00+08:00':null});toast('已儲存公告');await go('monitor','keep');}
+  try{await rpc('admin_set_announcement',{p_enabled:on,p_message:msg||null,p_level:lv,p_until:u?u+':00+08:00':null});toast('已儲存公告');await goSub('monitor','announce');}
   catch(e){toast(e.message);}
 }
-/* ---------- v139：操作記錄 ---------- */
+
+/* ---------- 排行榜贊助與比賽預告（歸入「商戶與廣告」） ---------- */
 async function vLeaderboardPromo(){
   const [sponsor,contest,showRecruit]=await Promise.all([rpc('admin_get_leaderboard_sponsor'),rpc('admin_get_leaderboard_contest'),loadSponsorRecruit()]);
-  if(S.tab!=='lbpromo')return;
+  if(S.tab!=='business'||S.businessSub!=='lbpromo')return;
   const field=(key,label,value,type='text',max=80)=>'<div><label class="f" for="lb-'+key+'">'+label+'</label>'
     +'<input id="lb-'+key+'" name="'+key+'" type="'+type+'" maxlength="'+max+'" value="'+esc(value??'')+'" style="width:100%"></div>';
   const date=(key,label,value)=>field(key,label,annLocal(value),'datetime-local');
   const s=sponsor||{},c=contest||{};
-  $('main').innerHTML=header('排行榜宣傳')
-    +'<section class="card"><h2>贊助商</h2><form onsubmit="lbPromoSave(event,\'sponsor\')" style="display:grid;gap:10px">'
+  $('main').innerHTML=header('商戶與廣告')+businessSubTabs()
+    +'<section class="card"><h2>排行榜贊助商</h2><form onsubmit="lbPromoSave(event,\'sponsor\')" style="display:grid;gap:10px">'
     +field('shop_name','店名',s.shop_name)+field('address','地址',s.address)+field('prize','獎品',s.prize)
     +field('link_url','連結（只限 HTTPS）',s.link_url,'url',200)
     +'<div><label class="f" for="lb-prize-file">獎品相片</label>'
@@ -1672,7 +1532,7 @@ async function vLeaderboardPromo(){
     +date('sponsor_start','開始（香港時間）',s.starts_at)+date('sponsor_end','結束（香港時間）',s.ends_at)
     +'<p class="hint">'+(s.shop_name && Date.parse(s.starts_at)<=Date.now() && Date.now()<=Date.parse(s.ends_at)?'贊助生效中':'贊助未生效')+'</p>'
     +'<div><button class="btn pri" type="submit">儲存贊助</button></div></form>'+sponsorRecruitForm(showRecruit)+'</section>'
-    +'<section class="card" style="margin-top:12px"><h2>比賽預告</h2><form onsubmit="lbPromoSave(event,\'contest\')" oninput="updateContestPreview()" style="display:grid;gap:10px">'
+    +'<section class="card" style="margin-top:16px"><h2>比賽預告</h2><form onsubmit="lbPromoSave(event,\'contest\')" oninput="updateContestPreview()" style="display:grid;gap:10px">'
     +'<label><input type="checkbox" name="visible"'+(c.visible?' checked':'')+'> 顯示比賽預告</label>'
     +field('title','標題',c.title)+field('subtitle','副題',c.subtitle,'text',200)
     +date('contest_start','開始（香港時間，可留空）',c.starts_at)
@@ -1820,7 +1680,7 @@ async function lbPromoSave(event,kind){
     }
     await rpc('admin_set_leaderboard_'+kind,args);
     toast('已儲存'+label);
-    if(S.tab==='lbpromo')await go('lbpromo','keep');
+    if(S.tab==='business'&&S.businessSub==='lbpromo')await goSub('business','lbpromo');
   }catch(e){
     const messages={invalid_image_url:'相片網址唔正確，請重新上載',forbidden:'你冇權限改排行榜宣傳',invalid_https_url:'連結只接受有效嘅 HTTPS 網址',text_too_long:'輸入內容太長',invalid_date_range:'結束時間要遲過開始時間',title_required:'請輸入比賽預告標題'};
     toast(messages[e.message]||'儲存失敗，請稍後再試');
@@ -1834,11 +1694,11 @@ async function vAudit(){
   let rows;
   try{rows=await rpc('admin_audit_list',{p_limit:200});}
   catch(e){
-    if(/admin_audit|function|schema cache/i.test(e.message)){$('main').innerHTML=header('操作記錄')+'<div class="card">'+empty('alert','未啟用操作記錄','請先喺 Supabase SQL Editor 執行 migration-v139-admin-tools.sql')+'</div>';return;}
+    if(/admin_audit|function|schema cache/i.test(e.message)){$('main').innerHTML=header('紀錄與工具')+logsSubTabs()+'<div class="card">'+empty('alert','未啟用操作記錄','請先喺 Supabase SQL Editor 執行 migration-v139-admin-tools.sql')+'</div>';return;}
     throw e;
   }
-  let h=header('操作記錄');
-  h+='<p class="hint" style="color:var(--mu);margin:-6px 0 14px">只記錄 v139 之後嘅管理操作（誰、幾時、做咗乜、原因），最多顯示最近 200 筆。</p>';
+  let h=header('紀錄與工具')+logsSubTabs();
+  h+='<p class="hint page-intro">只記錄 v139 之後嘅管理操作（誰、幾時、做咗乜、原因），最多顯示最近 200 筆。</p>';
   if(!rows.length)h+='<div class="card">'+empty('log','未有操作記錄','之後嘅停用／排除／審核等操作會記錄喺呢度')+'</div>';
   else h+='<div class="tw"><table class="t"><thead><tr><th>時間</th><th>管理員</th><th>操作</th><th>對象</th><th>原因／備註</th></tr></thead><tbody>'
    +rows.map(l=>{const a=AUDIT_ACT[l.action]||[l.action,''],d=l.detail||{};
@@ -1848,7 +1708,7 @@ async function vAudit(){
   $('main').innerHTML=h;
 }
 
-/* ---------- v140：單一用戶全部紀錄 ---------- */
+/* ---------- 單一用戶全部紀錄（內嵌測試資料清理危險區） ---------- */
 function openUser(id){S.detail=id;S.userDetailTab=null;go('users','keep');}
 function closeUser(){S.detail=null;go('users');}
 async function vUserDetail(){
@@ -1863,7 +1723,7 @@ async function vUserDetail(){
   }
   if(!current())return;
   const pr=d.profile||{},t=d.totals||{};
-  let fno=null;try{fno=await rpc('admin_founder_no',{p_user:pr.id});}catch(e){try{const m=await rpc('lb_founder_nos',{p_ids:(d.catches||[]).map(c=>c.id).slice(0,200)});const v=Object.values(m||{})[0];fno=Number.isInteger(v)?v:null;}catch(_){}}   // v190：未執行 migration 就用 lb_founder_nos 揾號碼
+  let fno=null;try{fno=await rpc('admin_founder_no',{p_user:pr.id});}catch(e){try{const m=await rpc('lb_founder_nos',{p_ids:(d.catches||[]).map(c=>c.id).slice(0,200)});const v=Object.values(m||{})[0];fno=Number.isInteger(v)?v:null;}catch(_){}}
   if(!current())return;
   S.ud=d;
   S.ud.fno=Number.isInteger(fno)?fno:null;
@@ -1871,7 +1731,7 @@ async function vUserDetail(){
   const prov={email:'電郵',google:'Google',phone:'手機'};
   let h='<div class="top"><button class="btn sm" onclick="closeUser()">'+ic('undo')+'<span>返回用戶</span></button><h1 style="margin-left:10px">'+esc(pr.display_name||'（未命名）')+'</h1><span class="sp"></span>'
    +'<button class="btn sm" onclick="go(\'users\',\'keep\')" aria-label="重新整理">'+ic('refresh')+'<span>重新整理</span></button></div>';
-  h+='<section class="card" style="margin-bottom:12px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px">'
+  h+='<section class="card" style="margin-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px">'
    +(pr.is_admin?'<span class="pill brand">管理員</span>':'')+(pr.banned?'<span class="pill bad">已停用</span>':'<span class="pill ok">正常</span>')
    +(pr.providers||[]).map(x=>'<span class="pill">'+esc(prov[x]||x)+' 登入</span>').join('')
    +'<span class="pill '+(pr.has_password?'ok':'warn')+'">'+(pr.has_password?'已設密碼':'未設密碼')+'</span></div>'
@@ -1884,27 +1744,49 @@ async function vUserDetail(){
    +k('trip','行程',t.trips,'')
    +k('pulse','快速計數',t.tally_qty,'條（唔計排行榜）')
    +k('cal','近 30 日使用',Math.round(t.usage_min_30d)+' 分鐘','活躍 '+t.active_days_30d+' 日')+'</div>';
-  h+=centerSectionButtons([['user-center-more','社群及備註'],['user-center-catches','魚獲'],['user-center-trips','行程']]);
+  h+=centerSectionButtons([['user-center-more','社群及備註'],['user-center-catches','魚獲'],['user-center-trips','行程'],['user-cleanup-zone','測試清理']]);
   h+=userCenterMarkup();
   const ud=d.usage_daily||[],umax=Math.max(1,...ud.map(x=>x.min));
-  if(ud.length)h+='<section class="card" style="margin-top:12px"><h2>近 30 日每日使用（分鐘）</h2><div class="bars" role="img" aria-label="近 30 日每日使用分鐘">'+ud.map(x=>'<div class="c" title="'+esc(x.day)+'：'+x.min+' 分鐘"><b>'+Math.round(x.min)+'</b><i style="height:'+Math.max(3,Math.round(x.min*100/umax))+'%"></i></div>').join('')+'</div></section>';
+  if(ud.length)h+='<section class="card" style="margin-top:16px"><h2>近 30 日每日使用（分鐘）</h2><div class="bars" role="img" aria-label="近 30 日每日使用分鐘">'+ud.map(x=>'<div class="c" title="'+esc(x.day)+'：'+x.min+' 分鐘"><b>'+Math.round(x.min)+'</b><i style="height:'+Math.max(3,Math.round(x.min*100/umax))+'%"></i></div>').join('')+'</div></section>';
   const cs=d.catches||[];
-  h+='<section id="user-center-catches" class="card" style="margin-top:12px"><h2>魚獲（最近 '+cs.length+' 條）</h2>'+(cs.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>相</th><th>魚種</th><th>重量</th><th>釣點</th><th>日期</th><th>上榜</th></tr></thead><tbody>'
+  h+='<section id="user-center-catches" class="card" style="margin-top:16px"><h2>魚獲（最近 '+cs.length+' 條）</h2>'+(cs.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>相</th><th>魚種</th><th>重量</th><th>釣點</th><th>日期</th><th>上榜</th></tr></thead><tbody>'
    +cs.map(c=>{const u=safeImg(c.photo_url);return '<tr><td class="first" data-l="相">'+(u?'<button class="im" type="button" aria-label="放大相片" style="border:0;padding:0;background:none;cursor:zoom-in" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+'\')"><img src="'+esc(u)+'" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></button>':'—')+'</td>'
      +'<td data-l="魚種"><b>'+esc(c.species)+'</b></td><td class="num" data-l="重量">'+esc(catchWeightLabel(c.weight_kg))+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="日期">'+esc(c.date||'')+' '+esc((c.time||'').slice(0,5))+'</td>'
      +'<td data-l="上榜">'+(c.excluded?'<span class="pill bad">已排除</span>':c.eligible?'<span class="pill ok">符合</span>':'<span class="pill warn">'+esc(rt(c.reason)||'唔符合')+'</span>')+'</td></tr>';}).join('')+'</tbody></table></div>':empty('fish','未有魚獲'))+'</section>';
   const ts=d.trips||[];
-  h+='<section id="user-center-trips" class="card" style="margin-top:12px"><h2>行程（最近 '+ts.length+' 個）</h2>'+(ts.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>開始</th><th>釣點</th><th>時長</th><th>魚獲</th><th>快速計數</th><th>收成相</th></tr></thead><tbody>'
+  h+='<section id="user-center-trips" class="card" style="margin-top:16px"><h2>行程（最近 '+ts.length+' 個）</h2>'+(ts.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>開始</th><th>釣點</th><th>時長</th><th>魚獲</th><th>快速計數</th><th>收成相</th></tr></thead><tbody>'
    +ts.map(x=>{const mins=x.ended_at?Math.round((new Date(x.ended_at)-new Date(x.started_at))/60000):null;const tl=Object.entries(x.tally||{});
      return '<tr><td class="first" data-l="開始">'+esc(fmt(x.started_at))+'</td><td data-l="釣點">'+esc(x.spot||'—')+'</td><td data-l="時長">'+(mins==null?'<span class="pill warn">進行中</span>':Math.floor(mins/60)+'小時'+mins%60+'分')+'</td><td class="num" data-l="魚獲">'+esc(x.catch_count==null?'—':x.catch_count)+'</td>'
      +'<td data-l="快速計數">'+(tl.length?tl.map(e=>'<span class="pill">'+esc(e[0])+' '+esc(e[1])+'</span>').join(' '):'—')+'</td>'
      +'<td data-l="收成相">'+((x.haul_photos||[]).map(safeImg).filter(Boolean).map(u=>'<button class="im" type="button" aria-label="放大相片" style="border:0;padding:0;background:none;cursor:zoom-in" onclick="zoom(\''+esc(u)+'\',\'收成相\')"><img src="'+esc(u)+'" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></button>').join(' ')||'—')+'</td></tr>';}).join('')+'</tbody></table></div>':empty('trip','未有行程'))+'</section>';
   const fbs=d.feedback||[];
-  if(fbs.length)h+='<section class="card" style="margin-top:12px"><h2>意見回饋</h2>'+fbs.map(f=>'<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><span class="pill '+FB_CAT[fbKind(f)][1]+'">'+esc(FB_CAT[fbKind(f)][0])+'</span> <span class="pill '+(f.status==='done'?'ok':'warn')+'">'+(f.status==='done'?'已處理':'未處理')+'</span> <small>'+esc(fmt(f.created_at))+'</small><p style="white-space:pre-wrap;word-break:break-word;margin:6px 0 0">'+esc(f.message)+'</p></div>').join('')+'</section>';
+  if(fbs.length)h+='<section class="card" style="margin-top:16px"><h2>意見回饋</h2>'+fbs.map(f=>'<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><span class="pill '+FB_CAT[fbKind(f)][1]+'">'+esc(FB_CAT[fbKind(f)][0])+'</span> <span class="pill '+(f.status==='done'?'ok':'warn')+'">'+(f.status==='done'?'已處理':'未處理')+'</span> <small>'+esc(fmt(f.created_at))+'</small><p style="white-space:pre-wrap;word-break:break-word;margin:6px 0 0">'+esc(f.message)+'</p></div>').join('')+'</section>';
   const au=d.audit||[];
-  if(au.length)h+='<section class="card" style="margin-top:12px"><h2>相關管理操作</h2>'+au.map(l=>{const a=AUDIT_ACT[l.action]||[l.action,''],dd=l.detail||{};return '<div style="padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px"><span class="pill '+a[1]+'">'+esc(a[0])+'</span> '+esc(fmt(l.created_at))+' · '+esc(l.admin_email||'—')+(dd.reason?' · '+esc(dd.reason):'')+'</div>';}).join('')+'</section>';
+  if(au.length)h+='<section class="card" style="margin-top:16px"><h2>相關管理操作</h2>'+au.map(l=>{const a=AUDIT_ACT[l.action]||[l.action,''],dd=l.detail||{};return '<div style="padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px"><span class="pill '+a[1]+'">'+esc(a[0])+'</span> '+esc(fmt(l.created_at))+' · '+esc(l.admin_email||'—')+(dd.reason?' · '+esc(dd.reason):'')+'</div>';}).join('')+'</section>';
+  const off=pr.is_admin?' disabled':'';
+  h+='<details class="danger-zone" id="user-cleanup-zone"><summary>危險操作：測試資料清理</summary><div class="dz-body">'
+   +(pr.is_admin?'<p class="pill bad" role="note">此帳戶係管理員，無法刪除數據</p>':'<p class="hint" style="margin:0">建議先移出排行榜；只有確定係測試數據先做永久刪除（不可復原，帳戶本身會保留）。</p>')
+   +'<div class="act"><button type="button" class="btn sm" onclick="userCleanupExclude(true)"'+off+'>全部魚獲移出排行榜</button>'
+   +'<button type="button" class="btn sm" onclick="userCleanupExclude(false)"'+off+'>恢復全部魚獲排行榜資格</button>'
+   +'<button type="button" class="btn sm bad" onclick="userCleanupDelete()"'+off+'>永久刪除全部魚獲與行程</button></div>'
+   +'</div></details>';
   $('main').innerHTML=h;
   loadUserCenter($('user-center-more'),user);
+}
+async function userCleanupExclude(excluded){
+  const pr=S.ud?.profile;if(!pr||pr.is_admin)return;
+  const r=await ask({title:excluded?'將全部魚獲移出排行榜？':'恢復全部魚獲嘅排行榜資格？',body:'只影響排行榜顯示，唔會刪除數據。',ok:'確定',note:true});
+  if(r===null)return;
+  try{const n=await rpc('admin_set_user_excluded',{p_user:pr.id,p_excluded:excluded,p_reason:r.note||null});toast((excluded?'已移出 ':'已恢復 ')+n+' 條魚獲');vUserDetail();}
+  catch(e){toast(e.message);}
+}
+async function userCleanupDelete(){
+  const pr=S.ud?.profile;if(!pr||pr.is_admin)return;
+  const r=await ask({title:'永久刪除全部魚獲與行程？',body:'不可復原。帳戶會保留，但呢個用戶嘅魚獲同行程會全部消失。請確定已經匯出或者備份。',ok:'永久刪除',danger:true,note:true,confirm:true});
+  if(r===null)return;
+  if(r.confirm!=='DELETE'){toast('未有正確輸入 DELETE，已取消');return;}
+  try{const res=await rpc('admin_delete_user_records',{p_user:pr.id,p_confirm:'DELETE',p_reason:r.note||null});toast('已刪除 '+res.catches+' 條魚獲、'+res.trips+' 個行程');vUserDetail();}
+  catch(e){toast(e.message);}
 }
 async function banDetail(){
   const pr=S.ud.profile,to=!pr.banned;
@@ -1928,7 +1810,7 @@ async function founderRevokeDetail(){   // v190：取消創始編號（號碼留
   try{await rpc('admin_revoke_founder',{p_user:pr.id,p_reason:r.note||null});toast('已取消創始編號');vUserDetail();}
   catch(e){toast(/admin_revoke_founder|schema cache|Could not find/i.test(e.message)?'請先執行 migration-v190-founders-eligible-revoke.sql':(M[e.message]||e.message));}
 }
-window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(TABS.some(t=>t[0]===h)&&h!==S.tab&&$('main'))go(h);});
+window.addEventListener('hashchange',()=>{const r=resolveTab(location.hash);if($('main')){if(r.sub&&SUB_PROP[r.tab])S[SUB_PROP[r.tab]]=r.sub;go(r.tab);}});
 function startAdmin(){
   if(TEST_MODE){
     try {
