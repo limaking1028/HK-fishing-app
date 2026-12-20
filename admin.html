@@ -7,41 +7,41 @@
 <meta name="color-scheme" content="light dark">
 <title>管理後台 · 釣港</title>
 <link rel="icon" type="image/png" href="icon-192.png">
+<script>(function(){try{var t=localStorage.getItem('adm_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
 /* ============================================================
- * v144：「港灣海圖」視覺 —— 深海墨綠側欄、海圖等高線、同 App 一致嘅 teal
+ * 風格 A：極簡潔白商務風（預設淺色）＋ 現代深石板藍灰（一鍵切換深色）
  * ============================================================ */
-:root{
-  --bg:#f2f5f5; --surface:#ffffff; --surface-2:#f5f8f8; --tx:#0f1f23; --mu:#5a6a6f; --bd:#dfe7e8; --bd-2:#eef3f3;
-  --brand:#0b6e79; --brand-strong:#095a63; --brand-tx:#ffffff; --brand-weak:#e2f1f2; --bar:#0e8495;
-  --ink:#0b2a31; --ink-2:#0e3a43; --ink-tx:#e9f4f5; --ink-mu:rgba(233,244,245,.62); --ink-hi:#6fd3d6;
-  --ok:#0f7b45; --ok-weak:#e2f4ea; --warn:#8a5200; --warn-weak:#fcf2df; --bad:#b42318; --bad-weak:#fdecea;
+:root,html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f6f8fb; --surface:#ffffff; --surface-2:#f1f5f9; --tx:#0f172a; --mu:#64748b; --bd:#e2e8f0; --bd-2:#edf2f7;
+  --brand:#2563eb; --brand-strong:#1d4ed8; --brand-tx:#ffffff; --brand-weak:#eff6ff; --bar:#3b82f6;
+  --ink:#0f172a; --ink-2:#1e293b; --ink-tx:#0f172a; --ink-mu:#64748b; --ink-hi:#2563eb;
+  --ok:#059669; --ok-weak:#ecfdf5; --warn:#b45309; --warn-weak:#fffbeb; --bad:#dc2626; --bad-weak:#fef2f2;
   --r:14px; --r-sm:10px;
-  --shadow:0 1px 2px rgba(12,38,44,.04),0 2px 10px rgba(12,38,44,.035);
-  --shadow-lg:0 20px 60px rgba(6,26,31,.28);
-  --ring:0 0 0 3px rgba(11,110,121,.32);
-  --e1:0 0 0 1px rgba(12,38,44,.055),0 1px 2px rgba(12,38,44,.04),0 8px 24px -14px rgba(12,38,44,.18);
-  --e2:0 0 0 1px rgba(12,38,44,.06),0 2px 4px rgba(12,38,44,.05),0 14px 32px -14px rgba(12,38,44,.26);
-  --dur:.2s; --ease:cubic-bezier(.2,.8,.2,1);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .16 0 0 0 0 .19 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 2px 8px rgba(15,23,42,.03);
+  --shadow-lg:0 20px 54px rgba(15,23,42,.18);
+  --ring:0 0 0 3px rgba(37,99,235,.22);
+  --e1:0 1px 2px rgba(15,23,42,.04),0 6px 18px -8px rgba(15,23,42,.08);
+  --e2:0 2px 6px rgba(15,23,42,.06),0 14px 30px -10px rgba(15,23,42,.12);
+  --dur:.18s; --ease:cubic-bezier(.2,.8,.2,1);
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#081215; --surface:#0e1b1f; --surface-2:#0b171a; --tx:#e4eff0; --mu:#93a8ac; --bd:#1d2f34; --bd-2:#152529;
-  --brand:#4cc3c8; --brand-strong:#6fd3d6; --brand-tx:#03211f; --brand-weak:#10302f; --bar:#3fb2b8;
-  --ink:#06171b; --ink-2:#0a2328;
-  --ok:#4ade80; --ok-weak:#0d2a1a; --warn:#f5b94a; --warn-weak:#2a1f08; --bad:#f8877e; --bad-weak:#341714;
-  --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 24px 64px rgba(0,0,0,.6); --ring:0 0 0 3px rgba(76,195,200,.4);
-  --e1:0 0 0 1px rgba(214,240,242,.07),0 10px 28px -14px rgba(0,0,0,.7);
-  --e2:0 0 0 1px rgba(214,240,242,.1),0 16px 36px -14px rgba(0,0,0,.8);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .95 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1120; --surface:#111827; --surface-2:#1b2537; --tx:#f1f5f9; --mu:#94a3b8; --bd:#273549; --bd-2:#1e293b;
+  --brand:#60a5fa; --brand-strong:#93c5fd; --brand-tx:#081226; --brand-weak:rgba(59,130,246,.16); --bar:#3b82f6;
+  --ink:#0f172a; --ink-2:#1e293b; --ink-tx:#f1f5f9; --ink-mu:#94a3b8; --ink-hi:#60a5fa;
+  --ok:#34d399; --ok-weak:rgba(16,185,129,.14); --warn:#fbbf24; --warn-weak:rgba(245,158,11,.15); --bad:#f87171; --bad-weak:rgba(239,68,68,.15);
+  --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 24px 64px rgba(0,0,0,.6); --ring:0 0 0 3px rgba(96,165,250,.32);
+  --e1:0 0 0 1px rgba(148,163,184,.08),0 8px 24px -12px rgba(0,0,0,.65);
+  --e2:0 0 0 1px rgba(148,163,184,.14),0 14px 32px -12px rgba(0,0,0,.78);
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--tx);font:15px/1.55 "Geist",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Noto Sans CJK HK","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;
-  background:var(--grain),var(--bg);background-attachment:fixed}
+body{margin:0;color:var(--tx);font:15px/1.55 "Geist",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Noto Sans CJK HK","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;background:var(--bg)}
 h1,h2,h3,.empty b{text-wrap:balance}
 p,.hint,.sub{text-wrap:pretty}
 .main>.hint,.main>p.hint,.page-intro{max-width:70ch}
@@ -52,30 +52,29 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:none;box-shadow:var(--ring);border-radius:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-symbol .d{fill:currentColor;stroke:none;opacity:.2}   /* 自訂雙色調圖示：底色層 */
+symbol .d{fill:currentColor;stroke:none;opacity:.16}   /* 自訂雙色調圖示：底色層 */
 
-/* ---- 版面：深海墨綠側欄 ---- */
-.shell{display:grid;grid-template-columns:236px 1fr;min-height:100dvh;transition:grid-template-columns .26s var(--ease)}
-.side{position:sticky;top:0;height:100dvh;z-index:30;display:flex;flex-direction:column;padding:20px 12px 16px;color:var(--ink-tx);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360' viewBox='0 0 480 360'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpath stroke-opacity='.07' d='M-10 300c60-40 120 30 190-5s120-60 200-20 80 25 110 10'/%3E%3Cpath stroke-opacity='.06' d='M-10 322c60-38 125 28 195-6s118-56 196-18 82 24 109 9'/%3E%3Cpath stroke-opacity='.05' d='M-10 344c62-36 128 26 198-7s116-52 192-16 84 22 110 8'/%3E%3Cpath stroke-opacity='.05' d='M-10 276c58-42 118 32 186-4s122-64 204-22 78 26 110 11'/%3E%3Cpath stroke-opacity='.04' d='M-10 252c56-44 116 34 182-3s124-68 208-24 76 27 110 12'/%3E%3Ccircle stroke-opacity='.06' cx='392' cy='118' r='22'/%3E%3Ccircle stroke-opacity='.045' cx='392' cy='118' r='40'/%3E%3Ccircle stroke-opacity='.03' cx='392' cy='118' r='60'/%3E%3C/g%3E%3C/svg%3E") no-repeat left bottom/480px auto, radial-gradient(140% 70% at 0% 0%,var(--ink-2) 0%,var(--ink) 62%,#082127 100%)}
-.brand{display:flex;align-items:center;gap:11px;padding:0 10px 22px}
-.brand img{width:36px;height:36px;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
-.brand b{display:block;font-size:16px;line-height:1.25;letter-spacing:.2px}
+/* ---- 版面：簡潔俐落側欄 ---- */
+.shell{display:grid;grid-template-columns:242px 1fr;min-height:100dvh;transition:grid-template-columns .24s var(--ease)}
+.side{position:sticky;top:0;height:100dvh;z-index:30;display:flex;flex-direction:column;padding:20px 14px 16px;color:var(--tx);background:var(--surface);border-right:1px solid var(--bd)}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 18px;border-bottom:1px solid var(--bd-2);margin-bottom:10px}
+.brand img{width:36px;height:36px;border-radius:10px;box-shadow:0 0 0 1px var(--bd)}
+.brand b{display:block;font-size:16px;line-height:1.25;letter-spacing:-.1px;color:var(--tx)}
 .brand span{font-size:12px;color:var(--mu)}
-.side .brand span{color:var(--ink-mu)}
+.side .brand span{color:var(--mu)}
 .nav{display:flex;flex-direction:column;gap:2px}
-.nav a{position:relative;display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:10px;color:var(--ink-mu);text-decoration:none;font-weight:500;font-size:14.5px;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
-.nav a:active{background:rgba(255,255,255,.12)}
-.nav a:hover{background:rgba(255,255,255,.06);color:var(--ink-tx)}
-.nav a[aria-current=page]{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
-.nav a[aria-current=page]::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--ink-hi)}
-.nav a[aria-current=page] svg.i{color:var(--ink-hi)}
+.nav a{position:relative;display:flex;align-items:center;gap:11px;padding:0 12px;min-height:40px;border-radius:10px;color:var(--mu);text-decoration:none;font-weight:500;font-size:14px;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+.nav a:active{background:var(--brand-weak)}
+.nav a:hover{background:var(--surface-2);color:var(--tx)}
+.nav a[aria-current=page]{background:var(--brand-weak);color:var(--brand);font-weight:650}
+.nav a[aria-current=page]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+.nav a[aria-current=page] svg.i{color:var(--brand)}
 .nav .badge{margin-left:auto}
-.side :focus-visible{box-shadow:0 0 0 2px var(--ink-hi)}
-.side .foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding:14px 10px 0;font-size:13px;color:var(--ink-mu)}
-.side .foot .who{display:block;color:var(--ink-tx);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:10px}
-.side .foot .btn{background:transparent;border-color:rgba(255,255,255,.18);color:var(--ink-tx)}
-.side .foot .btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
+.side :focus-visible{box-shadow:var(--ring)}
+.side .foot{margin-top:auto;border-top:1px solid var(--bd-2);padding:14px 8px 0;font-size:13px;color:var(--mu)}
+.side .foot .who{display:block;color:var(--tx);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:10px}
+.side .foot .btn{background:var(--surface);border-color:var(--bd);color:var(--tx)}
+.side .foot .btn:hover{background:var(--surface-2);border-color:color-mix(in srgb,var(--mu) 40%,var(--bd))}
 .main{min-width:0;padding:28px 36px 64px;max-width:1380px;width:100%;margin-inline:auto;outline:none}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 .top h1{font-size:25px;margin:0;line-height:1.2;font-weight:750;letter-spacing:-.5px}
@@ -91,7 +90,7 @@ symbol .d{fill:currentColor;stroke:none;opacity:.2}   /* 自訂雙色調圖示�
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:9px}
 .btn.sm svg.i{width:17px;height:17px}
-.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-tx);box-shadow:0 1px 2px rgba(11,110,121,.25)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-tx);box-shadow:0 1px 2px rgba(37,99,235,.22)}
 .btn.pri:hover{background:var(--brand-strong);border-color:var(--brand-strong)}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -434,7 +433,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 #admin-merchants .hint{display:block;color:var(--mu);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="./lib/admin-navigation.css?v=2">
-<link rel="stylesheet" href="./lib/admin-dashboard.css?v=5">
+<link rel="stylesheet" href="./lib/admin-dashboard.css?v=6">
 <link rel="stylesheet" href="./lib/admin-centers.css?v=2">
 </head>
 <body>
@@ -469,6 +468,8 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
   <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></g></symbol>
   <symbol id="i-rail" viewBox="0 0 24 24"><path class="d" d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9v16H5.5A2.5 2.5 0 0 1 3 17.5z"/><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15.5 10 13.5 12l2 2"/></symbol>
   <symbol id="i-store" viewBox="0 0 24 24"><path class="d" d="M4.5 4.5h15l1.5 5.5H3z"/><path d="M4.5 4.5h15l1.5 5.5H3zM9.5 4.5 9 10M14.5 4.5 15 10"/><path d="M5 10v9a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-9"/><path d="M10 20.5V15h4v5.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle class="d" cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path class="d" d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></symbol>
 </svg>
 
 <div id="app"><div class="login"><div class="sk" style="width:min(400px,100%);height:220px"></div></div></div>
@@ -479,7 +480,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./lib/leaderboard.js"></script>
-<script src="./lib/admin-navigation.js?v=2"></script>
+<script src="./lib/admin-navigation.js?v=3"></script>
 <script src="./lib/admin-dashboard.js?v=5"></script>
 <script src="./lib/admin-centers.js?v=2"></script>
 <script src="./lib/merchants.js"></script>
@@ -518,7 +519,9 @@ async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(
 const S={
   tab:'overview',detail:null,pending:0,reportsPending:0,fbNew:0,fbFilter:'new',
   photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,
-  fbCat:'all',users:[],queue:[],lbp:[],spp:[],done:[],updated:null,email:'',
+  fbCat:'all',users:[],usersRaw:[],queue:[],lbp:[],spp:[],done:[],updated:null,email:'',
+  userDateField:'created_at',userDatePreset:'all',userDateFrom:'',userDateTo:'',
+  tripOpenOnly:false,tripUserFilter:'all',
   reviewSub:'weight',communitySub:'posts',recordsSub:'catches',
   businessSub:'merchants',analyticsSub:'usage',monitorSub:'ops',logsSub:'audit'
 };
@@ -548,7 +551,7 @@ const TAB_ALIAS={
   insights:['analytics','insights'],
   audit:['logs','audit'],
   names:['logs','names'],
-  tester:['logs','tester'],
+  tester:['logs','audit'],
   cleanup:['users',null],
   todo:['overview',null]
 };
@@ -670,16 +673,37 @@ function navHtml(kind){
     +'<button type="button" class="more'+(sec?' on':'')+'" aria-expanded="'+!!S.navOpen+'" aria-controls="side" onclick="navOpen(this)">'
     +ic('more')+'<span class="lbl">'+(sec&&cur?cur[1]:'更多')+'</span></button>';
 }
+function currentTheme(){return document.documentElement.dataset.theme==='dark'?'dark':'light';}
+function themeToggle(){
+  const next=currentTheme()==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('adm_theme',next);}catch(e){}
+  syncThemeBtns();
+}
+function syncThemeBtns(){
+  const dark=currentTheme()==='dark';
+  const label=dark?'切換淺色模式':'切換深色模式';
+  const icon=dark?'sun':'moon';
+  const sideBtn=$('themeBtn');
+  if(sideBtn){sideBtn.setAttribute('aria-pressed',String(dark));sideBtn.setAttribute('title',label);sideBtn.innerHTML=ic(icon)+'<span class="lbl">'+label+'</span>';}
+  const mobBtn=$('mThemeBtn');
+  if(mobBtn){mobBtn.setAttribute('aria-pressed',String(dark));mobBtn.setAttribute('aria-label',label);mobBtn.innerHTML=ic(icon);}
+}
 function shell(){
   S.rail=(()=>{try{return localStorage.getItem('adm_rail')==='1';}catch(e){return false;}})();
   document.body.classList.toggle('rail',S.rail);
+  const dark=currentTheme()==='dark',tLbl=dark?'切換淺色模式':'切換深色模式',tIc=dark?'sun':'moon';
   $('app').innerHTML='<a class="skip" href="#main" onclick="event.preventDefault();$(\'main\').focus()">跳到主要內容</a>'
-   +'<header class="mbar" id="mbar"><img src="icon-192.png" alt=""><b>釣港 管理後台</b><span class="sp"></span><button class="btn sm icon" type="button" onclick="logout()" aria-label="登出">'+ic('out')+'</button></header>'
+   +'<header class="mbar" id="mbar"><img src="icon-192.png" alt=""><b>釣港 管理後台</b><span class="sp"></span>'
+   +'<button class="btn sm icon" id="mThemeBtn" type="button" onclick="themeToggle()" aria-pressed="'+dark+'" aria-label="'+tLbl+'">'+ic(tIc)+'</button>'
+   +'<button class="btn sm icon" type="button" onclick="logout()" aria-label="登出">'+ic('out')+'</button></header>'
    +'<div class="shell"><aside class="side" id="side" aria-label="主選單">'
    +'<div class="brand"><img src="icon-192.png" alt=""><div class="bt"><b>釣港</b><span>管理後台</span></div>'
    +'<button type="button" class="btn sm icon x-close" onclick="navClose()" aria-label="關閉選單">'+ic('x')+'</button></div>'
    +'<nav class="nav" id="snav" aria-label="頁面">'+navHtml('side')+'</nav>'
-   +'<div class="foot"><span class="who" title="'+esc(S.email)+'">'+esc(S.email)+'</span><div class="fbtns">'
+   +'<div class="foot"><span class="who" title="'+esc(S.email)+'">'+esc(S.email)+'</span>'
+   +'<button type="button" class="btn sm theme-btn" id="themeBtn" aria-pressed="'+dark+'" title="'+tLbl+'" onclick="themeToggle()">'+ic(tIc)+'<span class="lbl">'+tLbl+'</span></button>'
+   +'<div class="fbtns">'
    +'<button type="button" class="btn sm rail-t" id="railBtn" aria-controls="side" aria-expanded="'+!S.rail+'" onclick="railToggle()">'+ic('rail')+'<span class="lbl">'+(S.rail?'展開側欄':'收合側欄')+'</span></button>'
    +'<button type="button" class="btn sm" onclick="logout()">'+ic('out')+'<span class="lbl">登出</span></button></div></div></aside>'
    +'<div class="scrim" onclick="navClose()"></div>'
@@ -780,11 +804,10 @@ async function vAnalytics(){
   return vUsage();
 }
 function logsSubTabs(){
-  return subTabsBar('logs',[['audit','管理操作記錄'],['names','用戶改名紀錄'],['tester','封測 14 日進度']],S.logsSub);
+  return subTabsBar('logs',[['audit','管理操作記錄'],['names','用戶改名紀錄']],S.logsSub);
 }
 async function vLogs(){
   if(S.logsSub==='names')return vNames();
-  if(S.logsSub==='tester')return vTester();
   return vAudit();
 }
 let pageRequest=0;
@@ -796,7 +819,7 @@ async function go(rawTab,keep){
   clearTimeout(sT);
   userListRequest++;
   moderationRequest++;
-  if(tab==='records'&&S.recordsSub==='trips'&&S.tab!=='records')S.tripUser=null;
+  if(tab==='records'&&S.recordsSub==='trips'&&S.tab!=='records'&&keep!=='keepTripUser')S.tripUser=null;
   if(keep!=='keep')S.detail=null;
   S.tab=tab;history.replaceState(null,'','#'+tab);renderNav();
   window.scrollTo({top:0,behavior:'instant'});
@@ -835,7 +858,7 @@ function filterBar(tab){const f=S.catchFilters||{};let label=tab==='users'?({all
  return '<div class="card filterbar"><span>篩選：'+esc(label)+'</span><button type="button" class="btn sm" data-tab="'+tab+'" onclick="clearDrill(this.dataset.tab)">清除篩選</button></div>';}
 function sortUserRows(rows){const key=S.usageMissing&&(!S.userSort||S.userSort==='last_usage_at')?'created_at':S.userSort||'last_usage_at',dir=S.userDir||-1;rows.sort((a,b)=>{if(a[key]==null&&b[key]==null)return String(a.id).localeCompare(String(b.id));if(a[key]==null)return 1;if(b[key]==null)return -1;const n=typeof a[key]==='number'?a[key]-b[key]:String(a[key]).localeCompare(String(b[key]));return n*dir||String(a.id).localeCompare(String(b.id));});}
 function userSortTh(key,label){const active=(S.userSort||'last_usage_at')===key;return '<th aria-sort="'+(active?((S.userDir||-1)===1?'ascending':'descending'):'none')+'"><button type="button" data-sort="'+key+'" onclick="sortUsers(this.dataset.sort)">'+label+(active?((S.userDir||-1)===1?' ↑':' ↓'):'')+'</button></th>';}
-function sortUsers(key){S.userDir=(S.userSort||'last_usage_at')===key?-(S.userDir||-1):-1;S.userSort=key;vUsers().catch(e=>toast(e.message));}
+function sortUsers(key){S.userDir=(S.userSort||'last_usage_at')===key?-(S.userDir||-1):-1;S.userSort=key;if(S.tab==='users'&&!S.detail&&(S.usersRaw||[]).length){renderUsersPage();}else{vUsers().catch(e=>toast(e.message));}}
 function userSortControls(){const opts=[['last_usage_at','最後使用'],['usage_min_30d','30 日分鐘'],['active_days_30d','30 日活躍日'],['usage_min_7d','7 日分鐘'],['created_at','註冊'],['catch_count','魚獲']];return '<div class="filterbar"><label for="userSort">排序</label><select id="userSort" onchange="sortUsers(this.value)">'+opts.map(([k,l])=>'<option value="'+k+'"'+((S.userSort||'last_usage_at')===k?' selected':'')+'>'+l+'</option>').join('')+'</select><button type="button" class="btn sm" onclick="sortUsers(S.userSort||\'last_usage_at\')">'+((S.userDir||-1)===1?'由小至大 ↑':'由大至小 ↓')+'</button></div>';}
 function usageCells(u){return ['usage_min_30d','active_days_30d','usage_min_7d','last_usage_at'].map((k,i)=>'<td data-l="'+['30 日分鐘','30 日活躍日','7 日分鐘','最後使用（小時）'][i]+'">'+(u[k]==null?'—':k==='last_usage_at'?esc(fmt(u[k]).slice(0,13)+':00'):esc(u[k]))+'</td>').join('');}
 async function vCatches(more=false){
@@ -873,10 +896,30 @@ async function vTrips(more=false){
     if(focused){const next=$('trip-search');next.focus({preventScroll:true});next.setSelectionRange(pos,pos);}
   }
 }
+function tripIsStale(t){return !!(t&&!t.ended_at&&t.started_at&&(Date.now()-Date.parse(t.started_at))>864e5);}
+function jumpToUserTrips(id,name){
+  S.recordsSub='trips';S.tripUser={id,name:name||'未命名用戶'};S.userTripRows=[];S.tripUserFilter='all';
+  go('records','keepTripUser');
+}
+function jumpToOpenTrips(){
+  S.recordsSub='trips';S.tripUser=null;S.tripOpenOnly=true;
+  go('records');
+}
+function setTripOpenOnly(v){S.tripOpenOnly=!!v;drawTripUsers();}
+function setTripUserFilter(f){S.tripUserFilter=f||'all';drawUserTrips();}
 function drawTripUsers(){
-  const rows=S.tripUsers||[];
-  $('main').innerHTML=header('魚獲與行程')+recordsSubTabs()+'<section class="card" style="margin-bottom:14px"><label class="f" for="trip-search">搜尋用戶名</label><input id="trip-search" type="search" value="'+esc(S.tripSearch||'')+'" placeholder="輸入用戶名" oninput="tripSearchChanged(this.value)"><p class="hint" style="margin:6px 0 0">只顯示有行程的用戶，按最近行程排序。</p></section>'
-    +'<section class="card">'+(rows.length?'<div class="tw" style="box-shadow:none"><table class="t"><thead><tr><th>用戶名</th><th>行程總數</th><th>進行中</th><th>最近行程</th></tr></thead><tbody>'+rows.map(u=>'<tr><td class="first" data-l="用戶名"><a href="#trips" data-user="'+esc(u.user_id)+'" data-name="'+esc(u.display_name||'未命名用戶')+'" onclick="event.preventDefault();openTripUser(this.dataset.user,this.dataset.name)">'+esc(u.display_name||'未命名用戶')+'</a></td><td data-l="行程總數">'+esc(u.trip_count)+'</td><td data-l="進行中">'+esc(u.open_count)+'</td><td data-l="最近行程">'+esc(fmt(u.last_trip_at))+'</td></tr>').join('')+'</tbody></table></div>':empty('users',S.tripSearch?'搵唔到用戶':'未有行程'))
+  const all=S.tripUsers||[];
+  const openUsers=all.filter(u=>Number(u.open_count||0)>0);
+  const rows=S.tripOpenOnly?openUsers:all;
+  $('main').innerHTML=header('魚獲與行程')+recordsSubTabs()
+    +'<section class="card user-filter-card" style="margin-bottom:14px">'
+    +'<div><label class="f" for="trip-search">搜尋用戶名</label><input id="trip-search" type="search" value="'+esc(S.tripSearch||'')+'" placeholder="輸入用戶名" oninput="tripSearchChanged(this.value)"></div>'
+    +'<div class="user-date-row" role="group" aria-label="行程用戶篩選"><span class="lbl-sm">狀態篩選</span>'
+    +'<div class="seg-group">'
+    +'<button type="button" class="btn sm" aria-pressed="'+(!S.tripOpenOnly)+'" onclick="setTripOpenOnly(false)">全部有行程用戶 ('+all.length+')</button>'
+    +'<button type="button" class="btn sm" aria-pressed="'+(!!S.tripOpenOnly)+'" onclick="setTripOpenOnly(true)">只看進行中行程 ('+openUsers.length+')</button>'
+    +'</div><span class="hint" style="margin:0 0 0 auto">按最近行程排序；點擊用戶名查看行程及環境快照</span></div></section>'
+    +'<section class="card">'+(rows.length?'<div class="tw" style="box-shadow:none"><table class="t"><thead><tr><th>用戶名</th><th>行程總數</th><th>進行中</th><th>最近行程</th></tr></thead><tbody>'+rows.map(u=>'<tr><td class="first" data-l="用戶名"><a href="#trips" data-user="'+esc(u.user_id)+'" data-name="'+esc(u.display_name||'未命名用戶')+'" onclick="event.preventDefault();openTripUser(this.dataset.user,this.dataset.name)">'+esc(u.display_name||'未命名用戶')+'</a></td><td data-l="行程總數">'+esc(u.trip_count)+'</td><td data-l="進行中">'+(Number(u.open_count||0)>0?'<span class="sem-pill warn">'+esc(u.open_count)+' 個進行中</span>':'0')+'</td><td data-l="最近行程">'+esc(fmt(u.last_trip_at))+'</td></tr>').join('')+'</tbody></table></div>':empty('users',S.tripOpenOnly?'目前沒有進行中行程':S.tripSearch?'搵唔到用戶':'未有行程'))
     +(S.tripUsersMore?'<button type="button" class="btn" style="margin-top:12px" onclick="loadDrill(this,\'trips\')">載入更多</button>':'')+'</section>';
 }
 function tripSearchChanged(value){
@@ -884,7 +927,7 @@ function tripSearchChanged(value){
   tripSearchTimer=setTimeout(()=>{if(onTripsTab()&&!S.tripUser)vTrips().catch(tripLoadError);},350);
 }
 function openTripUser(id,name){
-  clearTimeout(tripSearchTimer);S.tripListScroll=window.scrollY;S.tripUser={id,name};S.userTripRows=[];
+  clearTimeout(tripSearchTimer);S.tripListScroll=window.scrollY;S.tripUser={id,name};S.userTripRows=[];S.tripUserFilter='all';
   $('main').innerHTML=header(name+'的行程')+recordsSubTabs()+tripUserActions()+loading('records');window.scrollTo({top:0,behavior:'instant'});
   vTrips().catch(tripLoadError);
 }
@@ -900,14 +943,27 @@ function tripDuration(seconds){if(seconds==null||!Number.isFinite(Number(seconds
 function tripWeight(v){return v==null?'未記錄':tripValue(Math.round(Number(v)*1000)/1000,'kg');}
 function tripField(label,value){return '<div><span class="hint">'+esc(label)+'</span><div>'+value+'</div></div>';}
 function drawUserTrips(){
-  const rows=S.userTripRows||[];
-  $('main').innerHTML=header(S.tripUser.name+'的行程')+recordsSubTabs()+tripUserActions()
+  const all=S.userTripRows||[];
+  const openCnt=all.filter(t=>!t.ended_at).length;
+  const staleCnt=all.filter(tripIsStale).length;
+  const f=S.tripUserFilter||'all';
+  const indexed=all.map((t,i)=>({t,i})).filter(({t})=>f==='open'?!t.ended_at:f==='stale'?tripIsStale(t):true);
+  const filterRow=all.length?'<div class="filterbar"><div class="seg-group" role="group" aria-label="行程狀態篩選">'
+    +'<button type="button" class="btn sm" aria-pressed="'+(f==='all')+'" onclick="setTripUserFilter(\'all\')">全部 ('+all.length+')</button>'
+    +'<button type="button" class="btn sm" aria-pressed="'+(f==='open')+'" onclick="setTripUserFilter(\'open\')">進行中 ('+openCnt+')</button>'
+    +'<button type="button" class="btn sm" aria-pressed="'+(f==='stale')+'" onclick="setTripUserFilter(\'stale\')">滯留 &gt;24h ('+staleCnt+')</button>'
+    +'</div></div>':'';
+  $('main').innerHTML=header(S.tripUser.name+'的行程')+recordsSubTabs()+tripUserActions()+filterRow
     +(S.tripSummaryMissing?'<p class="alert info">詳細摘要尚未部署，請部署 migration-v201-admin-trip-details.sql；仍可查看原有行程資料。</p>':'')
-    +(rows.length?rows.map((t,i)=>{const cached=S.tripDetails&&S.tripDetails[t.id];return '<details class="card trip-record" data-trip-index="'+i+'"'+(cached&&cached.open?' open':'')+' ontoggle="toggleTripDetail(this)"><summary><div class="trip-record-title"><b>'+esc(t.spot||'未記錄釣點')+'</b> <span class="pill '+(t.ended_at?'':'brand')+'">'+(t.ended_at?'已結束':'進行中')+'</span></div><div class="trip-summary-grid">'
+    +(indexed.length?indexed.map(({t,i})=>{
+      const cached=S.tripDetails&&S.tripDetails[t.id];
+      const stale=tripIsStale(t);
+      const statusPill=stale?'<span class="sem-pill warn">滯留 &gt;24h</span>':t.ended_at?'<span class="sem-pill neutral">已結束</span>':'<span class="sem-pill active">進行中</span>';
+      return '<details class="card trip-record" data-trip-index="'+i+'"'+(cached&&cached.open?' open':'')+' ontoggle="toggleTripDetail(this)"><summary><div class="trip-record-title"><b>'+esc(t.spot||'未記錄釣點')+'</b> '+statusPill+'</div><div class="trip-summary-grid">'
       +tripField('開始時間',esc(fmt(t.started_at)))+tripField('結束時間',t.ended_at?esc(fmt(t.ended_at)):'進行中')+tripField('行程時長',tripDuration(t.duration_seconds))
       +tripField('地區',tripValue(t.spot_area))+tripField('釣法',tripValue(t.method))+tripField('魚餌',tripValue(t.bait))
       +tripField('逐筆魚獲',tripValue(t.catch_count,'條'))+tripField('逐筆魚獲總重量',tripWeight(t.total_weight_kg))+tripField('快速計數（另列）',tripValue(t.tally_qty,'條'))
-      +'</div><span class="trip-detail-label">'+(cached&&cached.open?'收起詳情':'查看詳情')+'</span></summary><div class="trip-detail-body" id="trip-detail-'+i+'">'+(cached?tripDetailHtml(cached,t,i):'')+'</div></details>';}).join(''):'<section class="card">'+empty('trip','此用戶未有行程')+'</section>')
+      +'</div><span class="trip-detail-label">'+(cached&&cached.open?'收起詳情':'查看詳情')+'</span></summary><div class="trip-detail-body" id="trip-detail-'+i+'">'+(cached?tripDetailHtml(cached,t,i):'')+'</div></details>';}).join(''):'<section class="card">'+empty('trip',all.length?'此篩選下未有行程':'此用戶未有行程')+'</section>')
     +(S.userTripMore?'<button type="button" class="btn" onclick="loadDrill(this,\'trips\')">載入更多行程</button>':'');
 }
 function toggleTripDetail(el){
@@ -932,25 +988,32 @@ async function fetchTripDetail(i,more){
 function renderTripDetail(i,c,t){const node=$('trip-detail-'+i);if(node)node.innerHTML=tripDetailHtml(c,t,i);}
 function tripPhotos(urls,label){const safe=(Array.isArray(urls)?urls:[]).filter(u=>safeImg(u));return safe.length?'<div class="trip-photo-row">'+safe.map(u=>'<button type="button" class="btn" data-url="'+esc(u)+'" onclick="zoom(this.dataset.url)"><img src="'+esc(u)+'" alt="'+esc(label)+'" loading="lazy"></button>').join('')+'</div>':'<p class="hint">未記錄</p>';}
 function tripConditions(snap,label){
-  if(!snap)return '<section><h3>'+esc(label)+'</h3><p class="hint">未記錄</p></section>';
+  if(!snap)return '<div class="trip-cond-card"><h3><span>'+esc(label)+'</span><span class="sem-pill warn">缺快照</span></h3><p class="hint" style="margin:0">未記錄環境快照</p></div>';
   const w=snap.weather||{},t=snap.tide||{},m=snap.moon||{},s=snap.sun||{};
   const trend={rising:'漲潮',falling:'退潮',slack:'平潮'},kind={spring:'大潮',medium:'中潮',neap:'小潮'};
-  return '<section><h3>'+esc(label)+'</h3><div class="trip-summary-grid">'
+  const quick=[];
+  if(w.airTempC!=null)quick.push('<span>氣溫 <b>'+esc(w.airTempC)+'°C</b></span>');
+  if(w.windSpeedKmh!=null)quick.push('<span>風速 <b>'+esc(w.windSpeedKmh)+' km/h</b></span>');
+  if(t.trend||t.heightM!=null)quick.push('<span>潮汐 <b>'+esc((trend[t.trend]||t.trend||'')+(t.heightM!=null?' '+t.heightM+'m':''))+'</b></span>');
+  if(m.phaseName)quick.push('<span>月相 <b>'+esc(m.phaseName)+'</b></span>');
+  return '<div class="trip-cond-card"><h3><span>'+esc(label)+'</span><span class="sem-pill live">已記錄</span></h3>'
+    +'<div class="trip-cond-line">'+(quick.length?quick.join('<span>·</span>'):'<span class="hint">已有環境紀錄</span>')+'</div>'
+    +'<details class="trip-cond-more"><summary>展開完整 19 項環境數據</summary><div class="trip-summary-grid">'
     +tripField('氣溫',tripValue(w.airTempC,'°C'))+tripField('濕度',tripValue(w.humidityPct,'%'))+tripField('降雨量',tripValue(w.precipitationMm,'mm'))
     +tripField('風速',tripValue(w.windSpeedKmh,'km/h'))+tripField('風向',tripValue(w.windDirDeg,'°'))+tripField('氣壓',tripValue(w.pressureHpa,'hPa'))
     +tripField('雲量',tripValue(w.cloudCoverPct,'%'))+tripField('潮汐站',tripValue(t.station))+tripField('潮高',tripValue(t.heightM,'m'))
     +tripField('潮汐趨勢',tripValue(trend[t.trend]||t.trend))+tripField('潮差',tripValue(t.tidalRangeM,'m'))+tripField('潮型',tripValue(kind[t.tideType]||t.tideType))
     +tripField('距下次高潮',tripValue(t.hoursToNextHigh,'小時'))+tripField('距下次低潮',tripValue(t.hoursToNextLow,'小時'))
     +tripField('月相',tripValue(m.phaseName))+tripField('月面照明',tripValue(m.illuminationPct,'%'))+tripField('月齡',tripValue(m.moonAgeDays,'日'))
-    +tripField('日出',tripValue(s.sunrise))+tripField('日落',tripValue(s.sunset))+'</div></section>';
+    +tripField('日出',tripValue(s.sunrise))+tripField('日落',tripValue(s.sunset))+'</div></details></div>';
 }
 function tripDetailHtml(c,t,i){
   let h=c.error?'<div class="alert" role="alert">'+esc(c.error)+' <button type="button" class="btn sm" onclick="fetchTripDetail('+i+','+!!c.data+')">再試一次</button></div>':'';
   const d=c.data;if(!d)return h+(c.loading?'<p role="status">載入詳情中…</p>':'');
-  h+='<section><h3>行程魚獲</h3>'+(d.catches&&d.catches.length?'<div class="tw"><table class="t"><thead><tr><th>魚種</th><th>重量</th><th>魚獲時間</th><th>建立時間</th><th>相片</th><th>上榜／原因</th></tr></thead><tbody>'+d.catches.map(x=>'<tr><td data-l="魚種">'+tripValue(x.species)+'</td><td data-l="重量">'+esc(catchWeightLabel(x.weight_kg))+'</td><td data-l="魚獲時間">'+tripValue(x.date)+' '+(x.time?esc(String(x.time).slice(0,5)):'未記錄時間')+'</td><td data-l="建立時間">'+esc(fmt(x.created_at))+'</td><td data-l="相片">'+(safeImg(x.photo_url)?'<button type="button" class="btn sm" data-url="'+esc(x.photo_url)+'" onclick="zoom(this.dataset.url)">查看相片</button>':'未記錄')+'</td><td data-l="上榜／原因">'+(x.excluded?'管理員已排除 · ':'')+esc(x.eligible?'符合':rt(x.reason)||'未能上榜')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">未記錄逐筆魚獲</p>')
+  h+='<section><h3>行程魚獲</h3>'+(d.catches&&d.catches.length?'<div class="tw"><table class="t"><thead><tr><th>魚種</th><th>重量</th><th>魚獲時間</th><th>相片</th><th>上榜／原因</th></tr></thead><tbody>'+d.catches.map(x=>'<tr><td data-l="魚種">'+tripValue(x.species)+'</td><td data-l="重量">'+esc(catchWeightLabel(x.weight_kg))+'</td><td data-l="魚獲時間" title="建立於 '+esc(fmt(x.created_at))+'">'+tripValue(x.date)+' '+(x.time?esc(String(x.time).slice(0,5)):'未記錄時間')+'</td><td data-l="相片">'+(safeImg(x.photo_url)?'<button type="button" class="btn sm" data-url="'+esc(x.photo_url)+'" onclick="zoom(this.dataset.url)">查看相片</button>':'未記錄')+'</td><td data-l="上榜／原因">'+(x.excluded?'管理員已排除 · ':'')+esc(x.eligible?'符合':rt(x.reason)||'未能上榜')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">未記錄逐筆魚獲</p>')
     +(d.catches.length<d.catches_total?'<button type="button" class="btn" onclick="fetchTripDetail('+i+',true)"'+(c.loading?' disabled':'')+'>載入更多魚獲</button>':'')+'</section>';
   h+='<section><h3>快速計數</h3><p class="hint">獨立列出，不與逐筆魚獲合併；未記錄重量。</p>'+(d.tallies&&d.tallies.length?d.tallies.map(q=>'<div class="trip-tally"><b>'+esc(q.species)+'</b> '+tripValue(q.qty,'條')+tripPhotos(q.photos,q.species+'計數相片')+'</div>').join(''):'<p class="hint">未記錄</p>')+'</section>';
-  h+='<section><h3>行程相片</h3>'+tripPhotos(d.haul_photos,'行程相片')+'</section><div class="grid two">'+tripConditions(d.conditions?.start,'開始環境快照')+(t.ended_at?tripConditions(d.conditions?.end,'結束環境快照'):'<section><h3>結束環境快照</h3><p class="hint">行程進行中</p></section>')+'</div>';
+  h+='<section><h3>行程相片</h3>'+tripPhotos(d.haul_photos,'行程相片')+'</section><div class="grid two">'+tripConditions(d.conditions?.start,'開始環境快照')+(t.ended_at?tripConditions(d.conditions?.end,'結束環境快照'):'<div class="trip-cond-card"><h3><span>結束環境快照</span><span class="sem-pill active">進行中</span></h3><p class="hint" style="margin:0">行程尚未結束</p></div>')+'</div>';
   return h+(c.loading?'<p role="status">載入中…</p>':'');
 }
 
@@ -1296,7 +1359,7 @@ async function vInsights(){
 
   h+='<h2 style="font-size:16px;margin:24px 0 4px">分析數據儲備（近 30 日）</h2><p class="hint" style="color:var(--mu);margin:0 0 12px">由 '+esc(dt.since||'')+' 起計。進階分析要靠呢啲數據，越多越準。</p>';
   if(dt.recording_users&&dt.consent_users*2<dt.recording_users)h+='<div class="alert" role="status">'+ic('alert')+'過半有記錄嘅用戶未開「匿名統計」，佢哋唔會有環境數據。推出付費功能前，可以考慮喺 App 提示用戶開返。</div>';
-  if(dt.trips_stale)h+='<div class="alert" role="status">'+ic('trip')+dt.trips_stale+' 個行程開咗超過 24 小時仲未結束，用戶可能忘記撳結束，會令時長同有魚率唔準。</div>';
+  if(dt.trips_stale)h+='<div class="alert" role="status">'+ic('trip')+'<span>'+dt.trips_stale+' 個行程開咗超過 24 小時仲未結束，用戶可能忘記撳結束，會令時長同有魚率唔準。</span><button type="button" class="btn sm" onclick="jumpToOpenTrips()">查看進行中行程 →</button></div>';
   h+='<div class="grid kpis">'
    +k('users','開咗匿名統計',pc(dt.consent_users,dt.recording_users),(dt.consent_users||0)+' / '+(dt.recording_users||0)+' 位有記錄嘅用戶')
    +k('fish','魚獲有環境數據',pc(dt.catches_stats,dt.catches),(dt.catches_stats||0)+' / '+(dt.catches||0)+' 條（潮汐、月相等）')
@@ -1313,6 +1376,87 @@ async function vInsights(){
 
 /* ---------- 用戶 ---------- */
 let sT=null, userListRequest=0;
+function hkDayOfIso(iso){
+  if(!iso)return '';
+  const ms=Date.parse(iso);
+  if(!Number.isFinite(ms))return '';
+  return new Date(ms+8*3600e3).toISOString().slice(0,10);
+}
+function getUserDateBounds(){
+  const p=S.userDatePreset||'all';
+  if(p==='today'){const d=hkDateStr(0);return {from:d,to:d,active:true};}
+  if(p==='7d'){return {from:hkDateStr(-6),to:hkDateStr(0),active:true};}
+  if(p==='30d'){return {from:hkDateStr(-29),to:hkDateStr(0),active:true};}
+  if(p==='custom'){const f=S.userDateFrom||'',t=S.userDateTo||'';return {from:f,to:t,active:!!(f||t)};}
+  return {from:'',to:'',active:false};
+}
+function filterUsersByDate(list){
+  const b=getUserDateBounds();
+  if(!b.active)return list.slice();
+  const field=(S.usageMissing&&S.userDateField==='last_usage_at')?'created_at':(S.userDateField||'created_at');
+  return list.filter(u=>{
+    const day=hkDayOfIso(u[field]);
+    if(!day)return false;
+    if(b.from&&day<b.from)return false;
+    if(b.to&&day>b.to)return false;
+    return true;
+  });
+}
+function setUserDateField(val){S.userDateField=val==='last_usage_at'?'last_usage_at':'created_at';renderUsersPage();}
+function setUserDatePreset(preset){
+  S.userDatePreset=preset||'all';
+  if(preset==='today'){const d=hkDateStr(0);S.userDateFrom=d;S.userDateTo=d;}
+  else if(preset==='7d'){S.userDateFrom=hkDateStr(-6);S.userDateTo=hkDateStr(0);}
+  else if(preset==='30d'){S.userDateFrom=hkDateStr(-29);S.userDateTo=hkDateStr(0);}
+  else if(preset==='all'){S.userDateFrom='';S.userDateTo='';}
+  renderUsersPage();
+}
+function setUserDateRange(){
+  S.userDateFrom=$('uDateFrom')?.value||'';
+  S.userDateTo=$('uDateTo')?.value||'';
+  S.userDatePreset=(S.userDateFrom||S.userDateTo)?'custom':'all';
+  renderUsersPage();
+}
+function renderUsersPage(){
+  if(S.tab!=='users'||S.detail)return;
+  const searchFocused=document.activeElement===$('us');
+  const q=S.userQ||'';
+  const raw=S.usersRaw||[];
+  const rows=filterUsersByDate(raw);
+  sortUserRows(rows);
+  S.users=rows;
+  const ads=S.adminsCache;
+  const bounds=getUserDateBounds();
+  const field=(S.usageMissing&&S.userDateField==='last_usage_at')?'created_at':(S.userDateField||'created_at');
+  const presets=[['all','全部'],['today','今日'],['7d','近 7 日'],['30d','近 30 日']];
+  let h=header('用戶管理中心')+(S.userFilter?filterBar('users'):'')+(S.usageMissing?'<p class="alert info">使用時間功能尚未部署，使用欄位顯示 —；最後使用日期篩選需部署後使用。</p>':'');
+  h+='<div class="card user-filter-card">'
+    +'<div><label class="f" for="us">搜尋電郵或顯示名稱</label><input type="search" id="us" value="'+esc(q)+'" placeholder="輸入後會自動搜尋" oninput="userListRequest++;S.userQ=this.value;clearTimeout(sT);sT=setTimeout(usersSearch,350)"></div>'
+    +'<div class="user-date-row" role="group" aria-label="日期篩選">'
+    +'<span class="lbl-sm">日期篩選</span>'
+    +'<select id="uDateField" aria-label="篩選日期欄位" onchange="setUserDateField(this.value)">'
+    +'<option value="created_at"'+(field==='created_at'?' selected':'')+'>按註冊日期</option>'
+    +'<option value="last_usage_at"'+(field==='last_usage_at'?' selected':'')+(S.usageMissing?' disabled':'')+'>按最後使用日期</option>'
+    +'</select>'
+    +'<div class="seg-group" role="group" aria-label="快速日期區間">'+presets.map(([k,l])=>'<button type="button" class="btn sm" aria-pressed="'+((S.userDatePreset||'all')===k)+'" onclick="setUserDatePreset(\''+k+'\')">'+l+'</button>').join('')+'</div>'
+    +'<div class="user-date-range">'
+    +'<input type="date" id="uDateFrom" aria-label="開始日期" value="'+esc(bounds.from)+'" onchange="setUserDateRange()">'
+    +'<span>至</span>'
+    +'<input type="date" id="uDateTo" aria-label="結束日期" value="'+esc(bounds.to)+'" onchange="setUserDateRange()">'
+    +(bounds.active?'<button type="button" class="btn sm" onclick="setUserDatePreset(\'all\')">清除日期</button>':'')
+    +'</div></div></div>';
+
+  if(ads)h+='<section class="card" id="admin-list" style="margin-bottom:14px"><h2>管理員（'+ads.length+'）</h2>'+ads.map(a=>'<div style="padding:6px 0;border-bottom:1px solid var(--bd-2);font-size:13px"><a href="#users" style="color:inherit" onclick="event.preventDefault();openUser(\''+esc(a.user_id)+'\')"><b>'+esc(a.display_name||'（未命名）')+'</b></a> '+(a.protected?'<span class="pill brand">創始管理員</span> ':'')+(a.is_me?'<span class="pill">你</span> ':'')+'<small>'+esc(fmt(a.created_at))+'</small></div>').join('')+'</section>';
+  h+=userSortControls();
+  const countTxt=bounds.active?'符合日期條件 '+rows.length+' 位（已載入 '+raw.length+' 位，按'+(field==='last_usage_at'?'最後使用日':'註冊日')+'）':'共 '+rows.length+' 位（最多顯示 200）';
+  h+='<div class="mu" style="color:var(--mu);font-size:13px;margin:0 2px 10px">'+esc(countTxt)+'</div>';
+  if(!rows.length)h+='<div class="card">'+empty('users','搵唔到符合條件嘅用戶',bounds.active?'試下調整或清除日期篩選':'試下其他關鍵字')+'</div>';
+  else h+='<div class="tw"><table class="t"><thead><tr><th>用戶</th>'+userSortTh('created_at','註冊')+'<th>最後登入</th>'+userSortTh('usage_min_30d','30 日分鐘')+userSortTh('active_days_30d','30 日活躍日')+userSortTh('usage_min_7d','7 日分鐘')+userSortTh('last_usage_at','最後使用（小時）')+userSortTh('catch_count','魚獲')+'<th>上榜</th><th>行程</th><th></th></tr></thead><tbody>'
+   +rows.map((u,i)=>'<tr><td class="first"><b><a href="#users" style="color:inherit" onclick="event.preventDefault();openUser(\''+esc(u.id)+'\')">'+esc(u.display_name||'—')+'</a></b> '+(u.is_admin?'<span class="pill brand">管理員</span> ':'')+(u.banned?'<span class="pill bad">已停用</span>':'')+'<span class="sub">'+esc(u.email||'')+'</span></td><td data-l="註冊">'+fmt(u.created_at).slice(0,10)+'</td><td data-l="最後登入">'+ago(u.last_sign_in_at)+'</td>'+usageCells(u)+'<td class="num" data-l="魚獲">'+u.catch_count+'</td><td class="num" data-l="上榜">'+u.eligible_count+'</td><td class="num" data-l="行程">'+u.trip_count+'</td>'
+     +'<td class="actions"><div class="act"><button class="btn sm" onclick="openUser(\''+esc(u.id)+'\')">'+ic('users')+'詳情</button><button class="btn sm" onclick="photoUser(\''+esc(u.id)+'\',\''+esc(u.display_name||'')+'\')">'+ic('image')+'相片</button>'+(u.is_admin?'':'<button class="btn sm '+(u.banned?'':'ghost-bad')+'" onclick="ban('+i+')">'+(u.banned?ic('undo')+'恢復':ic('ban')+'停用')+'</button>')+'</div></td></tr>').join('')+'</tbody></table></div>';
+  $('main').innerHTML=h;
+  if(searchFocused){const el=$('us');if(el){el.focus();el.setSelectionRange(q.length,q.length);}}
+}
 async function vUsers(){
   const request = ++userListRequest;
   const q = $('us')?.value ?? S.userQ ?? '';
@@ -1328,21 +1472,10 @@ async function vUsers(){
   let ads=null;
   try { ads=await rpc('admin_admins_list'); } catch (_) {}
   if (!current()) return;
-  const searchFocused = document.activeElement === $('us');
   S.usageMissing=usageMissing;
-  sortUserRows(rows);S.users=rows;
-  let h=header('用戶管理中心')+filterBar('users')+(S.usageMissing?'<p class="alert info">使用時間功能尚未部署，使用欄位顯示 —；活躍篩選需部署後使用。</p>':'');
-  h+='<div class="card" style="margin-bottom:12px"><label class="f" for="us">搜尋電郵或顯示名稱</label><input type="search" id="us" value="'+esc(q)+'" placeholder="輸入後會自動搜尋" oninput="userListRequest++;S.userQ=this.value;clearTimeout(sT);sT=setTimeout(usersSearch,350)"></div>';
-
-  if(ads)h+='<section class="card" id="admin-list" style="margin-bottom:12px"><h2>管理員（'+ads.length+'）</h2>'+ads.map(a=>'<div style="padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px"><a href="#users" style="color:inherit" onclick="event.preventDefault();openUser(\''+esc(a.user_id)+'\')"><b>'+esc(a.display_name||'（未命名）')+'</b></a> '+(a.protected?'<span class="pill brand">創始管理員</span> ':'')+(a.is_me?'<span class="pill">你</span> ':'')+'<small>'+esc(fmt(a.created_at))+'</small></div>').join('')+'</section>';
-  h+=userSortControls();
-  h+='<div class="mu" style="color:var(--mu);font-size:13px;margin:0 2px 8px">共 '+rows.length+' 位（最多顯示 200）</div>';
-  if(!rows.length)h+='<div class="card">'+empty('users','搵唔到用戶','試下其他關鍵字')+'</div>';
-  else h+='<div class="tw"><table class="t"><thead><tr><th>用戶</th>'+userSortTh('created_at','註冊')+'<th>最後登入</th>'+userSortTh('usage_min_30d','30 日分鐘')+userSortTh('active_days_30d','30 日活躍日')+userSortTh('usage_min_7d','7 日分鐘')+userSortTh('last_usage_at','最後使用（小時）')+userSortTh('catch_count','魚獲')+'<th>上榜</th><th>行程</th><th></th></tr></thead><tbody>'
-   +rows.map((u,i)=>'<tr><td class="first"><b><a href="#users" style="color:inherit" onclick="event.preventDefault();openUser(\''+esc(u.id)+'\')">'+esc(u.display_name||'—')+'</a></b> '+(u.is_admin?'<span class="pill brand">管理員</span> ':'')+(u.banned?'<span class="pill bad">已停用</span>':'')+'<span class="sub">'+esc(u.email||'')+'</span></td><td data-l="註冊">'+fmt(u.created_at).slice(0,10)+'</td><td data-l="最後登入">'+ago(u.last_sign_in_at)+'</td>'+usageCells(u)+'<td class="num" data-l="魚獲">'+u.catch_count+'</td><td class="num" data-l="上榜">'+u.eligible_count+'</td><td class="num" data-l="行程">'+u.trip_count+'</td>'
-     +'<td class="actions"><div class="act"><button class="btn sm" onclick="openUser(\''+esc(u.id)+'\')">'+ic('users')+'詳情</button><button class="btn sm" onclick="photoUser(\''+esc(u.id)+'\',\''+esc(u.display_name||'')+'\')">'+ic('image')+'相片</button>'+(u.is_admin?'':'<button class="btn sm '+(u.banned?'':'ghost-bad')+'" onclick="ban('+i+')">'+(u.banned?ic('undo')+'恢復':ic('ban')+'停用')+'</button>')+'</div></td></tr>').join('')+'</tbody></table></div>';
-  $('main').innerHTML=h;
-  if(searchFocused){const el=$('us');el.focus();el.setSelectionRange(q.length,q.length);}
+  S.usersRaw=rows;
+  S.adminsCache=ads;
+  renderUsersPage();
 }
 function usersSearch(){if(S.tab!=='users'||S.detail||!$('us'))return;vUsers().catch(e=>toast(e.message));}
 async function ban(i){
@@ -1419,29 +1552,9 @@ async function fbDone(i,status){
   try{await rpc('admin_feedback_set',{p_id:f.id,p_status:status,p_note:r.note||null});toast('已更新');await refreshBadges(true);vFeedback();}catch(e){toast(e.message);}
 }
 
-/* ---------- 測試進度（Play 封閉測試：12 人 × 14 日；歸入「紀錄與工具」） ---------- */
+/* ---------- 香港日期輔助函式 ---------- */
 function hkDateStr(offsetDays){return new Date(Date.now()+8*3600e3+(offsetDays||0)*864e5).toISOString().slice(0,10);}
 function annLocal(iso){return iso?new Date(new Date(iso).getTime()+8*3600e3).toISOString().slice(0,16):'';}
-async function vTester(){
-  const d=await rpc('admin_tester_progress',{p_start:S.testerStart||hkDateStr(-13)});
-  const users=d.users||[];
-  let h=header('紀錄與工具')+logsSubTabs();
-  h+='<p class="hint page-intro">計算 App 內每位用戶連續活躍嘅日數（香港時間，以前景使用時間為準）。Play 封閉測試要求 12 位測試者連續 14 日參與，請同 Play Console 測試者名單對照。</p>';
-  h+='<section class="card"><form onsubmit="testerSet(event)" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end"><div><label class="f" for="tsd">統計起始日（香港）</label><input type="date" id="tsd" value="'+esc(d.start)+'" required></div><button type="submit" class="btn pri">套用</button><button type="button" class="btn" onclick="testerSet(null,\'reset\')">近 14 日</button></form></section>';
-  h+='<div class="grid two" style="margin-top:16px"><section class="card"><h2>已達 14 日連續</h2><p style="font-size:28px;margin:6px 0 0"><b>'+(d.qualified||0)+'</b> <span style="color:var(--mu);font-size:16px">/ 12 目標</span></p></section>'
-   +'<section class="card"><h2>統計區間</h2><p style="margin:6px 0 0">'+esc(d.start)+' → '+esc(d.today)+'（'+(d.days_elapsed||0)+' 日）</p><p class="hint" style="margin:4px 0 0">有活躍用戶 '+users.length+' 人</p></section></div>';
-  h+='<section class="card" style="margin-top:16px"><h2>用戶連續活躍</h2>'
-   +(users.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>用戶</th><th>最長連續</th><th>活躍日數</th><th>最近活躍</th><th></th></tr></thead><tbody>'
-    +users.map(u=>'<tr><td class="first" data-l="用戶"><b>'+esc(u.display_name||'（未命名）')+'</b><div style="color:var(--mu);font-size:12px">'+esc(u.email||'—')+'</div></td><td data-l="最長連續"><span class="pill '+(u.best_streak>=14?'ok':'')+'">'+u.best_streak+' 日</span></td><td data-l="活躍日數">'+u.active_days+'</td><td data-l="最近活躍">'+esc(u.last_day||'—')+'</td><td data-l=""><button type="button" class="btn sm" onclick="openUser(\''+esc(u.id)+'\')">查看</button></td></tr>').join('')
-    +'</tbody></table></div>':empty('users','期間內未有活躍用戶','試下調整統計起始日'))
-   +'</section>';
-  $('main').innerHTML=h;
-}
-async function testerSet(ev,mode){
-  if(ev)ev.preventDefault();
-  S.testerStart=mode==='reset'?null:(($('tsd')&&$('tsd').value)||null);
-  await goSub('logs','tester');
-}
 
 /* ---------- 系統與提醒：備份與郵件紀錄 + 全 App 公告橫幅 + 客戶端錯誤 ---------- */
 function monitorSubTabs(){
@@ -1754,7 +1867,7 @@ async function vUserDetail(){
      +'<td data-l="魚種"><b>'+esc(c.species)+'</b></td><td class="num" data-l="重量">'+esc(catchWeightLabel(c.weight_kg))+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="日期">'+esc(c.date||'')+' '+esc((c.time||'').slice(0,5))+'</td>'
      +'<td data-l="上榜">'+(c.excluded?'<span class="pill bad">已排除</span>':c.eligible?'<span class="pill ok">符合</span>':'<span class="pill warn">'+esc(rt(c.reason)||'唔符合')+'</span>')+'</td></tr>';}).join('')+'</tbody></table></div>':empty('fish','未有魚獲'))+'</section>';
   const ts=d.trips||[];
-  h+='<section id="user-center-trips" class="card" style="margin-top:16px"><h2>行程（最近 '+ts.length+' 個）</h2>'+(ts.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>開始</th><th>釣點</th><th>時長</th><th>魚獲</th><th>快速計數</th><th>收成相</th></tr></thead><tbody>'
+  h+='<section id="user-center-trips" class="card" style="margin-top:16px"><div class="top" style="margin-bottom:8px"><h2>行程（最近 '+ts.length+' 個）</h2><span class="sp"></span>'+(t.trips?'<button type="button" class="btn sm" data-uid="'+esc(pr.id)+'" data-uname="'+esc(pr.display_name||'未命名用戶')+'" onclick="jumpToUserTrips(this.dataset.uid,this.dataset.uname)">查看完整行程與環境快照 →</button>':'')+'</div>'+(ts.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>開始</th><th>釣點</th><th>時長</th><th>魚獲</th><th>快速計數</th><th>收成相</th></tr></thead><tbody>'
    +ts.map(x=>{const mins=x.ended_at?Math.round((new Date(x.ended_at)-new Date(x.started_at))/60000):null;const tl=Object.entries(x.tally||{});
      return '<tr><td class="first" data-l="開始">'+esc(fmt(x.started_at))+'</td><td data-l="釣點">'+esc(x.spot||'—')+'</td><td data-l="時長">'+(mins==null?'<span class="pill warn">進行中</span>':Math.floor(mins/60)+'小時'+mins%60+'分')+'</td><td class="num" data-l="魚獲">'+esc(x.catch_count==null?'—':x.catch_count)+'</td>'
      +'<td data-l="快速計數">'+(tl.length?tl.map(e=>'<span class="pill">'+esc(e[0])+' '+esc(e[1])+'</span>').join(' '):'—')+'</td>'
