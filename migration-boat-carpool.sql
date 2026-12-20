@@ -10,7 +10,10 @@ begin;
 -- 1. 船家帳號綁定（由管理員喺後台綁定，授權開「船家直開」團）
 -- ============================================================
 alter table public.merchants
-  add column if not exists owner_user_id uuid references auth.users(id) on delete set null;
+  add column if not exists owner_user_id uuid references auth.users(id) on delete set null,
+  add column if not exists price_from integer check (price_from >= 0),
+  add column if not exists departure_pier text,
+  add column if not exists capacity integer check (capacity > 0);
 
 create index if not exists merchants_owner_user_idx
   on public.merchants (owner_user_id) where owner_user_id is not null and type = 'boat' and is_active;
@@ -122,6 +125,12 @@ revoke all on table public.boat_carpools, public.boat_carpool_contacts,
 -- 6. 擴展 community_notifications 支援拼船全域鈴鐺通知
 -- ============================================================
 alter table public.community_notifications
+  alter column post_id drop not null;
+
+alter table public.community_notifications
+  add column if not exists lb_board text,
+  add column if not exists lb_target uuid,
+  add column if not exists lb_meta text,
   add column if not exists carpool_id uuid references public.boat_carpools(id) on delete cascade,
   add column if not exists carpool_meta text;
 
@@ -607,7 +616,9 @@ begin
   );
 
   if not v_admin then
-    perform public.community_check_text(v_pier || ' ' || v_method || ' ' || v_price_note || ' ' || v_notes, 260);
+    if public.name_has_banned(v_pier || ' ' || v_method || ' ' || v_price_note || ' ' || v_notes) then
+      raise exception 'COMMUNITY_BANNED_TEXT';
+    end if;
   end if;
 
   insert into public.boat_carpools (
@@ -691,8 +702,8 @@ begin
     if v_pending_mine >= 3 then
       raise exception 'CARPOOL_PENDING_LIMIT';
     end if;
-    if v_note <> '' then
-      perform public.community_check_text(v_note, 80);
+    if v_note <> '' and public.name_has_banned(v_note) then
+      raise exception 'COMMUNITY_BANNED_TEXT';
     end if;
   end if;
 
