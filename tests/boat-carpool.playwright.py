@@ -83,6 +83,27 @@ MOCK_SETUP = r"""() => {
       is_active: true,
       status: 'active',
       verified: true
+    },
+    {
+      id: '33333333-3333-4333-8333-333333333333',
+      type: 'boat',
+      name: '呀燊免費黃頁船家',
+      region: '青衣',
+      district: '青衣',
+      departure_pier: '青衣碼頭',
+      pier: '青衣碼頭',
+      methods: [],
+      capacity: 6,
+      price_from: 400,
+      price_unit: '位',
+      phone: '97776666',
+      whatsapp: '97776666',
+      payment_template: '',
+      meeting_note: '',
+      description: '免費黃頁未認證船家（唔應顯示拼船區塊）。',
+      is_active: true,
+      status: 'active',
+      verified: false
     }
   ];
 
@@ -91,6 +112,9 @@ MOCK_SETUP = r"""() => {
       id: 'aaaa1111-1111-4111-8111-111111111111',
       kind: 'boat_direct',
       share_type: 'boat_join',
+      boat_booked_status: 'booked',
+      captain_availability: 'unknown',
+      captain_availability_note: '',
       booking_mode: 'in_app',
       trip_date: '2026-12-26',
       time_range: '07:00–16:00',
@@ -118,6 +142,9 @@ MOCK_SETUP = r"""() => {
       id: 'bbbb2222-2222-4222-8222-222222222222',
       kind: 'angler_share',
       share_type: 'charter_split',
+      boat_booked_status: 'pending_confirm',
+      captain_availability: 'unknown',
+      captain_availability_note: '',
       booking_mode: 'in_app',
       trip_date: '2026-12-27',
       time_range: '08:00–13:00',
@@ -132,7 +159,7 @@ MOCK_SETUP = r"""() => {
       notes: '搵 2–3 位夾艇均分。',
       status: 'open',
       cancel_reason: '',
-      merchant_id: mockBoats[0].id,
+      merchant_id: null,
       merchant_name: null,
       merchant_payment_template: '',
       merchant_meeting_note: '',
@@ -197,9 +224,17 @@ MOCK_SETUP = r"""() => {
     created: [],
     notified: [],
     templates: [],
+    captainResponses: [],
+    openedUrls: [],
     forceVerifiedCaptain: false,
     trips,
-    bookings
+    bookings,
+    notifications
+  };
+
+  window.open = (url) => {
+    window.__carpoolTest.openedUrls.push(String(url || ''));
+    return null;
   };
 
   function enrichTrip(t) {
@@ -214,8 +249,15 @@ MOCK_SETUP = r"""() => {
       || tBookings.find(b => b.applicant_id === meId) || null;
     const revealHostWa = t.booking_mode === 'whatsapp_direct' || canManage || myBk?.status === 'confirmed';
     const boat = mockBoats.find(m => m.id === t.merchant_id);
+    const isTargetCaptain = Boolean(
+      t.kind === 'angler_share' && t.merchant_id && boat?.verified
+      && (state.isAdmin || window.__carpoolTest.forceVerifiedCaptain)
+    );
     return {
       ...t,
+      boat_booked_status: t.boat_booked_status || 'booked',
+      captain_availability: t.captain_availability || 'unknown',
+      captain_availability_note: t.captain_availability_note || '',
       merchant_payment_template: boat?.payment_template || t.merchant_payment_template || '',
       merchant_meeting_note: boat?.meeting_note || t.merchant_meeting_note || '',
       confirmed_seats: confirmedSeats,
@@ -224,6 +266,8 @@ MOCK_SETUP = r"""() => {
       remaining_seats: remainingSeats,
       is_host: t.host_id === meId,
       can_manage: canManage,
+      is_target_captain: isTargetCaptain,
+      inquiry_host_whatsapp: isTargetCaptain ? t.host_whatsapp : null,
       pending_count: canManage ? pendingCount : 0,
       my_booking: myBk ? {
         id: myBk.id,
@@ -407,12 +451,51 @@ MOCK_SETUP = r"""() => {
       }
       return { data: { status: t?.status || 'open' }, error: null };
     }
+    if (name === 'carpool_merchant_overview') {
+      const boat = mockBoats.find(m => m.id === args.p_merchant_id);
+      if (!boat || !boat.verified) {
+        return { data: { is_verified: false, trips: [] }, error: null };
+      }
+      const rows = trips.map(enrichTrip).filter(r => r.merchant_id === boat.id && (r.status === 'open' || r.status === 'full'));
+      return { data: { is_verified: true, trips: rows }, error: null };
+    }
+    if (name === 'carpool_captain_respond_inquiry') {
+      const t = trips.find(x => x.id === args.p_carpool_id);
+      const boat = t ? mockBoats.find(m => m.id === t.merchant_id) : null;
+      if (t) {
+        t.captain_availability = args.p_availability;
+        t.captain_availability_note = args.p_note || '';
+        notifications.unshift({
+          id: 'n-status-' + Date.now(),
+          kind: 'carpool_boat_status',
+          carpool_id: t.id,
+          carpool_meta: `${boat?.name || '船家'}（${t.trip_date.slice(5).replace('-', '/')}）：${args.p_availability === 'available' ? '當日有期，可聯絡船家確認留位' : '當日已滿／暫未有船，建議改期'}`,
+          actor_name: boat?.name || '船家',
+          body: null,
+          created_at: new Date().toISOString(),
+          read: false
+        });
+      }
+      window.__carpoolTest.captainResponses.push(args);
+      return {
+        data: {
+          availability: args.p_availability,
+          merchant_name: boat?.name || '',
+          host_whatsapp: args.p_availability === 'available' ? t?.host_whatsapp : null
+        },
+        error: null
+      };
+    }
     if (name === 'carpool_create') {
       const id = 'cccc3333-3333-4333-8333-' + String(Date.now() + Math.floor(Math.random() * 1000)).slice(-12);
+      const boat = args.p_merchant_id ? mockBoats.find(m => m.id === args.p_merchant_id && m.verified) : null;
       const newTrip = {
         id,
         kind: args.p_kind || 'angler_share',
         share_type: args.p_share_type || 'boat_join',
+        boat_booked_status: args.p_boat_booked_status || 'booked',
+        captain_availability: 'unknown',
+        captain_availability_note: '',
         booking_mode: args.p_booking_mode || 'in_app',
         trip_date: args.p_trip_date,
         time_range: args.p_time_range,
@@ -427,8 +510,8 @@ MOCK_SETUP = r"""() => {
         notes: args.p_notes || '',
         status: 'open',
         cancel_reason: '',
-        merchant_id: args.p_merchant_id || null,
-        merchant_name: args.p_merchant_id ? mockBoats[0].name : null,
+        merchant_id: boat ? boat.id : null,
+        merchant_name: boat ? boat.name : null,
         host_id: meId,
         host_name: state.user.name || '測試釣友',
         host_whatsapp: args.p_whatsapp,
@@ -436,6 +519,18 @@ MOCK_SETUP = r"""() => {
       };
       trips.unshift(newTrip);
       window.__carpoolTest.created.push(newTrip);
+      if (newTrip.kind === 'angler_share' && boat) {
+        notifications.unshift({
+          id: 'n-inq-' + Date.now(),
+          kind: 'carpool_boat_inquiry',
+          carpool_id: id,
+          carpool_meta: `${newTrip.trip_date.slice(5).replace('-', '/')} ${newTrip.pier}（目標 ${newTrip.total_seats} 位）`,
+          actor_name: newTrip.host_name,
+          body: null,
+          created_at: new Date().toISOString(),
+          read: false
+        });
+      }
       return { data: id, error: null };
     }
     if (name === 'carpool_report') {
@@ -784,24 +879,70 @@ def run_suite():
                         expect(page.locator('button[data-cp-filter="mine"]')).to_have_attribute('aria-pressed', 'true')
                         expect(my_card).to_have_class('ui-glass-card cp-card is-full cp-highlight')
 
-                        # 12. Jump from ✓ 認證船家 -> 船家專頁 detail view -> prefill create modal (Admin)
+                        # 12. v4 Verified-only boat detail page gating:
+                        # 12a. Unverified FREE boat detail page MUST hide .mer-carpool-section completely
+                        page.evaluate("() => window.merchantsLib.openBoat('33333333-3333-4333-8333-333333333333')")
+                        P2['active_view'](page, 'shops')
+                        expect(page.locator('#header')).to_contain_text('呀燊免費黃頁船家')
+                        mer_sec = page.locator('.mer-carpool-section')
+                        expect(mer_sec).to_be_hidden()
+                        expect(page.locator('[data-cp-mer-create]')).to_have_count(0)
+
+                        # 12b. Jump from ✓ 認證船家 -> Verified boat detail page -> shows ✓ 認證船家 + '搵人夾呢位船家嘅船'
                         page.evaluate("() => { state.isAdmin = true; }")
+                        page.locator('#bottom-nav button[data-view="community"]').click()
+                        P2['active_view'](page, 'community')
+                        page.locator('#view-community .com-tabs [data-id="carpool"]').click()
                         page.locator('button[data-cp-filter="captains"]').click()
                         page.locator('.cp-captain-card').first.locator('button[data-cp-action="open-boat-detail"]').click()
                         P2['active_view'](page, 'shops')
-                        mer_sec = page.locator('.mer-carpool-section')
                         expect(mer_sec).to_be_visible()
                         expect(mer_sec).to_contain_text('近期拼船團')
                         expect(mer_sec).to_contain_text('✓ 認證船家')
                         expect(mer_sec).not_to_contain_text('艇釣沉底')
                         mer_sec.get_by_role('button', name='搵人夾呢位船家嘅船').click()
 
+                        # 12c. Opens angler_share pre-linked to verified boat with 留位狀態 toggle & inquiry notice
                         P2['active_view'](page, 'community')
                         expect(page.locator('#view-community .com-tabs [data-id="carpool"]')).to_have_attribute('aria-pressed', 'true')
                         expect(dlg).to_be_visible()
+                        expect(dlg.locator('button[data-kind-opt="angler_share"]')).to_have_class('filter-chip active')
+                        expect(dlg).to_contain_text('夾緊船家：西貢阿明艇釣')
+                        expect(dlg).to_contain_text('發佈後即時通知船家確認檔期')
+                        expect(dlg.locator('button[data-booked-opt="pending_confirm"]')).to_have_class('filter-chip active')
                         expect(dlg.locator('input[name="pier"]')).to_have_value('西貢公眾碼頭')
                         expect(dlg.locator('input[name="price_per_person"]')).to_have_value('450')
-                        expect(dlg.locator('button[data-kind-opt="boat_direct"]')).to_have_class('filter-chip active')
+                        dlg.locator('input[name="whatsapp"]').fill('95554444')
+                        dlg.locator('input[name="agree"]').check()
+                        dlg.get_by_role('button', name='發佈拼船團').click()
+                        expect(dlg).to_contain_text('拼船團已發佈')
+                        dlg.locator('[data-close]').click()
+
+                        # 12d. Card shows ⏳ 湊夠人先訂船 + captain inquiry action strip ('當日有期' & '當日已滿')
+                        inq_id = page.evaluate('window.__carpoolTest.created[window.__carpoolTest.created.length - 1].id')
+                        inq_card = page.locator(f'.cp-card[data-cp-id="{inq_id}"]')
+                        expect(inq_card).to_contain_text('湊夠人先訂船')
+                        expect(inq_card).to_contain_text('釣友正夾你嘅船')
+                        expect(inq_card.locator('button[data-cp-action="captain-full"]')).to_be_visible()
+                        expect(inq_card.locator('button[data-cp-action="captain-avail"]')).to_be_visible()
+
+                        # Captain taps '當日已滿 · 提醒改期' -> warning banner appears on card
+                        inq_card.locator('button[data-cp-action="captain-full"]').click()
+                        expect(inq_card).to_contain_text('船家提示：該日已滿')
+
+                        # Captain taps '當日有期 · WhatsApp 團長' -> green confirmed banner + prefilled WhatsApp opened
+                        inq_card.locator('button[data-cp-action="captain-avail"]').click()
+                        expect(inq_card).to_contain_text('船家已覆：當日暫時有期')
+                        opened_wa = page.evaluate('window.__carpoolTest.openedUrls[window.__carpoolTest.openedUrls.length - 1] || ""')
+                        assert 'wa.me/85295554444' in opened_wa, f"Captain WhatsApp inquiry URL missing: {opened_wa}"
+                        assert '當日暫時有期' in unquote(opened_wa), f"Captain WhatsApp prefill text missing: {unquote(opened_wa)}"
+
+                        # 12e. Bell displays both carpool_boat_inquiry and carpool_boat_status notifications
+                        bell.click()
+                        expect(sheet).to_be_visible()
+                        expect(sheet).to_contain_text('正夾你嘅船')
+                        expect(sheet).to_contain_text('船家檔期回覆')
+                        sheet.locator('[data-close], .com-close, button').first.click()
 
                     assert not check['errors'] and not check['supabase'], check
                     page.close()
@@ -809,7 +950,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V3 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V4 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':

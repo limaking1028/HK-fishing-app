@@ -7,7 +7,8 @@ begin;
 delete from public.community_notifications
 where kind in (
   'carpool_request', 'carpool_confirmed', 'carpool_declined', 'carpool_cancelled', 'carpool_withdrawn',
-  'carpool_reminder', 'carpool_reschedule'
+  'carpool_reminder', 'carpool_reschedule',
+  'carpool_boat_inquiry', 'carpool_boat_status'
 );
 
 create or replace function public.community_notification_count()
@@ -85,6 +86,8 @@ alter table public.community_notifications
   );
 
 -- 2. 移除拼船 RPC 與內部輔助函數
+drop function if exists public.carpool_captain_respond_inquiry(uuid, text, text);
+drop function if exists public.carpool_merchant_overview(uuid);
 drop function if exists public.carpool_verified_boats(text);
 drop function if exists public.carpool_last_trip();
 drop function if exists public.carpool_save_captain_template(uuid, text, text);
@@ -96,6 +99,7 @@ drop function if exists public.carpool_update_seats(uuid, integer, boolean);
 drop function if exists public.carpool_withdraw(uuid);
 drop function if exists public.carpool_respond(uuid, text);
 drop function if exists public.carpool_apply(uuid, integer, text, text);
+drop function if exists public.carpool_create(text, date, text, text, text, text, integer, text, integer, integer, text, text, uuid, text, text, text);
 drop function if exists public.carpool_create(text, date, text, text, text, text, integer, text, integer, integer, text, text, uuid, text, text);
 drop function if exists public.carpool_create(text, date, text, text, text, text, integer, text, integer, integer, text, text, uuid, text);
 drop function if exists public.carpool_detail(uuid);

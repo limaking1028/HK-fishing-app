@@ -4631,5 +4631,114 @@ html.ui-glass-strong .cp-stat-pill.is-new {
   white-space: nowrap;
 }
 
+/* 拼船 v4：認證船家專頁專屬入口 ＋ 釣友留位狀態 ＋ 船家檔期即時回覆 */
+.mer-carpool-section[hidden] { display: none; }
+.cp-mer-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cp-mer-title h2 { margin: 0; }
+
+.cp-book-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.cp-book-tag.is-booked {
+  background: rgb(16 185 129 / .16);
+  border: 1px solid rgb(16 185 129 / .42);
+  color: #047857;
+}
+.cp-book-tag.is-pending {
+  background: rgb(245 158 11 / .16);
+  border: 1px solid rgb(245 158 11 / .45);
+  color: #b45309;
+}
+html.ui-glass-strong .cp-book-tag.is-booked {
+  background: rgb(16 185 129 / .22);
+  border-color: rgb(52 211 153 / .5);
+  color: #a7f3d0;
+}
+html.ui-glass-strong .cp-book-tag.is-pending {
+  background: rgb(251 191 36 / .2);
+  border-color: rgb(251 191 36 / .5);
+  color: #fde68a;
+}
+
+.cp-avail-banner {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--glass-radius-sm);
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.cp-avail-banner.is-avail {
+  background: rgb(16 185 129 / .14);
+  border: 1px solid rgb(16 185 129 / .42);
+  color: #065f46;
+}
+.cp-avail-banner.is-full {
+  background: rgb(239 68 68 / .14);
+  border: 1px solid rgb(239 68 68 / .48);
+  color: #991b1b;
+}
+.cp-avail-banner.is-pending {
+  background: rgb(245 158 11 / .12);
+  border: 1px solid rgb(245 158 11 / .36);
+  color: #92400e;
+}
+html.ui-glass-strong .cp-avail-banner.is-avail {
+  background: rgb(16 185 129 / .2);
+  border-color: rgb(52 211 153 / .48);
+  color: #a7f3d0;
+}
+html.ui-glass-strong .cp-avail-banner.is-full {
+  background: rgb(239 68 68 / .22);
+  border-color: rgb(248 113 113 / .55);
+  color: #fecaca;
+}
+html.ui-glass-strong .cp-avail-banner.is-pending {
+  background: rgb(251 191 36 / .16);
+  border-color: rgb(251 191 36 / .44);
+  color: #fde68a;
+}
+
+.cp-captain-inquiry {
+  display: grid;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: var(--glass-radius-sm);
+  background: rgb(14 165 233 / .1);
+  border: 1px solid rgb(56 189 248 / .44);
+}
+html.ui-glass-strong .cp-captain-inquiry {
+  background: rgb(14 165 233 / .16);
+  border-color: rgb(56 189 248 / .5);
+}
+.cp-captain-inquiry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cp-captain-inquiry-head small {
+  font-weight: 700;
+  opacity: .85;
+  white-space: nowrap;
+}
+.cp-captain-inquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cp-captain-inquiry-actions .cp-btn {
+  flex: 1 1 135px;
+  margin: 0;
+}
+
 
 
