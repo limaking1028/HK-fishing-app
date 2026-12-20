@@ -85,6 +85,7 @@ alter table public.community_notifications
   );
 
 -- 2. 移除拼船 RPC 與內部輔助函數
+drop function if exists public.carpool_verified_boats(text);
 drop function if exists public.carpool_last_trip();
 drop function if exists public.carpool_save_captain_template(uuid, text, text);
 drop function if exists public.carpool_notify_confirmed(uuid, text, text);

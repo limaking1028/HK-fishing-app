@@ -1,4 +1,4 @@
-"""Offline Playwright acceptance test for FishPort boat/angler carpool v2.
+"""Offline Playwright acceptance test for FishPort boat/angler carpool v3.
 
 Verifies:
 1. iOS TestFlight yellow banner (data-hkf-env="test" + Dynamic Island safe area) layout:
@@ -6,16 +6,22 @@ Verifies:
    #global-notification-bell stays vertically inside #header.
 2. Option A 4-tab layout ('動態', '故事', '排行', '拼船') at 360x740 & 390x844
    (single horizontal row, no wrapping, no horizontal overflow, light & dark glass).
-3. v2 cards & sorting: 船家專用置頂, 釣友夾船 租艇均分 badge, NO 釣法, privacy before confirm.
-4. Regular user create modal: 🔒 船家專用 -> Apple-compliant captain invite modal (no fee words);
-   🎣 釣友夾船 hides boat selector & booking mode, supports 流浮山 + 租艇均分 + scroll-wheel
-   start_time/end_time + 差 1–4 位 chips + non-overlapping date/region -> opens post-publish 📣 招客文.
-5. Single-boat verified captain (non-admin): auto-locks to own boat (.cp-boat-locked, no dropdown).
-6. ⚡ 3 秒照上次開新團 quick repost modal.
-7. Captain manage modal: inline 熟客 stepper, ⚙️ 收訂模板, ✓ 接受留位 -> prefilled WhatsApp 收訂,
+3. Unified 3-tab carpool bar ('全部拼船', '✓ 認證船家', '我的'):
+   - Unified hall shows ✓ 認證船家 (pinned first) + 🎣 釣友夾船 (with 租艇均分 badge), NO 釣法.
+   - ✓ 認證船家 directory: top Apple-compliant captain recruitment banner (no fee words),
+     track record stats (🔥 累計成團 / 👥 服務) vs cold-start badge (🆕 新進駐認證船家, never '0 次'),
+     filter-to-captain trips chip & clear, and direct jump to 船家專頁 detail view.
+4. Auto-detected '+ 發起拼船' modal:
+   - Normal angler: NO identity toggle, NO lock button, hides boat block, supports 流浮山 + 租艇均分 +
+     scroll-wheel start_time/end_time + 差 1–4 位 + non-overlapping date/region -> post-publish 📣 招客文.
+   - Single-boat verified captain (non-admin): NO identity toggle, auto-locked boat (.cp-boat-locked),
+     NO boat dropdown.
+   - Admin: keeps toggle between 🎣 釣友夾船 & ✓ 認證船家.
+5. ⚡ 3 秒照上次開新團 quick repost modal.
+6. Captain manage modal: inline 熟客 stepper, ⚙️ 收訂模板, ✓ 接受留位 -> prefilled WhatsApp 收訂,
    未收訂 ⇄ 💰 已收訂 deposit toggle, 🔔 通知全團 (集合提醒 / 風浪改期), 📋 複製名單, 🔒 一鍵截團.
-8. Global notification bell formats carpool_reminder / carpool_reschedule and deep-links cleanly.
-9. Boat detail page integration ('近期拼船團' + '搵人夾呢位船家嘅船' prefill flow).
+7. Global notification bell formats carpool_reminder / carpool_reschedule and deep-links cleanly.
+8. Boat detail page integration ('近期拼船團' + '搵人夾呢位船家嘅船' prefill flow).
 """
 from functools import partial
 from http.server import ThreadingHTTPServer
@@ -53,6 +59,27 @@ MOCK_SETUP = r"""() => {
       payment_template: '',
       meeting_note: '',
       description: '老牌西貢艇家，熟位有活蝦。',
+      is_active: true,
+      status: 'active',
+      verified: true
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222222',
+      type: 'boat',
+      name: '屯門新哥快艇',
+      region: '屯門',
+      district: '屯門',
+      departure_pier: '屯門三聖碼頭',
+      pier: '屯門三聖碼頭',
+      methods: [],
+      capacity: 8,
+      price_from: 380,
+      price_unit: '位',
+      phone: '98881111',
+      whatsapp: '98881111',
+      payment_template: '',
+      meeting_note: '',
+      description: '新進駐屯門認證船家。',
       is_active: true,
       status: 'active',
       verified: true
@@ -242,8 +269,41 @@ MOCK_SETUP = r"""() => {
       return { data: [], error: null };
     }
     if (name === 'carpool_my_merchant_boats') {
-      const allowed = state.isAdmin || window.__carpoolTest.forceVerifiedCaptain;
-      return { data: allowed ? mockBoats : [], error: null };
+      if (state.isAdmin) return { data: mockBoats, error: null };
+      if (window.__carpoolTest.forceVerifiedCaptain) return { data: [mockBoats[0]], error: null };
+      return { data: [], error: null };
+    }
+    if (name === 'carpool_verified_boats') {
+      let list = [
+        {
+          id: mockBoats[0].id,
+          name: mockBoats[0].name,
+          region: mockBoats[0].region,
+          pier: mockBoats[0].pier,
+          price_from: mockBoats[0].price_from,
+          capacity: mockBoats[0].capacity,
+          completed_trips: 12,
+          served_anglers: 58,
+          open_trips: trips.filter(t => t.merchant_id === mockBoats[0].id && t.status === 'open').length,
+          upcoming_trips: trips.filter(t => t.merchant_id === mockBoats[0].id && (t.status === 'open' || t.status === 'full')).length,
+          next_trip_date: '2026-12-26'
+        },
+        {
+          id: mockBoats[1].id,
+          name: mockBoats[1].name,
+          region: mockBoats[1].region,
+          pier: mockBoats[1].pier,
+          price_from: mockBoats[1].price_from,
+          capacity: mockBoats[1].capacity,
+          completed_trips: 0,
+          served_anglers: 0,
+          open_trips: 0,
+          upcoming_trips: 0,
+          next_trip_date: null
+        }
+      ];
+      if (args.p_region) list = list.filter(b => b.region === args.p_region);
+      return { data: list, error: null };
     }
     if (name === 'carpool_last_trip') {
       const mine = trips.find(t => t.host_id === meId);
@@ -471,9 +531,9 @@ def verify_ios_test_header_and_bell(page):
       };
     }""")
     assert geo['headerTop'] >= geo['bannerBottom'] - 1, f"Header overlapped test banner: {geo}"
-    assert geo['headerBottom'] <= geo['tabsTop'] + 1, f"Header overlapped .com-tabs (Screenshot #1 regression): {geo}"
+    assert geo['headerBottom'] <= geo['tabsTop'] + 1, f"Header overlapped .com-tabs: {geo}"
     assert geo['bellTop'] >= geo['headerTop'] - 2 and geo['bellBottom'] <= geo['headerBottom'] + 2, \
-        f"Notification bell fell outside #header (Screenshot #1 regression): {geo}"
+        f"Notification bell fell outside #header: {geo}"
 
 
 def run_suite():
@@ -493,7 +553,6 @@ def run_suite():
                     P2['active_view'](page, 'community')
                     verify_4_tabs_single_row(page, size_label)
 
-                    # Verify dark strong glass + enlarged text
                     page.evaluate("""() => {
                       document.documentElement.classList.add('ui-glass-strong');
                       document.documentElement.style.fontSize = '18px';
@@ -514,15 +573,17 @@ def run_suite():
                         # 1. iOS TestFlight yellow banner + Dynamic Island header/bell geometry check
                         verify_ios_test_header_and_bell(page)
 
-                        # 2. Switch to Carpool tab & check v2 cards, badges, sorting & pending dot
+                        # 2. Switch to Carpool tab & verify unified 3-tab bar + cards
                         carpool_tab = page.locator('#view-community .com-tabs [data-id="carpool"]')
                         carpool_tab.click()
+                        expect(page.locator('.cp-filters button')).to_have_text(['全部拼船', '✓ 認證船家', '我的'])
                         cards = page.locator('.cp-card')
                         expect(cards).to_have_count(2)
                         expect(carpool_tab.locator('.cp-tab-dot')).to_be_visible()
 
-                        # boat_direct sorts first, uses 船家專用, and has NO 釣法
-                        expect(cards.nth(0)).to_contain_text('船家專用')
+                        # Unified hall: ✓ 認證船家 pinned first, NO 釣法, privacy preserved
+                        expect(cards.nth(0)).to_contain_text('✓ 認證船家')
+                        expect(cards.nth(0)).not_to_contain_text('船家專用')
                         expect(cards.nth(0)).not_to_contain_text('艇釣沉底')
                         expect(cards.nth(0)).to_contain_text('12/26')
                         expect(cards.nth(0)).to_contain_text('西貢公眾碼頭')
@@ -531,16 +592,44 @@ def run_suite():
                         expect(cards.nth(0)).to_contain_text('仲差 4 位')
                         expect(cards.nth(0).locator('a[href*="wa.me"]')).to_have_count(0)
 
-                        # angler_share card shows 租艇均分 badge + 流浮山
+                        # Angler charter_split card in the same hall
                         expect(cards.nth(1)).to_contain_text('釣友夾船')
                         expect(cards.nth(1)).to_contain_text('租艇均分')
                         expect(cards.nth(1)).to_contain_text('流浮山')
 
-                        # 3. Filter check (including 流浮山 & 船家專用)
-                        page.locator('button[data-cp-filter="boat_direct"]').click()
-                        expect(cards).to_have_count(1)
-                        page.locator('button[data-cp-filter="all"]').click()
+                        # 3. ✓ 認證船家 directory: recruitment banner + track record + cold-start + filter jump
+                        page.locator('button[data-cp-filter="captains"]').click()
+                        recruit = page.locator('.cp-recruit-banner')
+                        expect(recruit).to_be_visible()
+                        expect(recruit).to_contain_text('申請加入認證名錄')
+                        captain_cards = page.locator('.cp-captain-card')
+                        expect(captain_cards).to_have_count(2)
+                        expect(captain_cards.nth(0)).to_contain_text('西貢阿明艇釣')
+                        expect(captain_cards.nth(0)).to_contain_text('累計成團 12 次')
+                        expect(captain_cards.nth(0)).to_contain_text('服務 58 位釣友')
+                        expect(captain_cards.nth(1)).to_contain_text('屯門新哥快艇')
+                        expect(captain_cards.nth(1)).to_contain_text('新進駐認證船家')
+                        expect(captain_cards.nth(1)).not_to_contain_text('0 次')
+
+                        # Apple 3.1.1 check on recruitment modal
+                        dlg = page.locator('#cp-dialog')
+                        recruit.get_by_role('button', name='申請認證').click()
+                        expect(dlg).to_be_visible()
+                        expect(dlg).to_contain_text('申請加入「✓ 認證船家」名錄')
+                        invite_text = dlg.inner_text()
+                        for forbidden in ('月費', '年費', '收費方案', '付款', '訂閱', 'Stripe', '信用卡'):
+                            assert forbidden not in invite_text, f"Apple 3.1.1 violation in invite modal: {forbidden}"
+                        dlg.locator('[data-close]').click()
+
+                        # Click '睇招募中嘅團' -> jumps to unified hall filtered to that captain + clearable chip
+                        captain_cards.nth(0).locator('button[data-cp-action="filter-captain"]').click()
+                        expect(page.locator('button[data-cp-filter="all"]')).to_have_attribute('aria-pressed', 'true')
+                        expect(page.locator('.cp-active-filter')).to_contain_text('西貢阿明艇釣')
+                        page.locator('button[data-cp-action="clear-merchant-filter"]').click()
+                        expect(page.locator('.cp-active-filter')).to_have_count(0)
                         expect(cards).to_have_count(2)
+
+                        # Region filter check
                         page.locator('.cp-region-select').select_option('流浮山')
                         expect(cards).to_have_count(1)
                         page.locator('.cp-region-select').select_option('')
@@ -549,7 +638,6 @@ def run_suite():
                         # 4. Angler apply -> pending -> withdraw
                         boat_card = page.locator('.cp-card[data-cp-id="aaaa1111-1111-4111-8111-111111111111"]')
                         boat_card.get_by_role('button', name='申請加入（選 1–2 位）').click()
-                        dlg = page.locator('#cp-dialog')
                         expect(dlg).to_be_visible()
                         expect(dlg).to_contain_text('24 小時內')
                         dlg.locator('button[data-seat-opt="2"]').click()
@@ -570,7 +658,7 @@ def run_suite():
                         expect(dlg).to_contain_text('阿強釣友 · 2 位')
                         expect(dlg.locator('a[href*="wa.me"]')).to_have_count(0)
 
-                        # 5a. Configure FPS payment & meeting template (modal-to-modal transition)
+                        # 5a. FPS payment & meeting template
                         dlg.locator('button[data-m-util="template"]').click()
                         expect(dlg).to_contain_text('設定收訂／集合預設模板')
                         dlg.locator('textarea[name="payment"]').fill('訂金 $200/位，FPS 91234567（陳生）')
@@ -578,7 +666,7 @@ def run_suite():
                         dlg.get_by_role('button', name='儲存模板').click()
                         expect(dlg).to_contain_text('管理報名名單')
 
-                        # 5b. Confirm pending booking -> pre-filled WhatsApp 收訂 with FPS template!
+                        # 5b. Confirm pending booking -> pre-filled WhatsApp 收訂 with FPS template
                         dlg.locator('button[data-bk-act="confirm"]').click()
                         wa_link = dlg.locator('a[href*="wa.me/85296665555"]')
                         expect(wa_link).to_be_visible()
@@ -586,14 +674,14 @@ def run_suite():
                         assert 'FPS 91234567' in wa_href_decoded, f"WhatsApp prefill missing FPS template: {wa_href_decoded}"
                         assert '流浮山碼頭 2 號位集合' in wa_href_decoded, f"WhatsApp prefill missing meeting note: {wa_href_decoded}"
 
-                        # 5c. Deposit tracking toggle (未收訂 -> 💰 已收訂)
+                        # 5c. Deposit toggle
                         dep_btn = dlg.locator('button[data-bk-deposit]')
                         expect(dep_btn).to_have_text('未收訂')
                         dep_btn.click()
                         expect(dep_btn).to_have_text('💰 已收訂')
                         expect(dlg).to_contain_text('已收訂 2 位')
 
-                        # 5d. Bulk notify confirmed members (集合提醒 & 風浪改期)
+                        # 5d. Bulk notify confirmed members
                         dlg.locator('button[data-m-util="notify"]').click()
                         expect(dlg).to_contain_text('通知全部已確認團員')
                         dlg.locator('button[data-nt-kind="carpool_reschedule"]').click()
@@ -602,13 +690,13 @@ def run_suite():
                         expect(dlg).to_contain_text('管理報名名單')
                         assert page.evaluate('window.__carpoolTest.notified.length') == 1
 
-                        # 5e. Copy roster & inline 熟客 stepper -> full -> reopen -> one-click full
+                        # 5e. Copy roster & inline stepper -> full -> reopen -> full
                         dlg.locator('button[data-m-util="roster"]').click()
                         dlg.locator('button[data-ext-delta="1"]').click()
                         expect(dlg).to_contain_text('已報 5 / 5 位')
-                        dlg.locator('button[data-m-util="toggle-full"]').click()  # reopen 1
+                        dlg.locator('button[data-m-util="toggle-full"]').click()
                         expect(dlg).to_contain_text('仲差 1 位')
-                        dlg.locator('button[data-m-util="toggle-full"]').click()  # lock full
+                        dlg.locator('button[data-m-util="toggle-full"]').click()
                         expect(dlg).to_contain_text('已滿員')
                         dlg.locator('[data-close]').click()
                         expect(my_card).to_contain_text('已滿員')
@@ -621,7 +709,7 @@ def run_suite():
                         expect(dlg.locator('a[href*="wa.me/?text="]')).to_be_visible()
                         dlg.locator('[data-close]').click()
 
-                        # 7. ⚡ 3 秒照上次開新團 (quick repost)
+                        # 7. ⚡ 3 秒照上次開新團
                         repost_btn = page.locator('.cp-quick-repost')
                         expect(repost_btn).to_be_visible()
                         repost_btn.click()
@@ -629,22 +717,19 @@ def run_suite():
                         dlg.locator('[data-date-val]').nth(1).click()
                         dlg.locator('[data-step="1"]').click()
                         dlg.get_by_role('button', name='⚡ 立即發佈').click()
-                        # Opens post-publish promo modal automatically!
                         expect(dlg).to_contain_text('拼船團已發佈')
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(3)
 
-                        # 8. Regular user create modal: locked 船家專用 -> Apple-compliant invite modal
+                        # 8. Regular user create modal: auto-detected angler form (NO identity toggle, NO lock!)
                         page.locator('button[data-cp-action="open-create"]').click()
                         expect(dlg).to_be_visible()
-                        expect(dlg.locator('button[data-kind-opt="boat_direct"]')).to_have_count(0)
-                        expect(dlg.locator('button[data-kind-locked]')).to_be_visible()
-                        # Verify [hidden] CSS bug is fixed: boat block & boat-seats MUST NOT be visible!
+                        expect(dlg.locator('button[data-kind-opt]')).to_have_count(0)
+                        expect(dlg.locator('button[data-kind-locked]')).to_have_count(0)
                         expect(dlg.locator('[data-cp-block="boat"]')).not_to_be_visible()
                         expect(dlg.locator('[data-cp-block="boat-seats"]')).not_to_be_visible()
                         expect(dlg.locator('input[name="method"]')).to_have_count(0)
 
-                        # Verify date input & region select DO NOT overlap on narrow mobile
                         date_region_overlap = page.evaluate("""() => {
                           const d = document.querySelector('#cp-dialog input[name="trip_date"]').getBoundingClientRect();
                           const r = document.querySelector('#cp-dialog select[name="region"]').getBoundingClientRect();
@@ -652,16 +737,6 @@ def run_suite():
                         }""")
                         assert not date_region_overlap, "Date input overlapped region select!"
 
-                        # Test clicking locked 船家專用 -> invite modal (zero fee/payment mentions for Apple 3.1.1)
-                        dlg.locator('button[data-kind-locked]').click()
-                        expect(dlg).to_contain_text('申請成為釣港認證船家')
-                        invite_text = dlg.inner_text()
-                        for forbidden in ('月費', '年費', '收費方案', '付款', '訂閱', 'Stripe', '信用卡'):
-                            assert forbidden not in invite_text, f"Apple 3.1.1 violation in invite modal: {forbidden}"
-                        dlg.locator('[data-close]').click()
-
-                        # Re-open create modal & submit 釣友夾船 (流浮山租艇均分 + scroll-wheel time)
-                        page.locator('button[data-cp-action="open-create"]').click()
                         dlg.locator('button[data-share-opt="charter_split"]').click()
                         dlg.locator('select[name="start_time"]').select_option('08:30')
                         dlg.locator('select[name="end_time"]').select_option('14:30')
@@ -678,9 +753,11 @@ def run_suite():
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(4)
 
-                        # 9. Single-boat verified captain (non-admin): auto-locked boat, NO dropdown
+                        # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, NO dropdown
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = true; }")
                         page.locator('button[data-cp-action="open-create"]').click()
+                        expect(dlg.locator('h2')).to_contain_text('✓ 認證船家')
+                        expect(dlg.locator('button[data-kind-opt]')).to_have_count(0)
                         expect(dlg.locator('.cp-boat-locked')).to_be_visible()
                         expect(dlg.locator('.cp-boat-locked')).to_contain_text('西貢阿明艇釣')
                         expect(dlg.locator('select[name="merchant_id"]')).to_have_count(0)
@@ -695,7 +772,7 @@ def run_suite():
                         expect(dlg).not_to_be_visible()
                         assert page.evaluate('window.__carpoolTest.reports.length') == 1
 
-                        # 11. Notification bell -> v2 reminder/reschedule formatting + deep link
+                        # 11. Notification bell -> v2/v3 formatting + deep link
                         bell = page.locator('#header').get_by_role('button', name='通知', exact=True)
                         bell.click()
                         sheet = page.get_by_role('dialog', name='通知')
@@ -707,16 +784,15 @@ def run_suite():
                         expect(page.locator('button[data-cp-filter="mine"]')).to_have_attribute('aria-pressed', 'true')
                         expect(my_card).to_have_class('ui-glass-card cp-card is-full cp-highlight')
 
-                        # 12. Boat detail page integration -> 船家專用 badge (no 釣法) + prefill
-                        page.evaluate("() => { state.isAdmin = true; switchView('shops'); }")
+                        # 12. Jump from ✓ 認證船家 -> 船家專頁 detail view -> prefill create modal (Admin)
+                        page.evaluate("() => { state.isAdmin = true; }")
+                        page.locator('button[data-cp-filter="captains"]').click()
+                        page.locator('.cp-captain-card').first.locator('button[data-cp-action="open-boat-detail"]').click()
                         P2['active_view'](page, 'shops')
-                        page.locator('[data-mer-type="boat"]').click()
-                        expect(page.locator('.mer-card')).to_contain_text('西貢阿明艇釣')
-                        page.locator('.mer-card button[data-mer-id]').first.click()
                         mer_sec = page.locator('.mer-carpool-section')
                         expect(mer_sec).to_be_visible()
                         expect(mer_sec).to_contain_text('近期拼船團')
-                        expect(mer_sec).to_contain_text('船家專用')
+                        expect(mer_sec).to_contain_text('✓ 認證船家')
                         expect(mer_sec).not_to_contain_text('艇釣沉底')
                         mer_sec.get_by_role('button', name='搵人夾呢位船家嘅船').click()
 
@@ -733,7 +809,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V2 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V3 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
