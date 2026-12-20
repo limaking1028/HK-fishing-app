@@ -5,7 +5,10 @@ begin;
 
 -- 1. 移除拼船相關通知記錄並還原 community_notifications 限制與 RPC
 delete from public.community_notifications
-where kind in ('carpool_request', 'carpool_confirmed', 'carpool_declined', 'carpool_cancelled', 'carpool_withdrawn');
+where kind in (
+  'carpool_request', 'carpool_confirmed', 'carpool_declined', 'carpool_cancelled', 'carpool_withdrawn',
+  'carpool_reminder', 'carpool_reschedule'
+);
 
 create or replace function public.community_notification_count()
 returns integer language sql stable security definer set search_path = '' as $$
@@ -82,12 +85,17 @@ alter table public.community_notifications
   );
 
 -- 2. 移除拼船 RPC 與內部輔助函數
+drop function if exists public.carpool_last_trip();
+drop function if exists public.carpool_save_captain_template(uuid, text, text);
+drop function if exists public.carpool_notify_confirmed(uuid, text, text);
+drop function if exists public.carpool_toggle_deposit(uuid, boolean);
 drop function if exists public.carpool_report(uuid, text, text);
 drop function if exists public.carpool_cancel(uuid, text);
 drop function if exists public.carpool_update_seats(uuid, integer, boolean);
 drop function if exists public.carpool_withdraw(uuid);
 drop function if exists public.carpool_respond(uuid, text);
 drop function if exists public.carpool_apply(uuid, integer, text, text);
+drop function if exists public.carpool_create(text, date, text, text, text, text, integer, text, integer, integer, text, text, uuid, text, text);
 drop function if exists public.carpool_create(text, date, text, text, text, text, integer, text, integer, integer, text, text, uuid, text);
 drop function if exists public.carpool_detail(uuid);
 drop function if exists public.carpool_list(text, text, uuid, boolean);
@@ -96,13 +104,17 @@ drop function if exists public.carpool_sync_status(uuid);
 drop function if exists public.carpool_is_blocked(uuid, uuid);
 drop function if exists public.carpool_normalize_whatsapp(text);
 
--- 3. 移除拼船資料表與 merchants.owner_user_id
+-- 3. 移除拼船資料表與 merchants 擴充欄位
 drop table if exists public.boat_carpool_reports;
 drop table if exists public.boat_carpool_bookings;
 drop table if exists public.boat_carpool_contacts;
 drop table if exists public.boat_carpools;
 
 drop index if exists public.merchants_owner_user_idx;
-alter table public.merchants drop column if exists owner_user_id;
+alter table public.merchants
+  drop column if exists owner_user_id,
+  drop column if exists carpool_payment_template,
+  drop column if exists carpool_meeting_note,
+  drop column if exists carpool_verified_until;
 
 commit;
