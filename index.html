@@ -3365,6 +3365,7 @@ function tripAutoEndMs(trip) {
 function startQuickTrip() {
   document.getElementById('record-trip-dialog').close();
   if (tutorialOn()) { tutorialBeginPicker(); return; }
+  if (typeof trackAppPage === 'function') trackAppPage('quick_trip', { forceVisit: true });
   if (!state.user || (state.activeTrip && Date.now() < tripAutoEndMs(state.activeTrip))) { goToTripsHome(); return; }
   return startTrip({quick: true});
 }
@@ -5189,7 +5190,14 @@ async function sendInterest() {
   }
 }
 window.setStatsPeriod = setStatsPeriod; window.openInterest = openInterest; window.closeInterest = closeInterest; window.sendInterest = sendInterest;
-function setMySubTab(t) { state.mySubTab = t; renderView('my'); }
+function setMySubTab(t) {
+  state.mySubTab = t;
+  if (typeof trackAppPage === 'function') {
+    const map = { log: 'my_catches', pokedex: 'pokedex', trips: 'my_trips', stats: 'my_stats' };
+    if (map[t]) trackAppPage(map[t]);
+  }
+  renderView('my');
+}
 function setMyFilter(f) { state.myFilter = f; renderMyView(); }
 function selectMyMonth(ym) {
   if (/^\d{4}-\d{2}$/.test(ym || '')) state.myMonth = ym;
@@ -8719,6 +8727,14 @@ function switchView(name, {fromMyTripHistory = false, communityTab = 'feed', com
     headerTitle.textContent = titles[name] ?? name;
   }
   renderView(name, entering);
+  if (typeof trackAppPage === 'function') {
+    const pageKey = name === 'record' ? 'record_catch'
+      : name === 'community' ? (communityTab === 'leaderboard' ? 'leaderboard' : communityTab === 'stories' ? 'community_stories' : 'community_feed')
+      : name === 'my' ? ({ log: 'my_catches', pokedex: 'pokedex', trips: 'my_trips', stats: 'my_stats' }[state.mySubTab] || 'my_catches')
+      : name === 'trips' && state.tripPicking ? 'quick_trip'
+      : name;
+    trackAppPage(pageKey);
+  }
   if (window.community && typeof window.community.refreshGlobalBell === 'function') window.community.refreshGlobalBell();
   if (entering) {
     document.getElementById('main').scrollTop = 0;
@@ -9357,8 +9373,73 @@ function showInitError(title, message) {
 }
 
 /** 完成登入後嘅統一初始化流程 */
-// v120：只記「App 喺前景開咗幾耐」（每日每鐘頭秒數），用於改善 App；唔記做咗乜
+// v120：只記「App 喺前景開咗幾耐」（每日每鐘頭秒數），用於改善 App；並統計各頁面進入次數與停留時間
 let _usageOn = false, _usagePend = 0, _usageLast = 0;
+const _PAGE_TRACK_KEYS = new Set([
+  'home', 'weather', 'pokedex',
+  'community_feed', 'community_stories', 'leaderboard',
+  'shops', 'my_catches', 'my_trips', 'my_stats', 'map',
+  'quick_trip', 'record_catch', 'trips'
+]);
+const _pageTrack = { active: null, since: 0, bucket: {}, missingRpc: false, flushing: false };
+function _commitPageDwell() {
+  if (!_pageTrack.active || !_pageTrack.since) return;
+  const now = Date.now();
+  if (document.visibilityState === 'visible') {
+    const sec = Math.min(300, Math.max(0, Math.round((now - _pageTrack.since) / 1000)));
+    if (sec > 0) {
+      const slot = _pageTrack.bucket[_pageTrack.active] || (_pageTrack.bucket[_pageTrack.active] = { visits: 0, seconds: 0 });
+      slot.seconds = Math.min(3600, slot.seconds + sec);
+    }
+  }
+  _pageTrack.since = now;
+}
+function trackAppPage(pageKey, { forceVisit = false } = {}) {
+  if (!_PAGE_TRACK_KEYS.has(pageKey)) return;
+  _commitPageDwell();
+  const changed = _pageTrack.active !== pageKey;
+  _pageTrack.active = pageKey;
+  _pageTrack.since = Date.now();
+  if (changed || forceVisit) {
+    const slot = _pageTrack.bucket[pageKey] || (_pageTrack.bucket[pageKey] = { visits: 0, seconds: 0 });
+    slot.visits = Math.min(200, slot.visits + 1);
+  }
+}
+window.trackAppPage = trackAppPage;
+async function _flushPageUsage() {
+  if (_pageTrack.missingRpc || _pageTrack.flushing) return;
+  _commitPageDwell();
+  if (tutorialOn() || !state.user || !window.sb) return;
+  const entries = Object.entries(_pageTrack.bucket)
+    .filter(([, v]) => v.visits > 0 || v.seconds > 0)
+    .map(([page, v]) => ({ page, visits: Math.min(50, v.visits), seconds: Math.min(300, v.seconds) }));
+  if (!entries.length) return;
+  const prev = _pageTrack.bucket;
+  _pageTrack.bucket = {};
+  _pageTrack.flushing = true;
+  try {
+    const r = await sb.rpc('track_page_usage', { p_entries: entries });
+    if (r && r.error) {
+      if (r.error.code === 'PGRST202' || /PGRST202|could not find the function|does not exist/i.test(r.error.message || '')) {
+        _pageTrack.missingRpc = true;
+      } else {
+        for (const [k, v] of Object.entries(prev)) {
+          const cur = _pageTrack.bucket[k] || (_pageTrack.bucket[k] = { visits: 0, seconds: 0 });
+          cur.visits = Math.min(200, cur.visits + v.visits);
+          cur.seconds = Math.min(3600, cur.seconds + v.seconds);
+        }
+      }
+    }
+  } catch (e) {
+    for (const [k, v] of Object.entries(prev)) {
+      const cur = _pageTrack.bucket[k] || (_pageTrack.bucket[k] = { visits: 0, seconds: 0 });
+      cur.visits = Math.min(200, cur.visits + v.visits);
+      cur.seconds = Math.min(3600, cur.seconds + v.seconds);
+    }
+  } finally {
+    _pageTrack.flushing = false;
+  }
+}
 function startUsageTracking() {
   if (_usageOn) return; _usageOn = true; _usageLast = Date.now();
   const tick = () => {
@@ -9368,6 +9449,7 @@ function startUsageTracking() {
   };
   const flush = async () => {
     tick();
+    _flushPageUsage();
     if (tutorialOn() || _usagePend < 5 || !state.user || !window.sb) return;
     const n = Math.min(_usagePend, 120); _usagePend -= n;
     try { const r = await sb.rpc('track_usage', { p_seconds: n }); if (r && r.error) _usagePend += n; }
@@ -9375,7 +9457,12 @@ function startUsageTracking() {
     if (_usagePend > 600) _usagePend = 600;
   };
   setInterval(flush, 60000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else _usageLast = Date.now(); });
+  setInterval(_flushPageUsage, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flush();
+    else { _usageLast = Date.now(); _pageTrack.since = Date.now(); }
+  });
+  window.addEventListener('pagehide', () => { _flushPageUsage(); });
 }
 async function completeSignIn(userProfile) {
   if (window._signingIn) return;
