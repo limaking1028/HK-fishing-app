@@ -5036,8 +5036,8 @@ html.ui-glass-strong .com-nt-social .com-nt-badge { background: rgb(45 212 191 /
   gap: 16px;
 }
 .cp-dialog.is-invite .cp-invite-list li {
-  padding-left: 12px;
-  border-left: 3px solid #0e7490;
+  padding-left: 0;
+  border-left: none;
 }
 .cp-invite-title {
   display: block;
@@ -5061,6 +5061,67 @@ html.ui-glass-strong .com-nt-social .com-nt-badge { background: rgb(45 212 191 /
   flex: 1 1 0;
   min-height: 48px;
   padding: 10px 12px;
+  font-size: 15.5px;
+  font-weight: 750;
+}
+
+/* v7：收訂／集合預設模板彈窗與一鍵招客宣傳文彈窗放大字體與白底對比 */
+#cp-dialog .cp-hint,
+html.ui-glass-strong #cp-dialog .cp-hint {
+  color: #475569;
+  font-size: 13px;
+}
+.cp-dialog.is-template,
+.cp-dialog.is-promo {
+  width: min(500px, calc(100vw - 20px));
+  padding: 22px 20px;
+}
+.cp-dialog.is-template .cp-form,
+.cp-dialog.is-promo .cp-form {
+  gap: 16px;
+}
+.cp-dialog.is-template h2,
+.cp-dialog.is-promo h2 {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.cp-dialog.is-template .cp-dialog-body,
+.cp-dialog.is-promo .cp-dialog-body {
+  gap: 14px;
+}
+.cp-dialog.is-template .cp-label {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.cp-dialog.is-template textarea {
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 12px 13px;
+  color: #0f172a;
+}
+.cp-dialog.is-promo .cp-promo-box {
+  font-size: 15.5px;
+  line-height: 1.65;
+  padding: 14px 15px;
+  color: #0f172a;
+}
+.cp-dialog.is-promo .cp-quick-row {
+  gap: 10px;
+}
+.cp-dialog.is-promo .cp-quick-row .btn {
+  flex: 1 1 0;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.cp-dialog.is-template .com-dialog-actions .btn,
+.cp-dialog.is-promo .com-dialog-actions .btn {
+  min-height: 46px;
   font-size: 15.5px;
   font-weight: 750;
 }

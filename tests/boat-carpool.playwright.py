@@ -739,12 +739,14 @@ def run_suite():
                         expect(dlg.locator('.cp-role-hint')).to_have_count(0)
                         expect(dlg.locator('.cp-hint')).to_have_count(0)
                         invite_style = page.evaluate("""() => {
+                          const li = document.querySelector('#cp-dialog .cp-invite-list li');
                           const title = document.querySelector('#cp-dialog .cp-invite-title');
                           const desc = document.querySelector('#cp-dialog .cp-invite-desc');
                           const a = document.querySelector('#cp-dialog a.btn');
                           const tr = title ? title.getBoundingClientRect() : null;
                           const dr = desc ? desc.getBoundingClientRect() : null;
                           return {
+                            liBorderLeft: li ? parseFloat(getComputedStyle(li).borderLeftWidth) : -1,
                             titleSize: title ? parseFloat(getComputedStyle(title).fontSize) : 0,
                             titleColor: title ? getComputedStyle(title).color : '',
                             descSize: desc ? parseFloat(getComputedStyle(desc).fontSize) : 0,
@@ -752,11 +754,13 @@ def run_suite():
                             linkUnderline: a ? getComputedStyle(a).textDecorationLine : ''
                           };
                         }""")
+                        assert invite_style['liBorderLeft'] == 0, f"Invite list still has left vertical line: {invite_style}"
                         assert invite_style['titleSize'] >= 16.5 and invite_style['descSize'] >= 15, f"Invite fonts too small: {invite_style}"
                         assert invite_style['titleColor'] == 'rgb(14, 116, 144)', f"Invite title color wrong: {invite_style}"
                         assert invite_style['descBelowTitle'], f"Invite description did not wrap to next line: {invite_style}"
                         assert invite_style['linkUnderline'] == 'none', f"Invite CTA link had underline: {invite_style}"
                         invite_text = dlg.inner_text()
+                        assert '轉數收訂模板' in invite_text and 'FPS' not in invite_text, f"Invite copy should use 轉數收訂模板: {invite_text}"
                         assert not EMOJI_RE.search(invite_text), f"Unexpected emoji in invite modal: {EMOJI_RE.findall(invite_text)}"
                         for forbidden in ('月費', '年費', '收費方案', '付款', '訂閱', 'Stripe', '信用卡'):
                             assert forbidden not in invite_text, f"Apple 3.1.1 violation in invite modal: {forbidden}"
@@ -814,21 +818,38 @@ def run_suite():
                         expect(dlg).to_contain_text('阿強釣友 · 2 位')
                         expect(dlg.locator('a[href*="wa.me"]')).to_have_count(0)
 
-                        # 5a. FPS payment & meeting template
+                        # 5a. v7 payment & meeting template (no hint paragraph, simplified label, enlarged fonts)
                         dlg.locator('button[data-m-util="template"]').click()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-template')
                         expect(dlg).to_contain_text('設定收訂／集合預設模板')
-                        dlg.locator('textarea[name="payment"]').fill('訂金 $200/位，FPS 91234567（陳生）')
+                        expect(dlg.locator('.cp-role-hint')).to_have_count(0)
+                        expect(dlg.locator('.cp-label').nth(0)).to_have_text('收訂資料')
+                        pay_ph = dlg.locator('textarea[name="payment"]').get_attribute('placeholder') or ''
+                        assert 'FPS' not in pay_ph and '轉數' in pay_ph, f"Payment placeholder should use 轉數: {pay_ph}"
+                        tpl_fonts = page.evaluate("""() => {
+                          const h2 = document.querySelector('#cp-dialog h2');
+                          const lbl = document.querySelector('#cp-dialog .cp-label');
+                          const ta = document.querySelector('#cp-dialog textarea[name="payment"]');
+                          return {
+                            h2: h2 ? parseFloat(getComputedStyle(h2).fontSize) : 0,
+                            lbl: lbl ? parseFloat(getComputedStyle(lbl).fontSize) : 0,
+                            ta: ta ? parseFloat(getComputedStyle(ta).fontSize) : 0
+                          };
+                        }""")
+                        assert tpl_fonts['h2'] >= 19.5 and tpl_fonts['lbl'] >= 15.5 and tpl_fonts['ta'] >= 15.5, \
+                            f"Template modal fonts too small: {tpl_fonts}"
+                        dlg.locator('textarea[name="payment"]').fill('訂金 $200/位，轉數 91234567（陳生）')
                         dlg.locator('textarea[name="meeting"]').fill('流浮山碼頭 2 號位集合')
                         dlg.get_by_role('button', name='儲存模板').click()
                         expect(dlg).to_contain_text('管理報名名單')
 
-                        # 5b. Confirm pending booking -> pre-filled plain-text WhatsApp 收訂 with FPS template
+                        # 5b. Confirm pending booking -> pre-filled plain-text WhatsApp 收訂 with payment template
                         dlg.locator('button[data-bk-act="confirm"]').click()
                         expect(dlg).not_to_contain_text('暫時未有待確認申請')
                         wa_link = dlg.locator('a[href*="wa.me/85296665555"]')
                         expect(wa_link).to_be_visible()
                         wa_href_decoded = unquote(wa_link.get_attribute('href') or '')
-                        assert 'FPS 91234567' in wa_href_decoded, f"WhatsApp prefill missing FPS template: {wa_href_decoded}"
+                        assert '轉數 91234567' in wa_href_decoded, f"WhatsApp prefill missing payment template: {wa_href_decoded}"
                         assert '流浮山碼頭 2 號位集合' in wa_href_decoded, f"WhatsApp prefill missing meeting note: {wa_href_decoded}"
                         assert '日期：' in wa_href_decoded and '地點：' in wa_href_decoded, f"WhatsApp confirm copy missing labels: {wa_href_decoded}"
                         assert not EMOJI_RE.search(wa_href_decoded), f"Emoji found in WhatsApp confirm copy: {wa_href_decoded}"
@@ -840,9 +861,10 @@ def run_suite():
                         expect(dep_btn).to_have_text('✓ 已收訂')
                         expect(dlg).to_contain_text('已收訂 2 位')
 
-                        # 5d. Bulk notify confirmed members
+                        # 5d. Bulk notify confirmed members (no pale hint line)
                         dlg.locator('button[data-m-util="notify"]').click()
                         expect(dlg).to_contain_text('通知全部已確認團員')
+                        expect(dlg.locator('.cp-role-hint')).to_have_count(0)
                         dlg.locator('button[data-nt-kind="carpool_reschedule"]').click()
                         expect(dlg.locator('#cp-wa-batch-links a[href*="wa.me/85296665555"]')).to_be_visible()
                         dlg.get_by_role('button', name='發送 App 通知').click()
@@ -861,9 +883,13 @@ def run_suite():
                         expect(my_card).to_contain_text('已滿員')
                         expect(my_card).to_contain_text('2 位已收訂')
 
-                        # 6. Card 招客文 modal (plain-text labels, zero emojis, no link underline)
+                        # 6. v7 Card 招客文 modal (no hint line, enlarged body font, plain-text labels, zero emojis)
                         my_card.locator('button[data-cp-action="promo"]').click()
                         expect(dlg).to_be_visible()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-promo')
+                        expect(dlg.locator('.cp-role-hint')).to_have_count(0)
+                        promo_font = dlg.locator('#cp-promo-preview').evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+                        assert promo_font >= 15, f"Promo preview body font too small: {promo_font}"
                         promo_val = dlg.locator('#cp-promo-preview').inner_text()
                         for label in ('日期：', '地點：', '價格：', '人數：', '報名：'):
                             assert label in promo_val, f"Promo text missing label '{label}': {promo_val}"
@@ -1078,7 +1104,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V6 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V7 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
