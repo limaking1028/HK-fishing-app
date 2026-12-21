@@ -4945,6 +4945,127 @@ html.ui-glass-strong .com-notifications .com-nt-social {
 }
 html.ui-glass-strong .com-nt-social .com-nt-badge { background: rgb(45 212 191 / .22); color: #99f6e4; }
 
+/* 拼船 v6：管理頁 2x2 大按鈕、船家名錄字體放大、申請認證彈窗寬敞分層排版 */
+.cp-stepper-label strong {
+  font-size: 15.5px;
+}
+.cp-util-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cp-util-bar .btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.cp-dialog .com-dialog-actions a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* 認證船家名錄卡整體字體放大 */
+.cp-captain-card {
+  gap: 12px;
+}
+.cp-captain-card .cp-badge,
+.cp-captain-card .cp-pill {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+.cp-captain-card .cp-date {
+  font-size: 18.5px;
+  line-height: 1.35;
+}
+.cp-captain-card .cp-captain-facts {
+  gap: 8px;
+}
+.cp-captain-card .cp-captain-facts > div {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cp-captain-card .cp-captain-facts dt {
+  min-width: 42px;
+  font-size: 14.5px;
+}
+.cp-captain-card .cp-stats-row {
+  gap: 8px;
+}
+.cp-captain-card .cp-stat-pill {
+  font-size: 13.5px;
+  padding: 5px 11px;
+}
+.cp-captain-card .cp-actions .btn {
+  font-size: 15px;
+  min-height: 44px;
+  padding: 10px 12px;
+}
+.cp-captain-card .cp-muted-note {
+  font-size: 14px;
+}
+
+/* 申請加入「✓ 認證船家」名錄彈窗：加寬白底、大字分層、小標題換色獨立一行 */
+.cp-dialog.is-invite {
+  width: min(500px, calc(100vw - 20px));
+  padding: 22px 20px;
+}
+.cp-dialog.is-invite .cp-form {
+  gap: 16px;
+}
+.cp-dialog.is-invite h2 {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.cp-dialog.is-invite .cp-dialog-body {
+  max-height: 74vh;
+  gap: 16px;
+}
+.cp-dialog.is-invite .cp-invite-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+.cp-dialog.is-invite .cp-invite-list li {
+  padding-left: 12px;
+  border-left: 3px solid #0e7490;
+}
+.cp-invite-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 850;
+  color: #0e7490;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.cp-invite-desc {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #334155;
+}
+.cp-dialog.is-invite .com-dialog-actions {
+  gap: 10px;
+  margin-top: 4px;
+}
+.cp-dialog.is-invite .com-dialog-actions .btn {
+  flex: 1 1 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 15.5px;
+  font-weight: 750;
+}
+
+
 
 
 

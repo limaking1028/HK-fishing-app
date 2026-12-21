@@ -715,25 +715,46 @@ def run_suite():
                         expect(captain_cards.nth(1)).to_contain_text('屯門新哥快艇')
                         expect(captain_cards.nth(1)).to_contain_text('新進駐認證船家')
                         expect(captain_cards.nth(1)).not_to_contain_text('0 次')
+                        cap_font = page.evaluate("""() => {
+                          const title = document.querySelector('.cp-captain-card .cp-date');
+                          const row = document.querySelector('.cp-captain-card .cp-captain-facts > div');
+                          const btn = document.querySelector('.cp-captain-card .cp-actions .btn');
+                          return {
+                            title: title ? parseFloat(getComputedStyle(title).fontSize) : 0,
+                            row: row ? parseFloat(getComputedStyle(row).fontSize) : 0,
+                            btn: btn ? parseFloat(getComputedStyle(btn).fontSize) : 0
+                          };
+                        }""")
+                        assert cap_font['title'] >= 18 and cap_font['row'] >= 14.5 and cap_font['btn'] >= 14.5, \
+                            f"Captain card fonts not enlarged: {cap_font}"
                         captains_text = page.locator('#view-community .com-body').inner_text()
                         assert not EMOJI_RE.search(captains_text), f"Unexpected emoji in captain directory: {EMOJI_RE.findall(captains_text)}"
 
-                        # Apple 3.1.1 + simplified invite modal check (no intro/bottom hints, enlarged bullets, no underline)
+                        # Apple 3.1.1 + spacious v6 invite modal check (colored stacked titles on own line, enlarged fonts, no underline)
                         dlg = page.locator('#cp-dialog')
                         recruit.get_by_role('button', name='申請認證').click()
                         expect(dlg).to_be_visible()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-invite')
                         expect(dlg).to_contain_text('申請加入「✓ 認證船家」名錄')
                         expect(dlg.locator('.cp-role-hint')).to_have_count(0)
                         expect(dlg.locator('.cp-hint')).to_have_count(0)
                         invite_style = page.evaluate("""() => {
-                          const ul = document.querySelector('#cp-dialog .cp-invite-list');
+                          const title = document.querySelector('#cp-dialog .cp-invite-title');
+                          const desc = document.querySelector('#cp-dialog .cp-invite-desc');
                           const a = document.querySelector('#cp-dialog a.btn');
+                          const tr = title ? title.getBoundingClientRect() : null;
+                          const dr = desc ? desc.getBoundingClientRect() : null;
                           return {
-                            fontSize: ul ? parseFloat(getComputedStyle(ul).fontSize) : 0,
+                            titleSize: title ? parseFloat(getComputedStyle(title).fontSize) : 0,
+                            titleColor: title ? getComputedStyle(title).color : '',
+                            descSize: desc ? parseFloat(getComputedStyle(desc).fontSize) : 0,
+                            descBelowTitle: Boolean(tr && dr && dr.top >= tr.bottom - 1),
                             linkUnderline: a ? getComputedStyle(a).textDecorationLine : ''
                           };
                         }""")
-                        assert invite_style['fontSize'] >= 15, f"Invite list font too small: {invite_style}"
+                        assert invite_style['titleSize'] >= 16.5 and invite_style['descSize'] >= 15, f"Invite fonts too small: {invite_style}"
+                        assert invite_style['titleColor'] == 'rgb(14, 116, 144)', f"Invite title color wrong: {invite_style}"
+                        assert invite_style['descBelowTitle'], f"Invite description did not wrap to next line: {invite_style}"
                         assert invite_style['linkUnderline'] == 'none', f"Invite CTA link had underline: {invite_style}"
                         invite_text = dlg.inner_text()
                         assert not EMOJI_RE.search(invite_text), f"Unexpected emoji in invite modal: {EMOJI_RE.findall(invite_text)}"
@@ -771,10 +792,25 @@ def run_suite():
                         boat_card.get_by_role('button', name='撤回申請').click()
                         expect(boat_card.get_by_role('button', name='申請加入（選 1–2 位）')).to_be_visible()
 
-                        # 5. Host manage modal: 40+ captain delight suite (emoji-free, only ✓)
+                        # 5. Host manage modal: v6 已有人數 (no subtitle), 2x2 large buttons, no empty-state text
                         my_card = page.locator('.cp-card[data-cp-id="bbbb2222-2222-4222-8222-222222222222"]')
                         my_card.locator('button[data-cp-action="manage"]').click()
                         expect(dlg).to_be_visible()
+                        expect(dlg.locator('.cp-stepper-label strong')).to_have_text('已有人數')
+                        expect(dlg.locator('.cp-stepper-label small')).to_have_count(0)
+                        expect(dlg).not_to_contain_text('暫時未有已確認嘅 App 團員')
+                        expect(dlg).not_to_contain_text('暫時未有待確認申請')
+                        util_geo = page.evaluate("""() => {
+                          const bar = document.querySelector('#cp-dialog .cp-util-bar');
+                          const btns = [...document.querySelectorAll('#cp-dialog .cp-util-bar .btn')];
+                          return {
+                            display: bar ? getComputedStyle(bar).display : '',
+                            minHeight: Math.min(...btns.map(b => b.getBoundingClientRect().height)),
+                            fontSize: btns[0] ? parseFloat(getComputedStyle(btns[0]).fontSize) : 0
+                          };
+                        }""")
+                        assert util_geo['display'] == 'grid' and util_geo['minHeight'] >= 44 and util_geo['fontSize'] >= 14.5, \
+                            f"Manage 2x2 buttons not enlarged: {util_geo}"
                         expect(dlg).to_contain_text('阿強釣友 · 2 位')
                         expect(dlg.locator('a[href*="wa.me"]')).to_have_count(0)
 
@@ -788,6 +824,7 @@ def run_suite():
 
                         # 5b. Confirm pending booking -> pre-filled plain-text WhatsApp 收訂 with FPS template
                         dlg.locator('button[data-bk-act="confirm"]').click()
+                        expect(dlg).not_to_contain_text('暫時未有待確認申請')
                         wa_link = dlg.locator('a[href*="wa.me/85296665555"]')
                         expect(wa_link).to_be_visible()
                         wa_href_decoded = unquote(wa_link.get_attribute('href') or '')
@@ -838,15 +875,24 @@ def run_suite():
                         assert wa_underline == 'none', f"WhatsApp share button had underline: {wa_underline}"
                         dlg.locator('[data-close]').click()
 
-                        # 7. 3 秒照上次開新團
+                        # 7. v6 3 秒照上次開新團 (NO preset date chips, 招募人數 stepper -> auto-maps to external_booked_seats)
                         repost_btn = page.locator('.cp-quick-repost')
                         expect(repost_btn).to_be_visible()
                         repost_btn.click()
                         expect(dlg).to_contain_text('3 秒照上次開新團')
-                        dlg.locator('[data-date-val]').nth(1).click()
+                        expect(dlg.locator('.cp-presets')).to_have_count(0)
+                        expect(dlg.locator('[data-date-val]')).to_have_count(0)
+                        expect(dlg.locator('.cp-stepper-label strong')).to_have_text('招募人數')
+                        expect(dlg.locator('#cp-repost-sub')).to_contain_text('全船 5 位 · 已有')
+                        before_recruit = int(dlg.locator('#cp-repost-recruit').inner_text())
                         dlg.locator('[data-step="1"]').click()
+                        after_recruit = int(dlg.locator('#cp-repost-recruit').inner_text())
+                        assert after_recruit == min(5, before_recruit + 1), f"Recruit stepper did not increment: {before_recruit} -> {after_recruit}"
                         dlg.get_by_role('button', name='立即發佈').click()
                         expect(dlg).to_contain_text('拼船團已發佈')
+                        last_created = page.evaluate('window.__carpoolTest.created[window.__carpoolTest.created.length - 1]')
+                        assert last_created['external_booked_seats'] == 5 - after_recruit, \
+                            f"Expected external_booked_seats={5 - after_recruit}, got {last_created}"
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(3)
 
@@ -1032,7 +1078,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V5 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V6 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
