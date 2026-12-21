@@ -4740,5 +4740,211 @@ html.ui-glass-strong .cp-captain-inquiry {
   margin: 0;
 }
 
+/* 拼船 v5：外層船家認證徽章、清晰純文字排版、彈窗實體底色、通知分色視覺 */
+.cp-dialog {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.ui-glass-strong .cp-dialog {
+  background: #f8fafc;
+  color: #0f172a;
+}
+.cp-dialog a.btn,
+.cp-card a.btn,
+.cp-actions a.btn {
+  text-decoration: none;
+}
+
+/* 招募橫幅放大標題（單行俐落） */
+.cp-recruit-copy strong {
+  font-size: 16.5px;
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+/* 申請加入認證船家彈窗放大字體 */
+.cp-invite-list {
+  padding-left: 20px;
+  gap: 12px;
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+/* 認證船家名錄卡片分行資料 */
+.cp-captain-facts {
+  gap: 6px;
+}
+.cp-captain-facts > div {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cp-captain-facts dt {
+  min-width: 36px;
+}
+
+/* 漁具店・船家外層列表：認證船家徽章 */
+.mer-card.is-verified-boat {
+  border-color: rgb(56 189 248 / .45);
+}
+.mer-verified-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.cp-cap-live {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgb(16 185 129 / .16);
+  border: 1px solid rgb(16 185 129 / .44);
+  color: #047857;
+}
+html.ui-glass-strong .cp-cap-live {
+  background: rgb(16 185 129 / .22);
+  border-color: rgb(52 211 153 / .52);
+  color: #a7f3d0;
+}
+
+/* 鈴鐺通知分色視覺層次（左側色條 ＋ 彩色狀態膠囊 ＋ 高亮船家／人名） */
+.com-notifications .com-nt-item {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px 11px 14px;
+  border-left-width: 4px !important;
+  border-left-style: solid !important;
+  white-space: normal;
+  line-height: 1.45;
+}
+.com-nt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.com-nt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.com-nt-top time {
+  font-size: 11.5px;
+  opacity: .75;
+  white-space: nowrap;
+}
+.com-nt-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.com-nt-subject {
+  font-weight: 850;
+  color: #0369a1;
+}
+.com-nt-detail {
+  font-weight: 500;
+}
+
+/* 通知語義色（淺色模式） */
+.com-notifications .com-nt-avail {
+  border-left-color: #10b981 !important;
+  background: rgb(16 185 129 / .07) !important;
+}
+.com-nt-avail .com-nt-badge { background: rgb(16 185 129 / .16); color: #047857; }
+
+.com-notifications .com-nt-danger {
+  border-left-color: #ef4444 !important;
+  background: rgb(239 68 68 / .07) !important;
+}
+.com-nt-danger .com-nt-badge { background: rgb(239 68 68 / .16); color: #b91c1c; }
+
+.com-notifications .com-nt-info {
+  border-left-color: #0ea5e9 !important;
+  background: rgb(14 165 233 / .07) !important;
+}
+.com-nt-info .com-nt-badge { background: rgb(14 165 233 / .16); color: #0369a1; }
+
+.com-notifications .com-nt-warn {
+  border-left-color: #f59e0b !important;
+  background: rgb(245 158 11 / .08) !important;
+}
+.com-nt-warn .com-nt-badge { background: rgb(245 158 11 / .18); color: #b45309; }
+
+.com-notifications .com-nt-gold {
+  border-left-color: #eab308 !important;
+  background: rgb(234 179 8 / .09) !important;
+}
+.com-nt-gold .com-nt-badge { background: rgb(234 179 8 / .2); color: #a16207; }
+
+.com-notifications .com-nt-muted {
+  border-left-color: #64748b !important;
+  background: rgb(100 116 139 / .07) !important;
+}
+.com-nt-muted .com-nt-badge { background: rgb(100 116 139 / .16); color: #475569; }
+
+.com-notifications .com-nt-social {
+  border-left-color: #14b8a6 !important;
+}
+.com-nt-social .com-nt-badge { background: rgb(20 184 166 / .15); color: #0f766e; }
+
+/* 通知語義色（深色玻璃模式） */
+html.ui-glass-strong .com-nt-subject { color: #7dd3fc; }
+html.ui-glass-strong .com-nt-detail { color: #e2f1fb; }
+html.ui-glass-strong .com-nt-top time { color: #94b8cf; opacity: 1; }
+
+html.ui-glass-strong .com-notifications .com-nt-avail {
+  border-left-color: #34d399 !important;
+  background: rgb(16 185 129 / .14) !important;
+}
+html.ui-glass-strong .com-nt-avail .com-nt-badge { background: rgb(16 185 129 / .24); color: #a7f3d0; }
+
+html.ui-glass-strong .com-notifications .com-nt-danger {
+  border-left-color: #f87171 !important;
+  background: rgb(239 68 68 / .14) !important;
+}
+html.ui-glass-strong .com-nt-danger .com-nt-badge { background: rgb(239 68 68 / .26); color: #fecaca; }
+
+html.ui-glass-strong .com-notifications .com-nt-info {
+  border-left-color: #38bdf8 !important;
+  background: rgb(14 165 233 / .14) !important;
+}
+html.ui-glass-strong .com-nt-info .com-nt-badge { background: rgb(56 189 248 / .24); color: #bae6fd; }
+
+html.ui-glass-strong .com-notifications .com-nt-warn {
+  border-left-color: #fbbf24 !important;
+  background: rgb(245 158 11 / .14) !important;
+}
+html.ui-glass-strong .com-nt-warn .com-nt-badge { background: rgb(251 191 36 / .24); color: #fde68a; }
+
+html.ui-glass-strong .com-notifications .com-nt-gold {
+  border-left-color: #facc15 !important;
+  background: rgb(234 179 8 / .16) !important;
+}
+html.ui-glass-strong .com-nt-gold .com-nt-badge { background: rgb(250 204 21 / .24); color: #fef08a; }
+
+html.ui-glass-strong .com-notifications .com-nt-muted {
+  border-left-color: #94a3b8 !important;
+  background: rgb(148 163 184 / .12) !important;
+}
+html.ui-glass-strong .com-nt-muted .com-nt-badge { background: rgb(148 163 184 / .24); color: #cbd5e1; }
+
+html.ui-glass-strong .com-notifications .com-nt-social {
+  border-left-color: #2dd4bf !important;
+  background: rgb(20 184 166 / .12) !important;
+}
+html.ui-glass-strong .com-nt-social .com-nt-badge { background: rgb(45 212 191 / .22); color: #99f6e4; }
+
+
 
 

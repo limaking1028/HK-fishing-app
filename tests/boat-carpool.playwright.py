@@ -1,4 +1,4 @@
-"""Offline Playwright acceptance test for FishPort boat/angler carpool v3.
+"""Offline Playwright acceptance test for FishPort boat/angler carpool v5.
 
 Verifies:
 1. iOS TestFlight yellow banner (data-hkf-env="test" + Dynamic Island safe area) layout:
@@ -7,30 +7,34 @@ Verifies:
 2. Option A 4-tab layout ('動態', '故事', '排行', '拼船') at 360x740 & 390x844
    (single horizontal row, no wrapping, no horizontal overflow, light & dark glass).
 3. Unified 3-tab carpool bar ('全部拼船', '✓ 認證船家', '我的'):
-   - Unified hall shows ✓ 認證船家 (pinned first) + 🎣 釣友夾船 (with 租艇均分 badge), NO 釣法.
-   - ✓ 認證船家 directory: top Apple-compliant captain recruitment banner (no fee words),
-     track record stats (🔥 累計成團 / 👥 服務) vs cold-start badge (🆕 新進駐認證船家, never '0 次'),
+   - Unified hall shows ✓ 認證船家 (pinned first) + 釣友夾船 (with 租艇均分 badge), NO 釣法, zero emojis (only ✓).
+   - ✓ 認證船家 directory: simplified recruit banner ('船家可申請加入認證名錄', no subtitle),
+     multiline captain facts (地點 / 價格 / 人數), track record stats vs cold-start badge,
+     simplified invite modal (Apple 3.1.1 compliant, larger font, no link underline),
      filter-to-captain trips chip & clear, and direct jump to 船家專頁 detail view.
-4. Auto-detected '+ 發起拼船' modal:
-   - Normal angler: NO identity toggle, NO lock button, hides boat block, supports 流浮山 + 租艇均分 +
-     scroll-wheel start_time/end_time + 差 1–4 位 + non-overlapping date/region -> post-publish 📣 招客文.
-   - Single-boat verified captain (non-admin): NO identity toggle, auto-locked boat (.cp-boat-locked),
-     NO boat dropdown.
-   - Admin: keeps toggle between 🎣 釣友夾船 & ✓ 認證船家.
-5. ⚡ 3 秒照上次開新團 quick repost modal.
-6. Captain manage modal: inline 熟客 stepper, ⚙️ 收訂模板, ✓ 接受留位 -> prefilled WhatsApp 收訂,
-   未收訂 ⇄ 💰 已收訂 deposit toggle, 🔔 通知全團 (集合提醒 / 風浪改期), 📋 複製名單, 🔒 一鍵截團.
-7. Global notification bell formats carpool_reminder / carpool_reschedule and deep-links cleanly.
-8. Boat detail page integration ('近期拼船團' + '搵人夾呢位船家嘅船' prefill flow).
+4. Auto-detected '+ 發起拼船' modal (opaque dialog, no preset chips, no gray hints):
+   - Normal angler: NO identity toggle, price_note defaults to '除人數', 流浮山 + 租艇均分 +
+     scroll-wheel start_time/end_time + 差 1–4 位 + non-overlapping date/region -> plain-text 招客文.
+   - Single-boat verified captain (non-admin): NO identity toggle, auto-locked boat (.cp-boat-locked).
+   - Admin: toggle between 釣友夾船 & ✓ 認證船家 syncs '除人數' default cleanly.
+5. 3 秒照上次開新團 quick repost modal.
+6. Captain manage modal: inline 熟客 stepper, 收訂模板, ✓ 接受留位 -> prefilled WhatsApp 收訂,
+   未收訂 ⇄ ✓ 已收訂 deposit toggle, 通知全團, 複製名單, 一鍵截團.
+7. Color-coded notification cards (.com-nt-avail / .com-nt-danger / .com-nt-warn / .com-nt-info) & deep-linking.
+8. Outer boat directory list ('漁具店・船家' -> '船家') verified-first sorting & '✓ 認證船家' outer badge,
+   plus verified-only boat detail page gating & captain inquiry flow.
 """
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+import re
 import runpy
 from threading import Thread
 from urllib.parse import unquote
 
 from playwright.sync_api import expect, sync_playwright
+
+EMOJI_RE = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u26FF\u2700-\u2712\u2714-\u27BF]')
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -290,7 +294,7 @@ MOCK_SETUP = r"""() => {
         order() { return chain; },
         limit() { return chain; },
         range() { return chain; },
-        then(resolve) { return Promise.resolve({ data: mockBoats, error: null }).then(resolve); }
+        then(resolve) { return Promise.resolve({ data: [mockBoats[2], mockBoats[1], mockBoats[0]], error: null }).then(resolve); }
       };
       return chain;
     }
@@ -692,26 +696,47 @@ def run_suite():
                         expect(cards.nth(1)).to_contain_text('租艇均分')
                         expect(cards.nth(1)).to_contain_text('流浮山')
 
-                        # 3. ✓ 認證船家 directory: recruitment banner + track record + cold-start + filter jump
+                        # Emoji-free check on unified carpool hall (only ✓ allowed)
+                        hall_text = page.locator('#view-community .com-body').inner_text()
+                        assert not EMOJI_RE.search(hall_text), f"Unexpected emoji in carpool hall: {EMOJI_RE.findall(hall_text)}"
+
+                        # 3. ✓ 認證船家 directory: simplified recruit banner + multiline facts + cold-start + invite modal
                         page.locator('button[data-cp-filter="captains"]').click()
                         recruit = page.locator('.cp-recruit-banner')
                         expect(recruit).to_be_visible()
-                        expect(recruit).to_contain_text('申請加入認證名錄')
+                        expect(recruit).to_contain_text('船家可申請加入認證名錄')
+                        expect(recruit.locator('small')).to_have_count(0)
                         captain_cards = page.locator('.cp-captain-card')
                         expect(captain_cards).to_have_count(2)
                         expect(captain_cards.nth(0)).to_contain_text('西貢阿明艇釣')
                         expect(captain_cards.nth(0)).to_contain_text('累計成團 12 次')
                         expect(captain_cards.nth(0)).to_contain_text('服務 58 位釣友')
+                        expect(captain_cards.nth(0).locator('.cp-captain-facts dt')).to_have_text(['地點', '價格', '人數'])
                         expect(captain_cards.nth(1)).to_contain_text('屯門新哥快艇')
                         expect(captain_cards.nth(1)).to_contain_text('新進駐認證船家')
                         expect(captain_cards.nth(1)).not_to_contain_text('0 次')
+                        captains_text = page.locator('#view-community .com-body').inner_text()
+                        assert not EMOJI_RE.search(captains_text), f"Unexpected emoji in captain directory: {EMOJI_RE.findall(captains_text)}"
 
-                        # Apple 3.1.1 check on recruitment modal
+                        # Apple 3.1.1 + simplified invite modal check (no intro/bottom hints, enlarged bullets, no underline)
                         dlg = page.locator('#cp-dialog')
                         recruit.get_by_role('button', name='申請認證').click()
                         expect(dlg).to_be_visible()
                         expect(dlg).to_contain_text('申請加入「✓ 認證船家」名錄')
+                        expect(dlg.locator('.cp-role-hint')).to_have_count(0)
+                        expect(dlg.locator('.cp-hint')).to_have_count(0)
+                        invite_style = page.evaluate("""() => {
+                          const ul = document.querySelector('#cp-dialog .cp-invite-list');
+                          const a = document.querySelector('#cp-dialog a.btn');
+                          return {
+                            fontSize: ul ? parseFloat(getComputedStyle(ul).fontSize) : 0,
+                            linkUnderline: a ? getComputedStyle(a).textDecorationLine : ''
+                          };
+                        }""")
+                        assert invite_style['fontSize'] >= 15, f"Invite list font too small: {invite_style}"
+                        assert invite_style['linkUnderline'] == 'none', f"Invite CTA link had underline: {invite_style}"
                         invite_text = dlg.inner_text()
+                        assert not EMOJI_RE.search(invite_text), f"Unexpected emoji in invite modal: {EMOJI_RE.findall(invite_text)}"
                         for forbidden in ('月費', '年費', '收費方案', '付款', '訂閱', 'Stripe', '信用卡'):
                             assert forbidden not in invite_text, f"Apple 3.1.1 violation in invite modal: {forbidden}"
                         dlg.locator('[data-close]').click()
@@ -746,7 +771,7 @@ def run_suite():
                         boat_card.get_by_role('button', name='撤回申請').click()
                         expect(boat_card.get_by_role('button', name='申請加入（選 1–2 位）')).to_be_visible()
 
-                        # 5. Host manage modal: 40+ captain delight suite
+                        # 5. Host manage modal: 40+ captain delight suite (emoji-free, only ✓)
                         my_card = page.locator('.cp-card[data-cp-id="bbbb2222-2222-4222-8222-222222222222"]')
                         my_card.locator('button[data-cp-action="manage"]').click()
                         expect(dlg).to_be_visible()
@@ -761,19 +786,21 @@ def run_suite():
                         dlg.get_by_role('button', name='儲存模板').click()
                         expect(dlg).to_contain_text('管理報名名單')
 
-                        # 5b. Confirm pending booking -> pre-filled WhatsApp 收訂 with FPS template
+                        # 5b. Confirm pending booking -> pre-filled plain-text WhatsApp 收訂 with FPS template
                         dlg.locator('button[data-bk-act="confirm"]').click()
                         wa_link = dlg.locator('a[href*="wa.me/85296665555"]')
                         expect(wa_link).to_be_visible()
                         wa_href_decoded = unquote(wa_link.get_attribute('href') or '')
                         assert 'FPS 91234567' in wa_href_decoded, f"WhatsApp prefill missing FPS template: {wa_href_decoded}"
                         assert '流浮山碼頭 2 號位集合' in wa_href_decoded, f"WhatsApp prefill missing meeting note: {wa_href_decoded}"
+                        assert '日期：' in wa_href_decoded and '地點：' in wa_href_decoded, f"WhatsApp confirm copy missing labels: {wa_href_decoded}"
+                        assert not EMOJI_RE.search(wa_href_decoded), f"Emoji found in WhatsApp confirm copy: {wa_href_decoded}"
 
                         # 5c. Deposit toggle
                         dep_btn = dlg.locator('button[data-bk-deposit]')
                         expect(dep_btn).to_have_text('未收訂')
                         dep_btn.click()
-                        expect(dep_btn).to_have_text('💰 已收訂')
+                        expect(dep_btn).to_have_text('✓ 已收訂')
                         expect(dlg).to_contain_text('已收訂 2 位')
 
                         # 5d. Bulk notify confirmed members
@@ -781,7 +808,7 @@ def run_suite():
                         expect(dlg).to_contain_text('通知全部已確認團員')
                         dlg.locator('button[data-nt-kind="carpool_reschedule"]').click()
                         expect(dlg.locator('#cp-wa-batch-links a[href*="wa.me/85296665555"]')).to_be_visible()
-                        dlg.get_by_role('button', name='🔔 發送 App 通知').click()
+                        dlg.get_by_role('button', name='發送 App 通知').click()
                         expect(dlg).to_contain_text('管理報名名單')
                         assert page.evaluate('window.__carpoolTest.notified.length') == 1
 
@@ -797,26 +824,33 @@ def run_suite():
                         expect(my_card).to_contain_text('已滿員')
                         expect(my_card).to_contain_text('2 位已收訂')
 
-                        # 6. Card 📣 招客文 modal
+                        # 6. Card 招客文 modal (plain-text labels, zero emojis, no link underline)
                         my_card.locator('button[data-cp-action="promo"]').click()
                         expect(dlg).to_be_visible()
-                        expect(dlg.locator('#cp-promo-preview')).to_contain_text('流浮山租細艇')
-                        expect(dlg.locator('a[href*="wa.me/?text="]')).to_be_visible()
+                        promo_val = dlg.locator('#cp-promo-preview').inner_text()
+                        for label in ('日期：', '地點：', '價格：', '人數：', '報名：'):
+                            assert label in promo_val, f"Promo text missing label '{label}': {promo_val}"
+                        assert '流浮山租細艇' in promo_val, f"Promo text missing pier: {promo_val}"
+                        assert not EMOJI_RE.search(promo_val), f"Emoji found in promo text: {EMOJI_RE.findall(promo_val)}"
+                        wa_share = dlg.locator('a[href*="wa.me/?text="]')
+                        expect(wa_share).to_be_visible()
+                        wa_underline = wa_share.evaluate("el => getComputedStyle(el).textDecorationLine")
+                        assert wa_underline == 'none', f"WhatsApp share button had underline: {wa_underline}"
                         dlg.locator('[data-close]').click()
 
-                        # 7. ⚡ 3 秒照上次開新團
+                        # 7. 3 秒照上次開新團
                         repost_btn = page.locator('.cp-quick-repost')
                         expect(repost_btn).to_be_visible()
                         repost_btn.click()
                         expect(dlg).to_contain_text('3 秒照上次開新團')
                         dlg.locator('[data-date-val]').nth(1).click()
                         dlg.locator('[data-step="1"]').click()
-                        dlg.get_by_role('button', name='⚡ 立即發佈').click()
+                        dlg.get_by_role('button', name='立即發佈').click()
                         expect(dlg).to_contain_text('拼船團已發佈')
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(3)
 
-                        # 8. Regular user create modal: auto-detected angler form (NO identity toggle, NO lock!)
+                        # 8. Regular user create modal: clean form (NO preset chips, NO gray hints, price_note='除人數', solid dialog)
                         page.locator('button[data-cp-action="open-create"]').click()
                         expect(dlg).to_be_visible()
                         expect(dlg.locator('button[data-kind-opt]')).to_have_count(0)
@@ -824,6 +858,12 @@ def run_suite():
                         expect(dlg.locator('[data-cp-block="boat"]')).not_to_be_visible()
                         expect(dlg.locator('[data-cp-block="boat-seats"]')).not_to_be_visible()
                         expect(dlg.locator('input[name="method"]')).to_have_count(0)
+                        expect(dlg.locator('.cp-presets')).to_have_count(0)
+                        expect(dlg.locator('.cp-hint')).to_have_count(0)
+                        expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
+
+                        dlg_bg = dlg.evaluate("el => getComputedStyle(el).backgroundColor")
+                        assert not dlg_bg.startswith('rgba(') or dlg_bg.endswith(', 1)'), f"#cp-dialog should be opaque, got: {dlg_bg}"
 
                         date_region_overlap = page.evaluate("""() => {
                           const d = document.querySelector('#cp-dialog input[name="trip_date"]').getBoundingClientRect();
@@ -843,12 +883,13 @@ def run_suite():
                         dlg.locator('input[name="agree"]').check()
                         dlg.get_by_role('button', name='發佈拼船團').click()
                         expect(dlg).to_contain_text('拼船團已發佈')
-                        expect(dlg.locator('#cp-promo-preview')).to_contain_text('08:30–14:30')
-                        expect(dlg.locator('#cp-promo-preview')).to_contain_text('流浮山細艇碼頭')
+                        created_promo = dlg.locator('#cp-promo-preview').inner_text()
+                        assert '08:30–14:30' in created_promo and '流浮山細艇碼頭' in created_promo and '除人數' in created_promo
+                        assert not EMOJI_RE.search(created_promo), f"Emoji in created promo: {created_promo}"
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(4)
 
-                        # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, NO dropdown
+                        # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, empty price_note
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = true; }")
                         page.locator('button[data-cp-action="open-create"]').click()
                         expect(dlg.locator('h2')).to_contain_text('✓ 認證船家')
@@ -856,6 +897,7 @@ def run_suite():
                         expect(dlg.locator('.cp-boat-locked')).to_be_visible()
                         expect(dlg.locator('.cp-boat-locked')).to_contain_text('西貢阿明艇釣')
                         expect(dlg.locator('select[name="merchant_id"]')).to_have_count(0)
+                        expect(dlg.locator('input[name="price_note"]')).to_have_value('')
                         dlg.locator('[data-close]').click()
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = false; }")
 
@@ -867,20 +909,40 @@ def run_suite():
                         expect(dlg).not_to_be_visible()
                         assert page.evaluate('window.__carpoolTest.reports.length') == 1
 
-                        # 11. Notification bell -> v2/v3 formatting + deep link
+                        # 11. Notification bell -> color-coded cards + deep link
                         bell = page.locator('#header').get_by_role('button', name='通知', exact=True)
                         bell.click()
                         sheet = page.get_by_role('dialog', name='通知')
                         expect(sheet).to_be_visible()
-                        expect(sheet).to_contain_text('阿強釣友 申請加入拼船')
-                        expect(sheet).to_contain_text('出發集合提醒')
-                        expect(sheet).to_contain_text('拼船團改期／天氣通知')
+                        expect(sheet.locator('.com-nt-item.com-nt-info')).to_contain_text('拼船新申請')
+                        expect(sheet.locator('.com-nt-item.com-nt-info .com-nt-subject')).to_have_text('阿強釣友')
+                        expect(sheet.locator('.com-nt-item.com-nt-warn')).to_contain_text('出發集合提醒')
+                        expect(sheet.locator('.com-nt-item.com-nt-danger')).to_contain_text('改期／天氣通知')
+                        bell_text_1 = sheet.inner_text()
+                        assert not EMOJI_RE.search(bell_text_1), f"Emoji found in notifications: {EMOJI_RE.findall(bell_text_1)}"
                         sheet.locator('.com-notifications button').first.click()
                         expect(page.locator('button[data-cp-filter="mine"]')).to_have_attribute('aria-pressed', 'true')
                         expect(my_card).to_have_class('ui-glass-card cp-card is-full cp-highlight')
 
-                        # 12. v4 Verified-only boat detail page gating:
-                        # 12a. Unverified FREE boat detail page MUST hide .mer-carpool-section completely
+                        # 12. v5 Outer boat directory list ('漁具店・船家' -> '船家'):
+                        # Verified boats sorted to top with '✓ 認證船家' badge + live open trips count; unverified boat last without badge
+                        page.evaluate("() => switchView('shops')")
+                        P2['active_view'](page, 'shops')
+                        page.locator('[data-mer-type="boat"]').click()
+                        mer_cards = page.locator('.mer-card')
+                        expect(mer_cards).to_have_count(3)
+                        expect(mer_cards.nth(0)).to_contain_text('西貢阿明艇釣')
+                        expect(mer_cards.nth(0)).to_have_class('ui-glass-card mer-card is-verified-boat')
+                        expect(mer_cards.nth(0).locator('.mer-verified-row')).to_contain_text('✓ 認證船家')
+                        expect(mer_cards.nth(0).locator('.mer-verified-row')).to_contain_text('招募中 1 團')
+                        expect(mer_cards.nth(1)).to_contain_text('屯門新哥快艇')
+                        expect(mer_cards.nth(1)).to_have_class('ui-glass-card mer-card is-verified-boat')
+                        expect(mer_cards.nth(1).locator('.mer-verified-row')).to_contain_text('✓ 認證船家')
+                        expect(mer_cards.nth(2)).to_contain_text('呀燊免費黃頁船家')
+                        expect(mer_cards.nth(2).locator('.mer-verified-row')).to_have_count(0)
+
+                        # 13. v4/v5 Verified-only boat detail page gating:
+                        # 13a. Unverified FREE boat detail page MUST hide .mer-carpool-section completely
                         page.evaluate("() => window.merchantsLib.openBoat('33333333-3333-4333-8333-333333333333')")
                         P2['active_view'](page, 'shops')
                         expect(page.locator('#header')).to_contain_text('呀燊免費黃頁船家')
@@ -888,7 +950,7 @@ def run_suite():
                         expect(mer_sec).to_be_hidden()
                         expect(page.locator('[data-cp-mer-create]')).to_have_count(0)
 
-                        # 12b. Jump from ✓ 認證船家 -> Verified boat detail page -> shows ✓ 認證船家 + '搵人夾呢位船家嘅船'
+                        # 13b. Jump from ✓ 認證船家 -> Verified boat detail page -> shows ✓ 認證船家 + '搵人夾呢位船家嘅船'
                         page.evaluate("() => { state.isAdmin = true; }")
                         page.locator('#bottom-nav button[data-view="community"]').click()
                         P2['active_view'](page, 'community')
@@ -902,11 +964,16 @@ def run_suite():
                         expect(mer_sec).not_to_contain_text('艇釣沉底')
                         mer_sec.get_by_role('button', name='搵人夾呢位船家嘅船').click()
 
-                        # 12c. Opens angler_share pre-linked to verified boat with 留位狀態 toggle & inquiry notice
+                        # 13c. Opens angler_share pre-linked to verified boat; admin toggling boat_direct <-> angler_share syncs '除人數'
                         P2['active_view'](page, 'community')
                         expect(page.locator('#view-community .com-tabs [data-id="carpool"]')).to_have_attribute('aria-pressed', 'true')
                         expect(dlg).to_be_visible()
                         expect(dlg.locator('button[data-kind-opt="angler_share"]')).to_have_class('filter-chip active')
+                        expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
+                        dlg.locator('button[data-kind-opt="boat_direct"]').click()
+                        expect(dlg.locator('input[name="price_note"]')).to_have_value('')
+                        dlg.locator('button[data-kind-opt="angler_share"]').click()
+                        expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
                         expect(dlg).to_contain_text('夾緊船家：西貢阿明艇釣')
                         expect(dlg).to_contain_text('發佈後即時通知船家確認檔期')
                         expect(dlg.locator('button[data-booked-opt="pending_confirm"]')).to_have_class('filter-chip active')
@@ -918,7 +985,7 @@ def run_suite():
                         expect(dlg).to_contain_text('拼船團已發佈')
                         dlg.locator('[data-close]').click()
 
-                        # 12d. Card shows ⏳ 湊夠人先訂船 + captain inquiry action strip ('當日有期' & '當日已滿')
+                        # 13d. Card shows 湊夠人先訂船 + captain inquiry action strip ('當日有期' & '當日已滿')
                         inq_id = page.evaluate('window.__carpoolTest.created[window.__carpoolTest.created.length - 1].id')
                         inq_card = page.locator(f'.cp-card[data-cp-id="{inq_id}"]')
                         expect(inq_card).to_contain_text('湊夠人先訂船')
@@ -930,18 +997,33 @@ def run_suite():
                         inq_card.locator('button[data-cp-action="captain-full"]').click()
                         expect(inq_card).to_contain_text('船家提示：該日已滿')
 
-                        # Captain taps '當日有期 · WhatsApp 團長' -> green confirmed banner + prefilled WhatsApp opened
+                        # Captain taps '當日有期 · WhatsApp 團長' -> green confirmed banner + plain-text prefilled WhatsApp opened
                         inq_card.locator('button[data-cp-action="captain-avail"]').click()
                         expect(inq_card).to_contain_text('船家已覆：當日暫時有期')
                         opened_wa = page.evaluate('window.__carpoolTest.openedUrls[window.__carpoolTest.openedUrls.length - 1] || ""')
                         assert 'wa.me/85295554444' in opened_wa, f"Captain WhatsApp inquiry URL missing: {opened_wa}"
-                        assert '當日暫時有期' in unquote(opened_wa), f"Captain WhatsApp prefill text missing: {unquote(opened_wa)}"
+                        decoded_wa = unquote(opened_wa)
+                        assert '當日暫時有期' in decoded_wa, f"Captain WhatsApp prefill text missing: {decoded_wa}"
+                        assert not EMOJI_RE.search(decoded_wa), f"Emoji in captain WhatsApp inquiry: {decoded_wa}"
 
-                        # 12e. Bell displays both carpool_boat_inquiry and carpool_boat_status notifications
+                        # 13e. Bell displays color-coded carpool_boat_inquiry (info) + carpool_boat_status (avail green vs danger red)
                         bell.click()
                         expect(sheet).to_be_visible()
-                        expect(sheet).to_contain_text('正夾你嘅船')
-                        expect(sheet).to_contain_text('船家檔期回覆')
+                        expect(sheet.locator('.com-nt-item.com-nt-avail')).to_contain_text('✓ 船家回覆 · 當日有期')
+                        expect(sheet.locator('.com-nt-item.com-nt-danger', has_text='船家回覆 · 當日已滿')).to_be_visible()
+                        expect(sheet.locator('.com-nt-item.com-nt-info', has_text='新夾船查詢')).to_be_visible()
+                        nt_colors = page.evaluate("""() => {
+                          const avail = document.querySelector('.com-nt-item.com-nt-avail');
+                          const danger = document.querySelector('.com-nt-item.com-nt-danger');
+                          return {
+                            availBorder: avail ? getComputedStyle(avail).borderLeftColor : '',
+                            dangerBorder: danger ? getComputedStyle(danger).borderLeftColor : ''
+                          };
+                        }""")
+                        assert nt_colors['availBorder'] and nt_colors['dangerBorder'] and nt_colors['availBorder'] != nt_colors['dangerBorder'], \
+                            f"Notification tones did not have distinct accent colors: {nt_colors}"
+                        bell_text_2 = sheet.inner_text()
+                        assert not EMOJI_RE.search(bell_text_2), f"Emoji found in inquiry/status notifications: {EMOJI_RE.findall(bell_text_2)}"
                         sheet.locator('[data-close], .com-close, button').first.click()
 
                     assert not check['errors'] and not check['supabase'], check
@@ -950,7 +1032,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V4 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V5 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
