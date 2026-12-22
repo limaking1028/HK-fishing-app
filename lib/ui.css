@@ -5308,17 +5308,17 @@ html.ui-glass-strong .cp-hide-cancel-btn {
   letter-spacing: .01em;
 }
 
-/* 第 1 名：黑金奢華 18K 黃金皇冠 */
+/* 第 1 名：皇家黑金 24K 黃金皇冠（純黑曜石底＋亮金黃） */
 .cp-badge-boat.is-crown.is-crown-1,
 html.ui-glass-strong .cp-badge-boat.is-crown.is-crown-1 {
-  background: linear-gradient(135deg, #271a05 0%, #4d3209 48%, #211504 100%);
-  border: 1.25px solid #f5c242;
+  background: linear-gradient(135deg, #141008 0%, #261c08 50%, #110d06 100%);
+  border: 1.25px solid #facc15;
   color: #fef08a;
-  box-shadow: inset 0 1px 0 rgb(255 244 190 / .36), 0 2px 8px rgb(245 158 11 / .34);
+  box-shadow: inset 0 1px 0 rgb(254 249 195 / .38), 0 2px 8px rgb(250 204 21 / .36);
 }
 .cp-badge-boat.is-crown-1 .cp-rank-num {
-  background: linear-gradient(135deg, #fde047, #f59e0b);
-  color: #271a05;
+  background: linear-gradient(135deg, #fef08a, #eab308);
+  color: #1c1304;
 }
 
 /* 第 2 名：鉑金深曜白銀皇冠 */
@@ -5334,17 +5334,17 @@ html.ui-glass-strong .cp-badge-boat.is-crown.is-crown-2 {
   color: #0f172a;
 }
 
-/* 第 3 名：曜銅玫瑰古銅皇冠 */
+/* 第 3 名：深酒紅玫瑰銅皇冠（酒紅底＋玫瑰銅粉，與黑金第 1 名徹底區分） */
 .cp-badge-boat.is-crown.is-crown-3,
 html.ui-glass-strong .cp-badge-boat.is-crown.is-crown-3 {
-  background: linear-gradient(135deg, #2a1409 0%, #522814 50%, #241007 100%);
-  border: 1.25px solid #e29a66;
-  color: #fed7aa;
-  box-shadow: inset 0 1px 0 rgb(254 215 170 / .28), 0 2px 8px rgb(194 100 42 / .3);
+  background: linear-gradient(135deg, #4c0f1b 0%, #881b2e 52%, #420d17 100%);
+  border: 1.25px solid #fb927c;
+  color: #ffe4dc;
+  box-shadow: inset 0 1px 0 rgb(255 228 220 / .3), 0 2px 8px rgb(190 24 60 / .34);
 }
 .cp-badge-boat.is-crown-3 .cp-rank-num {
-  background: linear-gradient(135deg, #fdba74, #c2652a);
-  color: #241007;
+  background: linear-gradient(135deg, #ffc6b8, #e86a5e);
+  color: #3b0a14;
 }
 
 /* 認證船家名錄：本月成團強調膠囊（同時保留總成團與總服務青藍膠囊） */
@@ -5360,9 +5360,10 @@ html.ui-glass-strong .cp-stat-pill.is-monthly {
   color: #fde68a;
 }
 
-/* 申請加入認證船家彈窗：必要條件區塊 */
+/* 申請加入認證船家彈窗：必要條件區塊＋底部按鈕留白 */
 .cp-invite-req {
   margin-top: 12px;
+  margin-bottom: 4px;
   padding: 12px 14px;
   border-radius: 14px;
   background: #f1f5f9;
@@ -5384,11 +5385,34 @@ html.ui-glass-strong .cp-stat-pill.is-monthly {
   line-height: 1.5;
   color: #334155;
 }
+#cp-dialog.is-invite .com-dialog-actions {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
 #cp-dialog.is-invite .cp-wa-btn {
   text-decoration: none;
+  white-space: nowrap;
 }
 
-/* 船家專頁「近期拼船團」：修復徽章被拉長橫條、分行顯示資料、防止「查看」掣直排換行 */
+/* 全部拼船認證船家卡：「船家專頁」直達按鈕 */
+.cp-boat-page-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 0 14px;
+}
+
+/* 船家專頁「近期拼船團」：成團實績列＋修復徽章橫條、分行資料、防止「查看」直排 */
+.cp-mer-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: -2px 0 4px;
+}
+.cp-mer-stats .cp-stat-pill {
+  font-size: 13px;
+  padding: 4px 10px;
+}
 .cp-mer-item {
   align-items: center;
   gap: 12px;
