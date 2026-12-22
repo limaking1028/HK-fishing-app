@@ -5126,6 +5126,146 @@ html.ui-glass-strong #cp-dialog .cp-hint {
   font-weight: 750;
 }
 
+/* v8：綠勾＋認證徽章與實績膠囊配色互換＋第一名金皇冠＋大紅已取消＋出發地點欄寬＋收訂模板引導 */
+.cp-check-mark {
+  color: #16a34a;
+  font-weight: 900;
+}
+html.ui-glass-strong .cp-check-mark {
+  color: #4ade80;
+}
+#cp-dialog .cp-check-mark,
+html.ui-glass-strong #cp-dialog .cp-check-mark {
+  color: #16a34a;
+}
+.cp-filters .filter-chip.active .cp-check-mark,
+.cp-seg-mini .filter-chip.active .cp-check-mark {
+  color: #4ade80;
+}
+
+.cp-crown-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -2px;
+  color: #f59e0b;
+}
+html.ui-glass-strong .cp-crown-icon {
+  color: #fbbf24;
+}
+
+/* 認證船家徽章改用金黃色系；累計成團與服務釣友統一改用青藍色系 */
+.cp-badge-boat {
+  background: rgb(245 158 11 / .18);
+  border: 1px solid rgb(245 158 11 / .5);
+  color: #b45309;
+}
+html.ui-glass-strong .cp-badge-boat {
+  background: rgb(251 191 36 / .2);
+  border: 1px solid rgb(251 191 36 / .54);
+  color: #fde68a;
+}
+.cp-badge-boat.is-crown {
+  background: linear-gradient(135deg, rgb(251 191 36 / .28), rgb(245 158 11 / .18));
+  border-color: rgb(217 119 6 / .62);
+  color: #92400e;
+}
+html.ui-glass-strong .cp-badge-boat.is-crown {
+  background: linear-gradient(135deg, rgb(251 191 36 / .32), rgb(245 158 11 / .22));
+  border-color: rgb(251 191 36 / .74);
+  color: #fef08a;
+}
+.cp-card.is-boat-direct,
+.cp-captain-card,
+.mer-card.is-verified-boat {
+  border-color: rgb(251 191 36 / .46);
+}
+
+.cp-stat-pill,
+.cp-stat-pill.is-fire,
+.cp-stat-pill.is-new {
+  background: rgb(14 165 233 / .14);
+  border: 1px solid rgb(56 189 248 / .48);
+  color: #0369a1;
+}
+html.ui-glass-strong .cp-stat-pill,
+html.ui-glass-strong .cp-stat-pill.is-fire,
+html.ui-glass-strong .cp-stat-pill.is-new {
+  background: rgb(14 165 233 / .26);
+  border: 1px solid rgb(56 189 248 / .62);
+  color: #bae6fd;
+}
+
+/* 已取消卡片：紅底白字放大徽章保持 100% 不透明，僅微淡化卡身文字 */
+.cp-card.is-cancelled {
+  opacity: 1;
+  border-color: rgb(239 68 68 / .45);
+}
+.cp-card.is-cancelled > :is(.cp-date, .cp-facts, .cp-notes, .cp-progress-wrap, .cp-card-meta) {
+  opacity: .68;
+}
+.cp-pill.cp-pill-cancelled {
+  background: #dc2626;
+  border: 1px solid #b91c1c;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 850;
+  padding: 4px 12px;
+  letter-spacing: .02em;
+}
+html.ui-glass-strong .cp-pill.cp-pill-cancelled {
+  background: #ef4444;
+  border: 1px solid #f87171;
+  color: #ffffff;
+}
+.cp-actions.is-cancelled-host {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cp-actions.is-cancelled-host .cp-btn {
+  min-height: 40px;
+  font-size: 14px;
+}
+.cp-hide-cancel-btn {
+  color: #ef4444 !important;
+  border-color: rgb(239 68 68 / .5) !important;
+}
+html.ui-glass-strong .cp-hide-cancel-btn {
+  color: #fca5a5 !important;
+  border-color: rgb(248 113 113 / .55) !important;
+}
+
+/* 4 字「出發地點」標籤欄寬防換行 */
+.cp-facts > div {
+  grid-template-columns: 58px minmax(0, 1fr);
+}
+.cp-facts dt {
+  white-space: nowrap;
+}
+.cp-captain-card .cp-captain-facts > div {
+  grid-template-columns: 68px minmax(0, 1fr);
+}
+.cp-captain-card .cp-captain-facts dt {
+  min-width: 68px;
+  white-space: nowrap;
+}
+
+/* 收訂模板彈窗操作引導與複製按鈕 */
+.cp-tpl-guide {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 650;
+  color: #334155;
+}
+.cp-tpl-copy-btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 750;
+  margin: 0;
+}
+
 
 
 
