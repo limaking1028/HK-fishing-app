@@ -1556,12 +1556,12 @@ async function fbDone(i,status){
 function hkDateStr(offsetDays){return new Date(Date.now()+8*3600e3+(offsetDays||0)*864e5).toISOString().slice(0,10);}
 function annLocal(iso){return iso?new Date(new Date(iso).getTime()+8*3600e3).toISOString().slice(0,16):'';}
 
-/* ---------- 系統與提醒：備份與郵件紀錄 + 全 App 公告橫幅 + 客戶端錯誤 ---------- */
+/* ---------- 系統與提醒：備份與郵件紀錄 + 客戶端錯誤 ---------- */
 function monitorSubTabs(){
-  return subTabsBar('monitor',[['ops','備份與郵件紀錄'],['announce','全 App 公告橫幅'],['errors','客戶端錯誤']],S.monitorSub);
+  return subTabsBar('monitor',[['ops','備份與郵件紀錄'],['errors','客戶端錯誤']],S.monitorSub);
 }
 async function vMonitor(){
-  const sub=S.monitorSub||'ops';
+  const sub=S.monitorSub==='errors'?'errors':'ops';
   let h=header('系統與提醒')+monitorSubTabs();
   if(sub==='ops'){
     let ops=null,errMsg=null;
@@ -1589,21 +1589,6 @@ async function vMonitor(){
     $('main').innerHTML=h;
     return;
   }
-  if(sub==='announce'){
-    const ann=await rpc('admin_get_announcement');
-    if(S.tab!=='monitor'||S.monitorSub!=='announce')return;
-    const a=ann||{enabled:false,message:'',level:'info',until:null};
-    const lvOpt=(v,t)=>'<option value="'+v+'"'+(a.level===v?' selected':'')+'>'+t+'</option>';
-    h+='<section class="card"><h2>全 App 頂部公告橫幅</h2><p class="hint">開啟後，所有用戶打開 App 頂部會見到公告（釣港圈專用公告請喺「釣港圈 → 社群設定與統計」編輯）。</p>'
-     +'<form onsubmit="annSave(event)" style="display:grid;gap:12px;margin-top:12px;max-width:680px">'
-     +'<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="annOn"'+(a.enabled?' checked':'')+'> 開啟公告</label>'
-     +'<div><label class="f" for="annMsg">內容（最多 200 字）</label><textarea id="annMsg" maxlength="200" rows="3" style="width:100%">'+esc(a.message||'')+'</textarea></div>'
-     +'<div><label class="f" for="annLv">類別</label><select id="annLv">'+lvOpt('info','一般（藍色）')+lvOpt('warn','注意（橙色）')+lvOpt('bad','緊急（紅色）')+'</select></div>'
-     +'<div><label class="f" for="annUntil">自動過期（可選，香港時間）</label><input type="datetime-local" id="annUntil" value="'+esc(annLocal(a.until))+'"></div>'
-     +'<div><button type="submit" class="btn pri">儲存公告</button></div></form></section>';
-    $('main').innerHTML=h;
-    return;
-  }
   const errs=await rpc('admin_client_errors',{p_days:S.errDays||7});
   if(S.tab!=='monitor'||S.monitorSub!=='errors')return;
   h+='<section class="card"><h2>App 客戶端錯誤</h2>'
@@ -1615,15 +1600,6 @@ async function vMonitor(){
   $('main').innerHTML=h;
 }
 function errDays(v){S.errDays=Number(v)||7;goSub('monitor','errors');}
-async function annSave(ev){
-  ev.preventDefault();
-  const on=$('annOn').checked,msg=($('annMsg').value||'').trim(),lv=$('annLv').value,u=$('annUntil').value;
-  if(on&&!msg){toast('請輸入公告內容');return;}
-  const r=await ask({title:on?'發佈公告？':'關閉公告？',body:on?'所有用戶會即時見到呢個公告（已關閉嘅用戶除外）。':'用戶將唔再見到公告。',ok:'確定'});
-  if(r===null)return;
-  try{await rpc('admin_set_announcement',{p_enabled:on,p_message:msg||null,p_level:lv,p_until:u?u+':00+08:00':null});toast('已儲存公告');await goSub('monitor','announce');}
-  catch(e){toast(e.message);}
-}
 
 /* ---------- 排行榜贊助與比賽預告（歸入「商戶與廣告」） ---------- */
 async function vLeaderboardPromo(){
@@ -1645,12 +1621,15 @@ async function vLeaderboardPromo(){
     +date('sponsor_start','開始（香港時間）',s.starts_at)+date('sponsor_end','結束（香港時間）',s.ends_at)
     +'<p class="hint">'+(s.shop_name && Date.parse(s.starts_at)<=Date.now() && Date.now()<=Date.parse(s.ends_at)?'贊助生效中':'贊助未生效')+'</p>'
     +'<div><button class="btn pri" type="submit">儲存贊助</button></div></form>'+sponsorRecruitForm(showRecruit)+'</section>'
-    +'<section class="card" style="margin-top:16px"><h2>比賽預告</h2><form onsubmit="lbPromoSave(event,\'contest\')" oninput="updateContestPreview()" style="display:grid;gap:10px">'
+    +'<section class="card" style="margin-top:16px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">比賽預告</h2>'
+    +'<span id="lb-contest-status" class="sem-pill '+(c.visible?'live':'neutral')+'">'+(c.visible?'顯示中':'已停止')+'</span></div>'
+    +'<form id="lb-contest-form" onsubmit="lbPromoSave(event,\'contest\')" oninput="updateContestPreview()" style="display:grid;gap:10px">'
     +'<label><input type="checkbox" name="visible"'+(c.visible?' checked':'')+'> 顯示比賽預告</label>'
     +field('title','標題',c.title)+field('subtitle','副題',c.subtitle,'text',200)
     +date('contest_start','開始（香港時間，可留空）',c.starts_at)
     +'<p id="lb-contest-preview" class="hint"></p>'
-    +'<div><button class="btn pri" type="submit">儲存比賽預告</button></div></form></section>';
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" type="submit">儲存比賽預告</button>'
+    +'<button class="btn bad" type="button" id="lb-contest-stop" onclick="stopLeaderboardContest(this)"'+(c.visible?'':' disabled')+'>停止比賽公告</button></div></form></section>';
   previewPrizeImage($('lb-prize-file').form);
   updateContestPreview();
 }
@@ -1799,6 +1778,30 @@ async function lbPromoSave(event,kind){
     toast(messages[e.message]||'儲存失敗，請稍後再試');
   }finally{
     button.disabled=false;
+  }
+}
+
+async function stopLeaderboardContest(btn){
+  if(!btn||btn.disabled)return;
+  const form=$('lb-contest-form');
+  if(!form)return;
+  const fields=new FormData(form);
+  const text=key=>(fields.get(key)||'').trim();
+  const start=text('contest_start');
+  if(await ask({title:'停止比賽公告？',body:'停止後，所有用戶喺全港排行榜都唔會再見到比賽預告。',ok:'確定停止',danger:true})===null)return;
+  btn.disabled=true;
+  try{
+    await rpc('admin_set_leaderboard_contest',{
+      p_visible:false,
+      p_title:text('title'),
+      p_subtitle:text('subtitle'),
+      p_starts_at:start?start+':00+08:00':null
+    });
+    toast('已停止比賽公告');
+    if(S.tab==='business'&&S.businessSub==='lbpromo')await goSub('business','lbpromo');
+  }catch(e){
+    toast(e.message==='forbidden'?'你冇權限改排行榜宣傳':'停止失敗，請稍後再試');
+    btn.disabled=false;
   }
 }
 

@@ -6429,23 +6429,27 @@ function renderLeaderboardPromo() {
   }
   const promo = leaderboardPromo?.user === state.user?.id ? leaderboardPromo : null;
   const { sponsor } = promo || {};
-  const contest = promo?.contest?.visible === false ? null : promo?.contest;
+  const contestStopped = Boolean(promo) && (!promo.contest || promo.contest.visible === false);
+  const contest = contestStopped ? null : promo?.contest;
   const startsAt = Date.parse(contest?.starts_at);
-  const upcoming = startsAt > Date.now();
+  const upcoming = !contestStopped && startsAt > Date.now();
   const daysLeft = new Date(Date.UTC(today.year, today.month, 0)).getUTCDate() - today.day + 1;
   const closingText = daysLeft === 1 ? '今日截止' : '仲有 ' + daysLeft + ' 日';
   const title = contest?.title || today.month + '月比賽';
-  let contestHtml = '<h2>' + escapeHtml(title) + ' · '
-    + (upcoming ? '即將開始' : closingText) + '</h2>';
-  if (contest?.subtitle) contestHtml += '<p>' + escapeHtml(contest.subtitle) + '</p>';
-  if (upcoming) {
-    const localStart = new Date(startsAt).toLocaleString('zh-HK', {
-      timeZone: 'Asia/Hong_Kong', dateStyle: 'medium', timeStyle: 'short'
-    });
-    contestHtml += '<p>' + escapeHtml(localStart) + '（香港時間）</p>'
-      + '<p id="lb-contest-countdown" aria-label="比賽開始倒數"></p>';
+  let contestHtml = '';
+  if (!contestStopped) {
+    contestHtml = '<h2>' + escapeHtml(title) + ' · '
+      + (upcoming ? '即將開始' : closingText) + '</h2>';
+    if (contest?.subtitle) contestHtml += '<p>' + escapeHtml(contest.subtitle) + '</p>';
+    if (upcoming) {
+      const localStart = new Date(startsAt).toLocaleString('zh-HK', {
+        timeZone: 'Asia/Hong_Kong', dateStyle: 'medium', timeStyle: 'short'
+      });
+      contestHtml += '<p>' + escapeHtml(localStart) + '（香港時間）</p>'
+        + '<p id="lb-contest-countdown" aria-label="比賽開始倒數"></p>';
+    }
   }
-  let html;
+  let html = '';
   if (sponsor?.shop_name) {
     const name = escapeHtml(sponsor.shop_name);
     let shop = name;
@@ -6468,7 +6472,7 @@ function renderLeaderboardPromo() {
     html = '<section class="lb-promo-card ui-glass-card ui-glass-dark ui-glass-blur lb-sponsor">' + contestHtml + '<h3>招募贊助商</h3>'
       + '<p>歡迎釣具店合作，獎品可顯示喺全港排行榜。</p>'
       + '<a href="https://m.me/61595029872121" target="_blank" rel="noopener noreferrer">私訊釣港 FB 專頁</a></section>';
-  } else {
+  } else if (contestHtml) {
     html = '<section class="lb-promo-card ui-glass-card ui-glass-dark ui-glass-blur lb-sponsor">' + contestHtml + '</section>';
   }
   slot.innerHTML = html;
@@ -9659,38 +9663,6 @@ function reportClientError(err, source) {
 window.addEventListener('error', e => reportClientError(e.error || e.message, 'error'));
 window.addEventListener('unhandledrejection', e => reportClientError(e.reason, 'promise'));
 
-const ANN_DISMISS_KEY = 'hk_fishing_ann_dismissed';
-async function loadAnnouncement() {
-  try {
-    if (!sb) return;
-    const { data, error } = await sb.rpc('get_announcement');
-    if (error || !data || !data.message) return;
-    let dismissed = null;
-    try { dismissed = localStorage.getItem(ANN_DISMISS_KEY); } catch (e) {}
-    if (String(dismissed) === String(data.id)) return;
-    const palette = { info: ['#e8f4ff', '#1d4f7a'], warn: ['#fff4e8', '#8a5a1c'], bad: ['#ffe8e8', '#8a1c1c'] };
-    const [bg, fg] = palette[data.level] || palette.info;
-    const bar = document.createElement('div');
-    bar.id = 'annBanner';
-    bar.setAttribute('role', 'status');
-    bar.style.cssText = 'position:sticky;top:0;z-index:9999;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;font-size:14px;line-height:1.5;background:' + bg + ';color:' + fg + ';border-bottom:1px solid rgba(0,0,0,.08);';
-    const txt = document.createElement('span');
-    txt.style.flex = '1';
-    txt.textContent = data.message;   // 用 textContent，防止注入
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = '關閉';
-    btn.setAttribute('aria-label', '關閉公告');
-    btn.style.cssText = 'border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:2px 10px;cursor:pointer;';
-    btn.onclick = () => {
-      try { localStorage.setItem(ANN_DISMISS_KEY, String(data.id)); } catch (e) {}
-      bar.remove();
-    };
-    bar.append(txt, btn);
-    document.body.prepend(bar);
-  } catch (e) { console.warn('[announcement]', e); }
-}
-// 等 init() 建立 Supabase client 之後再讀取公告
 document.addEventListener('DOMContentLoaded', () => {
   if (UI_STYLEGUIDE) {
     import('./lib/ui-styleguide.js?v=fishport-web-1.4').then(({ renderStyleguide }) => {
@@ -9711,7 +9683,6 @@ document.addEventListener('DOMContentLoaded', () => {
       toast('App 檔案版本未同步，請手動重新整理', 7000);
     }
     init();
-    setTimeout(loadAnnouncement, 1500);
   });
 });
 </script>
