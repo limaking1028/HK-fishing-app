@@ -182,9 +182,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as 
     expect(sponsor.get_by_role('heading', level=2)).to_have_text('釣港 <em>冬季</em> 比賽 · 仲有 6 日')
     expect(sponsor).to_contain_text('<strong>全港釣友</strong>')
     page.evaluate("promoResults.get_leaderboard_contest.data.visible = false; loadLeaderboardPromo()")
-    expect(sponsor.get_by_role('heading', level=2)).to_have_text('11月比賽 · 仲有 6 日')
+    expect(sponsor.get_by_role('heading', level=2)).to_have_count(0)
+    expect(sponsor).to_contain_text('招募贊助商')
     expect(sponsor).not_to_contain_text('全港釣友')
     expect(countdown).to_have_count(0)
+    page.evaluate("promoResults.get_leaderboard_contest = {data:null}; loadLeaderboardPromo()")
+    expect(sponsor.get_by_role('heading', level=2)).to_have_count(0)
+    expect(sponsor).to_contain_text('招募贊助商')
     page.evaluate("""() => {
       promoResults.get_leaderboard_sponsor = {data:{shop_name:'維港釣具', address:'香港仔海旁道 18 號',
         prize:'釣具禮券', link_url:'https://example.org/shop'}};
