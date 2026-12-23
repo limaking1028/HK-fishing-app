@@ -5458,6 +5458,266 @@ html.ui-glass-strong .cp-stat-pill.is-monthly {
   font-weight: 750;
 }
 
+/* ============================================================
+ * 拼船 v11：3 行緊湊卡（全部拼船）、拼船詳情彈窗、彩色自動計費
+ * ============================================================ */
+.cp-card-compact {
+  padding: 12px 14px !important;
+  gap: 7px !important;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.cp-card-compact:active {
+  transform: scale(0.99);
+}
+.cp-compact-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cp-compact-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cp-compact-date {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 850;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.cp-compact-alert {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgb(245 158 11 / .18);
+  color: #b45309;
+  white-space: nowrap;
+}
+html.ui-glass-strong .cp-compact-alert {
+  background: rgb(251 191 36 / .22);
+  color: #fde68a;
+}
+.cp-compact-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.cp-compact-loc {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: .88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-compact-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.cp-compact-chevron {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  opacity: .48;
+  margin-left: 2px;
+}
+
+/* 彩色計費數字（總價藍 / 人數紫 / 每位翡翠綠） */
+.cp-num-total {
+  color: #1d4ed8;
+  font-weight: 850;
+}
+.cp-num-seats {
+  color: #7c3aed;
+  font-weight: 850;
+}
+.cp-num-per {
+  color: #047857;
+  font-weight: 900;
+}
+.cp-num-op {
+  color: #64748b;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.cp-num-muted {
+  color: #64748b;
+  font-weight: 650;
+  font-size: 13.5px;
+}
+.cp-price-compact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+.cp-price-compact .cp-num-per {
+  font-size: 15.5px;
+}
+.cp-num-total-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: rgb(29 78 216 / .1);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.cp-price-split {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px;
+  line-height: 1.45;
+}
+html.ui-glass-strong .cp-card .cp-num-total,
+html.ui-glass-strong .cp-card .cp-num-total-sub {
+  color: #93c5fd;
+}
+html.ui-glass-strong .cp-card .cp-num-total-sub {
+  background: rgb(59 130 246 / .22);
+}
+html.ui-glass-strong .cp-card .cp-num-seats {
+  color: #d8b4fe;
+}
+html.ui-glass-strong .cp-card .cp-num-per {
+  color: #34d399;
+}
+html.ui-glass-strong .cp-card .cp-num-op {
+  color: #94a3b8;
+}
+
+/* 發起拼船表單：即時彩色自動計費結果卡 */
+.cp-calc-box[hidden],
+.cp-field[hidden] {
+  display: none !important;
+}
+.cp-calc-box {
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 52%, #ecfdf5 100%);
+  border: 1.5px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cp-calc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cp-calc-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / .82);
+}
+.cp-calc-item.is-result {
+  background: #ecfdf5;
+  border: 1.5px solid #6ee7b7;
+}
+.cp-calc-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+}
+.cp-calc-item strong {
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.cp-calc-item.is-result strong {
+  font-size: 17.5px;
+}
+.cp-calc-op {
+  flex: 0 0 auto;
+  font-size: 16px;
+  font-weight: 900;
+  color: #64748b;
+}
+.cp-calc-sub {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+/* 拼船詳情彈窗（點擊緊湊卡展開） */
+#cp-dialog.is-detail {
+  padding: 18px 18px 16px;
+}
+.cp-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.cp-detail-head h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.cp-detail-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+#cp-dialog.is-detail .cp-date {
+  font-size: 18px;
+  margin: 8px 0 6px;
+}
+#cp-dialog.is-detail .cp-facts {
+  margin: 8px 0;
+}
+#cp-dialog.is-detail .cp-detail-disclaimer {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+#cp-dialog.is-detail .cp-detail-actions {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#cp-dialog.is-detail .cp-detail-actions > .btn {
+  flex: 1 1 auto;
+}
+#cp-dialog.is-detail .cp-detail-actions > .cp-boat-page-btn {
+  flex: 0 0 auto;
+}
+
 
 
 

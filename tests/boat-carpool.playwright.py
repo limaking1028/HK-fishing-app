@@ -695,12 +695,33 @@ MOCK_SETUP = r"""() => {
         error: null
       };
     }
+    if (name === 'get_announcement') {
+      window.__carpoolTest.announcementCalls = (window.__carpoolTest.announcementCalls || 0) + 1;
+      return { data: { id: 99, level: 'info', message: '不應顯示嘅舊頂部橫幅' }, error: null };
+    }
     if (name === 'carpool_create') {
-      const id = 'cccc3333-3333-4333-8333-' + String(Date.now() + Math.floor(Math.random() * 1000)).slice(-12);
+      const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
+      const maxDateObj = new Date(todayIso + 'T00:00:00Z');
+      maxDateObj.setUTCDate(maxDateObj.getUTCDate() + 14);
+      const maxIso = maxDateObj.toISOString().slice(0, 10);
+      if (!args.p_trip_date || args.p_trip_date < todayIso || args.p_trip_date > maxIso) {
+        return { data: null, error: { message: 'CARPOOL_BAD_DATE' } };
+      }
+      const kind = args.p_kind || 'angler_share';
       const boat = args.p_merchant_id ? mockBoats.find(m => m.id === args.p_merchant_id && m.verified) : null;
+      if (kind === 'boat_direct' && boat) {
+        const sameDay = trips.some(t => t.kind === 'boat_direct' && t.merchant_id === boat.id && t.trip_date === args.p_trip_date && t.status !== 'cancelled');
+        if (sameDay) return { data: null, error: { message: 'CARPOOL_BOAT_DAILY_LIMIT' } };
+        const openBoatCount = trips.filter(t => t.kind === 'boat_direct' && t.merchant_id === boat.id && t.status === 'open' && t.trip_date >= todayIso).length;
+        if (openBoatCount >= 5) return { data: null, error: { message: 'CARPOOL_BOAT_OPEN_LIMIT' } };
+      } else if (kind === 'angler_share') {
+        const openAnglerCount = trips.filter(t => t.kind === 'angler_share' && t.host_id === meId && t.status === 'open' && t.trip_date >= todayIso).length;
+        if (openAnglerCount >= 3) return { data: null, error: { message: 'CARPOOL_OPEN_LIMIT' } };
+      }
+      const id = 'cccc3333-3333-4333-8333-' + String(Date.now() + Math.floor(Math.random() * 1000)).slice(-12);
       const newTrip = {
         id,
-        kind: args.p_kind || 'angler_share',
+        kind,
         share_type: args.p_share_type || 'boat_join',
         boat_booked_status: args.p_boat_booked_status || 'booked',
         captain_availability: 'unknown',
@@ -896,7 +917,8 @@ def run_suite():
                             'aaaa1112-1111-4111-8111-111111111112'
                         ], f"Unexpected v9 fair Top-3 pinning order: {hall_ids}"
 
-                        # Unified hall: #1/#2/#3 認證船家 show 3-tier luxury crown SVGs + 第1名/第2名/第3名
+                        # v11: Unified hall renders 3-line compact cards (.cp-card-compact) with no inline progress/action clutter
+                        expect(cards.nth(0)).to_have_class('ui-glass-card cp-card cp-card-compact is-boat-direct')
                         expect(cards.nth(0).locator('.cp-badge-boat.is-crown.is-crown-1')).to_be_visible()
                         expect(cards.nth(0).locator('.cp-badge-boat.is-crown-1 .cp-crown-icon')).to_have_count(1)
                         expect(cards.nth(0).locator('.cp-badge-boat.is-crown-1 .cp-rank-num')).to_have_text('第1名')
@@ -904,12 +926,15 @@ def run_suite():
                         expect(cards.nth(0)).not_to_contain_text('船家專用')
                         expect(cards.nth(0)).not_to_contain_text('艇釣沉底')
                         expect(cards.nth(0)).to_contain_text('12/26')
-                        expect(cards.nth(0).locator('.cp-facts dt')).to_have_text(['出發地點', '價格'])
                         expect(cards.nth(0)).to_contain_text('西貢公眾碼頭')
                         expect(cards.nth(0)).to_contain_text('$450/位')
-                        expect(cards.nth(0)).to_contain_text('已報 2 / 6 位')
                         expect(cards.nth(0)).to_contain_text('仲差 4 位')
+                        expect(cards.nth(0).locator('.cp-progress-wrap')).to_have_count(0)
+                        expect(cards.nth(0).locator('.cp-actions')).to_have_count(0)
+                        expect(cards.nth(0).locator('.cp-compact-chevron')).to_have_text('›')
                         expect(cards.nth(0).locator('a[href*="wa.me"]')).to_have_count(0)
+                        compact_h = cards.nth(0).evaluate("el => Math.round(el.getBoundingClientRect().height)")
+                        assert compact_h <= 145, f"Compact hall card too tall ({compact_h}px)"
 
                         expect(cards.nth(1).locator('.cp-badge-boat.is-crown.is-crown-2 .cp-rank-num')).to_have_text('第2名')
                         expect(cards.nth(2).locator('.cp-badge-boat.is-crown.is-crown-3 .cp-rank-num')).to_have_text('第3名')
@@ -934,19 +959,18 @@ def run_suite():
                         assert crown_styles['c1Color'] != crown_styles['c3Color'], \
                             f"Rank 1 & Rank 3 text colors still look identical: {crown_styles}"
 
-                        # v10: Verified boat cards in hall show '船家專頁' button; angler cards do not
-                        hall_boat_btn = cards.nth(0).locator('button[data-cp-action="open-boat-detail"]')
-                        expect(hall_boat_btn).to_be_visible()
-                        expect(hall_boat_btn).to_have_text('船家專頁')
-
-                        # Angler charter_split card sits 4th (BEFORE #1's 2nd trip on 12/29!)
+                        # Angler charter_split compact card sits 4th (BEFORE #1's 2nd trip on 12/29!) with color-coded split price
                         expect(cards.nth(3)).to_contain_text('釣友夾船')
                         expect(cards.nth(3)).to_contain_text('租艇均分')
-                        expect(cards.nth(3).locator('button[data-cp-action="open-boat-detail"]')).to_have_count(0)
-                        expect(cards.nth(3).locator('.cp-facts dt')).to_have_text(['出發地點', '價格'])
                         expect(cards.nth(3)).to_contain_text('流浮山')
-                        expect(cards.nth(3)).to_contain_text('約 $320 均分艇費')
-                        expect(cards.nth(3)).not_to_contain_text('$320/位')
+                        expect(cards.nth(3).locator('.cp-num-per')).to_have_text('約 $64/位')
+                        expect(cards.nth(3).locator('.cp-num-total-sub')).to_have_text('總 $320')
+                        compact_price_colors = cards.nth(3).evaluate("""c => ({
+                          total: getComputedStyle(c.querySelector('.cp-num-total-sub')).color,
+                          per: getComputedStyle(c.querySelector('.cp-num-per')).color
+                        })""")
+                        assert compact_price_colors['total'] != compact_price_colors['per'], \
+                            f"Compact split price total & per-person colors should differ: {compact_price_colors}"
 
                         # #1's 2nd trip sits 5th, still displays its gold crown badge
                         expect(cards.nth(4).locator('.cp-badge-boat.is-crown.is-crown-1 .cp-rank-num')).to_have_text('第1名')
@@ -955,7 +979,24 @@ def run_suite():
                         hall_text = page.locator('#view-community .com-body').inner_text()
                         assert not EMOJI_RE.search(hall_text), f"Unexpected emoji in carpool hall: {EMOJI_RE.findall(hall_text)}"
 
-                        # v10: Clicking '船家專頁' from hall opens verified boat detail with stats & hides full trips
+                        # v11: Top announcement banner must not exist or be fetched
+                        expect(page.locator('#annBanner')).to_have_count(0)
+                        assert not page.evaluate('window.__carpoolTest.announcementCalls'), \
+                            "Old get_announcement RPC should no longer be called"
+
+                        # v11: Tapping verified boat compact card opens 拼船詳情 modal -> '船家專頁' opens boat detail page
+                        dlg = page.locator('#cp-dialog')
+                        cards.nth(0).click()
+                        expect(dlg).to_be_visible()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
+                        expect(dlg).to_contain_text('拼船詳情')
+                        expect(dlg.locator('.cp-facts dt')).to_have_text(['出發地點', '價格'])
+                        expect(dlg).to_contain_text('已報 2 / 6 位')
+                        expect(dlg).to_contain_text('仲差 4 位')
+                        expect(dlg).to_contain_text('不參與任何收費、船隻營運或海事安排')
+                        hall_boat_btn = dlg.locator('button[data-cp-action="open-boat-detail"]')
+                        expect(hall_boat_btn).to_be_visible()
+                        expect(hall_boat_btn).to_have_text('船家專頁')
                         hall_boat_btn.click()
                         P2['active_view'](page, 'shops')
                         mer_sec_preview = page.locator('.mer-carpool-section')
@@ -1035,8 +1076,7 @@ def run_suite():
                         captains_text = page.locator('#view-community .com-body').inner_text()
                         assert not EMOJI_RE.search(captains_text), f"Unexpected emoji in captain directory: {EMOJI_RE.findall(captains_text)}"
 
-                        # Apple 3.1.1 + v10 invite modal check (HK marine law 申請必要條件 + 聯絡釣港申請 CTA + spacing)
-                        dlg = page.locator('#cp-dialog')
+                        # Apple 3.1.1 + v11 simplified captain invite modal (approachable 加入條件, no intimidating marine-law jargon)
                         recruit.get_by_role('button', name='申請認證').click()
                         expect(dlg).to_be_visible()
                         expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-invite')
@@ -1045,9 +1085,11 @@ def run_suite():
                         expect(dlg.locator('.cp-hint')).to_have_count(0)
                         req_box = dlg.locator('.cp-invite-req')
                         expect(req_box).to_be_visible()
-                        expect(req_box).to_contain_text('申請必要條件')
-                        expect(req_box).to_contain_text('本地船隻運作牌照及第三者風險保險')
-                        expect(req_box).to_contain_text('本地船長／遊樂船隻操作人證明書')
+                        expect(req_box).to_contain_text('加入條件')
+                        expect(req_box).to_contain_text('擁有固定出海船隻與出發碼頭')
+                        expect(req_box).to_contain_text('合作及免責條款')
+                        expect(req_box).not_to_contain_text('第三者風險保險')
+                        expect(req_box).not_to_contain_text('遊樂船隻操作人證明書')
                         wa_cta = dlg.locator('a[href*="wa.me/85251789279"]')
                         expect(wa_cta).to_be_visible()
                         expect(wa_cta).to_have_text('聯絡釣港申請')
@@ -1103,12 +1145,15 @@ def run_suite():
                         page.locator('.cp-region-select').select_option('')
                         expect(cards).to_have_count(5)
 
-                        # 4. Angler apply -> pending -> withdraw (v9 note placeholder without '自備架生')
+                        # 4. Angler apply via 拼船詳情 modal -> pending -> withdraw (note placeholder + disclaimer)
                         boat_card = page.locator('.cp-card[data-cp-id="aaaa1111-1111-4111-8111-111111111111"]')
-                        boat_card.get_by_role('button', name='申請加入（選 1–2 位）').click()
+                        boat_card.click()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
+                        dlg.get_by_role('button', name='申請加入（選 1–2 位）').click()
                         expect(dlg).to_be_visible()
                         expect(dlg).to_contain_text('出發地點：')
                         expect(dlg).to_contain_text('24 小時內')
+                        expect(dlg).to_contain_text('不參與收費、船隻營運或海事安排')
                         note_ph = dlg.locator('input[name="note"]').get_attribute('placeholder') or ''
                         assert note_ph == '例：新手想借竿' and '自備架生' not in note_ph, f"Apply note placeholder not updated: {note_ph}"
                         dlg.locator('button[data-seat-opt="2"]').click()
@@ -1116,15 +1161,33 @@ def run_suite():
                         dlg.locator('input[name="note"]').fill('新手兩位')
                         dlg.get_by_role('button', name='送出申請').click()
                         expect(dlg).not_to_be_visible()
-                        expect(boat_card).to_contain_text('待確認（2 位）')
 
+                        # Reopen detail modal to verify pending state and withdraw
+                        boat_card.click()
+                        expect(dlg).to_contain_text('待確認（2 位）')
                         page.once('dialog', lambda d: d.accept())
-                        boat_card.get_by_role('button', name='撤回申請').click()
-                        expect(boat_card.get_by_role('button', name='申請加入（選 1–2 位）')).to_be_visible()
+                        dlg.get_by_role('button', name='撤回申請').click()
+                        expect(dlg).not_to_be_visible()
+                        boat_card.click()
+                        expect(dlg.get_by_role('button', name='申請加入（選 1–2 位）')).to_be_visible()
+                        dlg.locator('[data-close]').click()
 
-                        # 5. Host manage modal: v6 已有人數 (no subtitle), 2x2 large buttons, no empty-state text
+                        # 5. Host manage modal via compact card detail modal -> verify 3-color split breakdown -> manage
                         my_card = page.locator('.cp-card[data-cp-id="bbbb2222-2222-4222-8222-222222222222"]')
-                        my_card.locator('button[data-cp-action="manage"]').click()
+                        my_card.click()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
+                        expect(dlg.locator('.cp-num-total')).to_have_text('$320')
+                        expect(dlg.locator('.cp-num-seats')).to_have_text('5 位')
+                        expect(dlg.locator('.cp-num-per')).to_have_text('每位約 $64')
+                        detail_price_colors = dlg.evaluate("""d => ({
+                          total: getComputedStyle(d.querySelector('.cp-num-total')).color,
+                          seats: getComputedStyle(d.querySelector('.cp-num-seats')).color,
+                          per: getComputedStyle(d.querySelector('.cp-num-per')).color
+                        })""")
+                        assert len({detail_price_colors['total'], detail_price_colors['seats'], detail_price_colors['per']}) == 3, \
+                            f"Detail split price numbers should have 3 distinct colors: {detail_price_colors}"
+
+                        dlg.locator('button[data-cp-action="manage"]').click()
                         expect(dlg).to_be_visible()
                         expect(dlg.locator('.cp-stepper-label strong')).to_have_text('已有人數')
                         expect(dlg.locator('.cp-stepper-label small')).to_have_count(0)
@@ -1184,8 +1247,8 @@ def run_suite():
                         assert '轉數 91234567' in wa_href_decoded, f"WhatsApp prefill missing payment template: {wa_href_decoded}"
                         assert '流浮山碼頭 2 號位集合' in wa_href_decoded, f"WhatsApp prefill missing meeting note: {wa_href_decoded}"
                         assert '日期：' in wa_href_decoded and '出發地點：' in wa_href_decoded, f"WhatsApp confirm copy missing labels: {wa_href_decoded}"
-                        assert '約 $320 均分艇費' in wa_href_decoded and '$640' not in wa_href_decoded, \
-                            f"Split-price WhatsApp confirm copy should not multiply whole-boat price: {wa_href_decoded}"
+                        assert '全船約 $320（5 位均分，每位約 $64）' in wa_href_decoded and '$640' not in wa_href_decoded, \
+                            f"Split-price WhatsApp confirm copy should show split breakdown without multiplying whole-boat price: {wa_href_decoded}"
                         assert not EMOJI_RE.search(wa_href_decoded), f"Emoji found in WhatsApp confirm copy: {wa_href_decoded}"
 
                         # 5c. Deposit toggle
@@ -1206,7 +1269,7 @@ def run_suite():
                         assert page.evaluate('window.__carpoolTest.notified.length') == 1
 
                         # 5e. Copy roster & inline stepper -> full -> reopen -> full
-                        # v10: Full trip disappears from '全部拼船' (5 -> 4) and remains visible in '我的'
+                        # Full trip disappears from '全部拼船' (5 -> 4) and remains visible in '我的' as full card
                         dlg.locator('button[data-m-util="roster"]').click()
                         dlg.locator('button[data-ext-delta="1"]').click()
                         expect(dlg).to_contain_text('已報 5 / 5 位')
@@ -1218,13 +1281,14 @@ def run_suite():
                         expect(my_card).to_have_count(0)
                         expect(cards).to_have_count(4)
 
-                        # Switch to '我的' where full trip stays visible for host management
+                        # Switch to '我的' where full trip stays visible as full card (with direct buttons)
                         page.locator('button[data-cp-filter="mine"]').click()
                         expect(my_card).to_be_visible()
+                        expect(my_card).not_to_have_class(re.compile(r'cp-card-compact'))
                         expect(my_card).to_contain_text('已滿員')
                         expect(my_card).to_contain_text('2 位已收訂')
 
-                        # 6. v8 Card 招客文 modal (出發地點 + split price without '/位', enlarged body font, zero emojis)
+                        # 6. v8/v11 Card 招客文 modal (出發地點 + auto-calculated per-person note, enlarged body font, zero emojis)
                         my_card.locator('button[data-cp-action="promo"]').click()
                         expect(dlg).to_be_visible()
                         expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-promo')
@@ -1235,8 +1299,8 @@ def run_suite():
                         for label in ('日期：', '出發地點：', '價格：', '人數：', '報名：'):
                             assert label in promo_val, f"Promo text missing label '{label}': {promo_val}"
                         assert '流浮山租細艇' in promo_val, f"Promo text missing pier: {promo_val}"
-                        assert '約 $320 均分艇費' in promo_val and '$320/位' not in promo_val, \
-                            f"Promo split price should omit '/位': {promo_val}"
+                        assert '全船約 $320（5 位均分，每位約 $64）' in promo_val, \
+                            f"Promo split price should include per-person estimate: {promo_val}"
                         assert not EMOJI_RE.search(promo_val), f"Emoji found in promo text: {EMOJI_RE.findall(promo_val)}"
                         wa_share = dlg.locator('a[href*="wa.me/?text="]')
                         expect(wa_share).to_be_visible()
@@ -1248,7 +1312,8 @@ def run_suite():
                         page.locator('button[data-cp-filter="all"]').click()
                         expect(cards).to_have_count(4)
 
-                        # 7. v8 Captain-only '3 秒照上次開新團': hidden for regular angler, visible for verified captain
+                        # 7. v8/v11 Captain-only '3 秒照上次開新團': hidden for regular angler, visible for verified captain;
+                        # enforces 1 trip/day/boat (CARPOOL_BOAT_DAILY_LIMIT) & 14-day max date
                         expect(page.locator('.cp-quick-repost')).to_have_count(0)
 
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = true; }")
@@ -1260,10 +1325,20 @@ def run_suite():
                         repost_btn.click()
                         expect(dlg).to_contain_text('3 秒照上次開新團')
                         expect(dlg).to_contain_text('出發地點：西貢公眾碼頭（西貢）')
+                        expect(dlg).to_contain_text('免責聲明')
                         expect(dlg.locator('.cp-presets')).to_have_count(0)
                         expect(dlg.locator('[data-date-val]')).to_have_count(0)
                         expect(dlg.locator('.cp-stepper-label strong')).to_have_text('招募人數')
                         expect(dlg.locator('#cp-repost-sub')).to_contain_text('全船 6 位 · 已有')
+                        repost_max = dlg.locator('input[name="trip_date"]').get_attribute('max')
+                        expected_max = page.evaluate("""() => {
+                          const d = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date()) + 'T00:00:00Z');
+                          d.setUTCDate(d.getUTCDate() + 14);
+                          return d.toISOString().slice(0, 10);
+                        }""")
+                        assert repost_max == expected_max, f"Repost max date should be +14 days ({expected_max}), got {repost_max}"
+
+                        repost_date = dlg.locator('input[name="trip_date"]').input_value()
                         before_recruit = int(dlg.locator('#cp-repost-recruit').inner_text())
                         dlg.locator('[data-step="1"]').click()
                         after_recruit = int(dlg.locator('#cp-repost-recruit').inner_text())
@@ -1276,13 +1351,21 @@ def run_suite():
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(5)
 
+                        # v11: Trying to open a 2nd trip for the SAME boat on the SAME date -> CARPOOL_BOAT_DAILY_LIMIT
+                        repost_btn.click()
+                        dlg.locator('input[name="trip_date"]').fill(repost_date)
+                        dlg.get_by_role('button', name='立即發佈').click()
+                        expect(dlg.locator('.com-error')).to_contain_text('此認證船家當日已開團')
+                        dlg.locator('[data-close]').click()
+
                         # Switch back to regular angler & verify quick repost disappears again
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = false; }")
                         page.locator('#view-community .com-tabs [data-id="feed"]').click()
                         carpool_tab.click()
                         expect(page.locator('.cp-quick-repost')).to_have_count(0)
 
-                        # 8. Regular user create modal: dynamic price label + deduplicated 出發地點 + '約 $500 除人數'
+                        # 8. v11 Regular user create modal: auto-calculator for ALL 釣友夾船 (both 租艇均分 & 約船搵腳),
+                        # 3-color live math strip, 14-day max date, strengthened disclaimer
                         page.locator('button[data-cp-action="open-create"]').click()
                         expect(dlg).to_be_visible()
                         expect(dlg.locator('button[data-kind-opt]')).to_have_count(0)
@@ -1293,7 +1376,10 @@ def run_suite():
                         expect(dlg.locator('.cp-presets')).to_have_count(0)
                         expect(dlg.locator('.cp-hint')).to_have_count(0)
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
-                        expect(dlg.locator('#cp-price-label')).to_have_text('全船預計費用（HKD）*')
+                        expect(dlg.locator('#cp-price-label')).to_have_text('全船總費用（HKD）*')
+                        expect(dlg.locator('#cp-auto-calc')).to_be_visible()
+                        expect(dlg.locator('.cp-check')).to_contain_text('不參與任何收費、船隻營運或海事安排')
+                        assert dlg.locator('input[name="trip_date"]').get_attribute('max') == expected_max
 
                         dlg_bg = dlg.evaluate("el => getComputedStyle(el).backgroundColor")
                         assert not dlg_bg.startswith('rgba(') or dlg_bg.endswith(', 1)'), f"#cp-dialog should be opaque, got: {dlg_bg}"
@@ -1305,18 +1391,40 @@ def run_suite():
                         }""")
                         assert not date_region_overlap, "Date input overlapped region select!"
 
+                        # Switching to 約船搵腳 STILL keeps auto-calculator visible (v11: all non-captain shares)
                         dlg.locator('button[data-share-opt="boat_join"]').click()
+                        expect(dlg.locator('#cp-auto-calc')).to_be_visible()
+                        expect(dlg.locator('#cp-price-label')).to_have_text('全船總費用（HKD）*')
+                        # Toggle to 人均定價 hides calculator; back to 全船總價除人數 restores it
+                        dlg.locator('button[data-price-mode="per_person"]').click()
+                        expect(dlg.locator('#cp-auto-calc')).to_be_hidden()
                         expect(dlg.locator('#cp-price-label')).to_have_text('人均預計費用（HKD）*')
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('')
-                        dlg.locator('button[data-share-opt="charter_split"]').click()
-                        expect(dlg.locator('#cp-price-label')).to_have_text('全船預計費用（HKD）*')
+                        dlg.locator('button[data-price-mode="split"]').click()
+                        expect(dlg.locator('#cp-auto-calc')).to_be_visible()
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
+
+                        # Live color-coded auto-calculation check: $1,200 ÷ 4 位 ＝ 約 $300/位
+                        dlg.locator('button[data-share-opt="charter_split"]').click()
+                        dlg.locator('input[name="price_per_person"]').fill('1200')
+                        dlg.locator('input[name="angler_total_seats"]').fill('4')
+                        dlg.locator('input[name="angler_booked_seats"]').fill('2')
+                        expect(dlg.locator('#cp-calc-total')).to_have_text('$1,200')
+                        expect(dlg.locator('#cp-calc-seats')).to_have_text('4 位')
+                        expect(dlg.locator('#cp-calc-per')).to_have_text('約 $300/位')
+                        expect(dlg.locator('#cp-calc-sub')).to_have_text('我方已有 2 位 · 仲差 2 位')
+                        calc_colors = dlg.evaluate("""d => ({
+                          total: getComputedStyle(d.querySelector('#cp-calc-total')).color,
+                          seats: getComputedStyle(d.querySelector('#cp-calc-seats')).color,
+                          per: getComputedStyle(d.querySelector('#cp-calc-per')).color
+                        })""")
+                        assert len({calc_colors['total'], calc_colors['seats'], calc_colors['per']}) == 3, \
+                            f"Auto-calc numbers should have 3 distinct colors: {calc_colors}"
+
                         dlg.locator('select[name="start_time"]').select_option('08:30')
                         dlg.locator('select[name="end_time"]').select_option('14:30')
                         dlg.locator('select[name="region"]').select_option('流浮山')
                         dlg.locator('input[name="pier"]').fill('流浮山')
-                        dlg.locator('input[name="price_per_person"]').fill('500')
-                        dlg.locator('button[data-need-opt="3"]').click()
                         dlg.locator('input[name="whatsapp"]').fill('92223333')
                         dlg.locator('input[name="agree"]').check()
                         dlg.get_by_role('button', name='發佈拼船團').click()
@@ -1325,13 +1433,13 @@ def run_suite():
                         assert '08:30–14:30' in created_promo, f"Time range missing: {created_promo}"
                         assert '出發地點：流浮山\n' in created_promo and '流浮山（流浮山）' not in created_promo, \
                             f"Location not deduplicated in promo: {created_promo}"
-                        assert '價格：約 $500 除人數' in created_promo and '$500/位' not in created_promo, \
-                            f"Split price should format as '約 $500 除人數': {created_promo}"
+                        assert '價格：全船約 $1,200（4 位均分，每位約 $300）' in created_promo, \
+                            f"Split price promo should show total + per-person: {created_promo}"
                         assert not EMOJI_RE.search(created_promo), f"Emoji in created promo: {created_promo}"
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(6)
 
-                        # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, empty price_note
+                        # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, NO auto-calculator
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = true; }")
                         page.locator('button[data-cp-action="open-create"]').click()
                         expect(dlg.locator('h2')).to_contain_text('✓ 認證船家')
@@ -1339,14 +1447,18 @@ def run_suite():
                         expect(dlg.locator('.cp-boat-locked')).to_be_visible()
                         expect(dlg.locator('.cp-boat-locked')).to_contain_text('西貢阿明艇釣')
                         expect(dlg.locator('select[name="merchant_id"]')).to_have_count(0)
+                        expect(dlg.locator('#cp-auto-calc')).to_be_hidden()
+                        expect(dlg.locator('[data-cp-block="angler-price-mode"]')).to_be_hidden()
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('')
                         expect(dlg.locator('#cp-price-label')).to_have_text('人均預計費用（HKD）*')
                         dlg.locator('[data-close]').click()
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = false; }")
 
-                        # 10. Report carpool modal
+                        # 10. Report carpool modal (opened via detail modal from compact hall card)
                         boat_card = page.locator('.cp-card[data-cp-id="aaaa1111-1111-4111-8111-111111111111"]')
-                        boat_card.locator('button[data-cp-action="report"]').click()
+                        boat_card.click()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
+                        dlg.locator('button[data-cp-action="report"]').click()
                         expect(dlg).to_be_visible()
                         dlg.locator('select[name="reason"]').select_option('scam')
                         dlg.get_by_role('button', name='送出檢舉').click()
@@ -1373,7 +1485,8 @@ def run_suite():
                         expect(cancelled_card).to_be_visible()
                         expect(cancelled_card).to_contain_text('流浮山')
                         expect(cancelled_card).not_to_contain_text('流浮山（流浮山）')
-                        expect(cancelled_card).to_contain_text('約 $500 除人數')
+                        expect(cancelled_card.locator('.cp-num-total')).to_have_text('$500')
+                        expect(cancelled_card.locator('.cp-num-per')).to_have_text('每位約 $100')
                         expect(cancelled_card).to_contain_text('取消原因：風浪過大改期')
                         expect(cancelled_card.locator('.cp-progress')).to_have_count(0)
                         cancel_pill_style = cancelled_card.evaluate("""card => {
@@ -1494,8 +1607,10 @@ def run_suite():
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('')
                         dlg.locator('button[data-share-opt="charter_split"]').click()
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
+                        expect(dlg.locator('#cp-auto-calc')).to_be_visible()
                         dlg.locator('button[data-kind-opt="boat_direct"]').click()
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('')
+                        expect(dlg.locator('#cp-auto-calc')).to_be_hidden()
                         dlg.locator('button[data-kind-opt="angler_share"]').click()
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
                         dlg.locator('button[data-share-opt="boat_join"]').click()
@@ -1511,26 +1626,30 @@ def run_suite():
                         expect(dlg).to_contain_text('拼船團已發佈')
                         dlg.locator('[data-close]').click()
 
-                        # 13d. Card shows 湊夠人先訂船 + captain inquiry action strip ('當日有期' & '當日已滿')
+                        # 13d. Compact card shows '待覆檔期' -> tap opens detail modal with captain inquiry action strip
                         inq_id = page.evaluate('window.__carpoolTest.created[window.__carpoolTest.created.length - 1].id')
                         inq_card = page.locator(f'.cp-card[data-cp-id="{inq_id}"]')
-                        expect(inq_card).to_contain_text('湊夠人先訂船')
-                        expect(inq_card).to_contain_text('釣友正夾你嘅船')
-                        expect(inq_card.locator('button[data-cp-action="captain-full"]')).to_be_visible()
-                        expect(inq_card.locator('button[data-cp-action="captain-avail"]')).to_be_visible()
+                        expect(inq_card).to_contain_text('待覆檔期')
+                        inq_card.click()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
+                        expect(dlg).to_contain_text('湊夠人先訂船')
+                        expect(dlg).to_contain_text('釣友正夾你嘅船')
+                        expect(dlg.locator('button[data-cp-action="captain-full"]')).to_be_visible()
+                        expect(dlg.locator('button[data-cp-action="captain-avail"]')).to_be_visible()
 
-                        # Captain taps '當日已滿 · 提醒改期' -> warning banner appears on card
-                        inq_card.locator('button[data-cp-action="captain-full"]').click()
-                        expect(inq_card).to_contain_text('船家提示：該日已滿')
+                        # Captain taps '當日已滿 · 提醒改期' -> warning banner updates live in detail modal
+                        dlg.locator('button[data-cp-action="captain-full"]').click()
+                        expect(dlg).to_contain_text('船家提示：該日已滿')
 
                         # Captain taps '當日有期 · WhatsApp 團長' -> green confirmed banner + plain-text prefilled WhatsApp opened
-                        inq_card.locator('button[data-cp-action="captain-avail"]').click()
-                        expect(inq_card).to_contain_text('船家已覆：當日暫時有期')
+                        dlg.locator('button[data-cp-action="captain-avail"]').click()
+                        expect(dlg).to_contain_text('船家已覆：當日暫時有期')
                         opened_wa = page.evaluate('window.__carpoolTest.openedUrls[window.__carpoolTest.openedUrls.length - 1] || ""')
                         assert 'wa.me/85295554444' in opened_wa, f"Captain WhatsApp inquiry URL missing: {opened_wa}"
                         decoded_wa = unquote(opened_wa)
                         assert '當日暫時有期' in decoded_wa, f"Captain WhatsApp prefill text missing: {decoded_wa}"
                         assert not EMOJI_RE.search(decoded_wa), f"Emoji in captain WhatsApp inquiry: {decoded_wa}"
+                        dlg.locator('[data-close]').click()
 
                         # 13e. Bell displays color-coded carpool_boat_inquiry (info) + carpool_boat_status (avail green vs danger red)
                         bell.click()
@@ -1558,7 +1677,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V10 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V11 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':

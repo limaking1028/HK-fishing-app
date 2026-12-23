@@ -1304,20 +1304,11 @@ async function testerSet(ev,mode){
   await go('tester','keep');
 }
 
-/* ---------- 系統監察：公告橫幅 + 客戶端錯誤 ---------- */
+/* ---------- 系統監察：客戶端錯誤 ---------- */
 async function vMonitor(){
-  const [ann,errs]=await Promise.all([rpc('admin_get_announcement'),rpc('admin_client_errors',{p_days:S.errDays||7})]);
-  const a=ann||{enabled:false,message:'',level:'info',until:null};
-  const lvOpt=(v,t)=>'<option value="'+v+'"'+(a.level===v?' selected':'')+'>'+t+'</option>';
+  const errs=await rpc('admin_client_errors',{p_days:S.errDays||7});
   let h=header('系統監察');
-  h+='<section class="card"><h2>公告橫幅</h2><p class="hint" style="color:var(--mu)">開啟後，所有用戶打開 App 頂部會見到公告。用戶按「關閉」後，除非你更新內容，否則唔會再見到。</p>'
-   +'<form onsubmit="annSave(event)" style="display:grid;gap:10px;margin-top:10px">'
-   +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="annOn"'+(a.enabled?' checked':'')+'> 開啟公告</label>'
-   +'<div><label class="f" for="annMsg">內容（最多 200 字）</label><textarea id="annMsg" maxlength="200" rows="2" style="width:100%">'+esc(a.message||'')+'</textarea></div>'
-   +'<div><label class="f" for="annLv">類別</label><select id="annLv">'+lvOpt('info','一般（藍色）')+lvOpt('warn','注意（橙色）')+lvOpt('bad','緊急（紅色）')+'</select></div>'
-   +'<div><label class="f" for="annUntil">自動過期（可選，香港時間）</label><input type="datetime-local" id="annUntil" value="'+esc(annLocal(a.until))+'"></div>'
-   +'<div><button type="submit" class="btn pri">儲存公告</button></div></form></section>';
-  h+='<section class="card" style="margin-top:12px"><h2>App 客戶端錯誤</h2>'
+  h+='<section class="card"><h2>App 客戶端錯誤</h2>'
    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="errD">期間</label><select id="errD" onchange="errDays(this.value)">'
    +[[1,'今日'],[7,'近 7 日'],[30,'近 30 日']].map(([v,t])=>'<option value="'+v+'"'+((S.errDays||7)===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
    +'<p class="hint" style="color:var(--mu)">同一條錯誤會合併計算。次數多、影響人數多嘅優先修正。</p>'
@@ -1326,15 +1317,6 @@ async function vMonitor(){
   $('main').innerHTML=h;
 }
 function errDays(v){S.errDays=Number(v)||7;go('monitor','keep');}
-async function annSave(ev){
-  ev.preventDefault();
-  const on=$('annOn').checked,msg=($('annMsg').value||'').trim(),lv=$('annLv').value,u=$('annUntil').value;
-  if(on&&!msg){toast('請輸入公告內容');return;}
-  const r=await ask({title:on?'發佈公告？':'關閉公告？',body:on?'所有用戶會即時見到呢個公告（已關閉嘅用戶除外）。':'用戶將唔再見到公告。',ok:'確定'});
-  if(r===null)return;
-  try{await rpc('admin_set_announcement',{p_enabled:on,p_message:msg||null,p_level:lv,p_until:u?u+':00+08:00':null});toast('已儲存公告');await go('monitor','keep');}
-  catch(e){toast(e.message);}
-}
 async function vLeaderboardPromo(){
   const showRecruit=await loadSponsorRecruit();
   if(S.tab!=='lbpromo')return;
