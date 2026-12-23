@@ -5661,28 +5661,56 @@ html.ui-glass-strong .cp-card .cp-num-op {
   color: #0369a1;
 }
 
-/* 拼船詳情彈窗（點擊緊湊卡展開） */
+/* 拼船詳情彈窗（點擊緊湊卡展開：高對比白底深字、清晰分行、放大字體） */
+.cp-compact-boat-name {
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.3;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+}
+.cp-compact-boat-name.is-linked {
+  font-size: 15px;
+  font-weight: 750;
+  color: #0369a1;
+}
+html.ui-glass-strong .cp-card-compact .cp-compact-boat-name {
+  color: #ffffff;
+}
+html.ui-glass-strong .cp-card-compact .cp-compact-boat-name.is-linked {
+  color: #7dd3fc;
+}
+.cp-card-compact.is-boat-direct .cp-compact-date {
+  font-size: 15px;
+  font-weight: 750;
+  opacity: .9;
+}
+
 #cp-dialog.is-detail {
   padding: 18px 18px 16px;
+  color: #0f172a;
 }
 .cp-detail-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .cp-detail-head h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: 20px;
+  font-weight: 850;
+  color: #0f172a;
 }
 .cp-detail-close {
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
+  border: 1.5px solid #cbd5e1;
   background: #f8fafc;
-  color: #334155;
+  color: #1e293b;
   font-size: 15px;
   font-weight: 800;
   cursor: pointer;
@@ -5691,17 +5719,252 @@ html.ui-glass-strong .cp-card .cp-num-op {
   justify-content: center;
   flex: 0 0 auto;
 }
-#cp-dialog.is-detail .cp-date {
-  font-size: 18px;
-  margin: 8px 0 6px;
+#cp-dialog.is-detail .cp-detail-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
 }
-#cp-dialog.is-detail .cp-facts {
-  margin: 8px 0;
+#cp-dialog.is-detail .cp-badge,
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge {
+  font-size: 13.5px;
+  padding: 4px 11px;
+}
+#cp-dialog.is-detail .cp-badge-angler,
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge-angler {
+  background: #dcfce7;
+  color: #14532d;
+  border: 1.5px solid #86efac;
+  font-weight: 800;
+}
+#cp-dialog.is-detail .cp-badge-boat:not(.is-crown),
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge-boat:not(.is-crown) {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1.5px solid #6ee7b7;
+  font-weight: 800;
+}
+#cp-dialog.is-detail .cp-badge-boat:not(.is-crown) .cp-check-mark,
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge-boat:not(.is-crown) .cp-check-mark {
+  color: #059669;
+}
+#cp-dialog.is-detail .cp-badge-sub,
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge-sub {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 3px 10px;
+}
+#cp-dialog.is-detail .cp-book-tag,
+html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 3px 10px;
+}
+#cp-dialog.is-detail .cp-book-tag.is-booked,
+html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag.is-booked {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1.5px solid #34d399;
+}
+#cp-dialog.is-detail .cp-book-tag.is-pending,
+html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag.is-pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #f59e0b;
+}
+#cp-dialog.is-detail .cp-pill,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 10px;
+}
+#cp-dialog.is-detail .cp-pill-pending,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill-pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #f59e0b;
+}
+#cp-dialog.is-detail .cp-pill-confirmed,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill-confirmed {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1.5px solid #34d399;
+}
+#cp-dialog.is-detail .cp-pill-full,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill-full {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1.5px solid #cbd5e1;
+}
+#cp-dialog.is-detail .cp-pill-cancelled,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill-cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1.5px solid #fca5a5;
+}
+#cp-dialog.is-detail .cp-detail-boat-name {
+  font-size: 19px;
+  font-weight: 850;
+  line-height: 1.3;
+  color: #0f172a;
+  margin: 2px 0 12px;
+  word-break: break-word;
+}
+#cp-dialog.is-detail .cp-detail-rows {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+#cp-dialog.is-detail .cp-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+#cp-dialog.is-detail .cp-detail-row:first-child {
+  padding-top: 0;
+}
+#cp-dialog.is-detail .cp-detail-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+#cp-dialog.is-detail .cp-detail-row dt {
+  font-size: 13px;
+  font-weight: 750;
+  color: #475569;
+  line-height: 1.25;
+}
+#cp-dialog.is-detail .cp-detail-row dd {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 750;
+  color: #0f172a;
+  line-height: 1.4;
+  word-break: break-word;
+}
+#cp-dialog.is-detail .cp-detail-row dd.cp-detail-time {
+  font-size: 17.5px;
+  font-weight: 850;
+}
+#cp-dialog.is-detail .cp-detail-row dd.cp-detail-note {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+#cp-dialog.is-detail .cp-num-total,
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-total {
+  color: #1d4ed8;
+}
+#cp-dialog.is-detail .cp-num-seats,
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-seats {
+  color: #6d28d9;
+}
+#cp-dialog.is-detail .cp-num-per,
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-per {
+  color: #047857;
+}
+#cp-dialog.is-detail .cp-num-op,
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-op {
+  color: #475569;
+}
+#cp-dialog.is-detail .cp-progress-wrap {
+  margin: 10px 0 8px;
+}
+#cp-dialog.is-detail .cp-progress-head,
+html.ui-glass-strong #cp-dialog.is-detail .cp-progress-head {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 750;
+  margin-bottom: 6px;
+}
+#cp-dialog.is-detail .cp-progress-head strong,
+html.ui-glass-strong #cp-dialog.is-detail .cp-progress-head strong {
+  color: #0f172a;
+  font-weight: 850;
+}
+#cp-dialog.is-detail .cp-progress-track,
+html.ui-glass-strong #cp-dialog.is-detail .cp-progress-track {
+  background: #e2e8f0;
+  height: 8px;
+}
+#cp-dialog.is-detail .cp-avail-banner,
+html.ui-glass-strong #cp-dialog.is-detail .cp-avail-banner {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+#cp-dialog.is-detail .cp-avail-banner.is-avail,
+html.ui-glass-strong #cp-dialog.is-detail .cp-avail-banner.is-avail {
+  background: #dcfce7;
+  color: #14532d;
+  border: 1px solid #86efac;
+}
+#cp-dialog.is-detail .cp-avail-banner.is-full,
+html.ui-glass-strong #cp-dialog.is-detail .cp-avail-banner.is-full {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+#cp-dialog.is-detail .cp-avail-banner.is-pending,
+html.ui-glass-strong #cp-dialog.is-detail .cp-avail-banner.is-pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+#cp-dialog.is-detail .cp-extra-note,
+html.ui-glass-strong #cp-dialog.is-detail .cp-extra-note {
+  color: #1e293b;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+#cp-dialog.is-detail .cp-captain-inquiry,
+html.ui-glass-strong #cp-dialog.is-detail .cp-captain-inquiry {
+  background: #f0f9ff;
+  border: 1.5px solid #bae6fd;
+  color: #0f172a;
+}
+#cp-dialog.is-detail .cp-captain-inquiry-head,
+html.ui-glass-strong #cp-dialog.is-detail .cp-captain-inquiry-head {
+  color: #0f172a;
+}
+#cp-dialog.is-detail .cp-captain-inquiry-head small,
+html.ui-glass-strong #cp-dialog.is-detail .cp-captain-inquiry-head small {
+  color: #0369a1;
+}
+#cp-dialog.is-detail .cp-detail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+#cp-dialog.is-detail .cp-detail-meta .cp-declined-tag {
+  margin-right: auto;
+  color: #b91c1c;
+  font-weight: 700;
+}
+#cp-dialog.is-detail .cp-icon-link,
+html.ui-glass-strong #cp-dialog.is-detail .cp-icon-link {
+  color: #0e7490;
+  font-size: 14.5px;
+  font-weight: 750;
 }
 #cp-dialog.is-detail .cp-detail-disclaimer {
-  margin-top: 10px;
-  font-size: 12.5px;
+  margin-top: 8px;
+  font-size: 13px;
   line-height: 1.5;
+  color: #92400e;
 }
 #cp-dialog.is-detail .cp-detail-actions {
   margin-top: 14px;
@@ -5713,10 +5976,12 @@ html.ui-glass-strong .cp-card .cp-num-op {
 }
 #cp-dialog.is-detail .cp-detail-actions > .btn {
   flex: 1 1 auto;
+  font-size: 16px;
 }
 #cp-dialog.is-detail .cp-detail-actions > .cp-boat-page-btn {
   flex: 0 0 auto;
 }
+
 
 
 

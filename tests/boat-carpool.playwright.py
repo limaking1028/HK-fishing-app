@@ -917,12 +917,15 @@ def run_suite():
                             'aaaa1112-1111-4111-8111-111111111112'
                         ], f"Unexpected v9 fair Top-3 pinning order: {hall_ids}"
 
-                        # v11: Unified hall renders 3-line compact cards (.cp-card-compact) with no inline progress/action clutter
+                        # v12: Unified hall compact cards: boat cards show prominent full boat name on row 2; angler cards hide total pill
                         expect(cards.nth(0)).to_have_class('ui-glass-card cp-card cp-card-compact is-boat-direct')
                         expect(cards.nth(0).locator('.cp-badge-boat.is-crown.is-crown-1')).to_be_visible()
                         expect(cards.nth(0).locator('.cp-badge-boat.is-crown-1 .cp-crown-icon')).to_have_count(1)
                         expect(cards.nth(0).locator('.cp-badge-boat.is-crown-1 .cp-rank-num')).to_have_text('第1名')
                         expect(cards.nth(0).locator('.cp-badge-boat.is-crown-1')).to_contain_text('認證船家')
+                        expect(cards.nth(0).locator('.cp-compact-boat-name')).to_have_text('西貢阿明艇釣')
+                        boat_name_size = cards.nth(0).locator('.cp-compact-boat-name').evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+                        assert boat_name_size >= 16.5, f"Compact boat name too small ({boat_name_size}px)"
                         expect(cards.nth(0)).not_to_contain_text('船家專用')
                         expect(cards.nth(0)).not_to_contain_text('艇釣沉底')
                         expect(cards.nth(0)).to_contain_text('12/26')
@@ -934,7 +937,7 @@ def run_suite():
                         expect(cards.nth(0).locator('.cp-compact-chevron')).to_have_text('›')
                         expect(cards.nth(0).locator('a[href*="wa.me"]')).to_have_count(0)
                         compact_h = cards.nth(0).evaluate("el => Math.round(el.getBoundingClientRect().height)")
-                        assert compact_h <= 145, f"Compact hall card too tall ({compact_h}px)"
+                        assert compact_h <= 165, f"Compact boat hall card too tall ({compact_h}px)"
 
                         expect(cards.nth(1).locator('.cp-badge-boat.is-crown.is-crown-2 .cp-rank-num')).to_have_text('第2名')
                         expect(cards.nth(2).locator('.cp-badge-boat.is-crown.is-crown-3 .cp-rank-num')).to_have_text('第3名')
@@ -959,18 +962,13 @@ def run_suite():
                         assert crown_styles['c1Color'] != crown_styles['c3Color'], \
                             f"Rank 1 & Rank 3 text colors still look identical: {crown_styles}"
 
-                        # Angler charter_split compact card sits 4th (BEFORE #1's 2nd trip on 12/29!) with color-coded split price
+                        # v12: Angler charter_split compact card shows ONLY '約 $64/位' (NO '總 $320' pill until tapped)
                         expect(cards.nth(3)).to_contain_text('釣友夾船')
                         expect(cards.nth(3)).to_contain_text('租艇均分')
                         expect(cards.nth(3)).to_contain_text('流浮山')
                         expect(cards.nth(3).locator('.cp-num-per')).to_have_text('約 $64/位')
-                        expect(cards.nth(3).locator('.cp-num-total-sub')).to_have_text('總 $320')
-                        compact_price_colors = cards.nth(3).evaluate("""c => ({
-                          total: getComputedStyle(c.querySelector('.cp-num-total-sub')).color,
-                          per: getComputedStyle(c.querySelector('.cp-num-per')).color
-                        })""")
-                        assert compact_price_colors['total'] != compact_price_colors['per'], \
-                            f"Compact split price total & per-person colors should differ: {compact_price_colors}"
+                        expect(cards.nth(3).locator('.cp-num-total-sub')).to_have_count(0)
+                        expect(cards.nth(3)).not_to_contain_text('總 $320')
 
                         # #1's 2nd trip sits 5th, still displays its gold crown badge
                         expect(cards.nth(4).locator('.cp-badge-boat.is-crown.is-crown-1 .cp-rank-num')).to_have_text('第1名')
@@ -984,16 +982,39 @@ def run_suite():
                         assert not page.evaluate('window.__carpoolTest.announcementCalls'), \
                             "Old get_announcement RPC should no longer be called"
 
-                        # v11: Tapping verified boat compact card opens 拼船詳情 modal -> '船家專頁' opens boat detail page
+                        # v12: Tapping verified boat compact card opens 拼船詳情 modal ->
+                        # high-contrast stacked rows (出發時間 / 出發地點 / 價格 / 備註), NO duplicate top open pill, NO 發起 line
                         dlg = page.locator('#cp-dialog')
                         cards.nth(0).click()
                         expect(dlg).to_be_visible()
                         expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
                         expect(dlg).to_contain_text('拼船詳情')
-                        expect(dlg.locator('.cp-facts dt')).to_have_text(['出發地點', '價格'])
+                        expect(dlg.locator('.cp-detail-badges .cp-pill-open')).to_have_count(0)
+                        expect(dlg.locator('.cp-detail-boat-name')).to_have_text('西貢阿明艇釣')
+                        expect(dlg.locator('.cp-detail-rows dt')).to_have_text(['出發時間', '出發地點', '價格', '備註'])
+                        expect(dlg).to_contain_text('新手歡迎，碼頭集合。')
+                        expect(dlg).not_to_contain_text('發起：')
                         expect(dlg).to_contain_text('已報 2 / 6 位')
                         expect(dlg).to_contain_text('仲差 4 位')
                         expect(dlg).to_contain_text('不參與任何收費、船隻營運或海事安排')
+                        # High-contrast check under ui-glass-strong (dark text on white dialog)
+                        detail_contrast = dlg.evaluate("""d => {
+                          const rgbLum = col => {
+                            const m = String(col).match(/\\d+/g);
+                            if (!m || m.length < 3) return 255;
+                            return 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
+                          };
+                          const note = d.querySelector('.cp-detail-note');
+                          const prog = d.querySelector('.cp-progress-head');
+                          const dd = d.querySelector('.cp-detail-row dd');
+                          return {
+                            noteLum: note ? Math.round(rgbLum(getComputedStyle(note).color)) : 999,
+                            progLum: prog ? Math.round(rgbLum(getComputedStyle(prog).color)) : 999,
+                            ddSize: dd ? parseFloat(getComputedStyle(dd).fontSize) : 0
+                          };
+                        }""")
+                        assert detail_contrast['noteLum'] <= 90 and detail_contrast['progLum'] <= 90 and detail_contrast['ddSize'] >= 16, \
+                            f"Detail modal text too light or too small on white bg: {detail_contrast}"
                         hall_boat_btn = dlg.locator('button[data-cp-action="open-boat-detail"]')
                         expect(hall_boat_btn).to_be_visible()
                         expect(hall_boat_btn).to_have_text('船家專頁')
@@ -1179,13 +1200,25 @@ def run_suite():
                         expect(dlg.locator('.cp-num-total')).to_have_text('$320')
                         expect(dlg.locator('.cp-num-seats')).to_have_text('5 位')
                         expect(dlg.locator('.cp-num-per')).to_have_text('每位約 $64')
-                        detail_price_colors = dlg.evaluate("""d => ({
-                          total: getComputedStyle(d.querySelector('.cp-num-total')).color,
-                          seats: getComputedStyle(d.querySelector('.cp-num-seats')).color,
-                          per: getComputedStyle(d.querySelector('.cp-num-per')).color
-                        })""")
+                        expect(dlg.locator('.cp-detail-badges .cp-pill-open')).to_have_count(0)
+                        expect(dlg).not_to_contain_text('發起：')
+                        detail_price_colors = dlg.evaluate("""d => {
+                          const lum = col => {
+                            const m = String(col).match(/\\d+/g);
+                            return (!m || m.length < 3) ? 255 : Math.round(0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]);
+                          };
+                          return {
+                            total: getComputedStyle(d.querySelector('.cp-num-total')).color,
+                            seats: getComputedStyle(d.querySelector('.cp-num-seats')).color,
+                            per: getComputedStyle(d.querySelector('.cp-num-per')).color,
+                            anglerBadgeLum: lum(getComputedStyle(d.querySelector('.cp-badge-angler')).color),
+                            bookTagLum: lum(getComputedStyle(d.querySelector('.cp-book-tag')).color)
+                          };
+                        }""")
                         assert len({detail_price_colors['total'], detail_price_colors['seats'], detail_price_colors['per']}) == 3, \
                             f"Detail split price numbers should have 3 distinct colors: {detail_price_colors}"
+                        assert detail_price_colors['anglerBadgeLum'] <= 95 and detail_price_colors['bookTagLum'] <= 110, \
+                            f"Detail angler/booked badges still too light under dark glass: {detail_price_colors}"
 
                         dlg.locator('button[data-cp-action="manage"]').click()
                         expect(dlg).to_be_visible()
@@ -1677,7 +1710,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V11 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V12 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
