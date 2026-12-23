@@ -990,14 +990,16 @@ def run_suite():
                         expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
                         expect(dlg).to_contain_text('拼船詳情')
                         expect(dlg.locator('.cp-detail-badges .cp-pill-open')).to_have_count(0)
+                        expect(dlg.locator('.cp-progress-wrap')).to_have_count(0)
                         expect(dlg.locator('.cp-detail-boat-name')).to_have_text('西貢阿明艇釣')
                         expect(dlg.locator('.cp-detail-rows dt')).to_have_text(['出發時間', '出發地點', '價格', '備註'])
+                        expect(dlg.locator('.cp-detail-seats-grid .cp-detail-seat-lbl')).to_have_text(['總人數', '外來人數', '釣港人數', '仲差位數'])
+                        expect(dlg.locator('.cp-detail-seats-grid .cp-detail-seat-val')).to_have_text(['6 位', '2 位', '0 位', '4 位'])
+                        expect(dlg.locator('.cp-detail-seats-grid .cp-rem-num')).to_have_text('4')
                         expect(dlg).to_contain_text('新手歡迎，碼頭集合。')
                         expect(dlg).not_to_contain_text('發起：')
-                        expect(dlg).to_contain_text('已報 2 / 6 位')
-                        expect(dlg).to_contain_text('仲差 4 位')
                         expect(dlg).to_contain_text('不參與任何收費、船隻營運或海事安排')
-                        # High-contrast check under ui-glass-strong (dark text on white dialog)
+                        # High-contrast check under ui-glass-strong (dark text on white dialog + amber .cp-rem-num)
                         detail_contrast = dlg.evaluate("""d => {
                           const rgbLum = col => {
                             const m = String(col).match(/\\d+/g);
@@ -1005,16 +1007,21 @@ def run_suite():
                             return 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
                           };
                           const note = d.querySelector('.cp-detail-note');
-                          const prog = d.querySelector('.cp-progress-head');
+                          const seatVal = d.querySelector('.cp-detail-seat-val');
+                          const remNum = d.querySelector('.cp-detail-seats-grid .cp-rem-num');
                           const dd = d.querySelector('.cp-detail-row dd');
                           return {
                             noteLum: note ? Math.round(rgbLum(getComputedStyle(note).color)) : 999,
-                            progLum: prog ? Math.round(rgbLum(getComputedStyle(prog).color)) : 999,
+                            seatLum: seatVal ? Math.round(rgbLum(getComputedStyle(seatVal).color)) : 999,
+                            remColor: remNum ? getComputedStyle(remNum).color : '',
+                            seatColor: seatVal ? getComputedStyle(seatVal).color : '',
                             ddSize: dd ? parseFloat(getComputedStyle(dd).fontSize) : 0
                           };
                         }""")
-                        assert detail_contrast['noteLum'] <= 90 and detail_contrast['progLum'] <= 90 and detail_contrast['ddSize'] >= 16, \
+                        assert detail_contrast['noteLum'] <= 90 and detail_contrast['seatLum'] <= 90 and detail_contrast['ddSize'] >= 16, \
                             f"Detail modal text too light or too small on white bg: {detail_contrast}"
+                        assert detail_contrast['remColor'] and detail_contrast['remColor'] != detail_contrast['seatColor'], \
+                            f"Detail remaining seats number should have distinct accent color: {detail_contrast}"
                         hall_boat_btn = dlg.locator('button[data-cp-action="open-boat-detail"]')
                         expect(hall_boat_btn).to_be_visible()
                         expect(hall_boat_btn).to_have_text('船家專頁')
@@ -1027,6 +1034,7 @@ def run_suite():
                         expect(mer_sec_preview.locator('.cp-mer-stats')).to_contain_text('總服務 58 位釣友')
                         expect(mer_sec_preview.locator('.cp-mer-list')).not_to_contain_text('已滿員')
                         expect(mer_sec_preview.locator('.cp-mer-item')).to_have_count(2)
+                        expect(mer_sec_preview.locator('.cp-mer-facts .cp-rem-num').first).to_be_visible()
                         page.locator('#bottom-nav button[data-view="community"]').click()
                         P2['active_view'](page, 'community')
                         carpool_tab.click()
@@ -1152,6 +1160,20 @@ def run_suite():
                             assert forbidden not in invite_text, f"Apple 3.1.1 violation in invite modal: {forbidden}"
                         dlg.locator('[data-close]').click()
 
+                        # v13: ✓ 認證船家 tab keeps region filter visible, hides type filter, and unifies primary/outline button radius
+                        expect(page.locator('.cp-region-select')).to_be_visible()
+                        expect(page.locator('.cp-type-select')).to_be_hidden()
+                        cap_btn_radii = captain_cards.nth(0).evaluate("""c => {
+                          const p = c.querySelector('button[data-cp-action="filter-captain"]');
+                          const o = c.querySelector('button[data-cp-action="open-boat-detail"]');
+                          return {
+                            primary: p ? getComputedStyle(p).borderRadius : '',
+                            outline: o ? getComputedStyle(o).borderRadius : ''
+                          };
+                        }""")
+                        assert cap_btn_radii['primary'] == cap_btn_radii['outline'] == '14px', \
+                            f"Captain primary & outline buttons should share 14px radius: {cap_btn_radii}"
+
                         # Click '睇招募中嘅團' -> jumps to unified hall filtered to that captain + clearable chip
                         captain_cards.nth(0).locator('button[data-cp-action="filter-captain"]').click()
                         expect(page.locator('button[data-cp-filter="all"]')).to_have_attribute('aria-pressed', 'true')
@@ -1160,10 +1182,29 @@ def run_suite():
                         expect(page.locator('.cp-active-filter')).to_have_count(0)
                         expect(cards).to_have_count(5)
 
-                        # Region filter check
-                        page.locator('.cp-region-select').select_option('流浮山')
+                        # v13: Hall shows trip type filter (全部類型/認證船家/釣友夾船/約腳搵船) and hides region filter
+                        type_sel = page.locator('.cp-type-select')
+                        expect(type_sel).to_be_visible()
+                        expect(page.locator('.cp-region-select')).to_be_hidden()
+                        expect(type_sel.locator('option')).to_have_text(['全部類型', '認證船家', '釣友夾船', '約腳搵船'])
+                        # Verify .cp-rem-num inside compact card open pill uses distinct accent color
+                        rem_pill_colors = cards.nth(0).evaluate("""c => {
+                          const pill = c.querySelector('.cp-pill-open');
+                          const num = c.querySelector('.cp-pill-open .cp-rem-num');
+                          return {
+                            pill: pill ? getComputedStyle(pill).color : '',
+                            num: num ? getComputedStyle(num).color : ''
+                          };
+                        }""")
+                        assert rem_pill_colors['num'] and rem_pill_colors['num'] != rem_pill_colors['pill'], \
+                            f"Compact card remaining seats number should have distinct accent color: {rem_pill_colors}"
+                        type_sel.select_option('boat_direct')
+                        expect(cards).to_have_count(4)
+                        type_sel.select_option('charter_split')
                         expect(cards).to_have_count(1)
-                        page.locator('.cp-region-select').select_option('')
+                        type_sel.select_option('boat_join')
+                        expect(cards).to_have_count(0)
+                        type_sel.select_option('')
                         expect(cards).to_have_count(5)
 
                         # 4. Angler apply via 拼船詳情 modal -> pending -> withdraw (note placeholder + disclaimer)
@@ -1193,7 +1234,7 @@ def run_suite():
                         expect(dlg.get_by_role('button', name='申請加入（選 1–2 位）')).to_be_visible()
                         dlg.locator('[data-close]').click()
 
-                        # 5. Host manage modal via compact card detail modal -> verify 3-color split breakdown -> manage
+                        # 5. Host manage modal via compact card detail modal -> verify unified blue total/seats + green per-person -> manage
                         my_card = page.locator('.cp-card[data-cp-id="bbbb2222-2222-4222-8222-222222222222"]')
                         my_card.click()
                         expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
@@ -1215,8 +1256,8 @@ def run_suite():
                             bookTagLum: lum(getComputedStyle(d.querySelector('.cp-book-tag')).color)
                           };
                         }""")
-                        assert len({detail_price_colors['total'], detail_price_colors['seats'], detail_price_colors['per']}) == 3, \
-                            f"Detail split price numbers should have 3 distinct colors: {detail_price_colors}"
+                        assert detail_price_colors['total'] == detail_price_colors['seats'] and detail_price_colors['per'] != detail_price_colors['total'], \
+                            f"Detail split total & seats should share same blue while per-person is distinct green: {detail_price_colors}"
                         assert detail_price_colors['anglerBadgeLum'] <= 95 and detail_price_colors['bookTagLum'] <= 110, \
                             f"Detail angler/booked badges still too light under dark glass: {detail_price_colors}"
 
@@ -1424,7 +1465,8 @@ def run_suite():
                         }""")
                         assert not date_region_overlap, "Date input overlapped region select!"
 
-                        # Switching to 約船搵腳 STILL keeps auto-calculator visible (v11: all non-captain shares)
+                        # Switching to 約腳搵船 STILL keeps auto-calculator visible (v11: all non-captain shares)
+                        expect(dlg.locator('button[data-share-opt="boat_join"]')).to_have_text('約腳搵船')
                         dlg.locator('button[data-share-opt="boat_join"]').click()
                         expect(dlg.locator('#cp-auto-calc')).to_be_visible()
                         expect(dlg.locator('#cp-price-label')).to_have_text('全船總費用（HKD）*')
@@ -1437,7 +1479,7 @@ def run_suite():
                         expect(dlg.locator('#cp-auto-calc')).to_be_visible()
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
 
-                        # Live color-coded auto-calculation check: $1,200 ÷ 4 位 ＝ 約 $300/位
+                        # Live color-coded auto-calculation check: $1,200 ÷ 4 位 ＝ 約 $300/位 (v13: total & seats same blue, per green)
                         dlg.locator('button[data-share-opt="charter_split"]').click()
                         dlg.locator('input[name="price_per_person"]').fill('1200')
                         dlg.locator('input[name="angler_total_seats"]').fill('4')
@@ -1451,8 +1493,8 @@ def run_suite():
                           seats: getComputedStyle(d.querySelector('#cp-calc-seats')).color,
                           per: getComputedStyle(d.querySelector('#cp-calc-per')).color
                         })""")
-                        assert len({calc_colors['total'], calc_colors['seats'], calc_colors['per']}) == 3, \
-                            f"Auto-calc numbers should have 3 distinct colors: {calc_colors}"
+                        assert calc_colors['total'] == calc_colors['seats'] and calc_colors['per'] != calc_colors['total'], \
+                            f"Auto-calc total & seats should share same blue while per-person is distinct green: {calc_colors}"
 
                         dlg.locator('select[name="start_time"]').select_option('08:30')
                         dlg.locator('select[name="end_time"]').select_option('14:30')
@@ -1710,7 +1752,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V12 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V13 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':

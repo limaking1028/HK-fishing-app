@@ -4196,7 +4196,8 @@ body.com-panel-open #main { overflow: hidden; }
 .cp-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .cp-filters .filter-chip { font-size: var(--ui-small); padding: 6px 11px; white-space: nowrap; }
 .cp-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-.cp-region-select {
+.cp-region-select,
+.cp-type-select {
   min-height: var(--ui-target);
   padding: 6px 10px;
   border-radius: var(--glass-radius-sm);
@@ -4206,12 +4207,18 @@ body.com-panel-open #main { overflow: hidden; }
   font: inherit;
   font-size: 14px;
 }
-html.ui-glass-strong .cp-region-select {
+.cp-region-select[hidden],
+.cp-type-select[hidden] {
+  display: none !important;
+}
+html.ui-glass-strong .cp-region-select,
+html.ui-glass-strong .cp-type-select {
   background: var(--glass-strong-dark-bg);
   border-color: var(--glass-strong-border);
   color: var(--glass-strong-text);
 }
-html.ui-glass-strong .cp-region-select option { background: #0a2232; color: #ebf7ff; }
+html.ui-glass-strong .cp-region-select option,
+html.ui-glass-strong .cp-type-select option { background: #0a2232; color: #ebf7ff; }
 .cp-create-btn { width: auto; margin: 0; padding-inline: 14px; white-space: nowrap; }
 
 .cp-quick-repost {
@@ -5534,13 +5541,13 @@ html.ui-glass-strong .cp-compact-alert {
   margin-left: 2px;
 }
 
-/* 彩色計費數字（總價藍 / 人數紫 / 每位翡翠綠） */
+/* 彩色計費數字（全船總價÷人數同藍 / 每位翡翠綠） */
 .cp-num-total {
   color: #1d4ed8;
   font-weight: 850;
 }
 .cp-num-seats {
-  color: #7c3aed;
+  color: #1d4ed8;
   font-weight: 850;
 }
 .cp-num-per {
@@ -5582,14 +5589,12 @@ html.ui-glass-strong .cp-compact-alert {
   line-height: 1.45;
 }
 html.ui-glass-strong .cp-card .cp-num-total,
-html.ui-glass-strong .cp-card .cp-num-total-sub {
+html.ui-glass-strong .cp-card .cp-num-total-sub,
+html.ui-glass-strong .cp-card .cp-num-seats {
   color: #93c5fd;
 }
 html.ui-glass-strong .cp-card .cp-num-total-sub {
   background: rgb(59 130 246 / .22);
-}
-html.ui-glass-strong .cp-card .cp-num-seats {
-  color: #d8b4fe;
 }
 html.ui-glass-strong .cp-card .cp-num-per {
   color: #34d399;
@@ -5862,12 +5867,10 @@ html.ui-glass-strong #cp-dialog.is-detail .cp-pill-cancelled {
   color: #1e293b;
 }
 #cp-dialog.is-detail .cp-num-total,
-html.ui-glass-strong #cp-dialog.is-detail .cp-num-total {
-  color: #1d4ed8;
-}
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-total,
 #cp-dialog.is-detail .cp-num-seats,
 html.ui-glass-strong #cp-dialog.is-detail .cp-num-seats {
-  color: #6d28d9;
+  color: #1d4ed8;
 }
 #cp-dialog.is-detail .cp-num-per,
 html.ui-glass-strong #cp-dialog.is-detail .cp-num-per {
@@ -5877,6 +5880,65 @@ html.ui-glass-strong #cp-dialog.is-detail .cp-num-per {
 html.ui-glass-strong #cp-dialog.is-detail .cp-num-op {
   color: #475569;
 }
+
+/* 仲差 X 位：全 App 統一琥珀金橙突出數字 X */
+.cp-rem-num {
+  color: #d97706;
+  font-weight: 900;
+  font-size: 1.08em;
+  letter-spacing: -0.01em;
+}
+html.ui-glass-strong .cp-card .cp-rem-num,
+html.ui-glass-strong .cp-mer-facts .cp-rem-num {
+  color: #fbbf24;
+}
+#cp-dialog.is-detail .cp-rem-num,
+html.ui-glass-strong #cp-dialog.is-detail .cp-rem-num {
+  color: #d97706;
+}
+
+/* 拼船詳情：價格下方 2×2 人數明細四格 */
+#cp-dialog.is-detail .cp-detail-seats-row {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+#cp-dialog.is-detail .cp-detail-seats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#cp-dialog.is-detail .cp-detail-seat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+}
+#cp-dialog.is-detail .cp-detail-seat-cell.is-remain {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+#cp-dialog.is-detail .cp-detail-seat-lbl {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: #475569;
+  line-height: 1.2;
+}
+#cp-dialog.is-detail .cp-detail-seat-val {
+  font-size: 16.5px;
+  font-weight: 850;
+  color: #0f172a;
+  line-height: 1.3;
+}
+#cp-dialog.is-detail .cp-detail-seat-full {
+  color: #475569;
+}
+#cp-dialog.is-detail .cp-detail-seat-cancel {
+  color: #dc2626;
+}
+
 #cp-dialog.is-detail .cp-progress-wrap {
   margin: 10px 0 8px;
 }
@@ -5981,6 +6043,19 @@ html.ui-glass-strong #cp-dialog.is-detail .cp-icon-link {
 #cp-dialog.is-detail .cp-detail-actions > .cp-boat-page-btn {
   flex: 0 0 auto;
 }
+
+/* 統一拼船按鈕形狀：以「船家專頁 ›」14px 圓角矩形為準 */
+html.ui-glass-strong #view-community .cp-toolbar .btn,
+html.ui-glass-strong #view-community .cp-list .btn,
+html.ui-glass-strong .cp-merchant-preview .btn,
+html.ui-glass-strong #cp-dialog .btn,
+#view-community .cp-toolbar .btn,
+#view-community .cp-list .btn,
+.cp-merchant-preview .btn,
+#cp-dialog .btn {
+  border-radius: 14px !important;
+}
+
 
 
 
