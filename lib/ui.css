@@ -6056,6 +6056,51 @@ html.ui-glass-strong #cp-dialog .btn,
   border-radius: 14px !important;
 }
 
+/* ============================================================
+ * 拼船 v14：日期醒目色、仲差 X 位放大、認證船家名亮天藍(3B)、
+ *           上船地點前綴樣式、發起彈窗免責聲明防裁切
+ * ============================================================ */
+.cp-card-compact.is-boat-direct .cp-compact-date {
+  opacity: 1;
+}
+.cp-compact-date .cp-date-day {
+  color: #0369a1;
+  font-weight: 900;
+}
+html.ui-glass-strong .cp-card-compact .cp-compact-date .cp-date-day {
+  color: #7dd3fc;
+}
+html.ui-glass-strong .cp-card-compact .cp-compact-date .cp-date-time {
+  color: #f8fafc;
+}
+.cp-compact-loc-lbl {
+  font-weight: 700;
+  opacity: .8;
+}
+.cp-card-compact .cp-pill-open {
+  font-size: 14.5px;
+  font-weight: 800;
+  padding: 4px 11px;
+  line-height: 1.25;
+}
+.cp-card-compact .cp-pill-open .cp-rem-num {
+  font-size: 16px;
+  font-weight: 900;
+  margin: 0 1px;
+}
+.cp-captain-card .cp-date {
+  color: #0369a1;
+}
+html.ui-glass-strong .cp-captain-card .cp-date {
+  color: #7dd3fc;
+}
+.cp-dialog-body {
+  padding-bottom: 14px;
+}
+.cp-check {
+  padding-bottom: 4px;
+}
+
 
 
 
