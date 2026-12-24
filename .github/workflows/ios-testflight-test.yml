@@ -129,6 +129,14 @@ jobs:
           existing=$(security list-keychains -d user | tr -d '"' | tr '\n' ' ')
           # shellcheck disable=SC2086
           security list-keychains -d user -s "$kc" $existing
+          # codesign looks in the default keychain. Keep the temporary keychain as default
+          # so the imported Apple Distribution identity is the one xcodebuild can use.
+          security default-keychain -d user -s "$kc"
+          security unlock-keychain -p "$kc_pass" "$kc"
+          echo "Default keychain:"
+          security default-keychain -d user
+          echo "Keychain search list:"
+          security list-keychains -d user
 
       - name: Fetch Apple Distribution certificate and App Store profile (App Store Connect API)
         env:
@@ -188,11 +196,33 @@ jobs:
 
       - name: Build IPA
         run: |
+          echo "Default keychain before archive:"
+          security default-keychain -d user || true
+          echo "Code signing identities visible to codesign:"
+          security find-identity -v -p codesigning || true
+          set +e
+          # --disable-xcpretty prints the raw xcodebuild error. xcpretty hid the archive failure.
           xcode-project build-ipa \
             --workspace ios/App/App.xcworkspace --scheme App \
             --archive-directory "$SIGN_DIR/archive" \
             --ipa-directory "$SIGN_DIR/ipa" \
-            --export-options-plist "$SIGN_DIR/export_options.plist"
+            --export-options-plist "$SIGN_DIR/export_options.plist" \
+            --disable-xcpretty
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Saved xcodebuild logs"
+            if ls /tmp/xcodebuild_logs/*.log >/dev/null 2>&1; then
+              for f in /tmp/xcodebuild_logs/*.log; do
+                echo "===== $f ====="
+                tail -n 300 "$f"
+              done
+            else
+              echo "No /tmp/xcodebuild_logs found."
+            fi
+            echo "::endgroup::"
+            exit "$status"
+          fi
           ls "$SIGN_DIR"/ipa/*.ipa >/dev/null
 
       - name: Upload to TestFlight
