@@ -163,6 +163,23 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" >/dev/null
           security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep -c "Apple Distribution" | sed 's/^/Apple Distribution identities in temp keychain: /'
 
+      - name: Install provisioning profiles where Xcode looks
+        run: |
+          # use-profiles only points the project at the profile name.
+          # Xcode itself looks in these folders, which is where Codemagic stores profiles by default.
+          xcode_profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          legacy_profiles="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$xcode_profiles" "$legacy_profiles"
+          for f in "$SIGN_DIR"/profiles/*.mobileprovision; do
+            [ -e "$f" ] || { echo "::error::No provisioning profile to install."; exit 1; }
+            cp "$f" "$xcode_profiles/$(basename "$f")"
+            cp "$f" "$legacy_profiles/$(basename "$f")"
+          done
+          echo "Xcode provisioning profiles:"
+          ls -l "$xcode_profiles"
+          echo "Legacy provisioning profiles:"
+          ls -l "$legacy_profiles"
+
       - name: Apply signing profiles
         run: |
           xcode-project use-profiles \
