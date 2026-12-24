@@ -17,10 +17,20 @@ on:
         required: true
         default: feat/boat-carpool
         type: string
-      submit_to_testflight:
-        description: Also submit the build for TestFlight beta app review (same as Codemagic submit_to_testflight)
+      runner:
+        description: macOS runner pool (all free standard runners; switch pool if arm64 queue is congested)
         required: false
-        default: true
+        default: macos-26-intel
+        type: choice
+        options:
+          - macos-26-intel
+          - macos-15-intel
+          - macos-26
+          - macos-15
+      submit_to_testflight:
+        description: Also submit the build for TestFlight external beta review (leave unchecked for internal testing only)
+        required: false
+        default: false
         type: boolean
 
 permissions:
@@ -44,7 +54,7 @@ defaults:
 jobs:
   testflight-test:
     name: Build test env -> TestFlight
-    runs-on: macos-15            # standard runner (free for public repos); do not switch to a larger runner
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}   # standard runners only (free for public repos); never larger runners
     timeout-minutes: 60
     steps:
       - name: Validate inputs and required secrets
