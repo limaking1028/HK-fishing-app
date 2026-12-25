@@ -6306,6 +6306,29 @@ html.ui-glass-strong .cp-captain-card .cp-date {
   box-sizing: border-box;
 }
 
+/* Carpool v18：全 App 彈窗／抽屜開啟時鎖死背景捲動（涵蓋拼船、我的／設定、釣港圈、記錄、釣點、圖鑑等所有頁面） */
+html:has(dialog[open], .modal-overlay.show, .fish-atlas-lightbox),
+html:has(dialog[open], .modal-overlay.show, .fish-atlas-lightbox) body,
+html:has(dialog[open], .modal-overlay.show, .fish-atlas-lightbox) #main {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+html:has(dialog[open], .modal-overlay.show, .fish-atlas-lightbox) #main {
+  touch-action: none !important;
+}
+dialog[open],
+.modal-overlay.show,
+.fish-atlas-lightbox {
+  overscroll-behavior: contain;
+}
+dialog[open] .cp-dialog-body,
+dialog[open] .com-dialog-body,
+dialog[open] .com-composer-body,
+.modal-overlay.show .modal-sheet {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 
 
 

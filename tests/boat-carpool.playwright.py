@@ -1857,7 +1857,37 @@ def run_suite():
                         decoded_wa = unquote(opened_wa)
                         assert '當日暫時有期' in decoded_wa, f"Captain WhatsApp prefill text missing: {decoded_wa}"
                         assert not EMOJI_RE.search(decoded_wa), f"Emoji in captain WhatsApp inquiry: {decoded_wa}"
+                        # v18: Global background #main scroll lock while any dialog[open] is shown, restored on close
+                        lock_open = page.evaluate("""() => {
+                          const m = getComputedStyle(document.getElementById('main'));
+                          return { overflowY: m.overflowY, touchAction: m.touchAction, overscroll: m.overscrollBehaviorY };
+                        }""")
+                        assert lock_open['overflowY'] == 'hidden' and lock_open['touchAction'] == 'none', \
+                            f"#main was not scroll-locked while #cp-dialog open: {lock_open}"
                         dlg.locator('[data-close]').click()
+                        lock_closed = page.evaluate("""() => {
+                          const m = getComputedStyle(document.getElementById('main'));
+                          return { overflowY: m.overflowY, touchAction: m.touchAction };
+                        }""")
+                        assert lock_closed['overflowY'] == 'auto' and lock_closed['touchAction'] != 'none', \
+                            f"#main scroll lock did not restore after closing #cp-dialog: {lock_closed}"
+
+                        # v18: Also verify .modal-overlay.show locks #main across My/Settings/shared sheets
+                        modal_lock = page.evaluate("""() => {
+                          const ov = document.querySelector('.modal-overlay');
+                          if (!ov) return null;
+                          ov.classList.add('show');
+                          const onStyle = getComputedStyle(document.getElementById('main'));
+                          const on = { overflowY: onStyle.overflowY, touchAction: onStyle.touchAction };
+                          ov.classList.remove('show');
+                          const offStyle = getComputedStyle(document.getElementById('main'));
+                          const off = { overflowY: offStyle.overflowY, touchAction: offStyle.touchAction };
+                          return { on, off };
+                        }""")
+                        assert modal_lock and modal_lock['on']['overflowY'] == 'hidden' and modal_lock['on']['touchAction'] == 'none', \
+                            f"#main not locked when .modal-overlay.show active: {modal_lock}"
+                        assert modal_lock['off']['overflowY'] == 'auto' and modal_lock['off']['touchAction'] != 'none', \
+                            f"#main did not restore when .modal-overlay.show closed: {modal_lock}"
 
                         # 13e. Bell displays color-coded carpool_boat_inquiry (info) + carpool_boat_status (avail green vs danger red)
                         bell.click()
@@ -1885,7 +1915,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V17 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V18 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
