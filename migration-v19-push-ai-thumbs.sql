@@ -44,7 +44,7 @@ create policy "ai_fish_samples_delete_admin"
   on storage.objects for delete to authenticated
   using (
     bucket_id = 'ai-fish-samples'
-    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin = true)
+    and public.is_admin() is true
   );
 
 -- 3. AI 認魚訓練樣本資料表（完全獨立於 catches 與排行榜）
@@ -193,7 +193,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if not exists (select 1 from public.profiles where id = auth.uid() and is_admin = true) then
+  if public.is_admin() is not true then
     raise exception 'FORBIDDEN';
   end if;
   update public.ai_fish_samples set status = 'rejected' where id = p_id;
