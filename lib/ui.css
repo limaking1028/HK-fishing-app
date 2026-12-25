@@ -5541,17 +5541,17 @@ html.ui-glass-strong .cp-compact-alert {
   margin-left: 2px;
 }
 
-/* 彩色計費數字（全船總價÷人數同藍 / 每位翡翠綠） */
+/* 計費數字（全船總價÷人數統一炭黑 / 只突出每位深青藍） */
 .cp-num-total {
-  color: #1d4ed8;
+  color: #0f172a;
   font-weight: 850;
 }
 .cp-num-seats {
-  color: #1d4ed8;
+  color: #0f172a;
   font-weight: 850;
 }
 .cp-num-per {
-  color: #047857;
+  color: #0f766e;
   font-weight: 900;
 }
 .cp-num-op {
@@ -5576,8 +5576,8 @@ html.ui-glass-strong .cp-compact-alert {
 .cp-num-total-sub {
   font-size: 12px;
   font-weight: 700;
-  color: #1d4ed8;
-  background: rgb(29 78 216 / .1);
+  color: #334155;
+  background: rgb(15 23 42 / .08);
   padding: 1px 6px;
   border-radius: 999px;
 }
@@ -5591,10 +5591,10 @@ html.ui-glass-strong .cp-compact-alert {
 html.ui-glass-strong .cp-card .cp-num-total,
 html.ui-glass-strong .cp-card .cp-num-total-sub,
 html.ui-glass-strong .cp-card .cp-num-seats {
-  color: #93c5fd;
+  color: #f1f5f9;
 }
 html.ui-glass-strong .cp-card .cp-num-total-sub {
-  background: rgb(59 130 246 / .22);
+  background: rgb(255 255 255 / .14);
 }
 html.ui-glass-strong .cp-card .cp-num-per {
   color: #34d399;
@@ -5738,10 +5738,10 @@ html.ui-glass-strong #cp-dialog.is-detail .cp-badge {
 }
 #cp-dialog.is-detail .cp-badge-angler,
 html.ui-glass-strong #cp-dialog.is-detail .cp-badge-angler {
-  background: #dcfce7;
-  color: #14532d;
-  border: 1.5px solid #86efac;
-  font-weight: 800;
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  font-weight: 750;
 }
 #cp-dialog.is-detail .cp-badge-boat:not(.is-crown),
 html.ui-glass-strong #cp-dialog.is-detail .cp-badge-boat:not(.is-crown) {
@@ -5766,20 +5766,16 @@ html.ui-glass-strong #cp-dialog.is-detail .cp-badge-sub {
 #cp-dialog.is-detail .cp-book-tag,
 html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 750;
   padding: 3px 10px;
 }
 #cp-dialog.is-detail .cp-book-tag.is-booked,
-html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag.is-booked {
-  background: #d1fae5;
-  color: #065f46;
-  border: 1.5px solid #34d399;
-}
+html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag.is-booked,
 #cp-dialog.is-detail .cp-book-tag.is-pending,
 html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag.is-pending {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1.5px solid #f59e0b;
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
 }
 #cp-dialog.is-detail .cp-pill,
 html.ui-glass-strong #cp-dialog.is-detail .cp-pill {
@@ -5870,11 +5866,11 @@ html.ui-glass-strong #cp-dialog.is-detail .cp-pill-cancelled {
 html.ui-glass-strong #cp-dialog.is-detail .cp-num-total,
 #cp-dialog.is-detail .cp-num-seats,
 html.ui-glass-strong #cp-dialog.is-detail .cp-num-seats {
-  color: #1d4ed8;
+  color: #0f172a;
 }
 #cp-dialog.is-detail .cp-num-per,
 html.ui-glass-strong #cp-dialog.is-detail .cp-num-per {
-  color: #047857;
+  color: #0f766e;
 }
 #cp-dialog.is-detail .cp-num-op,
 html.ui-glass-strong #cp-dialog.is-detail .cp-num-op {

@@ -342,7 +342,7 @@ MOCK_SETUP = r"""() => {
       host_id: meId,
       host_name: state.user.name || '測試釣友',
       host_whatsapp: '85298887777',
-      created_at: new Date().toISOString()
+      created_at: new Date(Date.now() - 2 * 86400000).toISOString()
     },
     {
       id: 'dddd4444-4444-4444-8444-444444444444',
@@ -372,7 +372,7 @@ MOCK_SETUP = r"""() => {
       host_id: meId,
       host_name: state.user.name || '測試釣友',
       host_whatsapp: '85298887777',
-      created_at: new Date().toISOString()
+      created_at: new Date(Date.now() - 2 * 86400000).toISOString()
     }
   ];
 
@@ -714,9 +714,15 @@ MOCK_SETUP = r"""() => {
         if (sameDay) return { data: null, error: { message: 'CARPOOL_BOAT_DAILY_LIMIT' } };
         const openBoatCount = trips.filter(t => t.kind === 'boat_direct' && t.merchant_id === boat.id && t.status === 'open' && t.trip_date >= todayIso).length;
         if (openBoatCount >= 5) return { data: null, error: { message: 'CARPOOL_BOAT_OPEN_LIMIT' } };
-      } else if (kind === 'angler_share') {
+      } else if (kind === 'angler_share' && !state.isAdmin) {
+        const hkDate = iso => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date(iso));
         const openAnglerCount = trips.filter(t => t.kind === 'angler_share' && t.host_id === meId && t.status === 'open' && t.trip_date >= todayIso).length;
-        if (openAnglerCount >= 3) return { data: null, error: { message: 'CARPOOL_OPEN_LIMIT' } };
+        if (openAnglerCount >= 2) return { data: null, error: { message: 'CARPOOL_OPEN_LIMIT' } };
+        const dailyAnglerCount = trips.filter(t => t.kind === 'angler_share' && t.host_id === meId && hkDate(t.created_at) === todayIso).length;
+        if (dailyAnglerCount >= 1) return { data: null, error: { message: 'CARPOOL_ANGLER_DAILY_LIMIT' } };
+        const curMonth = todayIso.slice(0, 7);
+        const monthlyAnglerCount = trips.filter(t => t.kind === 'angler_share' && t.host_id === meId && t.status !== 'cancelled' && hkDate(t.created_at).slice(0, 7) === curMonth).length;
+        if (monthlyAnglerCount >= 6) return { data: null, error: { message: 'CARPOOL_ANGLER_MONTHLY_LIMIT' } };
       }
       const id = 'cccc3333-3333-4333-8333-' + String(Date.now() + Math.floor(Math.random() * 1000)).slice(-12);
       const newTrip = {
@@ -1267,22 +1273,29 @@ def run_suite():
                         expect(dlg.locator('.cp-detail-badges .cp-pill-open')).to_have_count(0)
                         expect(dlg).not_to_contain_text('發起：')
                         detail_price_colors = dlg.evaluate("""d => {
-                          const lum = col => {
-                            const m = String(col).match(/\\d+/g);
-                            return (!m || m.length < 3) ? 255 : Math.round(0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]);
-                          };
+                          const b1 = d.querySelector('.cp-badge-angler');
+                          const b2 = d.querySelector('.cp-badge-sub');
+                          const b3 = d.querySelector('.cp-book-tag');
+                          const styleOf = el => el ? {
+                            bg: getComputedStyle(el).backgroundColor,
+                            color: getComputedStyle(el).color,
+                            border: getComputedStyle(el).borderColor
+                          } : null;
                           return {
                             total: getComputedStyle(d.querySelector('.cp-num-total')).color,
                             seats: getComputedStyle(d.querySelector('.cp-num-seats')).color,
                             per: getComputedStyle(d.querySelector('.cp-num-per')).color,
-                            anglerBadgeLum: lum(getComputedStyle(d.querySelector('.cp-badge-angler')).color),
-                            bookTagLum: lum(getComputedStyle(d.querySelector('.cp-book-tag')).color)
+                            anglerBadge: styleOf(b1),
+                            subBadge: styleOf(b2),
+                            bookBadge: styleOf(b3)
                           };
                         }""")
-                        assert detail_price_colors['total'] == detail_price_colors['seats'] and detail_price_colors['per'] != detail_price_colors['total'], \
-                            f"Detail split total & seats should share same blue while per-person is distinct green: {detail_price_colors}"
-                        assert detail_price_colors['anglerBadgeLum'] <= 95 and detail_price_colors['bookTagLum'] <= 110, \
-                            f"Detail angler/booked badges still too light under dark glass: {detail_price_colors}"
+                        assert detail_price_colors['total'] == 'rgb(15, 23, 42)' and detail_price_colors['seats'] == 'rgb(15, 23, 42)', \
+                            f"v16 detail split total & seats should be charcoal black rgb(15, 23, 42): {detail_price_colors}"
+                        assert detail_price_colors['per'] == 'rgb(15, 118, 110)', \
+                            f"v16 detail per-person should be FishPort teal rgb(15, 118, 110): {detail_price_colors}"
+                        assert detail_price_colors['anglerBadge'] == detail_price_colors['subBadge'] == detail_price_colors['bookBadge'], \
+                            f"v16 detail top badges should share unified palette: {detail_price_colors}"
 
                         dlg.locator('button[data-cp-action="manage"]').click()
                         expect(dlg).to_be_visible()
@@ -1583,6 +1596,16 @@ def run_suite():
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(6)
 
+                        # 8b. v16: Trying to create a 2nd angler_share trip on the same day -> CARPOOL_ANGLER_DAILY_LIMIT
+                        page.locator('button[data-cp-action="open-create"]').click()
+                        dlg.locator('input[name="price_per_person"]').fill('800')
+                        dlg.locator('input[name="pier"]').fill('西貢公眾碼頭')
+                        dlg.locator('input[name="whatsapp"]').fill('92223333')
+                        dlg.locator('input[name="agree"]').check()
+                        dlg.get_by_role('button', name='發佈拼船團').click()
+                        expect(dlg.locator('.com-error')).to_contain_text('普通用戶每日最多只可發起 1 個')
+                        dlg.locator('[data-close]').click()
+
                         # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, NO auto-calculator, 3-col boat seats with auto 仲差
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = true; }")
                         page.locator('button[data-cp-action="open-create"]').click()
@@ -1837,7 +1860,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V15 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V16 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
