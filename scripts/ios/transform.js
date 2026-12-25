@@ -1,5 +1,5 @@
-// 正式版推送 UI 暫時關閉；下次大更新只改此行為 true（測試版永遠開啟）。
-const PROD_PUSH_UI = false;
+// 正式版推送 UI 已開啟（拼船／釣港圈／排行榜通知）。
+const PROD_PUSH_UI = true;
 const IOS_LAYOUT = `<style id="hkf-ios-layout">
 :root {
   --hkf-device-top: env(safe-area-inset-top, 0px);

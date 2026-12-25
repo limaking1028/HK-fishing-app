@@ -597,6 +597,31 @@ MOCK_SETUP = r"""() => {
       }));
       return { data: { ...e, bookings: bks }, error: null };
     }
+    if (name === 'ai_fish_samples_stats') {
+      return {
+        data: {
+          total_count: 342,
+          goal_count: 3000,
+          my_count: 4,
+          daily_limit: 30,
+          daily_remaining: 26,
+          species_counts: { '青斑': 2, '黃腳鱲': 1, '細鱗': 0 }
+        },
+        error: null
+      };
+    }
+    if (name === 'ai_fish_samples_submit') {
+      const paths = Array.isArray(args.p_storage_paths) ? args.p_storage_paths : [];
+      return {
+        data: {
+          inserted: paths.length,
+          total_count: 342 + paths.length,
+          my_count: 4 + paths.length,
+          daily_remaining: Math.max(0, 26 - paths.length)
+        },
+        error: null
+      };
+    }
     if (name === 'carpool_apply') {
       const bk = {
         id: 'bk-me-' + Date.now(),
@@ -1909,13 +1934,68 @@ def run_suite():
                         assert not EMOJI_RE.search(bell_text_2), f"Emoji found in inquiry/status notifications: {EMOJI_RE.findall(bell_text_2)}"
                         sheet.locator('[data-close], .com-close, button').first.click()
 
+                        # 14. v19 checks: AI collector Home card + modal, 3-toggle push settings, dual-thumbnail helper
+                        page.evaluate("switchView('home')")
+                        home_ai = page.locator('#home-ai-collector')
+                        expect(home_ai).to_be_visible()
+                        expect(home_ai).to_contain_text('342')
+                        expect(home_ai).to_contain_text('3,000')
+                        home_ai.locator('.ai-home-btn').click()
+                        ai_dlg = page.locator('#ai-collector-dialog')
+                        expect(ai_dlg).to_be_visible()
+                        expect(ai_dlg.locator('.ai-col-chip')).to_have_count(6)
+                        ai_info = page.evaluate("""() => {
+                          const sel = document.getElementById('ai-col-select');
+                          const opts = sel ? [...sel.options].map(o => o.value).filter(Boolean) : [];
+                          const m = getComputedStyle(document.getElementById('main'));
+                          return {
+                            count: opts.length,
+                            hasOther: opts.includes('其他'),
+                            locked: m.overflowY === 'hidden' && m.touchAction === 'none'
+                          };
+                        }""")
+                        assert ai_info['count'] > 20 and not ai_info['hasOther'], f"AI collector species list invalid: {ai_info}"
+                        assert ai_info['locked'], f"#main not scroll-locked while #ai-collector-dialog open: {ai_info}"
+                        ai_text = ai_dlg.inner_text()
+                        assert not EMOJI_RE.search(ai_text), f"Emoji found in AI collector modal: {EMOJI_RE.findall(ai_text)}"
+                        ai_dlg.locator('.ai-col-close').click()
+                        expect(ai_dlg).not_to_be_visible()
+
+                        # v19: Settings notification toggles simplified to 3 categories
+                        push_toggles = page.evaluate("""() => ({
+                          carpool: !!document.getElementById('push-carpool'),
+                          community: !!document.getElementById('push-community'),
+                          leaderboard: !!document.getElementById('push-leaderboard'),
+                          legacyRecords: !!document.getElementById('push-records'),
+                          legacyWeather: !!document.getElementById('push-weather')
+                        })""")
+                        assert push_toggles['carpool'] and push_toggles['community'] and push_toggles['leaderboard'], \
+                            f"Missing v19 push toggles: {push_toggles}"
+                        assert not push_toggles['legacyRecords'] and not push_toggles['legacyWeather'], \
+                            f"Legacy push toggles still present: {push_toggles}"
+
+                        # v19: Dual-thumbnail helper rewrites catch-photos URLs and emits priority hints
+                        thumb_check = page.evaluate("""() => {
+                          const orig = SB_URL + '/storage/v1/object/public/catch-photos/u1/1700000_ab.jpg';
+                          const rewritten = catchThumbUrl(orig);
+                          const htmlHi = lbThumbHtml({ photo: orig, user: '阿強' }, true);
+                          const htmlLo = lbThumbHtml({ photo: orig, user: '阿強' }, false);
+                          return { rewritten, htmlHi, htmlLo };
+                        }""")
+                        assert thumb_check['rewritten'].endswith('/catch-photos/u1/thumbs/1700000_ab.jpg'), \
+                            f"catchThumbUrl did not rewrite properly: {thumb_check['rewritten']}"
+                        assert 'fetchpriority="high"' in thumb_check['htmlHi'] and 'loading="eager"' in thumb_check['htmlHi'], \
+                            f"Priority lbThumbHtml missing eager/high: {thumb_check['htmlHi']}"
+                        assert 'loading="lazy"' in thumb_check['htmlLo'] and 'data-zoom="' in thumb_check['htmlLo'], \
+                            f"Non-priority lbThumbHtml invalid: {thumb_check['htmlLo']}"
+
                     assert not check['errors'] and not check['supabase'], check
                     page.close()
             finally:
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V18 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V19 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
