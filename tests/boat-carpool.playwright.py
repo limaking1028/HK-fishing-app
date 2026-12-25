@@ -1272,6 +1272,10 @@ def run_suite():
                         expect(dlg).to_contain_text('不參與收費、船隻營運或海事安排')
                         note_ph = dlg.locator('input[name="note"]').get_attribute('placeholder') or ''
                         assert note_ph == '例：新手想借竿' and '自備架生' not in note_ph, f"Apply note placeholder not updated: {note_ph}"
+                        expect(dlg.locator('.cp-apply-summary .cp-apply-sum-row')).to_have_count(3)
+                        expect(dlg.locator('.cp-apply-summary .cp-rem-num')).to_be_visible()
+                        expect(dlg).to_contain_text('備註（限 40 字）')
+                        assert '給團長嘅簡短備註' not in dlg.inner_text(), "Legacy long note label still present"
                         dlg.locator('button[data-seat-opt="2"]').click()
                         dlg.locator('input[name="whatsapp"]').fill('91112222')
                         dlg.locator('input[name="note"]').fill('新手兩位')
@@ -1934,32 +1938,73 @@ def run_suite():
                         assert not EMOJI_RE.search(bell_text_2), f"Emoji found in inquiry/status notifications: {EMOJI_RE.findall(bell_text_2)}"
                         sheet.locator('[data-close], .com-close, button').first.click()
 
-                        # 14. v19 checks: AI collector Home card + modal, 3-toggle push settings, dual-thumbnail helper
+                        # 14. v20 checks: Home AI card horizontal layout, AI collector using shared Fish Picker (no urgent chips),
+                        # Record page Top 6 + 3-per-row, 3-toggle push settings, dual-thumbnail helper
                         page.evaluate("switchView('home')")
                         home_ai = page.locator('#home-ai-collector')
                         expect(home_ai).to_be_visible()
                         expect(home_ai).to_contain_text('342')
                         expect(home_ai).to_contain_text('3,000')
+                        home_layout = page.evaluate("""() => {
+                          const wrap = document.querySelector('#home-ai-collector .ai-home-title-wrap')?.getBoundingClientRect();
+                          const btn = document.querySelector('#home-ai-collector .ai-home-btn')?.getBoundingClientRect();
+                          return { wrapW: wrap?.width || 0, btnW: btn?.width || 0 };
+                        }""")
+                        assert home_layout['wrapW'] > 120 and 60 < home_layout['btnW'] < 160, \
+                            f"Home AI card layout broken (squashed title or full-width btn): {home_layout}"
+
                         home_ai.locator('.ai-home-btn').click()
                         ai_dlg = page.locator('#ai-collector-dialog')
                         expect(ai_dlg).to_be_visible()
-                        expect(ai_dlg.locator('.ai-col-chip')).to_have_count(6)
-                        ai_info = page.evaluate("""() => {
-                          const sel = document.getElementById('ai-col-select');
-                          const opts = sel ? [...sel.options].map(o => o.value).filter(Boolean) : [];
+                        expect(ai_dlg.locator('.ai-col-chip')).to_have_count(0)
+                        ai_text = ai_dlg.inner_text()
+                        assert not EMOJI_RE.search(ai_text), f"Emoji found in AI collector modal: {EMOJI_RE.findall(ai_text)}"
+
+                        # Open shared Fish Picker from AI collector
+                        ai_dlg.locator('#ai-col-pick-fish').click()
+                        fp_dlg = page.locator('#fish-picker-dialog')
+                        expect(fp_dlg).to_be_visible()
+                        fp_info = page.evaluate("""() => {
+                          const cards = [...document.querySelectorAll('#fp-grid .fp-card')].map(el => el.dataset.fpSpecies);
+                          const cols = getComputedStyle(document.getElementById('fp-grid')).gridTemplateColumns.trim().split(/\\s+/).length;
                           const m = getComputedStyle(document.getElementById('main'));
                           return {
-                            count: opts.length,
-                            hasOther: opts.includes('其他'),
+                            count: cards.length,
+                            hasOther: cards.includes('其他'),
+                            cols,
                             locked: m.overflowY === 'hidden' && m.touchAction === 'none'
                           };
                         }""")
-                        assert ai_info['count'] > 20 and not ai_info['hasOther'], f"AI collector species list invalid: {ai_info}"
-                        assert ai_info['locked'], f"#main not scroll-locked while #ai-collector-dialog open: {ai_info}"
-                        ai_text = ai_dlg.inner_text()
-                        assert not EMOJI_RE.search(ai_text), f"Emoji found in AI collector modal: {EMOJI_RE.findall(ai_text)}"
+                        assert fp_info['count'] > 20 and not fp_info['hasOther'], f"AI Fish Picker species invalid: {fp_info}"
+                        assert fp_info['cols'] == 3, f"Fish Picker grid not 3 columns: {fp_info}"
+                        assert fp_info['locked'], f"#main not scroll-locked while #fish-picker-dialog open: {fp_info}"
+
+                        # Category tab filter + Cantonese alias fuzzy search ('黃腳立' -> '黃腳鱲')
+                        fp_dlg.locator('[data-fp-cat="石斑"]').click()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="青斑"]')).to_be_visible()
+                        fp_dlg.locator('[data-fp-cat="全部"]').click()
+                        fp_dlg.locator('#fp-search').fill('黃腳立')
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="黃腳鱲"]')).to_be_visible()
+                        fp_dlg.locator('#fp-grid [data-fp-species="黃腳鱲"]').click()
+                        expect(fp_dlg).not_to_be_visible()
+                        expect(ai_dlg.locator('#ai-col-pick-fish')).to_contain_text('黃腳鱲')
                         ai_dlg.locator('.ai-col-close').click()
                         expect(ai_dlg).not_to_be_visible()
+
+                        # v20: Record page shows Top 6 in 3-column grid and opens shared Fish Picker with '其他'
+                        page.evaluate("switchView('record'); document.getElementById('record-trip-dialog')?.close();")
+                        rec_info = page.evaluate("""() => {
+                          const grid = document.querySelector('#species-selector .sp-grid');
+                          const cards = grid ? grid.querySelectorAll('.sp-card').length : 0;
+                          const cols = grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length : 0;
+                          return { cards, cols };
+                        }""")
+                        assert rec_info['cards'] == 6 and rec_info['cols'] == 3, f"Record species grid not Top 6 / 3 cols: {rec_info}"
+                        page.locator('#species-selector .sp-expand-btn').click()
+                        expect(fp_dlg).to_be_visible()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="其他"]')).to_be_visible()
+                        fp_dlg.locator('[data-fp-close]').click()
+                        expect(fp_dlg).not_to_be_visible()
 
                         # v19: Settings notification toggles simplified to 3 categories
                         push_toggles = page.evaluate("""() => ({
@@ -1995,7 +2040,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V19 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V20 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':

@@ -1496,20 +1496,21 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .sp-expand-btn.open { background: var(--ui-teal); color: var(--ui-on-dark); }
 .sp-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--ui-space-1);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   grid-auto-rows: 1fr;
 }
 .sp-card {
   min-width: 0;
-  height: 102px;
+  min-height: 112px;
+  height: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--ui-space-1);
+  gap: 6px;
   position: relative;
-  padding: var(--ui-space-1);
+  padding: 8px 6px;
   text-align: center;
   font: inherit;
   box-shadow: none;
@@ -1525,8 +1526,8 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .sp-icon { flex-shrink: 0; }
 .sp-pin-mark {
   position: absolute;
-  inset-block-start: 3px;
-  inset-inline-end: 5px;
+  inset-block-start: 4px;
+  inset-inline-end: 6px;
   padding-inline: 3px;
   border-radius: var(--glass-radius-sm);
   background: #082638;
@@ -1534,14 +1535,14 @@ html:has(#catch-preview[open]) { overflow: hidden; }
   font-size: var(--ui-small);
 }
 #species-pin-help { margin-block: var(--ui-space-1) var(--ui-space-2); }
-.sp-name { font-size: var(--ui-small); font-weight: 750; overflow-wrap: anywhere; }
+.sp-name { font-size: 13.5px; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
 .sp-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(100%, 66px);
+  width: min(100%, 92px);
   aspect-ratio: 4 / 3;
-  padding: 3px;
+  padding: 4px;
   box-sizing: border-box;
   background: radial-gradient(circle at 50% 35%, #edf7ff 0%, #d4ecfa 58%, #b9dff4 100%);
   border-radius: var(--glass-radius-sm);
@@ -6465,6 +6466,7 @@ dialog[open] .com-composer-body,
   gap: 10px;
 }
 .ai-home-title-wrap {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -6480,10 +6482,13 @@ dialog[open] .com-composer-body,
   font-weight: 700;
   color: #7dd3fc;
 }
+.btn.ai-home-btn,
 .ai-home-btn {
+  width: auto;
   flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 36px;
-  padding: 6px 14px;
+  padding: 6px 16px;
   font-size: 14px;
   font-weight: 700;
   border-radius: 999px;
@@ -6744,6 +6749,232 @@ dialog[open] .com-composer-body,
   font-weight: 700;
   border-radius: 12px;
 }
+
+/* ===== v20: 共用揀魚視窗（搜尋 ＋ 港式分類 ＋ 3 條一排大圖） ===== */
+.fp-dialog {
+  width: min(96vw, 480px);
+  max-height: min(90dvh, 760px);
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0f172a;
+}
+.fp-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 760px);
+}
+.fp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.fp-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.fp-controls {
+  padding: 10px 14px 10px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.fp-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 15.5px;
+  color: #0f172a;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+.fp-search:focus {
+  outline: none;
+  border-color: #0284c7;
+}
+.fp-cats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.fp-cats::-webkit-scrollbar { display: none; }
+.fp-cat-btn {
+  flex: 0 0 auto;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fp-cat-btn.is-active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+.fp-body {
+  padding: 10px 12px 16px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.fp-meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+  padding-inline: 2px;
+}
+.fp-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  color: #0f172a;
+}
+.fp-card.selected {
+  background: #f0fdfa;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16);
+}
+.fp-card .sp-name {
+  color: #0f172a;
+}
+
+/* AI 認魚彈窗內：魚種圖卡選擇掣 */
+.ai-col-fish-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  min-height: 54px;
+}
+.ai-col-fish-trigger.has-fish {
+  background: #f0f9ff;
+  border-color: #38bdf8;
+}
+.ai-col-fish-thumb {
+  width: 64px;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 35%, #edf7ff 0%, #d4ecfa 58%, #b9dff4 100%);
+}
+.ai-col-fish-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ai-col-fish-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.ai-col-fish-info small {
+  font-size: 12.5px;
+  color: #64748b;
+}
+.ai-col-fish-change {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ai-col-fish-placeholder {
+  font-size: 15px;
+  font-weight: 600;
+  color: #475569;
+}
+.ai-col-fish-arrow {
+  font-size: 20px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1;
+}
+
+/* ===== v20: 「申請加入拼船」分行摘要 ＋ 長者友好放大字體 ===== */
+.cp-apply-form h2 {
+  font-size: 22px;
+}
+.cp-apply-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 14px;
+}
+.cp-apply-sum-row {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #0f172a;
+}
+.cp-apply-sum-row .cp-date-day,
+.cp-apply-sum-row .cp-date-time {
+  font-size: 16px;
+}
+.cp-apply-sum-remain {
+  font-size: 17px;
+  font-weight: 700;
+}
+.cp-apply-sum-remain .cp-rem-num {
+  font-size: 19px;
+}
+.cp-apply-form .cp-label {
+  font-size: 16px;
+  font-weight: 750;
+}
+.cp-apply-form .cp-seg-mini .filter-chip {
+  font-size: 16px;
+  min-height: 44px;
+}
+.cp-apply-form input[type="tel"],
+.cp-apply-form input[type="text"] {
+  font-size: 17px;
+  min-height: 48px;
+}
+.cp-apply-form .cp-hint {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cp-apply-form .cp-anti-scam {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.cp-apply-form .com-dialog-actions .btn {
+  font-size: 16.5px;
+  min-height: 48px;
+}
+
 
 
 
