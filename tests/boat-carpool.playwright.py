@@ -1290,6 +1290,10 @@ def run_suite():
                         expect(dlg.locator('.cp-stepper-label small')).to_have_count(0)
                         expect(dlg).not_to_contain_text('暫時未有已確認嘅 App 團員')
                         expect(dlg).not_to_contain_text('暫時未有待確認申請')
+                        # v15: Non-captain (angler_share) manage modal MUST hide '收訂模板' and use .is-3 grid (3 buttons)
+                        expect(dlg.locator('button[data-m-util="template"]')).to_have_count(0)
+                        expect(dlg.locator('.cp-util-bar')).to_have_class('cp-util-bar is-3')
+                        expect(dlg.locator('.cp-util-bar .btn')).to_have_text(['通知全團', '複製名單', '一鍵截團'])
                         util_geo = page.evaluate("""() => {
                           const bar = document.querySelector('#cp-dialog .cp-util-bar');
                           const btns = [...document.querySelectorAll('#cp-dialog .cp-util-bar .btn')];
@@ -1300,60 +1304,31 @@ def run_suite():
                           };
                         }""")
                         assert util_geo['display'] == 'grid' and util_geo['minHeight'] >= 44 and util_geo['fontSize'] >= 14.5, \
-                            f"Manage 2x2 buttons not enlarged: {util_geo}"
+                            f"Manage buttons not enlarged: {util_geo}"
                         expect(dlg).to_contain_text('阿強釣友 · 2 位')
                         expect(dlg.locator('a[href*="wa.me"]')).to_have_count(0)
 
-                        # 5a. v9 payment & meeting template (guide text removed, 複製內容 button kept, 上船地點提示 label)
-                        dlg.locator('button[data-m-util="template"]').click()
-                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-template')
-                        expect(dlg).to_contain_text('設定收訂／集合預設模板')
-                        expect(dlg.locator('.cp-role-hint')).to_have_count(0)
-                        expect(dlg.locator('.cp-tpl-guide')).to_have_count(0)
-                        expect(dlg.locator('.cp-label').nth(0)).to_have_text('收訂資料')
-                        expect(dlg.locator('.cp-label').nth(1)).to_have_text('上船地點提示')
-                        copy_tpl_btn = dlg.locator('[data-cp-copy-tpl]')
-                        expect(copy_tpl_btn).to_be_visible()
-                        expect(copy_tpl_btn).to_have_text('複製內容')
-                        pay_ph = dlg.locator('textarea[name="payment"]').get_attribute('placeholder') or ''
-                        assert 'FPS' not in pay_ph and '轉數' in pay_ph, f"Payment placeholder should use 轉數: {pay_ph}"
-                        tpl_fonts = page.evaluate("""() => {
-                          const h2 = document.querySelector('#cp-dialog h2');
-                          const lbl = document.querySelector('#cp-dialog .cp-label');
-                          const ta = document.querySelector('#cp-dialog textarea[name="payment"]');
-                          return {
-                            h2: h2 ? parseFloat(getComputedStyle(h2).fontSize) : 0,
-                            lbl: lbl ? parseFloat(getComputedStyle(lbl).fontSize) : 0,
-                            ta: ta ? parseFloat(getComputedStyle(ta).fontSize) : 0
-                          };
-                        }""")
-                        assert tpl_fonts['h2'] >= 19.5 and tpl_fonts['lbl'] >= 15.5 and tpl_fonts['ta'] >= 15.5, \
-                            f"Template modal fonts too small: {tpl_fonts}"
-                        dlg.locator('textarea[name="payment"]').fill('訂金 $200/位，轉數 91234567（陳生）')
-                        dlg.locator('textarea[name="meeting"]').fill('流浮山碼頭 2 號位集合')
-                        copy_tpl_btn.click()
-                        dlg.get_by_role('button', name='儲存模板').click()
-                        expect(dlg).to_contain_text('管理報名名單')
-
-                        # 5b. Confirm pending booking -> pre-filled plain-text WhatsApp 收訂 with 上船地點 & split price
+                        # 5b. Confirm pending booking -> non-captain prefilled WhatsApp 聯絡 (no deposit wording, includes 上船地點 & split price)
                         dlg.locator('button[data-bk-act="confirm"]').click()
                         expect(dlg).not_to_contain_text('暫時未有待確認申請')
                         wa_link = dlg.locator('a[href*="wa.me/85296665555"]')
                         expect(wa_link).to_be_visible()
+                        expect(wa_link).to_have_text('WhatsApp 聯絡')
                         wa_href_decoded = unquote(wa_link.get_attribute('href') or '')
-                        assert '轉數 91234567' in wa_href_decoded, f"WhatsApp prefill missing payment template: {wa_href_decoded}"
-                        assert '流浮山碼頭 2 號位集合' in wa_href_decoded, f"WhatsApp prefill missing meeting note: {wa_href_decoded}"
+                        assert '確認上船時間及集合細節' in wa_href_decoded, f"Non-captain confirm copy missing meeting details: {wa_href_decoded}"
+                        assert '訂金資料' not in wa_href_decoded and '訂金安排' not in wa_href_decoded, \
+                            f"Non-captain confirm copy should not ask for deposit: {wa_href_decoded}"
                         assert '日期：' in wa_href_decoded and '上船地點：' in wa_href_decoded, f"WhatsApp confirm copy missing labels: {wa_href_decoded}"
                         assert '全船約 $320（5 位均分，每位約 $64）' in wa_href_decoded and '$640' not in wa_href_decoded, \
                             f"Split-price WhatsApp confirm copy should show split breakdown without multiplying whole-boat price: {wa_href_decoded}"
                         assert not EMOJI_RE.search(wa_href_decoded), f"Emoji found in WhatsApp confirm copy: {wa_href_decoded}"
 
-                        # 5c. Deposit toggle
+                        # 5c. Deposit toggle (still usable by host, but non-captain summary bar hides 已收訂 line)
                         dep_btn = dlg.locator('button[data-bk-deposit]')
                         expect(dep_btn).to_have_text('未收訂')
                         dep_btn.click()
                         expect(dep_btn).to_have_text('✓ 已收訂')
-                        expect(dlg).to_contain_text('已收訂 2 位')
+                        expect(dlg.locator('.cp-summary-box')).not_to_contain_text('已收訂')
 
                         # 5d. Bulk notify confirmed members (no pale hint line)
                         dlg.locator('button[data-m-util="notify"]').click()
@@ -1385,7 +1360,7 @@ def run_suite():
                         expect(my_card).to_contain_text('已滿員')
                         expect(my_card).to_contain_text('2 位已收訂')
 
-                        # 6. v8/v11 Card 招客文 modal (上船地點 + auto-calculated per-person note, enlarged body font, zero emojis)
+                        # 6. v8/v11/v15 Card 招客文 modal (blank line between every item for WhatsApp readability, zero emojis)
                         my_card.locator('button[data-cp-action="promo"]').click()
                         expect(dlg).to_be_visible()
                         expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-promo')
@@ -1395,6 +1370,8 @@ def run_suite():
                         promo_val = dlg.locator('#cp-promo-preview').inner_text()
                         for label in ('日期：', '上船地點：', '價格：', '人數：', '報名：'):
                             assert label in promo_val, f"Promo text missing label '{label}': {promo_val}"
+                        assert '\n\n日期：' in promo_val and '\n\n上船地點：' in promo_val and '\n\n價格：' in promo_val, \
+                            f"v15 promo text should separate items with blank lines: {promo_val!r}"
                         assert '流浮山租細艇' in promo_val, f"Promo text missing pier: {promo_val}"
                         assert '全船約 $320（5 位均分，每位約 $64）' in promo_val, \
                             f"Promo split price should include per-person estimate: {promo_val}"
@@ -1427,7 +1404,7 @@ def run_suite():
                         expect(dlg.locator('[data-date-val]')).to_have_count(0)
                         expect(dlg.locator('.cp-stepper-label strong')).to_have_text('招募人數')
                         expect(dlg.locator('#cp-repost-sub')).to_contain_text('全船 6 位 · 已有')
-                        repost_max = dlg.locator('input[name="trip_date"]').get_attribute('max')
+                        repost_max = dlg.locator('input[name="trip_date"]').get_attribute('data-max')
                         expected_max = page.evaluate("""() => {
                           const d = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date()) + 'T00:00:00Z');
                           d.setUTCDate(d.getUTCDate() + 14);
@@ -1436,6 +1413,13 @@ def run_suite():
                         assert repost_max == expected_max, f"Repost max date should be +14 days ({expected_max}), got {repost_max}"
 
                         repost_date = dlg.locator('input[name="trip_date"]').input_value()
+                        # v15: Verify mini-calendar opens and has exactly 15 enabled days (today..today+14)
+                        dlg.locator('.cp-date-trigger').click()
+                        expect(dlg.locator('.cp-cal-pop')).to_be_visible()
+                        expect(dlg.locator('.cp-cal-day:not(:disabled)')).to_have_count(15)
+                        dlg.locator(f'.cp-cal-day[data-cal-iso="{repost_date}"]').click()
+                        expect(dlg.locator('.cp-cal-pop')).to_be_hidden()
+
                         before_recruit = int(dlg.locator('#cp-repost-recruit').inner_text())
                         dlg.locator('[data-step="1"]').click()
                         after_recruit = int(dlg.locator('#cp-repost-recruit').inner_text())
@@ -1448,11 +1432,35 @@ def run_suite():
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(5)
 
-                        # v11: Trying to open a 2nd trip for the SAME boat on the SAME date -> CARPOOL_BOAT_DAILY_LIMIT
+                        # v11/v15: Trying to open a 2nd trip for the SAME boat on the SAME date -> CARPOOL_BOAT_DAILY_LIMIT
                         repost_btn.click()
-                        dlg.locator('input[name="trip_date"]').fill(repost_date)
+                        dlg.locator('.cp-date-trigger').click()
+                        dlg.locator(f'.cp-cal-day[data-cal-iso="{repost_date}"]').click()
                         dlg.get_by_role('button', name='立即發佈').click()
                         expect(dlg.locator('.com-error')).to_contain_text('此認證船家當日已開團')
+                        dlg.locator('[data-close]').click()
+
+                        # v15: Verified captain manage modal STILL shows '收訂模板' (4-button grid) and saves/copies template cleanly
+                        new_boat_card = page.locator(f'.cp-card[data-cp-id="{last_created["id"]}"]')
+                        new_boat_card.click()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-detail')
+                        dlg.locator('button[data-cp-action="manage"]').click()
+                        expect(dlg).to_contain_text('管理報名名單')
+                        expect(dlg.locator('button[data-m-util="template"]')).to_have_count(1)
+                        expect(dlg.locator('.cp-util-bar')).not_to_have_class(re.compile(r'is-3'))
+                        dlg.locator('button[data-m-util="template"]').click()
+                        expect(dlg).to_have_class('ui-glass-card com-dialog cp-dialog is-template')
+                        expect(dlg).to_contain_text('設定收訂／集合預設模板')
+                        expect(dlg.locator('.cp-tpl-guide')).to_have_count(0)
+                        expect(dlg.locator('.cp-label').nth(0)).to_have_text('收訂資料')
+                        expect(dlg.locator('.cp-label').nth(1)).to_have_text('上船地點提示')
+                        copy_tpl_btn = dlg.locator('[data-cp-copy-tpl]')
+                        expect(copy_tpl_btn).to_have_text('複製內容')
+                        dlg.locator('textarea[name="payment"]').fill('訂金 $200/位，轉數 91234567（陳生）')
+                        dlg.locator('textarea[name="meeting"]').fill('西貢公眾碼頭 3 號梯集合')
+                        copy_tpl_btn.click()
+                        dlg.get_by_role('button', name='儲存模板').click()
+                        expect(dlg).to_contain_text('管理報名名單')
                         dlg.locator('[data-close]').click()
 
                         # Switch back to regular angler & verify quick repost disappears again
@@ -1461,8 +1469,8 @@ def run_suite():
                         carpool_tab.click()
                         expect(page.locator('.cp-quick-repost')).to_have_count(0)
 
-                        # 8. v11 Regular user create modal: auto-calculator for ALL 釣友夾船 (both 租艇均分 & 約船搵腳),
-                        # 3-color live math strip, 14-day max date, strengthened disclaimer
+                        # 8. v11/v15 Regular user create modal: auto-calculator (2A charcoal/teal), 3-col seats with auto 仲差,
+                        # custom 14-day mini calendar, notes placeholder without 救生衣, strengthened disclaimer
                         page.locator('button[data-cp-action="open-create"]').click()
                         expect(dlg).to_be_visible()
                         expect(dlg.locator('button[data-kind-opt]')).to_have_count(0)
@@ -1476,17 +1484,39 @@ def run_suite():
                         expect(dlg.locator('#cp-price-label')).to_have_text('全船總費用（HKD）*')
                         expect(dlg.locator('#cp-auto-calc')).to_be_visible()
                         expect(dlg.locator('.cp-check')).to_contain_text('不參與任何收費、船隻營運或海事安排')
-                        assert dlg.locator('input[name="trip_date"]').get_attribute('max') == expected_max
+                        notes_ph = dlg.locator('textarea[name="notes"]').get_attribute('placeholder') or ''
+                        assert '救生衣' not in notes_ph and '暈浪丸' in notes_ph, f"v15 notes placeholder should not mention 救生衣: {notes_ph}"
+
+                        # v15: Custom 14-day mini calendar picker
+                        assert dlg.locator('input[name="trip_date"]').get_attribute('data-max') == expected_max
+                        dlg.locator('.cp-date-trigger').click()
+                        expect(dlg.locator('.cp-cal-pop')).to_be_visible()
+                        expect(dlg.locator('.cp-cal-day:not(:disabled)')).to_have_count(15)
+                        cal_check = dlg.evaluate("""() => {
+                          const inp = document.querySelector('#cp-dialog input[name="trip_date"]');
+                          const min = inp.dataset.min, max = inp.dataset.max;
+                          const disabledDays = [...document.querySelectorAll('#cp-dialog .cp-cal-day:disabled')].map(b => b.dataset.calIso);
+                          return {
+                            disabledCount: disabledDays.length,
+                            allOutsideRange: disabledDays.every(d => d < min || d > max)
+                          };
+                        }""")
+                        assert cal_check['disabledCount'] > 0 and cal_check['allOutsideRange'], f"Calendar disabled days wrong: {cal_check}"
+                        target_day_btn = dlg.locator('.cp-cal-day:not(:disabled)').nth(2)
+                        picked_iso = target_day_btn.get_attribute('data-cal-iso')
+                        target_day_btn.click()
+                        expect(dlg.locator('.cp-cal-pop')).to_be_hidden()
+                        expect(dlg.locator('input[name="trip_date"]')).to_have_value(picked_iso)
 
                         dlg_bg = dlg.evaluate("el => getComputedStyle(el).backgroundColor")
                         assert not dlg_bg.startswith('rgba(') or dlg_bg.endswith(', 1)'), f"#cp-dialog should be opaque, got: {dlg_bg}"
 
                         date_region_overlap = page.evaluate("""() => {
-                          const d = document.querySelector('#cp-dialog input[name="trip_date"]').getBoundingClientRect();
+                          const d = document.querySelector('#cp-dialog .cp-date-trigger').getBoundingClientRect();
                           const r = document.querySelector('#cp-dialog select[name="region"]').getBoundingClientRect();
                           return d.bottom > r.top + 1;
                         }""")
-                        assert not date_region_overlap, "Date input overlapped region select!"
+                        assert not date_region_overlap, "Date trigger overlapped region select!"
 
                         # v14 (4A): 計費方式 toggle & redundant #cp-calc-sub removed; all angler shares use total ÷ seats auto-calc
                         expect(dlg.locator('[data-cp-block="angler-price-mode"]')).to_have_count(0)
@@ -1498,12 +1528,16 @@ def run_suite():
                         expect(dlg.locator('#cp-price-label')).to_have_text('全船總費用（HKD）*')
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('除人數')
 
-                        # Live color-coded auto-calculation + dynamic seat dropdown synced to total_seats
+                        # v15 (2A): Live auto-calculation with deep charcoal total/seats + FishPort teal per-person,
+                        # plus 3-col seats row (全船總人數 * | 已有 * | read-only 仲差)
                         dlg.locator('button[data-share-opt="charter_split"]').click()
+                        expect(dlg.locator('[data-cp-block="angler-seats"].cp-row-3')).to_have_count(1)
+                        expect(dlg.locator('[data-cp-block="angler-seats"] .cp-label')).to_have_text(['全船總人數 *', '已有 *', '仲差'])
                         dlg.locator('input[name="price_per_person"]').fill('1200')
                         dlg.locator('input[name="angler_total_seats"]').fill('6')
                         booked_sel = dlg.locator('select[name="angler_booked_seats"]')
                         expect(booked_sel.locator('option')).to_have_text(['1 位', '2 位', '3 位', '4 位', '5 位'])
+                        expect(dlg.locator('#cp-angler-need')).to_have_text('5')
                         dlg.locator('input[name="angler_total_seats"]').fill('4')
                         expect(booked_sel.locator('option')).to_have_text(['1 位', '2 位', '3 位'])
                         booked_sel.select_option('2')
@@ -1516,8 +1550,10 @@ def run_suite():
                           seats: getComputedStyle(d.querySelector('#cp-calc-seats')).color,
                           per: getComputedStyle(d.querySelector('#cp-calc-per')).color
                         })""")
-                        assert calc_colors['total'] == calc_colors['seats'] and calc_colors['per'] != calc_colors['total'], \
-                            f"Auto-calc total & seats should share same blue while per-person is distinct green: {calc_colors}"
+                        assert calc_colors['total'] == 'rgb(15, 23, 42)' and calc_colors['seats'] == 'rgb(15, 23, 42)', \
+                            f"v15 2A total & seats should be deep charcoal rgb(15, 23, 42), got: {calc_colors}"
+                        assert calc_colors['per'] == 'rgb(15, 118, 110)', \
+                            f"v15 2A per-person should be FishPort teal rgb(15, 118, 110), got: {calc_colors}"
 
                         # v14: Region options trimmed to 西貢/流浮山/大埔/離島/其他, with free-text input when 其他 is chosen
                         create_reg = dlg.locator('select[name="region"]')
@@ -1538,15 +1574,16 @@ def run_suite():
                         expect(dlg).to_contain_text('拼船團已發佈')
                         created_promo = dlg.locator('#cp-promo-preview').inner_text()
                         assert '08:30–14:30' in created_promo, f"Time range missing: {created_promo}"
-                        assert '上船地點：流浮山\n' in created_promo and '流浮山（流浮山）' not in created_promo, \
-                            f"Location not deduplicated in promo: {created_promo}"
+                        assert '\n\n上船地點：流浮山\n\n' in created_promo and '流浮山（流浮山）' not in created_promo, \
+                            f"Location not deduplicated or missing blank-line spacing in promo: {created_promo!r}"
                         assert '價格：全船約 $1,200（4 位均分，每位約 $300）' in created_promo, \
                             f"Split price promo should show total + per-person: {created_promo}"
                         assert not EMOJI_RE.search(created_promo), f"Emoji in created promo: {created_promo}"
+                        created_angler_id = page.evaluate('window.__carpoolTest.created[window.__carpoolTest.created.length - 1].id')
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(6)
 
-                        # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, NO auto-calculator, dynamic boat seats select
+                        # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, NO auto-calculator, 3-col boat seats with auto 仲差
                         page.evaluate("() => { window.__carpoolTest.forceVerifiedCaptain = true; }")
                         page.locator('button[data-cp-action="open-create"]').click()
                         expect(dlg.locator('h2')).to_contain_text('✓ 認證船家')
@@ -1556,7 +1593,11 @@ def run_suite():
                         expect(dlg.locator('select[name="merchant_id"]')).to_have_count(0)
                         expect(dlg.locator('#cp-auto-calc')).to_be_hidden()
                         expect(dlg.locator('[data-cp-block="angler-price-mode"]')).to_have_count(0)
+                        expect(dlg.locator('[data-cp-block="boat-seats"].cp-row-3')).to_have_count(1)
+                        expect(dlg.locator('[data-cp-block="boat-seats"] .cp-label')).to_have_text(['全船總人數 *', '已有 *', '仲差'])
                         expect(dlg.locator('select[name="external_booked_seats"] option')).to_have_text(['0 位', '1 位', '2 位', '3 位', '4 位', '5 位'])
+                        dlg.locator('select[name="external_booked_seats"]').select_option('2')
+                        expect(dlg.locator('#cp-boat-need')).to_have_text('4')
                         expect(dlg.locator('input[name="price_note"]')).to_have_value('')
                         expect(dlg.locator('#cp-price-label')).to_have_text('人均預計費用（HKD）*')
                         dlg.locator('[data-close]').click()
@@ -1587,6 +1628,12 @@ def run_suite():
                         sheet.locator('.com-notifications button').first.click()
                         expect(page.locator('button[data-cp-filter="mine"]')).to_have_attribute('aria-pressed', 'true')
                         expect(my_card).to_have_class('ui-glass-card cp-card is-full cp-highlight')
+
+                        # 11a. v15 (6A): Open full card in '我的' omits duplicate top-right '仲差 X 位' pill, keeping only progress bar right-side label
+                        open_mine_card = page.locator(f'.cp-card[data-cp-id="{created_angler_id}"]')
+                        expect(open_mine_card).to_be_visible()
+                        expect(open_mine_card.locator('.cp-card-top .cp-pill-open')).to_have_count(0)
+                        expect(open_mine_card.locator('.cp-progress-head')).to_contain_text('仲差 2 位')
 
                         # 11b. v8 Cancelled host card in '我的': vivid red non-faded pill, no duplicate progress, hide record
                         cancelled_card = page.locator('.cp-card[data-cp-id="dddd4444-4444-4444-8444-444444444444"]')
@@ -1790,7 +1837,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V14 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V15 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
