@@ -6255,6 +6255,57 @@ html.ui-glass-strong .cp-captain-card .cp-date {
   font-weight: 500;
 }
 
+/* Carpool v17：統一「發起拼船」表單所有輸入框、下拉選單、日期掣同「仲差」格高度（iOS WKWebView 完全對齊） */
+.cp-dialog .cp-row-2,
+.cp-dialog .cp-row-3 {
+  align-items: end;
+}
+.cp-dialog input[type="text"],
+.cp-dialog input[type="date"],
+.cp-dialog input[type="number"],
+.cp-dialog input[type="tel"],
+.cp-dialog select,
+.cp-dialog .cp-date-trigger,
+.cp-dialog .cp-readonly-val {
+  height: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+.cp-dialog input[type="text"],
+.cp-dialog input[type="date"],
+.cp-dialog input[type="number"],
+.cp-dialog input[type="tel"] {
+  padding: 0 12px;
+  line-height: 42px;
+}
+.cp-dialog select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 32px 0 12px;
+  line-height: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
+}
+.cp-dialog .cp-date-trigger {
+  padding: 0 12px;
+}
+.cp-dialog .cp-readonly-val {
+  padding: 0 10px;
+}
+.cp-dialog textarea {
+  min-height: 74px;
+  height: auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
 
 
 

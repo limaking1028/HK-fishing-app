@@ -1531,6 +1531,31 @@ def run_suite():
                         }""")
                         assert not date_region_overlap, "Date trigger overlapped region select!"
 
+                        # v17: 出發時間 label without （滾動選擇）, seats row ABOVE auto-calc card, uniform 44px form control heights
+                        form_labels_text = dlg.locator('.cp-label').all_inner_texts()
+                        assert '出發時間 *' in form_labels_text, f"Expected exact '出發時間 *' label, got: {form_labels_text}"
+                        assert not any('滾動選擇' in t for t in form_labels_text), f"Should not mention 滾動選擇: {form_labels_text}"
+                        v17_layout = page.evaluate("""() => {
+                          const seats = document.querySelector('#cp-dialog [data-cp-block="angler-seats"]').getBoundingClientRect();
+                          const calc = document.querySelector('#cp-dialog #cp-auto-calc').getBoundingClientRect();
+                          const sels = [
+                            '#cp-dialog .cp-date-trigger',
+                            '#cp-dialog select[name="start_time"]',
+                            '#cp-dialog select[name="end_time"]',
+                            '#cp-dialog select[name="region"]',
+                            '#cp-dialog input[name="pier"]',
+                            '#cp-dialog input[name="price_per_person"]',
+                            '#cp-dialog input[name="angler_total_seats"]',
+                            '#cp-dialog select[name="angler_booked_seats"]',
+                            '#cp-dialog [data-cp-block="angler-seats"] .cp-readonly-val',
+                            '#cp-dialog input[name="whatsapp"]',
+                          ];
+                          const heights = Object.fromEntries(sels.map(s => [s, Math.round(document.querySelector(s).getBoundingClientRect().height)]));
+                          return { seatsTop: seats.top, seatsBottom: seats.bottom, calcTop: calc.top, heights };
+                        }""")
+                        assert v17_layout['seatsBottom'] <= v17_layout['calcTop'] + 1, f"Seats row should be above auto-calc card: {v17_layout}"
+                        assert all(h == 44 for h in v17_layout['heights'].values()), f"All single-line form controls must be 44px tall: {v17_layout['heights']}"
+
                         # v14 (4A): 計費方式 toggle & redundant #cp-calc-sub removed; all angler shares use total ÷ seats auto-calc
                         expect(dlg.locator('[data-cp-block="angler-price-mode"]')).to_have_count(0)
                         expect(dlg.locator('button[data-price-mode]')).to_have_count(0)
@@ -1860,7 +1885,7 @@ def run_suite():
                 browser.close()
     finally:
         server.shutdown()
-    print('ALL BOAT CARPOOL V16 PLAYWRIGHT CHECKS PASSED!')
+    print('ALL BOAT CARPOOL V17 PLAYWRIGHT CHECKS PASSED!')
 
 
 if __name__ == '__main__':
