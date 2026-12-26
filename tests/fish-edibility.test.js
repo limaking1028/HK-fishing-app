@@ -31,7 +31,7 @@ test('every non-custom fish species has an edibility tier, cooking tips, note, a
     renderPokedexEdibilityBadge,
   } = loadAtlasData();
   const species = FISH_SPECIES.filter(f => !f.custom);
-  assert.equal(species.length, 50);
+  assert.equal(species.length, 61);
 
   for (const fish of species) {
     const safety = getPokedexSafety(fish);
@@ -65,7 +65,7 @@ test('every non-custom fish species has an edibility tier, cooking tips, note, a
 test('all venomous and do-not-eat species have valid toxic hotspot markers', () => {
   const { FISH_SPECIES, POKEDEX_TOXIC_HOTSPOTS, getPokedexSafety } = loadAtlasData();
   const speciesNames = new Set(FISH_SPECIES.filter(f => !f.custom).map(f => f.name));
-  const required = ['泥鯭', '星點泥鯭', '石狗公', '石崇', '老虎魚', '石頭魚', '金鼓', '坑鰜', '黑點土鯆', '魔鬼魚', '雞泡', '黑點多紀魨'];
+  const required = ['泥鯭', '星點泥鯭', '石狗公', '石崇', '老虎魚', '石頭魚', '金鼓', '坑鰜', '奄釘', '黑點土鯆', '魔鬼魚', '雞泡', '黑點多紀魨'];
   for (const name of required) {
     assert.ok(speciesNames.has(name), `${name} exists in FISH_SPECIES`);
     const pins = POKEDEX_TOXIC_HOTSPOTS[name];
@@ -79,5 +79,27 @@ test('all venomous and do-not-eat species have valid toxic hotspot markers', () 
     const fish = FISH_SPECIES.find(f => f.name === name);
     const safety = getPokedexSafety(fish);
     assert.ok(safety.risk || safety.food.startsWith('不應食用'), `${name} has documented risk`);
+  }
+});
+
+test('every non-custom FISH_SPECIES entry is synced with lib/leaderboard.js LIMITS', () => {
+  const { FISH_SPECIES, getPokedexSafety } = loadAtlasData();
+  const lbSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'leaderboard.js'), 'utf8');
+  const lbCtx = { window: {} };
+  vm.runInNewContext(lbSrc, lbCtx);
+  const limits = lbCtx.window.lbLib.LIMITS;
+
+  const fishNames = FISH_SPECIES.filter(f => !f.custom).map(f => f.name);
+  const limitNames = Object.keys(limits);
+
+  const missingInLimits = fishNames.filter(n => !Object.hasOwn(limits, n));
+  const extraInLimits = limitNames.filter(n => !fishNames.includes(n));
+  assert.equal(missingInLimits.length, 0, `Missing in lib/leaderboard.js LIMITS: ${missingInLimits.join(', ')}`);
+  assert.equal(extraInLimits.length, 0, `Extra in lib/leaderboard.js LIMITS: ${extraInLimits.join(', ')}`);
+
+  for (const name of ['老虎斑', '東星斑', '老鼠斑']) {
+    const fish = FISH_SPECIES.find(f => f.name === name);
+    const safety = getPokedexSafety(fish);
+    assert.ok(safety.food.includes('雪卡毒'), `${name} should display ciguatera warning`);
   }
 });
