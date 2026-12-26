@@ -1479,7 +1479,10 @@ def run_suite():
                         dlg.locator('.cp-date-trigger').click()
                         dlg.locator(f'.cp-cal-day[data-cal-iso="{repost_date}"]').click()
                         dlg.get_by_role('button', name='立即發佈').click()
-                        expect(dlg.locator('.com-error')).to_contain_text('此認證船家當日已開團')
+                        expect(dlg.locator('.cp-limit-overlay')).to_be_visible()
+                        expect(dlg.locator('.cp-limit-msg')).to_contain_text('此認證船家當日已開團')
+                        dlg.locator('.cp-limit-ok').click()
+                        expect(dlg.locator('.cp-limit-overlay')).to_have_count(0)
                         dlg.locator('[data-close]').click()
 
                         # v15: Verified captain manage modal STILL shows '收訂模板' (4-button grid) and saves/copies template cleanly
@@ -1650,14 +1653,18 @@ def run_suite():
                         dlg.locator('[data-close]').click()
                         expect(cards).to_have_count(6)
 
-                        # 8b. v16: Trying to create a 2nd angler_share trip on the same day -> CARPOOL_ANGLER_DAILY_LIMIT
+                        # 8b. v16: Trying to create a 2nd angler_share trip on the same day -> CARPOOL_ANGLER_DAILY_LIMIT popup
                         page.locator('button[data-cp-action="open-create"]').click()
                         dlg.locator('input[name="price_per_person"]').fill('800')
                         dlg.locator('input[name="pier"]').fill('西貢公眾碼頭')
                         dlg.locator('input[name="whatsapp"]').fill('92223333')
                         dlg.locator('input[name="agree"]').check()
                         dlg.get_by_role('button', name='發佈拼船團').click()
-                        expect(dlg.locator('.com-error')).to_contain_text('普通用戶每日最多只可發起 1 個')
+                        expect(dlg.locator('.cp-limit-overlay')).to_be_visible()
+                        expect(dlg.locator('.cp-limit-msg')).to_contain_text('普通用戶每日最多只可發起 1 個')
+                        expect(dlg.locator('.com-error')).to_have_text('')
+                        dlg.locator('.cp-limit-ok').click()
+                        expect(dlg.locator('.cp-limit-overlay')).to_have_count(0)
                         dlg.locator('[data-close]').click()
 
                         # 9. Single-boat verified captain (non-admin): auto-locked boat, NO identity toggle, NO auto-calculator, 3-col boat seats with auto 仲差
