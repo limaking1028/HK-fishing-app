@@ -2220,12 +2220,13 @@ function selectSpeciesByName(name) {
   }
 }
 
-const FISH_CATEGORY_TABS = ['全部', '鱲類', '石斑', '近岸常見', '中上層／外海', '底棲／砂泥'];
+const FISH_CATEGORY_TABS = ['全部', '鱲類', '石斑', '礁石／有毒魚', '近岸常見', '中上層／外海', '底棲／砂泥'];
 const FISH_CATEGORY_MAP = {
-  '鱲類': ['黃腳鱲', '黑鱲', '白鱲', '赤鱲', '油蠟', '紅衫魚', '黃立鯧', '連尖', '火點', '牙點', '紅鮋', '石蚌', '細鱗', '三刀', '石剎'],
-  '石斑': ['青斑', '芝麻斑', '沙巴龍躉', '石狗公', '石崇', '老虎魚', '石頭魚'],
-  '近岸常見': ['泥鯭', '星點泥鯭', '釘公', '沙鯭', '烏頭', '金鼓', '梳羅', '雞魚', '雞泡', '黑點多紀魨', '坑鰜', '哨牙妹', '白鬚公'],
-  '中上層／外海': ['海狼', '煙仔', '馬友', '牛廣GT', '盲鰽', '花鱸', '星鱸'],
+  '鱲類': ['黃腳鱲', '黑鱲', '白鱲', '赤鱲', '絲鱲', '油蠟', '紅衫魚', '黃立鯧', '連尖', '火點', '牙點', '紅鮋', '石蚌', '細鱗', '三刀', '石剎'],
+  '石斑': ['青斑', '芝麻斑', '沙巴龍躉', '烏絲斑', '黃釘', '老虎斑', '東星斑', '老鼠斑'],
+  '礁石／有毒魚': ['石狗公', '石崇', '老虎魚', '石頭魚', '奄釘', '坑鰜', '雞泡', '黑點多紀魨'],
+  '近岸常見': ['泥鯭', '星點泥鯭', '釘公', '沙鯭', '烏頭', '金鼓', '梳羅', '雞魚', '哨牙妹', '白鬚公', '大眼雞'],
+  '中上層／外海': ['海狼', '煙仔', '馬友', '牛廣GT', '盲鰽', '花鱸', '星鱸', '池魚', '青鱗', '鶴針'],
   '底棲／砂泥': ['左口', '牛鰍', '沙鑽', '三鬚', '黃花', '䱛仔', '魔鬼魚', '黑點土鯆']
 };
 
@@ -2239,6 +2240,7 @@ function getFishCategory(fish) {
   const h = String(fish.habitat || '') + String(fish.name || '');
   if (/[鱲蠟立鯧鯛]/.test(h)) return '鱲類';
   if (/[斑躉]/.test(h)) return '石斑';
+  if (/毒|石狗|石崇|石頭魚|老虎魚|雞泡|河豚|奄釘|坑鰜/.test(h)) return '礁石／有毒魚';
   if (/外海|中層|浮游/.test(h)) return '中上層／外海';
   if (/沙|泥|底/.test(h)) return '底棲／砂泥';
   return '近岸常見';
@@ -8502,7 +8504,7 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
     + '<div class="fish-atlas-tabs" role="group" aria-label="詳情分類">'
     + sections.map(([label], i) => '<button type="button" data-fish-panel="' + i + '" aria-pressed="' + (i === 0) + '">' + label + '</button>').join('') + '</div>'
     + sections.map(([,content], i) => '<section class="fish-atlas-panel"' + (i ? ' hidden' : '') + '>' + content + '</section>').join('')
-    + (!fish.custom && !fish.unidentified ? '<button type="button" class="btn btn-outline ai-atlas-cta" data-ai-contribute-species="' + escapeHtml(fish.name) + '">貢獻「' + name + '」AI 訓練相片</button>' : '')
+    + (!fish.custom ? '<button type="button" class="btn btn-outline ai-atlas-cta" data-ai-contribute-species="' + escapeHtml(fish.name) + '">貢獻「' + name + '」AI 訓練相片</button>' : '')
     + '<div class="fish-atlas-lightbox" hidden><button type="button" class="fish-atlas-lightbox-close" aria-label="關閉放大圖片">✕</button><div class="fish-atlas-lightbox-body"></div></div>');
   const aiCta = dialog.querySelector('[data-ai-contribute-species]');
   if (aiCta) aiCta.onclick = () => { dialog.close(); window.aiCollectorLib?.open(aiCta.dataset.aiContributeSpecies); };
