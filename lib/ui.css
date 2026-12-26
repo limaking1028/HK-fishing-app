@@ -624,8 +624,8 @@ html.ui-no-blur .modal-overlay {
   align-items: flex-end;
   min-height: clamp(156px, 44vw, 190px);
   padding: var(--ui-space-3);
-  background-position: center, 59% bottom;
-  background-size: cover, auto 118%;
+  background-position: center, 59% 70%;
+  background-size: cover, cover;
   background-repeat: no-repeat;
 }
 .ui-quick-action {
