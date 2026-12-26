@@ -622,10 +622,10 @@ html.ui-no-blur .modal-overlay {
   --ui-hero-shade: var(--ui-home-hero-shade);
   display: flex;
   align-items: flex-end;
-  min-height: clamp(212px, 62vw, 260px);
+  min-height: clamp(156px, 44vw, 190px);
   padding: var(--ui-space-3);
-  background-position: center, 59% bottom;
-  background-size: cover, auto 118%;
+  background-position: center, 59% 70%;
+  background-size: cover, cover;
   background-repeat: no-repeat;
 }
 .ui-quick-action {
@@ -1496,20 +1496,21 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .sp-expand-btn.open { background: var(--ui-teal); color: var(--ui-on-dark); }
 .sp-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--ui-space-1);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   grid-auto-rows: 1fr;
 }
 .sp-card {
   min-width: 0;
-  height: 102px;
+  min-height: 112px;
+  height: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--ui-space-1);
+  gap: 6px;
   position: relative;
-  padding: var(--ui-space-1);
+  padding: 8px 6px;
   text-align: center;
   font: inherit;
   box-shadow: none;
@@ -1525,8 +1526,8 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 .sp-icon { flex-shrink: 0; }
 .sp-pin-mark {
   position: absolute;
-  inset-block-start: 3px;
-  inset-inline-end: 5px;
+  inset-block-start: 4px;
+  inset-inline-end: 6px;
   padding-inline: 3px;
   border-radius: var(--glass-radius-sm);
   background: #082638;
@@ -1534,14 +1535,14 @@ html:has(#catch-preview[open]) { overflow: hidden; }
   font-size: var(--ui-small);
 }
 #species-pin-help { margin-block: var(--ui-space-1) var(--ui-space-2); }
-.sp-name { font-size: var(--ui-small); font-weight: 750; overflow-wrap: anywhere; }
+.sp-name { font-size: 13.5px; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
 .sp-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(100%, 66px);
+  width: min(100%, 92px);
   aspect-ratio: 4 / 3;
-  padding: 3px;
+  padding: 4px;
   box-sizing: border-box;
   background: radial-gradient(circle at 50% 35%, #edf7ff 0%, #d4ecfa 58%, #b9dff4 100%);
   border-radius: var(--glass-radius-sm);
@@ -2561,7 +2562,7 @@ html.ui-glass-strong #view-home .ui-home-hero {
   margin-inline: -14px;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
-  min-height: clamp(276px, 82vw, 336px);
+  min-height: clamp(168px, 46vw, 196px);
   padding-block-start: calc(68px + env(safe-area-inset-top, 0px) - var(--hkf-safe-top, 0px));
 }
 html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-home.active) > #header {
@@ -4142,11 +4143,12 @@ body.com-panel-open #main { overflow: hidden; }
 .ad-card-banner-media { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: rgb(8 26 40 / .6); }
 .ad-card-banner-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ad-card-banner-foot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-#header { position: relative; }
+#header { position: sticky; top: var(--hkf-banner-height, 0px); }
 #global-notification-bell {
   position: absolute;
-  right: 10px;
-  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  right: max(10px, env(safe-area-inset-right, 0px));
+  top: auto;
+  bottom: 3px;
   transform: none;
   z-index: 3;
 }
@@ -4171,3 +4173,2854 @@ body.com-panel-open #main { overflow: hidden; }
 .lb-founder-row { margin-top: 2px; line-height: 1.2; }
 .lb-founder-row .founder-badge { margin-left: 0; }
 #avatar-crop-dialog input { flex: 1; min-width: 0; }
+
+/* 釣港圈 4 分頁窄屏適配（方案 A：動態｜故事｜排行｜拼船） */
+#view-community .com-tabs .ui-seg-btn {
+  position: relative;
+  white-space: nowrap;
+  padding-inline: 4px;
+  font-size: clamp(13px, 3.6vw, 15px);
+}
+.cp-tab-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 2px rgb(6 26 42 / .85);
+}
+
+/* 船家／用戶拼船（夾船）v2 */
+.cp-toolbar { display: grid; gap: var(--ui-space-2); }
+.cp-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-filters .filter-chip { font-size: var(--ui-small); padding: 6px 11px; white-space: nowrap; }
+.cp-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.cp-region-select,
+.cp-type-select {
+  min-height: var(--ui-target);
+  padding: 6px 10px;
+  border-radius: var(--glass-radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 14px;
+}
+.cp-region-select[hidden],
+.cp-type-select[hidden] {
+  display: none !important;
+}
+html.ui-glass-strong .cp-region-select,
+html.ui-glass-strong .cp-type-select {
+  background: var(--glass-strong-dark-bg);
+  border-color: var(--glass-strong-border);
+  color: var(--glass-strong-text);
+}
+html.ui-glass-strong .cp-region-select option,
+html.ui-glass-strong .cp-type-select option { background: #0a2232; color: #ebf7ff; }
+.cp-create-btn { width: auto; margin: 0; padding-inline: 14px; white-space: nowrap; }
+
+.cp-quick-repost {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid rgb(56 189 248 / .48);
+  background: rgb(14 165 233 / .12);
+  color: inherit;
+  font: inherit;
+}
+html.ui-glass-strong .cp-quick-repost {
+  background: linear-gradient(135deg, rgb(14 165 233 / .22), rgb(20 184 166 / .18));
+  border-color: rgb(56 189 248 / .55);
+  color: #e0f2fe;
+}
+.cp-quick-repost strong { display: block; font-size: 14px; font-weight: 850; }
+.cp-quick-repost small { display: block; font-size: 12px; opacity: .88; margin-top: 2px; }
+.cp-quick-repost-cta {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cp-list { display: grid; gap: var(--ui-space-3); }
+.cp-card { display: grid; gap: 10px; padding: var(--ui-space-3); }
+.cp-card.is-boat-direct { border-color: rgb(56 189 248 / .5); }
+.cp-card.is-full { opacity: .78; }
+.cp-card.is-cancelled { opacity: .62; }
+.cp-card.cp-highlight { box-shadow: inset 0 0 0 2px #38bdf8, var(--glass-shadow); }
+
+.cp-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cp-spacer { flex: 1 1 auto; }
+.cp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cp-badge-boat { background: #0284c7; color: #fff; }
+.cp-badge-angler { background: #15803d; color: #fff; }
+.cp-badge-sub {
+  background: rgb(245 158 11 / .18);
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 750;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+html.ui-glass-strong .cp-badge-boat { background: rgb(14 165 233 / .3); border: 1px solid rgb(56 189 248 / .7); color: #bae6fd; }
+html.ui-glass-strong .cp-badge-angler { background: rgb(34 197 94 / .24); border: 1px solid rgb(74 222 128 / .6); color: #bbf7d0; }
+html.ui-glass-strong .cp-badge-sub { background: rgb(251 191 36 / .2); border: 1px solid rgb(251 191 36 / .45); color: #fde68a; }
+
+.cp-merchant-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ui-muted);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.ui-glass-strong .cp-merchant-tag { color: #93c5fd; }
+
+.cp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cp-pill-open { background: rgb(14 165 233 / .16); color: #0369a1; }
+.cp-pill-full { background: rgb(100 116 139 / .22); color: #475569; }
+.cp-pill-pending { background: rgb(245 158 11 / .2); color: #b45309; }
+.cp-pill-confirmed { background: rgb(34 197 94 / .2); color: #15803d; }
+.cp-pill-cancelled { background: rgb(239 68 68 / .18); color: #b91c1c; }
+html.ui-glass-strong .cp-pill-open { background: rgb(56 189 248 / .2); color: #7dd3fc; }
+html.ui-glass-strong .cp-pill-full { background: rgb(148 163 184 / .22); color: #cbd5e1; }
+html.ui-glass-strong .cp-pill-pending { background: rgb(251 191 36 / .22); color: #fde68a; }
+html.ui-glass-strong .cp-pill-confirmed { background: rgb(74 222 128 / .22); color: #bbf7d0; }
+html.ui-glass-strong .cp-pill-cancelled { background: rgb(248 113 113 / .22); color: #fecaca; }
+
+.cp-date { margin: 0; font-size: 16px; font-weight: 850; letter-spacing: .1px; }
+.cp-facts { display: grid; gap: 5px; margin: 0; }
+.cp-facts > div { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 6px; align-items: baseline; }
+.cp-facts dt { font-size: 12px; color: var(--ui-muted); font-weight: 700; }
+.cp-facts dd { margin: 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+html.ui-glass-strong .cp-facts dt { color: #9ec5de; }
+
+.cp-notes {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--glass-radius-sm);
+  background: rgb(15 23 42 / .06);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html.ui-glass-strong .cp-notes { background: rgb(255 255 255 / .08); color: #e2f2fc; }
+
+.cp-24h-note {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--glass-radius-sm);
+  background: rgb(245 158 11 / .14);
+  border: 1px solid rgb(245 158 11 / .35);
+  color: #b45309;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+html.ui-glass-strong .cp-24h-note { background: rgb(251 191 36 / .16); border-color: rgb(251 191 36 / .4); color: #fde68a; }
+
+.cp-progress-wrap { display: grid; gap: 5px; }
+.cp-progress-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--ui-muted); }
+html.ui-glass-strong .cp-progress-head { color: #cbe3f2; }
+.cp-progress-track { height: 7px; border-radius: 999px; background: rgb(148 163 184 / .28); overflow: hidden; }
+.cp-progress-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #14b8a6); transition: width .25s ease; }
+.cp-card.is-full .cp-progress-fill { background: #64748b; }
+
+.cp-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--ui-muted); }
+html.ui-glass-strong .cp-card-meta { color: #9ec5de; }
+.cp-declined-tag { color: #f59e0b; font-weight: 700; }
+.cp-icon-link { margin-left: auto; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 2px 4px; }
+
+.cp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cp-btn { flex: 1 1 116px; margin: 0; min-height: 42px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 750; }
+.cp-btn-sm { width: auto; margin: 0; min-height: 36px; padding: 5px 11px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.cp-wa-btn { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; }
+.cp-btn-badge {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800;
+}
+.cp-btn-danger { color: #ef4444 !important; border-color: rgb(239 68 68 / .5) !important; width: 100%; }
+
+.cp-empty { text-align: center; display: grid; gap: 8px; padding: 24px 16px; }
+.cp-empty-title { margin: 0; font-size: 16px; font-weight: 800; }
+.cp-empty-sub { margin: 0; font-size: 13px; color: var(--ui-muted); line-height: 1.5; }
+html.ui-glass-strong .cp-empty-sub { color: #cbe3f2; }
+.cp-empty-actions { display: flex; gap: 8px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+.cp-empty-actions .btn { width: auto; margin: 0; }
+.cp-muted-note { font-size: 13px; color: var(--ui-muted); margin: 0; }
+html.ui-glass-strong .cp-muted-note { color: #9ec5de; }
+.cp-cancel-note { font-size: 13px; color: #f87171; font-weight: 700; margin: 0; }
+.cp-disclaimer {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--glass-radius-sm);
+  border: 1px solid var(--glass-border);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ui-muted);
+}
+html.ui-glass-strong .cp-disclaimer { border-color: var(--glass-strong-border); color: #b6d6ea; }
+
+/* 拼船彈窗表單 */
+.cp-dialog { width: min(440px, calc(100vw - 24px)); }
+.cp-dialog-body { display: grid; gap: 11px; max-height: 68vh; overflow-y: auto; padding-right: 2px; }
+.cp-field { display: grid; gap: 4px; min-width: 0; }
+.cp-field[hidden], .cp-section[hidden], .cp-hidden-box[hidden], [data-cp-block][hidden] { display: none !important; }
+.cp-label { font-size: 13px; font-weight: 750; }
+.cp-dialog input[type="text"],
+.cp-dialog input[type="date"],
+.cp-dialog input[type="number"],
+.cp-dialog input[type="tel"],
+.cp-dialog select,
+.cp-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 7px 10px;
+  border-radius: var(--glass-radius-sm);
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong-field-bg);
+  color: var(--glass-strong-field-text, var(--ui-text));
+  font: inherit;
+  font-size: 15px;
+}
+.cp-dialog input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+}
+.cp-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cp-time-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
+.cp-time-sep { font-size: 14px; font-weight: 800; opacity: .7; text-align: center; }
+.cp-seg-mini { display: flex; gap: 6px; }
+.cp-seg-mini .filter-chip { flex: 1; justify-content: center; text-align: center; min-height: 40px; font-size: 14px; }
+.cp-lock-chip { opacity: .82; border-style: dashed !important; }
+.cp-boat-locked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--glass-radius-sm);
+  background: rgb(14 165 233 / .12);
+  border: 1px solid rgb(56 189 248 / .4);
+  font-size: 14px;
+  font-weight: 750;
+}
+.cp-boat-locked small { font-size: 11px; font-weight: 700; color: #0369a1; white-space: nowrap; }
+.cp-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.cp-preset-chip {
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.cp-role-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ui-muted); }
+html.ui-glass-strong .cp-role-hint { color: #cbe3f2; }
+.cp-hint { font-size: 11.5px; line-height: 1.45; color: var(--ui-muted); }
+html.ui-glass-strong .cp-hint { color: #9ec5de; }
+.cp-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.5; }
+.cp-check input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.cp-summary-box {
+  display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--glass-radius-sm);
+  background: rgb(14 165 233 / .12); border: 1px solid rgb(56 189 248 / .35); font-size: 13.5px;
+}
+.cp-anti-scam { margin: 0; font-size: 12px; line-height: 1.45; color: #d97706; }
+
+/* 40+ 船家友善管理名單控制項 */
+.cp-stepper-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--glass-radius-sm);
+  background: rgb(15 23 42 / .05);
+  border: 1px solid var(--glass-line);
+}
+.cp-stepper-label { display: grid; gap: 2px; min-width: 0; }
+.cp-stepper-label strong { font-size: 14px; }
+.cp-stepper-label small { font-size: 11.5px; color: var(--ui-muted); }
+.cp-stepper { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.cp-step-btn {
+  width: 38px; height: 38px; padding: 0; margin: 0;
+  border-radius: 10px; border: 1px solid var(--glass-line);
+  background: var(--glass-bg-strong); color: inherit;
+  font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer;
+  display: inline-grid; place-items: center;
+}
+.cp-step-btn:disabled { opacity: .4; cursor: not-allowed; }
+.cp-step-val { min-width: 34px; text-align: center; font-size: 16px; font-weight: 850; }
+
+.cp-util-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-util-bar .btn { flex: 1 1 100px; margin: 0; min-height: 36px; padding: 5px 8px; font-size: 12.5px; }
+
+.cp-m-sec { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--glass-border); }
+.cp-m-sec h3 { margin: 0; font-size: 14.5px; font-weight: 800; }
+.cp-bk-row {
+  display: grid; gap: 8px;
+  padding: 10px; border-radius: var(--glass-radius-sm); background: rgb(15 23 42 / .06);
+}
+.cp-bk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.cp-bk-info { display: grid; gap: 2px; min-width: 0; }
+.cp-bk-info strong { font-size: 15px; }
+.cp-bk-info small { font-size: 12.5px; color: var(--ui-muted); overflow-wrap: anywhere; }
+.cp-bk-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cp-bk-btns .cp-btn-sm { flex: 1 1 auto; }
+.cp-deposit-btn {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #475569;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cp-deposit-btn.is-paid {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.cp-promo-box {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--glass-radius-sm);
+  background: rgb(15 23 42 / .06);
+  border: 1px dashed var(--glass-line);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+}
+.cp-invite-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.5; }
+.cp-quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-quick-row .btn { flex: 1 1 130px; margin: 0; font-size: 13px; }
+
+/* 船家詳情頁內嵌拼船區塊 */
+.mer-carpool-section {
+  margin-top: var(--ui-space-3);
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid var(--glass-strong-border);
+  display: grid;
+  gap: 10px;
+}
+.cp-mer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cp-mer-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+.cp-mer-create { width: auto; margin: 0; min-height: 36px; padding: 5px 10px; font-size: 12px; }
+.cp-mer-list { display: grid; gap: 8px; }
+.cp-mer-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 10px; border-radius: var(--glass-radius-sm);
+  border: 1px solid var(--glass-strong-border); background: rgb(255 255 255 / .06);
+}
+.cp-mer-item-info { display: grid; gap: 3px; min-width: 0; }
+.cp-mer-item-info strong { font-size: 13px; }
+.cp-mer-item-info small { font-size: 12px; color: var(--ui-muted); }
+html.ui-glass-strong .cp-mer-item-info small { color: #b6d6ea; }
+
+/* 拼船 v3：統一大廳 3 分頁 ＋ 認證船家實績榜 */
+.cp-filters-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cp-filters-3 .filter-chip { text-align: center; justify-content: center; padding: 7px 6px; font-size: 13px; }
+.cp-recruit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 13px;
+  border-color: rgb(251 191 36 / .48);
+  background: linear-gradient(135deg, rgb(251 191 36 / .14), rgb(14 165 233 / .12));
+}
+.cp-recruit-copy { display: grid; gap: 3px; min-width: 0; }
+.cp-recruit-copy strong { font-size: 14px; font-weight: 850; line-height: 1.3; }
+.cp-recruit-copy small { font-size: 12px; color: var(--ui-muted); line-height: 1.4; }
+html.ui-glass-strong .cp-recruit-copy small { color: #d6ecfa; }
+.cp-recruit-banner .btn { flex: none; margin: 0; white-space: nowrap; }
+.cp-captain-card { border-color: rgb(56 189 248 / .34); }
+.cp-captain-loc { margin: 0; font-size: 13px; color: var(--ui-muted); line-height: 1.4; }
+html.ui-glass-strong .cp-captain-loc { color: #cde4f5; }
+.cp-stats-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 750;
+  background: rgb(15 23 42 / .07);
+  border: 1px solid var(--glass-line);
+}
+.cp-stat-pill.is-fire {
+  background: rgb(245 158 11 / .16);
+  border-color: rgb(245 158 11 / .45);
+  color: #b45309;
+}
+.cp-stat-pill.is-new {
+  background: rgb(14 165 233 / .14);
+  border-color: rgb(56 189 248 / .45);
+  color: #0369a1;
+}
+html.ui-glass-strong .cp-stat-pill {
+  background: rgb(255 255 255 / .1);
+  border-color: rgb(255 255 255 / .18);
+  color: #e6f4ff;
+}
+html.ui-glass-strong .cp-stat-pill.is-fire {
+  background: rgb(251 191 36 / .2);
+  border-color: rgb(251 191 36 / .52);
+  color: #fde68a;
+}
+html.ui-glass-strong .cp-stat-pill.is-new {
+  background: rgb(56 189 248 / .22);
+  border-color: rgb(56 189 248 / .5);
+  color: #bae6fd;
+}
+.cp-active-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: var(--glass-radius-sm);
+  background: rgb(14 165 233 / .12);
+  border: 1px solid rgb(56 189 248 / .4);
+  font-size: 13px;
+}
+.cp-clear-filter {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+/* 拼船 v4：認證船家專頁專屬入口 ＋ 釣友留位狀態 ＋ 船家檔期即時回覆 */
+.mer-carpool-section[hidden] { display: none; }
+.cp-mer-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cp-mer-title h2 { margin: 0; }
+
+.cp-book-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.cp-book-tag.is-booked {
+  background: rgb(16 185 129 / .16);
+  border: 1px solid rgb(16 185 129 / .42);
+  color: #047857;
+}
+.cp-book-tag.is-pending {
+  background: rgb(245 158 11 / .16);
+  border: 1px solid rgb(245 158 11 / .45);
+  color: #b45309;
+}
+html.ui-glass-strong .cp-book-tag.is-booked {
+  background: rgb(16 185 129 / .22);
+  border-color: rgb(52 211 153 / .5);
+  color: #a7f3d0;
+}
+html.ui-glass-strong .cp-book-tag.is-pending {
+  background: rgb(251 191 36 / .2);
+  border-color: rgb(251 191 36 / .5);
+  color: #fde68a;
+}
+
+.cp-avail-banner {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--glass-radius-sm);
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.cp-avail-banner.is-avail {
+  background: rgb(16 185 129 / .14);
+  border: 1px solid rgb(16 185 129 / .42);
+  color: #065f46;
+}
+.cp-avail-banner.is-full {
+  background: rgb(239 68 68 / .14);
+  border: 1px solid rgb(239 68 68 / .48);
+  color: #991b1b;
+}
+.cp-avail-banner.is-pending {
+  background: rgb(245 158 11 / .12);
+  border: 1px solid rgb(245 158 11 / .36);
+  color: #92400e;
+}
+html.ui-glass-strong .cp-avail-banner.is-avail {
+  background: rgb(16 185 129 / .2);
+  border-color: rgb(52 211 153 / .48);
+  color: #a7f3d0;
+}
+html.ui-glass-strong .cp-avail-banner.is-full {
+  background: rgb(239 68 68 / .22);
+  border-color: rgb(248 113 113 / .55);
+  color: #fecaca;
+}
+html.ui-glass-strong .cp-avail-banner.is-pending {
+  background: rgb(251 191 36 / .16);
+  border-color: rgb(251 191 36 / .44);
+  color: #fde68a;
+}
+
+.cp-captain-inquiry {
+  display: grid;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: var(--glass-radius-sm);
+  background: rgb(14 165 233 / .1);
+  border: 1px solid rgb(56 189 248 / .44);
+}
+html.ui-glass-strong .cp-captain-inquiry {
+  background: rgb(14 165 233 / .16);
+  border-color: rgb(56 189 248 / .5);
+}
+.cp-captain-inquiry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cp-captain-inquiry-head small {
+  font-weight: 700;
+  opacity: .85;
+  white-space: nowrap;
+}
+.cp-captain-inquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cp-captain-inquiry-actions .cp-btn {
+  flex: 1 1 135px;
+  margin: 0;
+}
+
+/* 拼船 v5：外層船家認證徽章、清晰純文字排版、彈窗實體底色、通知分色視覺 */
+.cp-dialog {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.ui-glass-strong .cp-dialog {
+  background: #f8fafc;
+  color: #0f172a;
+}
+.cp-dialog a.btn,
+.cp-card a.btn,
+.cp-actions a.btn {
+  text-decoration: none;
+}
+
+/* 招募橫幅放大標題（單行俐落） */
+.cp-recruit-copy strong {
+  font-size: 16.5px;
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+/* 申請加入認證船家彈窗放大字體 */
+.cp-invite-list {
+  padding-left: 20px;
+  gap: 12px;
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+/* 認證船家名錄卡片分行資料 */
+.cp-captain-facts {
+  gap: 6px;
+}
+.cp-captain-facts > div {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cp-captain-facts dt {
+  min-width: 36px;
+}
+
+/* 漁具店・船家外層列表：認證船家徽章 */
+.mer-card.is-verified-boat {
+  border-color: rgb(56 189 248 / .45);
+}
+.mer-verified-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.cp-cap-live {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgb(16 185 129 / .16);
+  border: 1px solid rgb(16 185 129 / .44);
+  color: #047857;
+}
+html.ui-glass-strong .cp-cap-live {
+  background: rgb(16 185 129 / .22);
+  border-color: rgb(52 211 153 / .52);
+  color: #a7f3d0;
+}
+
+/* 鈴鐺通知分色視覺層次（左側色條 ＋ 彩色狀態膠囊 ＋ 高亮船家／人名） */
+.com-notifications .com-nt-item {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px 11px 14px;
+  border-left-width: 4px !important;
+  border-left-style: solid !important;
+  white-space: normal;
+  line-height: 1.45;
+}
+.com-nt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.com-nt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.com-nt-top time {
+  font-size: 11.5px;
+  opacity: .75;
+  white-space: nowrap;
+}
+.com-nt-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.com-nt-subject {
+  font-weight: 850;
+  color: #0369a1;
+}
+.com-nt-detail {
+  font-weight: 500;
+}
+
+/* 通知語義色（淺色模式） */
+.com-notifications .com-nt-avail {
+  border-left-color: #10b981 !important;
+  background: rgb(16 185 129 / .07) !important;
+}
+.com-nt-avail .com-nt-badge { background: rgb(16 185 129 / .16); color: #047857; }
+
+.com-notifications .com-nt-danger {
+  border-left-color: #ef4444 !important;
+  background: rgb(239 68 68 / .07) !important;
+}
+.com-nt-danger .com-nt-badge { background: rgb(239 68 68 / .16); color: #b91c1c; }
+
+.com-notifications .com-nt-info {
+  border-left-color: #0ea5e9 !important;
+  background: rgb(14 165 233 / .07) !important;
+}
+.com-nt-info .com-nt-badge { background: rgb(14 165 233 / .16); color: #0369a1; }
+
+.com-notifications .com-nt-warn {
+  border-left-color: #f59e0b !important;
+  background: rgb(245 158 11 / .08) !important;
+}
+.com-nt-warn .com-nt-badge { background: rgb(245 158 11 / .18); color: #b45309; }
+
+.com-notifications .com-nt-gold {
+  border-left-color: #eab308 !important;
+  background: rgb(234 179 8 / .09) !important;
+}
+.com-nt-gold .com-nt-badge { background: rgb(234 179 8 / .2); color: #a16207; }
+
+.com-notifications .com-nt-muted {
+  border-left-color: #64748b !important;
+  background: rgb(100 116 139 / .07) !important;
+}
+.com-nt-muted .com-nt-badge { background: rgb(100 116 139 / .16); color: #475569; }
+
+.com-notifications .com-nt-social {
+  border-left-color: #14b8a6 !important;
+}
+.com-nt-social .com-nt-badge { background: rgb(20 184 166 / .15); color: #0f766e; }
+
+/* 通知語義色（深色玻璃模式） */
+html.ui-glass-strong .com-nt-subject { color: #7dd3fc; }
+html.ui-glass-strong .com-nt-detail { color: #e2f1fb; }
+html.ui-glass-strong .com-nt-top time { color: #94b8cf; opacity: 1; }
+
+html.ui-glass-strong .com-notifications .com-nt-avail {
+  border-left-color: #34d399 !important;
+  background: rgb(16 185 129 / .14) !important;
+}
+html.ui-glass-strong .com-nt-avail .com-nt-badge { background: rgb(16 185 129 / .24); color: #a7f3d0; }
+
+html.ui-glass-strong .com-notifications .com-nt-danger {
+  border-left-color: #f87171 !important;
+  background: rgb(239 68 68 / .14) !important;
+}
+html.ui-glass-strong .com-nt-danger .com-nt-badge { background: rgb(239 68 68 / .26); color: #fecaca; }
+
+html.ui-glass-strong .com-notifications .com-nt-info {
+  border-left-color: #38bdf8 !important;
+  background: rgb(14 165 233 / .14) !important;
+}
+html.ui-glass-strong .com-nt-info .com-nt-badge { background: rgb(56 189 248 / .24); color: #bae6fd; }
+
+html.ui-glass-strong .com-notifications .com-nt-warn {
+  border-left-color: #fbbf24 !important;
+  background: rgb(245 158 11 / .14) !important;
+}
+html.ui-glass-strong .com-nt-warn .com-nt-badge { background: rgb(251 191 36 / .24); color: #fde68a; }
+
+html.ui-glass-strong .com-notifications .com-nt-gold {
+  border-left-color: #facc15 !important;
+  background: rgb(234 179 8 / .16) !important;
+}
+html.ui-glass-strong .com-nt-gold .com-nt-badge { background: rgb(250 204 21 / .24); color: #fef08a; }
+
+html.ui-glass-strong .com-notifications .com-nt-muted {
+  border-left-color: #94a3b8 !important;
+  background: rgb(148 163 184 / .12) !important;
+}
+html.ui-glass-strong .com-nt-muted .com-nt-badge { background: rgb(148 163 184 / .24); color: #cbd5e1; }
+
+html.ui-glass-strong .com-notifications .com-nt-social {
+  border-left-color: #2dd4bf !important;
+  background: rgb(20 184 166 / .12) !important;
+}
+html.ui-glass-strong .com-nt-social .com-nt-badge { background: rgb(45 212 191 / .22); color: #99f6e4; }
+
+/* 拼船 v6：管理頁 2x2 大按鈕、船家名錄字體放大、申請認證彈窗寬敞分層排版 */
+.cp-stepper-label strong {
+  font-size: 15.5px;
+}
+.cp-util-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cp-util-bar .btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.cp-dialog .com-dialog-actions a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* 認證船家名錄卡整體字體放大 */
+.cp-captain-card {
+  gap: 12px;
+}
+.cp-captain-card .cp-badge,
+.cp-captain-card .cp-pill {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+.cp-captain-card .cp-date {
+  font-size: 18.5px;
+  line-height: 1.35;
+}
+.cp-captain-card .cp-captain-facts {
+  gap: 8px;
+}
+.cp-captain-card .cp-captain-facts > div {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cp-captain-card .cp-captain-facts dt {
+  min-width: 42px;
+  font-size: 14.5px;
+}
+.cp-captain-card .cp-stats-row {
+  gap: 8px;
+}
+.cp-captain-card .cp-stat-pill {
+  font-size: 13.5px;
+  padding: 5px 11px;
+}
+.cp-captain-card .cp-actions .btn {
+  font-size: 15px;
+  min-height: 44px;
+  padding: 10px 12px;
+}
+.cp-captain-card .cp-muted-note {
+  font-size: 14px;
+}
+
+/* 申請加入「✓ 認證船家」名錄彈窗：加寬白底、大字分層、小標題換色獨立一行 */
+.cp-dialog.is-invite {
+  width: min(500px, calc(100vw - 20px));
+  padding: 22px 20px;
+}
+.cp-dialog.is-invite .cp-form {
+  gap: 16px;
+}
+.cp-dialog.is-invite h2 {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.cp-dialog.is-invite .cp-dialog-body {
+  max-height: 74vh;
+  gap: 16px;
+}
+.cp-dialog.is-invite .cp-invite-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+.cp-dialog.is-invite .cp-invite-list li {
+  padding-left: 0;
+  border-left: none;
+}
+.cp-invite-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 850;
+  color: #0e7490;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.cp-invite-desc {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #334155;
+}
+.cp-dialog.is-invite .com-dialog-actions {
+  gap: 10px;
+  margin-top: 4px;
+}
+.cp-dialog.is-invite .com-dialog-actions .btn {
+  flex: 1 1 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 15.5px;
+  font-weight: 750;
+}
+
+/* v7：收訂／集合預設模板彈窗與一鍵招客宣傳文彈窗放大字體與白底對比 */
+#cp-dialog .cp-hint,
+html.ui-glass-strong #cp-dialog .cp-hint {
+  color: #475569;
+  font-size: 13px;
+}
+.cp-dialog.is-template,
+.cp-dialog.is-promo {
+  width: min(500px, calc(100vw - 20px));
+  padding: 22px 20px;
+}
+.cp-dialog.is-template .cp-form,
+.cp-dialog.is-promo .cp-form {
+  gap: 16px;
+}
+.cp-dialog.is-template h2,
+.cp-dialog.is-promo h2 {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.cp-dialog.is-template .cp-dialog-body,
+.cp-dialog.is-promo .cp-dialog-body {
+  gap: 14px;
+}
+.cp-dialog.is-template .cp-label {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.cp-dialog.is-template textarea {
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 12px 13px;
+  color: #0f172a;
+}
+.cp-dialog.is-promo .cp-promo-box {
+  font-size: 15.5px;
+  line-height: 1.65;
+  padding: 14px 15px;
+  color: #0f172a;
+}
+.cp-dialog.is-promo .cp-quick-row {
+  gap: 10px;
+}
+.cp-dialog.is-promo .cp-quick-row .btn {
+  flex: 1 1 0;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.cp-dialog.is-template .com-dialog-actions .btn,
+.cp-dialog.is-promo .com-dialog-actions .btn {
+  min-height: 46px;
+  font-size: 15.5px;
+  font-weight: 750;
+}
+
+/* v8：綠勾＋認證徽章與實績膠囊配色互換＋第一名金皇冠＋大紅已取消＋出發地點欄寬＋收訂模板引導 */
+.cp-check-mark {
+  color: #16a34a;
+  font-weight: 900;
+}
+html.ui-glass-strong .cp-check-mark {
+  color: #4ade80;
+}
+#cp-dialog .cp-check-mark,
+html.ui-glass-strong #cp-dialog .cp-check-mark {
+  color: #16a34a;
+}
+.cp-filters .filter-chip.active .cp-check-mark,
+.cp-seg-mini .filter-chip.active .cp-check-mark {
+  color: #4ade80;
+}
+
+.cp-crown-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -2px;
+  color: #f59e0b;
+}
+html.ui-glass-strong .cp-crown-icon {
+  color: #fbbf24;
+}
+
+/* 認證船家徽章改用金黃色系；累計成團與服務釣友統一改用青藍色系 */
+.cp-badge-boat {
+  background: rgb(245 158 11 / .18);
+  border: 1px solid rgb(245 158 11 / .5);
+  color: #b45309;
+}
+html.ui-glass-strong .cp-badge-boat {
+  background: rgb(251 191 36 / .2);
+  border: 1px solid rgb(251 191 36 / .54);
+  color: #fde68a;
+}
+.cp-badge-boat.is-crown {
+  background: linear-gradient(135deg, rgb(251 191 36 / .28), rgb(245 158 11 / .18));
+  border-color: rgb(217 119 6 / .62);
+  color: #92400e;
+}
+html.ui-glass-strong .cp-badge-boat.is-crown {
+  background: linear-gradient(135deg, rgb(251 191 36 / .32), rgb(245 158 11 / .22));
+  border-color: rgb(251 191 36 / .74);
+  color: #fef08a;
+}
+.cp-card.is-boat-direct,
+.cp-captain-card,
+.mer-card.is-verified-boat {
+  border-color: rgb(251 191 36 / .46);
+}
+
+.cp-stat-pill,
+.cp-stat-pill.is-fire,
+.cp-stat-pill.is-new {
+  background: rgb(14 165 233 / .14);
+  border: 1px solid rgb(56 189 248 / .48);
+  color: #0369a1;
+}
+html.ui-glass-strong .cp-stat-pill,
+html.ui-glass-strong .cp-stat-pill.is-fire,
+html.ui-glass-strong .cp-stat-pill.is-new {
+  background: rgb(14 165 233 / .26);
+  border: 1px solid rgb(56 189 248 / .62);
+  color: #bae6fd;
+}
+
+/* 已取消卡片：紅底白字放大徽章保持 100% 不透明，僅微淡化卡身文字 */
+.cp-card.is-cancelled {
+  opacity: 1;
+  border-color: rgb(239 68 68 / .45);
+}
+.cp-card.is-cancelled > :is(.cp-date, .cp-facts, .cp-notes, .cp-progress-wrap, .cp-card-meta) {
+  opacity: .68;
+}
+.cp-pill.cp-pill-cancelled {
+  background: #dc2626;
+  border: 1px solid #b91c1c;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 850;
+  padding: 4px 12px;
+  letter-spacing: .02em;
+}
+html.ui-glass-strong .cp-pill.cp-pill-cancelled {
+  background: #ef4444;
+  border: 1px solid #f87171;
+  color: #ffffff;
+}
+.cp-actions.is-cancelled-host {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cp-actions.is-cancelled-host .cp-btn {
+  min-height: 40px;
+  font-size: 14px;
+}
+.cp-hide-cancel-btn {
+  color: #ef4444 !important;
+  border-color: rgb(239 68 68 / .5) !important;
+}
+html.ui-glass-strong .cp-hide-cancel-btn {
+  color: #fca5a5 !important;
+  border-color: rgb(248 113 113 / .55) !important;
+}
+
+/* 4 字「出發地點」標籤欄寬防換行 */
+.cp-facts > div {
+  grid-template-columns: 58px minmax(0, 1fr);
+}
+.cp-facts dt {
+  white-space: nowrap;
+}
+.cp-captain-card .cp-captain-facts > div {
+  grid-template-columns: 68px minmax(0, 1fr);
+}
+.cp-captain-card .cp-captain-facts dt {
+  min-width: 68px;
+  white-space: nowrap;
+}
+
+/* 收訂模板彈窗操作引導與複製按鈕 */
+.cp-tpl-guide {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 650;
+  color: #334155;
+}
+.cp-tpl-copy-btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 750;
+  margin: 0;
+}
+
+/* ============================================================
+ * v9：立體金屬三級皇冠徽章（金／銀／銅）＋申請必要條件＋船家專頁排版修復
+ * ============================================================ */
+.cp-crown-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -2px;
+  margin-right: 4px;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .45));
+}
+.cp-crown-icon.is-rank-1 {
+  filter: drop-shadow(0 1px 2.5px rgb(245 158 11 / .65));
+}
+.cp-crown-icon.is-rank-2 {
+  filter: drop-shadow(0 1px 2px rgb(148 163 184 / .65));
+}
+.cp-crown-icon.is-rank-3 {
+  filter: drop-shadow(0 1px 2px rgb(217 119 6 / .55));
+}
+
+.cp-badge-boat.is-crown {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 4px 10px 4px 8px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 2px 6px rgb(0 0 0 / .22);
+}
+.cp-rank-num {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 1.3;
+  letter-spacing: .01em;
+}
+
+/* 第 1 名：皇家黑金 24K 黃金皇冠（純黑曜石底＋亮金黃） */
+.cp-badge-boat.is-crown.is-crown-1,
+html.ui-glass-strong .cp-badge-boat.is-crown.is-crown-1 {
+  background: linear-gradient(135deg, #141008 0%, #261c08 50%, #110d06 100%);
+  border: 1.25px solid #facc15;
+  color: #fef08a;
+  box-shadow: inset 0 1px 0 rgb(254 249 195 / .38), 0 2px 8px rgb(250 204 21 / .36);
+}
+.cp-badge-boat.is-crown-1 .cp-rank-num {
+  background: linear-gradient(135deg, #fef08a, #eab308);
+  color: #1c1304;
+}
+
+/* 第 2 名：鉑金深曜白銀皇冠 */
+.cp-badge-boat.is-crown.is-crown-2,
+html.ui-glass-strong .cp-badge-boat.is-crown.is-crown-2 {
+  background: linear-gradient(135deg, #1b2432 0%, #334155 50%, #17202d 100%);
+  border: 1.25px solid #cbd5e1;
+  color: #f8fafc;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 2px 8px rgb(148 163 184 / .28);
+}
+.cp-badge-boat.is-crown-2 .cp-rank-num {
+  background: linear-gradient(135deg, #f8fafc, #cbd5e1);
+  color: #0f172a;
+}
+
+/* 第 3 名：深酒紅玫瑰銅皇冠（酒紅底＋玫瑰銅粉，與黑金第 1 名徹底區分） */
+.cp-badge-boat.is-crown.is-crown-3,
+html.ui-glass-strong .cp-badge-boat.is-crown.is-crown-3 {
+  background: linear-gradient(135deg, #4c0f1b 0%, #881b2e 52%, #420d17 100%);
+  border: 1.25px solid #fb927c;
+  color: #ffe4dc;
+  box-shadow: inset 0 1px 0 rgb(255 228 220 / .3), 0 2px 8px rgb(190 24 60 / .34);
+}
+.cp-badge-boat.is-crown-3 .cp-rank-num {
+  background: linear-gradient(135deg, #ffc6b8, #e86a5e);
+  color: #3b0a14;
+}
+
+/* 認證船家名錄：本月成團強調膠囊（同時保留總成團與總服務青藍膠囊） */
+.cp-stat-pill.is-monthly {
+  background: rgb(245 158 11 / .16);
+  border-color: rgb(245 158 11 / .55);
+  color: #b45309;
+  font-weight: 800;
+}
+html.ui-glass-strong .cp-stat-pill.is-monthly {
+  background: rgb(251 191 36 / .2);
+  border-color: rgb(251 191 36 / .58);
+  color: #fde68a;
+}
+
+/* 申請加入認證船家彈窗：必要條件區塊＋底部按鈕留白 */
+.cp-invite-req {
+  margin-top: 12px;
+  margin-bottom: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+}
+.cp-invite-req-title {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 850;
+  color: #0f172a;
+}
+.cp-invite-req ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #334155;
+}
+#cp-dialog.is-invite .com-dialog-actions {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+#cp-dialog.is-invite .cp-wa-btn {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* 全部拼船認證船家卡：「船家專頁」直達按鈕 */
+.cp-boat-page-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 0 14px;
+}
+
+/* 船家專頁「近期拼船團」：成團實績列＋修復徽章橫條、分行資料、防止「查看」直排 */
+.cp-mer-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: -2px 0 4px;
+}
+.cp-mer-stats .cp-stat-pill {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+.cp-mer-item {
+  align-items: center;
+  gap: 12px;
+}
+.cp-mer-item-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cp-mer-item-info .cp-badge {
+  align-self: flex-start;
+  width: fit-content;
+}
+.cp-mer-item-info strong {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.cp-mer-facts {
+  width: 100%;
+  margin: 2px 0 0;
+  gap: 4px;
+}
+.cp-mer-facts > div {
+  grid-template-columns: 64px minmax(0, 1fr);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.cp-mer-facts dt {
+  min-width: 64px;
+  white-space: nowrap;
+}
+.cp-mer-open-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-width: 64px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+/* ============================================================
+ * 拼船 v11：3 行緊湊卡（全部拼船）、拼船詳情彈窗、彩色自動計費
+ * ============================================================ */
+.cp-card-compact {
+  padding: 12px 14px !important;
+  gap: 7px !important;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.cp-card-compact:active {
+  transform: scale(0.99);
+}
+.cp-compact-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cp-compact-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cp-compact-date {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 850;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.cp-compact-alert {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgb(245 158 11 / .18);
+  color: #b45309;
+  white-space: nowrap;
+}
+html.ui-glass-strong .cp-compact-alert {
+  background: rgb(251 191 36 / .22);
+  color: #fde68a;
+}
+.cp-compact-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.cp-compact-loc {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: .88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-compact-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.cp-compact-chevron {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  opacity: .48;
+  margin-left: 2px;
+}
+
+/* 計費數字（全船總價÷人數統一炭黑 / 只突出每位深青藍） */
+.cp-num-total {
+  color: #0f172a;
+  font-weight: 850;
+}
+.cp-num-seats {
+  color: #0f172a;
+  font-weight: 850;
+}
+.cp-num-per {
+  color: #0f766e;
+  font-weight: 900;
+}
+.cp-num-op {
+  color: #64748b;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.cp-num-muted {
+  color: #64748b;
+  font-weight: 650;
+  font-size: 13.5px;
+}
+.cp-price-compact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+.cp-price-compact .cp-num-per {
+  font-size: 15.5px;
+}
+.cp-num-total-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  background: rgb(15 23 42 / .08);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.cp-price-split {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px;
+  line-height: 1.45;
+}
+html.ui-glass-strong .cp-card .cp-num-total,
+html.ui-glass-strong .cp-card .cp-num-total-sub,
+html.ui-glass-strong .cp-card .cp-num-seats {
+  color: #f1f5f9;
+}
+html.ui-glass-strong .cp-card .cp-num-total-sub {
+  background: rgb(255 255 255 / .14);
+}
+html.ui-glass-strong .cp-card .cp-num-per {
+  color: #34d399;
+}
+html.ui-glass-strong .cp-card .cp-num-op {
+  color: #94a3b8;
+}
+
+/* 發起拼船表單：即時彩色自動計費結果卡 */
+.cp-calc-box[hidden],
+.cp-field[hidden] {
+  display: none !important;
+}
+.cp-calc-box {
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 52%, #ecfdf5 100%);
+  border: 1.5px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cp-calc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cp-calc-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / .82);
+}
+.cp-calc-item.is-result {
+  background: #ecfdf5;
+  border: 1.5px solid #6ee7b7;
+}
+.cp-calc-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+}
+.cp-calc-item strong {
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.cp-calc-item.is-result strong {
+  font-size: 17.5px;
+}
+.cp-calc-op {
+  flex: 0 0 auto;
+  font-size: 16px;
+  font-weight: 900;
+  color: #64748b;
+}
+.cp-calc-sub {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+/* 拼船詳情彈窗（點擊緊湊卡展開：高對比白底深字、清晰分行、放大字體） */
+.cp-compact-boat-name {
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.3;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+}
+.cp-compact-boat-name.is-linked {
+  font-size: 15px;
+  font-weight: 750;
+  color: #0369a1;
+}
+html.ui-glass-strong .cp-card-compact .cp-compact-boat-name {
+  color: #ffffff;
+}
+html.ui-glass-strong .cp-card-compact .cp-compact-boat-name.is-linked {
+  color: #7dd3fc;
+}
+.cp-card-compact.is-boat-direct .cp-compact-date {
+  font-size: 15px;
+  font-weight: 750;
+  opacity: .9;
+}
+
+#cp-dialog.is-detail {
+  padding: 18px 18px 16px;
+  color: #0f172a;
+}
+.cp-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cp-detail-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 850;
+  color: #0f172a;
+}
+.cp-detail-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+#cp-dialog.is-detail .cp-detail-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#cp-dialog.is-detail .cp-badge,
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge {
+  font-size: 13.5px;
+  padding: 4px 11px;
+}
+#cp-dialog.is-detail .cp-badge-angler,
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge-angler {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  font-weight: 750;
+}
+#cp-dialog.is-detail .cp-badge-boat:not(.is-crown),
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge-boat:not(.is-crown) {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1.5px solid #6ee7b7;
+  font-weight: 800;
+}
+#cp-dialog.is-detail .cp-badge-boat:not(.is-crown) .cp-check-mark,
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge-boat:not(.is-crown) .cp-check-mark {
+  color: #059669;
+}
+#cp-dialog.is-detail .cp-badge-sub,
+html.ui-glass-strong #cp-dialog.is-detail .cp-badge-sub {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 3px 10px;
+}
+#cp-dialog.is-detail .cp-book-tag,
+html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag {
+  font-size: 13px;
+  font-weight: 750;
+  padding: 3px 10px;
+}
+#cp-dialog.is-detail .cp-book-tag.is-booked,
+html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag.is-booked,
+#cp-dialog.is-detail .cp-book-tag.is-pending,
+html.ui-glass-strong #cp-dialog.is-detail .cp-book-tag.is-pending {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+}
+#cp-dialog.is-detail .cp-pill,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 10px;
+}
+#cp-dialog.is-detail .cp-pill-pending,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill-pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #f59e0b;
+}
+#cp-dialog.is-detail .cp-pill-confirmed,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill-confirmed {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1.5px solid #34d399;
+}
+#cp-dialog.is-detail .cp-pill-full,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill-full {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1.5px solid #cbd5e1;
+}
+#cp-dialog.is-detail .cp-pill-cancelled,
+html.ui-glass-strong #cp-dialog.is-detail .cp-pill-cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1.5px solid #fca5a5;
+}
+#cp-dialog.is-detail .cp-detail-boat-name {
+  font-size: 19px;
+  font-weight: 850;
+  line-height: 1.3;
+  color: #0f172a;
+  margin: 2px 0 12px;
+  word-break: break-word;
+}
+#cp-dialog.is-detail .cp-detail-rows {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+#cp-dialog.is-detail .cp-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+#cp-dialog.is-detail .cp-detail-row:first-child {
+  padding-top: 0;
+}
+#cp-dialog.is-detail .cp-detail-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+#cp-dialog.is-detail .cp-detail-row dt {
+  font-size: 13px;
+  font-weight: 750;
+  color: #475569;
+  line-height: 1.25;
+}
+#cp-dialog.is-detail .cp-detail-row dd {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 750;
+  color: #0f172a;
+  line-height: 1.4;
+  word-break: break-word;
+}
+#cp-dialog.is-detail .cp-detail-row dd.cp-detail-time {
+  font-size: 17.5px;
+  font-weight: 850;
+}
+#cp-dialog.is-detail .cp-detail-row dd.cp-detail-note {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+#cp-dialog.is-detail .cp-num-total,
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-total,
+#cp-dialog.is-detail .cp-num-seats,
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-seats {
+  color: #0f172a;
+}
+#cp-dialog.is-detail .cp-num-per,
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-per {
+  color: #0f766e;
+}
+#cp-dialog.is-detail .cp-num-op,
+html.ui-glass-strong #cp-dialog.is-detail .cp-num-op {
+  color: #475569;
+}
+
+/* 仲差 X 位：全 App 統一琥珀金橙突出數字 X */
+.cp-rem-num {
+  color: #d97706;
+  font-weight: 900;
+  font-size: 1.08em;
+  letter-spacing: -0.01em;
+}
+html.ui-glass-strong .cp-card .cp-rem-num,
+html.ui-glass-strong .cp-mer-facts .cp-rem-num {
+  color: #fbbf24;
+}
+#cp-dialog.is-detail .cp-rem-num,
+html.ui-glass-strong #cp-dialog.is-detail .cp-rem-num {
+  color: #d97706;
+}
+
+/* 拼船詳情：價格下方 2×2 人數明細四格 */
+#cp-dialog.is-detail .cp-detail-seats-row {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+#cp-dialog.is-detail .cp-detail-seats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#cp-dialog.is-detail .cp-detail-seat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+}
+#cp-dialog.is-detail .cp-detail-seat-cell.is-remain {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+#cp-dialog.is-detail .cp-detail-seat-lbl {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: #475569;
+  line-height: 1.2;
+}
+#cp-dialog.is-detail .cp-detail-seat-val {
+  font-size: 16.5px;
+  font-weight: 850;
+  color: #0f172a;
+  line-height: 1.3;
+}
+#cp-dialog.is-detail .cp-detail-seat-full {
+  color: #475569;
+}
+#cp-dialog.is-detail .cp-detail-seat-cancel {
+  color: #dc2626;
+}
+
+#cp-dialog.is-detail .cp-progress-wrap {
+  margin: 10px 0 8px;
+}
+#cp-dialog.is-detail .cp-progress-head,
+html.ui-glass-strong #cp-dialog.is-detail .cp-progress-head {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 750;
+  margin-bottom: 6px;
+}
+#cp-dialog.is-detail .cp-progress-head strong,
+html.ui-glass-strong #cp-dialog.is-detail .cp-progress-head strong {
+  color: #0f172a;
+  font-weight: 850;
+}
+#cp-dialog.is-detail .cp-progress-track,
+html.ui-glass-strong #cp-dialog.is-detail .cp-progress-track {
+  background: #e2e8f0;
+  height: 8px;
+}
+#cp-dialog.is-detail .cp-avail-banner,
+html.ui-glass-strong #cp-dialog.is-detail .cp-avail-banner {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+#cp-dialog.is-detail .cp-avail-banner.is-avail,
+html.ui-glass-strong #cp-dialog.is-detail .cp-avail-banner.is-avail {
+  background: #dcfce7;
+  color: #14532d;
+  border: 1px solid #86efac;
+}
+#cp-dialog.is-detail .cp-avail-banner.is-full,
+html.ui-glass-strong #cp-dialog.is-detail .cp-avail-banner.is-full {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+#cp-dialog.is-detail .cp-avail-banner.is-pending,
+html.ui-glass-strong #cp-dialog.is-detail .cp-avail-banner.is-pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+#cp-dialog.is-detail .cp-extra-note,
+html.ui-glass-strong #cp-dialog.is-detail .cp-extra-note {
+  color: #1e293b;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+#cp-dialog.is-detail .cp-captain-inquiry,
+html.ui-glass-strong #cp-dialog.is-detail .cp-captain-inquiry {
+  background: #f0f9ff;
+  border: 1.5px solid #bae6fd;
+  color: #0f172a;
+}
+#cp-dialog.is-detail .cp-captain-inquiry-head,
+html.ui-glass-strong #cp-dialog.is-detail .cp-captain-inquiry-head {
+  color: #0f172a;
+}
+#cp-dialog.is-detail .cp-captain-inquiry-head small,
+html.ui-glass-strong #cp-dialog.is-detail .cp-captain-inquiry-head small {
+  color: #0369a1;
+}
+#cp-dialog.is-detail .cp-detail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+#cp-dialog.is-detail .cp-detail-meta .cp-declined-tag {
+  margin-right: auto;
+  color: #b91c1c;
+  font-weight: 700;
+}
+#cp-dialog.is-detail .cp-icon-link,
+html.ui-glass-strong #cp-dialog.is-detail .cp-icon-link {
+  color: #0e7490;
+  font-size: 14.5px;
+  font-weight: 750;
+}
+#cp-dialog.is-detail .cp-detail-disclaimer {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #92400e;
+}
+#cp-dialog.is-detail .cp-detail-actions {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#cp-dialog.is-detail .cp-detail-actions > .btn {
+  flex: 1 1 auto;
+  font-size: 16px;
+}
+#cp-dialog.is-detail .cp-detail-actions > .cp-boat-page-btn {
+  flex: 0 0 auto;
+}
+
+/* 統一拼船按鈕形狀：以「船家專頁 ›」14px 圓角矩形為準 */
+html.ui-glass-strong #view-community .cp-toolbar .btn,
+html.ui-glass-strong #view-community .cp-list .btn,
+html.ui-glass-strong .cp-merchant-preview .btn,
+html.ui-glass-strong #cp-dialog .btn,
+#view-community .cp-toolbar .btn,
+#view-community .cp-list .btn,
+.cp-merchant-preview .btn,
+#cp-dialog .btn {
+  border-radius: 14px !important;
+}
+
+/* ============================================================
+ * 拼船 v14：日期醒目色、仲差 X 位放大、認證船家名亮天藍(3B)、
+ *           上船地點前綴樣式、發起彈窗免責聲明防裁切
+ * ============================================================ */
+.cp-card-compact.is-boat-direct .cp-compact-date {
+  opacity: 1;
+}
+.cp-compact-date .cp-date-day {
+  color: #0369a1;
+  font-weight: 900;
+}
+html.ui-glass-strong .cp-card-compact .cp-compact-date .cp-date-day {
+  color: #7dd3fc;
+}
+html.ui-glass-strong .cp-card-compact .cp-compact-date .cp-date-time {
+  color: #f8fafc;
+}
+.cp-compact-loc-lbl {
+  font-weight: 700;
+  opacity: .8;
+}
+.cp-card-compact .cp-pill-open {
+  font-size: 14.5px;
+  font-weight: 800;
+  padding: 4px 11px;
+  line-height: 1.25;
+}
+.cp-card-compact .cp-pill-open .cp-rem-num {
+  font-size: 16px;
+  font-weight: 900;
+  margin: 0 1px;
+}
+.cp-captain-card .cp-date {
+  color: #0369a1;
+}
+html.ui-glass-strong .cp-captain-card .cp-date {
+  color: #7dd3fc;
+}
+.cp-dialog-body {
+  padding-bottom: 14px;
+}
+.cp-check {
+  padding-bottom: 4px;
+}
+
+/* ============================================================
+ * 拼船 v15：3 掣管理列、自動計費盒 2A 高級炭灰配色、
+ *           3 欄人數＋只讀仲差格、14 日內迷你日曆
+ * ============================================================ */
+.cp-util-bar.is-3 .btn:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+/* 2A：自動計費盒低飽和高級配色（深炭灰總價/人數 ＋ 深青綠預計每位） */
+#cp-auto-calc .cp-num-total,
+#cp-auto-calc .cp-num-seats {
+  color: #0f172a;
+}
+#cp-auto-calc .cp-num-per {
+  color: #0f766e;
+}
+#cp-auto-calc .cp-calc-item.is-result {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+/* 3 欄人數區：全船總人數 / 已有 / 仲差（自動計算、唔俾輸入） */
+.cp-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cp-readonly-val {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  user-select: none;
+  box-sizing: border-box;
+}
+.cp-readonly-val strong {
+  color: #0f766e;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+/* 自製未來 14 日內迷你日曆（iOS 上真正鎖死超期日期） */
+.cp-date-picker {
+  position: relative;
+}
+.cp-date-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 15.5px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  box-sizing: border-box;
+}
+.cp-date-trigger:hover {
+  border-color: #0e7490;
+}
+.cp-date-trigger-ico {
+  font-size: 13px;
+  color: #475569;
+  flex: 0 0 auto;
+}
+.cp-cal-pop {
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / .12);
+}
+.cp-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+.cp-cal-head strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.cp-cal-head span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f766e;
+  background: #f0fdfa;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.cp-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+.cp-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cp-cal-day {
+  min-height: 36px;
+  padding: 4px 2px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cp-cal-day:hover:not(:disabled) {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+.cp-cal-day.is-today:not(.is-selected) {
+  border-color: #0e7490;
+  color: #0e7490;
+  background: #f0f9ff;
+}
+.cp-cal-day.is-selected {
+  background: #0e7490;
+  color: #ffffff;
+  font-weight: 850;
+}
+.cp-cal-day.is-disabled,
+.cp-cal-day:disabled {
+  background: transparent;
+  color: #cbd5e1;
+  cursor: not-allowed;
+  font-weight: 500;
+}
+
+/* Carpool v17：統一「發起拼船」表單所有輸入框、下拉選單、日期掣同「仲差」格高度（iOS WKWebView 完全對齊） */
+.cp-dialog .cp-row-2,
+.cp-dialog .cp-row-3 {
+  align-items: end;
+}
+.cp-dialog input[type="text"],
+.cp-dialog input[type="date"],
+.cp-dialog input[type="number"],
+.cp-dialog input[type="tel"],
+.cp-dialog select,
+.cp-dialog .cp-date-trigger,
+.cp-dialog .cp-readonly-val {
+  height: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+.cp-dialog input[type="text"],
+.cp-dialog input[type="date"],
+.cp-dialog input[type="number"],
+.cp-dialog input[type="tel"] {
+  padding: 0 12px;
+  line-height: 42px;
+}
+.cp-dialog select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 32px 0 12px;
+  line-height: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
+}
+.cp-dialog .cp-date-trigger {
+  padding: 0 12px;
+}
+.cp-dialog .cp-readonly-val {
+  padding: 0 10px;
+}
+.cp-dialog textarea {
+  min-height: 74px;
+  height: auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+/* Carpool v18：全 App 彈窗／抽屜開啟時鎖死背景捲動（涵蓋拼船、我的／設定、釣港圈、記錄、釣點、圖鑑等所有頁面） */
+html:has(dialog[open], .modal-overlay.show, .fish-atlas-lightbox),
+html:has(dialog[open], .modal-overlay.show, .fish-atlas-lightbox) body,
+html:has(dialog[open], .modal-overlay.show, .fish-atlas-lightbox) #main {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+html:has(dialog[open], .modal-overlay.show, .fish-atlas-lightbox) #main {
+  touch-action: none !important;
+}
+dialog[open],
+.modal-overlay.show,
+.fish-atlas-lightbox {
+  overscroll-behavior: contain;
+}
+dialog[open] .cp-dialog-body,
+dialog[open] .com-dialog-body,
+dialog[open] .com-composer-body,
+.modal-overlay.show .modal-sheet {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ===== v19: 動態啟動頁（方案 A：深海漸層＋釣港 Icon 浮動＋水波紋＋微光掃過） ===== */
+#hkf-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(165deg, #071b2e 0%, #0b2c4a 48%, #0f4c75 100%);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.36s ease, transform 0.36s ease;
+}
+#hkf-splash.is-leaving {
+  opacity: 0;
+  transform: scale(1.03);
+}
+.hkf-splash-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.hkf-splash-ripple {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  margin-top: -48px;
+  border-radius: 50%;
+  border: 2px solid rgba(125, 211, 252, 0.5);
+  opacity: 0;
+  animation: hkfSplashRipple 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.hkf-splash-ripple-2 {
+  animation-delay: 0.45s;
+}
+.hkf-splash-icon-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(2, 12, 27, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  animation: hkfSplashFloat 1.8s ease-in-out infinite;
+}
+.hkf-splash-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hkf-splash-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.45) 50%, transparent 75%);
+  transform: translateX(-120%);
+  animation: hkfSplashSheen 1.2s ease-out 0.12s 1 forwards;
+}
+.hkf-splash-brand {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #f8fafc;
+  animation: hkfSplashFadeUp 0.45s ease-out both;
+}
+.hkf-splash-sub {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(186, 230, 253, 0.85);
+  animation: hkfSplashFadeUp 0.55s ease-out 0.08s both;
+}
+@keyframes hkfSplashRipple {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+@keyframes hkfSplashFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes hkfSplashSheen {
+  to { transform: translateX(130%); }
+}
+@keyframes hkfSplashFadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hkf-splash-ripple, .hkf-splash-icon-wrap, .hkf-splash-sheen, .hkf-splash-brand, .hkf-splash-sub {
+    animation: none !important;
+  }
+}
+
+/* ===== v19: 排行榜縮圖骨架閃光與順滑淡入 ===== */
+.lb-thumb:not(.lb-thumb-none) {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.16) 25%, rgba(226, 232, 240, 0.34) 50%, rgba(148, 163, 184, 0.16) 75%);
+  background-size: 200% 100%;
+  animation: hkfThumbShimmer 1.2s ease-in-out infinite;
+}
+.lb-thumb.is-loaded {
+  animation: none;
+  background: transparent;
+}
+.lb-thumb:not(.lb-thumb-none) img {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.lb-thumb.is-loaded img {
+  opacity: 1;
+}
+@keyframes hkfThumbShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ===== v19/v24: 首頁與圖鑑 AI 認魚相片收集 ===== */
+html.ui-glass-strong #view-home #home-ai-collector.ai-home-card,
+#home-ai-collector.ai-home-card,
+.ai-home-card {
+  margin: 10px 0;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1.5px solid rgba(56, 189, 248, 0.62);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 10px 26px rgba(2, 132, 199, 0.28);
+  background: linear-gradient(160deg, rgba(12, 74, 110, 0.56), rgba(8, 47, 73, 0.72));
+}
+.ai-home-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.ai-home-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #e0f2fe;
+  background: rgba(14, 165, 233, 0.34);
+  border: 1px solid rgba(125, 211, 252, 0.6);
+}
+.ai-home-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+}
+.ai-home-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-home-count {
+  font-size: 16px;
+  font-weight: 700;
+  color: rgba(241, 245, 249, 0.96);
+  line-height: 1.4;
+}
+.ai-home-count strong {
+  color: #7dd3fc;
+  font-weight: 800;
+  font-size: 18px;
+}
+html.ui-glass-strong #view-home #home-ai-collector .btn.btn-primary.ai-home-btn,
+html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
+#home-ai-collector .btn.ai-home-btn,
+.btn.ai-home-btn,
+.ai-home-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 18px;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 14px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);
+  border: 1px solid rgba(186, 230, 253, 0.72);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.42);
+}
+.ai-home-btn-arrow {
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 700;
+}
+.ai-home-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  overflow: hidden;
+}
+.ai-home-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  transition: width 0.35s ease;
+}
+.ai-atlas-cta {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 42px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.ai-col-dialog {
+  width: min(94vw, 460px);
+  max-height: min(88dvh, 720px);
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0f172a;
+}
+.ai-col-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 720px);
+}
+.ai-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.ai-col-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.ai-col-close {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ai-col-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-col-intro {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #0284c7;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #1e293b;
+}
+.ai-col-stats-box {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-col-stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #0c4a6e;
+  flex-wrap: wrap;
+}
+.ai-col-total-num {
+  font-size: 17px;
+  color: #0369a1;
+}
+.ai-col-mine {
+  font-size: 12.5px;
+  color: #0369a1;
+}
+.ai-col-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.ai-col-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-col-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ai-col-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.ai-col-quota {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0369a1;
+}
+.ai-col-urgent-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-col-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+.ai-col-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ai-col-chip {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ai-col-chip small {
+  color: #64748b;
+  font-weight: 500;
+}
+.ai-col-chip.is-active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.ai-col-chip.is-active small {
+  color: #e0f2fe;
+}
+.ai-col-input {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 15px;
+}
+.ai-col-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 82px;
+  padding: 14px;
+  border: 1.5px dashed #38bdf8;
+  border-radius: 14px;
+  background: #f0f9ff;
+  cursor: pointer;
+  text-align: center;
+}
+.ai-col-picker-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0369a1;
+}
+.ai-col-picker-sub {
+  font-size: 12.5px;
+  color: #475569;
+}
+.ai-col-previews {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.ai-col-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+.ai-col-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ai-col-thumb-rm {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.ai-col-err {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #dc2626;
+  min-height: 18px;
+}
+.ai-col-privacy {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+.ai-col-actions {
+  padding: 12px 18px 16px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  gap: 10px;
+}
+.ai-col-actions .btn {
+  flex: 1;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 12px;
+}
+
+/* ===== v20: 共用揀魚視窗（搜尋 ＋ 港式分類 ＋ 3 條一排大圖） ===== */
+.fp-dialog {
+  width: min(96vw, 480px);
+  max-height: min(90dvh, 760px);
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0f172a;
+}
+.fp-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 760px);
+}
+.fp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.fp-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.fp-controls {
+  padding: 10px 14px 10px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.fp-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 15.5px;
+  color: #0f172a;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+.fp-search:focus {
+  outline: none;
+  border-color: #0284c7;
+}
+.fp-cats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.fp-cats::-webkit-scrollbar { display: none; }
+.fp-cat-btn {
+  flex: 0 0 auto;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fp-cat-btn.is-active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+.fp-body {
+  padding: 10px 12px 16px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.fp-meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+  padding-inline: 2px;
+}
+.fp-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  color: #0f172a;
+}
+.fp-card.selected {
+  background: #f0fdfa;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16);
+}
+.fp-card .sp-name {
+  color: #0f172a;
+}
+
+/* AI 認魚彈窗內：魚種圖卡選擇掣 */
+.ai-col-fish-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  min-height: 54px;
+}
+.ai-col-fish-trigger.has-fish {
+  background: #f0f9ff;
+  border-color: #38bdf8;
+}
+.ai-col-fish-thumb {
+  width: 64px;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 35%, #edf7ff 0%, #d4ecfa 58%, #b9dff4 100%);
+}
+.ai-col-fish-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ai-col-fish-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.ai-col-fish-info small {
+  font-size: 12.5px;
+  color: #64748b;
+}
+.ai-col-fish-change {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ai-col-fish-placeholder {
+  font-size: 15px;
+  font-weight: 600;
+  color: #475569;
+}
+.ai-col-fish-arrow {
+  font-size: 20px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1;
+}
+
+/* ===== v20: 「申請加入拼船」分行摘要 ＋ 長者友好放大字體 ===== */
+.cp-apply-form h2 {
+  font-size: 22px;
+}
+.cp-apply-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 14px;
+}
+.cp-apply-sum-row {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #0f172a;
+}
+.cp-apply-sum-row .cp-date-day,
+.cp-apply-sum-row .cp-date-time {
+  font-size: 16px;
+}
+.cp-apply-sum-remain {
+  font-size: 17px;
+  font-weight: 700;
+}
+.cp-apply-sum-remain .cp-rem-num {
+  font-size: 19px;
+}
+.cp-apply-form .cp-label {
+  font-size: 16px;
+  font-weight: 750;
+}
+.cp-apply-form .cp-seg-mini .filter-chip {
+  font-size: 16px;
+  min-height: 44px;
+}
+.cp-apply-form input[type="tel"],
+.cp-apply-form input[type="text"] {
+  font-size: 17px;
+  min-height: 48px;
+}
+.cp-apply-form .cp-hint {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cp-apply-form .cp-anti-scam {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.cp-apply-form .com-dialog-actions .btn {
+  font-size: 16.5px;
+  min-height: 48px;
+}
+
+
+
+
+
+
+
+

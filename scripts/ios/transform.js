@@ -1,5 +1,5 @@
-// 正式版推送 UI 暫時關閉；下次大更新只改此行為 true（測試版永遠開啟）。
-const PROD_PUSH_UI = false;
+// 正式版推送 UI 已開啟（拼船／釣港圈／排行榜通知）。
+const PROD_PUSH_UI = true;
 const IOS_LAYOUT = `<style id="hkf-ios-layout">
 :root {
   --hkf-device-top: env(safe-area-inset-top, 0px);
@@ -130,7 +130,7 @@ function transform(file, source, manifest) {
     }
     s = storage(s);
   } else if (file === 'sw.js') {
-    s = replace(s, "const CACHE = 'hk-fishing-v226';", `const CACHE_PREFIX = 'hkf:${manifest.env}:${manifest.ref}:';\nconst CACHE = CACHE_PREFIX + 'photos-v199';`);
+    s = replace(s, "const CACHE = 'hk-fishing-v228';", `const CACHE_PREFIX = 'hkf:${manifest.env}:${manifest.ref}:';\nconst CACHE = CACHE_PREFIX + 'photos-v199';`);
     s = replace(s, 'keys.filter(k => k !== CACHE)', 'keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE)');
     s = replace(s, 'caches.match(e.request, { ignoreSearch: fishPhoto })', 'caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: fishPhoto }))');
   } else if (file.endsWith('.js')) s = storage(s);

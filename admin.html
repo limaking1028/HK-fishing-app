@@ -453,7 +453,7 @@ const rt=c=>(window.lbLib&&lbLib.reasonText)?lbLib.reasonText(c):(c||'');
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);};
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw new Error(error.message||'發生錯誤');return data;}
 const S={tab:'overview',detail:null,pending:0,fbNew:0,fbFilter:'new',photos:[],photoUser:null,photoUserName:'',photoFilter:'all',photoDone:false,fbCat:'all',users:[],queue:[],updated:null,email:''};
-const TABS=[['overview','總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','fish'],['ads','商家廣告','coins'],['community','社群管理','shield']];
+const TABS=[['overview','總覽','home'],['review','審核中心','shield'],['feedback','意見箱','chat'],['photos','相片牆','photos'],['promo','推廣追蹤','spark'],['lbpromo','排行榜宣傳','spark'],['usage','使用分析','chart'],['insights','付費準備','coins'],['users','用戶','users'],['cleanup','測試清理','alert'],['todo','上架待辦','check'],['tester','測試進度','users'],['monitor','系統監察','pulse'],['names','改名紀錄','users'],['reports','檢舉','shield'],['audit','操作記錄','log'],['merchants','商戶','fish'],['carpool','拼船設定','fish'],['ads','商家廣告','coins'],['community','社群管理','shield']];
 
 /* ---------- Dialog ---------- */
 function ask(o){ // {title, body, ok, danger, note, confirm}
@@ -534,7 +534,7 @@ function navItem(t){
   return '<a href="#'+t[0]+'" data-tab="'+t[0]+'" '+(S.tab===t[0]?'aria-current="page"':'')+' onclick="event.preventDefault();navGo(\''+t[0]+'\')">'
     +ic(t[2])+'<span class="lbl">'+t[1]+'</span>'+navBadge(t[0])+'</a>';
 }
-const NAV_GROUPS=[['主要',['overview','users']],['增長',['promo','lbpromo','usage','insights']],['管理',['review','reports','feedback','photos','monitor','names','audit','merchants','ads','community']],['工具',['cleanup','todo','tester'],1]];
+const NAV_GROUPS=[['主要',['overview','users']],['增長',['promo','lbpromo','usage','insights']],['管理',['review','reports','feedback','photos','monitor','names','audit','merchants','carpool','ads','community']],['工具',['cleanup','todo','tester'],1]];
 function navHtml(kind){
   if(kind!=='tab'){const T=k=>TABS.find(t=>t[0]===k);let tOpen;try{tOpen=localStorage.getItem('adm_tools')==='1';}catch(e){}
     return NAV_GROUPS.map(g=>{const items=g[1].map(k=>navItem(T(k))).join('');
@@ -601,7 +601,7 @@ async function go(tab,keep){
   if(keep!=='keep')S.detail=null;
   S.tab=tab;history.replaceState(null,'','#'+tab);renderNav();
   const m=$('main');m.classList.add('enter');clearTimeout(S.enterT);m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+loading(tab);
-  try{await ({overview:vOverview,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports,merchants:vMerchants,ads:vAds,community:()=>community.admin({db:sb, main:m, header:header('社群管理'), active:()=>S.tab==='community', ask, toast})})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
+  try{await ({overview:vOverview,review:vReview,feedback:vFeedback,photos:vPhotos,usage:vUsage,promo:vPromo,lbpromo:vLeaderboardPromo,insights:vInsights,users:()=>S.detail?vUserDetail():vUsers(),audit:vAudit,cleanup:vCleanup,todo:vTodo,tester:vTester,monitor:vMonitor,names:vNames,reports:vReports,merchants:vMerchants,carpool:vCarpool,ads:vAds,community:()=>community.admin({db:sb, main:m, header:header('社群管理'), active:()=>S.tab==='community', ask, toast})})[tab]();S.updated=new Date().toLocaleTimeString('zh-HK',{hour12:false,hour:'2-digit',minute:'2-digit'});}
   catch(e){m.innerHTML=header(TABS.find(t=>t[0]===tab)[1])+'<div class="card err" role="alert"><h2>載入失敗</h2><p class="hint" style="color:inherit">'+esc(e.message)+'</p><button class="btn" onclick="go(S.tab)">'+ic('refresh')+'再試一次</button></div>';}
   window.scrollTo({top:0,behavior:'instant'});
   S.enterT=setTimeout(()=>{const mm=$('main');if(mm)mm.classList.remove('enter');},900);
@@ -1304,20 +1304,11 @@ async function testerSet(ev,mode){
   await go('tester','keep');
 }
 
-/* ---------- 系統監察：公告橫幅 + 客戶端錯誤 ---------- */
+/* ---------- 系統監察：客戶端錯誤 ---------- */
 async function vMonitor(){
-  const [ann,errs]=await Promise.all([rpc('admin_get_announcement'),rpc('admin_client_errors',{p_days:S.errDays||7})]);
-  const a=ann||{enabled:false,message:'',level:'info',until:null};
-  const lvOpt=(v,t)=>'<option value="'+v+'"'+(a.level===v?' selected':'')+'>'+t+'</option>';
+  const errs=await rpc('admin_client_errors',{p_days:S.errDays||7});
   let h=header('系統監察');
-  h+='<section class="card"><h2>公告橫幅</h2><p class="hint" style="color:var(--mu)">開啟後，所有用戶打開 App 頂部會見到公告。用戶按「關閉」後，除非你更新內容，否則唔會再見到。</p>'
-   +'<form onsubmit="annSave(event)" style="display:grid;gap:10px;margin-top:10px">'
-   +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="annOn"'+(a.enabled?' checked':'')+'> 開啟公告</label>'
-   +'<div><label class="f" for="annMsg">內容（最多 200 字）</label><textarea id="annMsg" maxlength="200" rows="2" style="width:100%">'+esc(a.message||'')+'</textarea></div>'
-   +'<div><label class="f" for="annLv">類別</label><select id="annLv">'+lvOpt('info','一般（藍色）')+lvOpt('warn','注意（橙色）')+lvOpt('bad','緊急（紅色）')+'</select></div>'
-   +'<div><label class="f" for="annUntil">自動過期（可選，香港時間）</label><input type="datetime-local" id="annUntil" value="'+esc(annLocal(a.until))+'"></div>'
-   +'<div><button type="submit" class="btn pri">儲存公告</button></div></form></section>';
-  h+='<section class="card" style="margin-top:12px"><h2>App 客戶端錯誤</h2>'
+  h+='<section class="card"><h2>App 客戶端錯誤</h2>'
    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><label for="errD">期間</label><select id="errD" onchange="errDays(this.value)">'
    +[[1,'今日'],[7,'近 7 日'],[30,'近 30 日']].map(([v,t])=>'<option value="'+v+'"'+((S.errDays||7)===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
    +'<p class="hint" style="color:var(--mu)">同一條錯誤會合併計算。次數多、影響人數多嘅優先修正。</p>'
@@ -1326,15 +1317,6 @@ async function vMonitor(){
   $('main').innerHTML=h;
 }
 function errDays(v){S.errDays=Number(v)||7;go('monitor','keep');}
-async function annSave(ev){
-  ev.preventDefault();
-  const on=$('annOn').checked,msg=($('annMsg').value||'').trim(),lv=$('annLv').value,u=$('annUntil').value;
-  if(on&&!msg){toast('請輸入公告內容');return;}
-  const r=await ask({title:on?'發佈公告？':'關閉公告？',body:on?'所有用戶會即時見到呢個公告（已關閉嘅用戶除外）。':'用戶將唔再見到公告。',ok:'確定'});
-  if(r===null)return;
-  try{await rpc('admin_set_announcement',{p_enabled:on,p_message:msg||null,p_level:lv,p_until:u?u+':00+08:00':null});toast('已儲存公告');await go('monitor','keep');}
-  catch(e){toast(e.message);}
-}
 async function vLeaderboardPromo(){
   const showRecruit=await loadSponsorRecruit();
   if(S.tab!=='lbpromo')return;
@@ -1370,8 +1352,90 @@ async function saveSponsorRecruit(event){
   }
 }
 
+/* ---------- v24：拼船設定（動態地區管理） ---------- */
+let cpRegionsState=['西貢','流浮山','大埔','離島'];
+async function vCarpool(){
+  let migrated=true;
+  try{
+    const rows=await rpc('carpool_get_regions');
+    if(Array.isArray(rows)&&rows.length) cpRegionsState=rows.map(r=>String(r||'').trim()).filter(r=>r&&r!=='其他');
+  }catch(e){
+    if(/carpool_get_regions|function|schema cache/i.test(e.message)) migrated=false;
+    else throw e;
+  }
+  if(S.tab!=='carpool')return;
+  renderCarpoolSettings(migrated);
+}
+
+function renderCarpoolSettings(migrated){
+  const listHtml=cpRegionsState.map((r,i)=>'<li style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">'
+    +'<span style="flex:1;font-weight:700">'+esc(r)+'</span>'
+    +'<button type="button" class="btn sm" onclick="cpMoveRegion('+i+',-1)"'+(i===0?' disabled':'')+' aria-label="上移">↑</button>'
+    +'<button type="button" class="btn sm" onclick="cpMoveRegion('+i+',1)"'+(i===cpRegionsState.length-1?' disabled':'')+' aria-label="下移">↓</button>'
+    +'<button type="button" class="btn sm bad" onclick="cpRemoveRegion('+i+')"'+(cpRegionsState.length<=1?' disabled':'')+'>移除</button>'
+    +'</li>').join('');
+  const notice=!migrated
+    ?'<p class="hint" style="color:var(--warn);margin-bottom:10px">尚未偵測到 <code>carpool_get_regions</code> RPC，請先喺 Supabase SQL Editor 執行 <code>migration-v24-carpool-regions.sql</code>，之後即可即時儲存生效。</p>'
+    :'';
+  $('main').innerHTML=header('拼船設定')
+    +'<section class="card">'
+    +'<h2>拼船地區管理（即時生效）</h2>'
+    +'<p class="hint" style="color:var(--mu);margin:6px 0 12px">管理「發起拼船」同「認證船家篩選」嘅地區選項。儲存後全港 App 即時更新，唔使重新上架審批。「其他（自由輸入）」會自動保留喺選單最底。</p>'
+    +notice
+    +'<ul style="list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px;max-width:460px">'+listHtml+'</ul>'
+    +'<form onsubmit="cpAddRegion(event)" style="display:flex;gap:8px;max-width:460px;margin-bottom:14px">'
+    +'<input type="text" name="new_region" maxlength="20" placeholder="輸入新地區（例：香港仔、屯門、東涌）" style="flex:1;padding:8px 10px;border:1px solid var(--bd);border-radius:8px">'
+    +'<button type="submit" class="btn">＋ 新增</button>'
+    +'</form>'
+    +'<div style="display:flex;gap:8px;align-items:center">'
+    +'<button type="button" id="cp-save-regions-btn" class="btn pri" onclick="cpSaveRegions()"'+(migrated?'':' disabled')+'>儲存地區設定</button>'
+    +'<span class="hint" style="color:var(--mu)">目前共 '+cpRegionsState.length+' 個地區（上限 24 個）</span>'
+    +'</div>'
+    +'</section>';
+}
+
+function cpMoveRegion(idx,delta){
+  const to=idx+delta;
+  if(to<0||to>=cpRegionsState.length)return;
+  const t=cpRegionsState[idx];cpRegionsState[idx]=cpRegionsState[to];cpRegionsState[to]=t;
+  renderCarpoolSettings(true);
+}
+
+function cpRemoveRegion(idx){
+  if(cpRegionsState.length<=1){toast('最少需要保留 1 個地區');return;}
+  cpRegionsState.splice(idx,1);
+  renderCarpoolSettings(true);
+}
+
+function cpAddRegion(event){
+  event.preventDefault();
+  const inp=event.currentTarget.elements.new_region;
+  const val=String(inp.value||'').trim().slice(0,20);
+  if(!val)return;
+  if(val==='其他'){toast('「其他」會自動顯示，唔使手動加');inp.value='';return;}
+  if(cpRegionsState.includes(val)){toast('呢個地區已經存在');return;}
+  if(cpRegionsState.length>=24){toast('最多只可以設 24 個地區');return;}
+  cpRegionsState.push(val);
+  renderCarpoolSettings(true);
+}
+
+async function cpSaveRegions(){
+  const btn=$('cp-save-regions-btn');
+  if(!btn||btn.disabled)return;
+  btn.disabled=true;
+  try{
+    const saved=await rpc('admin_set_carpool_regions',{p_regions:cpRegionsState});
+    if(Array.isArray(saved)&&saved.length) cpRegionsState=saved;
+    toast('已儲存拼船地區，App 即時生效');
+    renderCarpoolSettings(true);
+  }catch(e){
+    toast(e.message==='forbidden'?'你冇權限修改拼船地區':'儲存失敗：'+(e.message||'請稍後再試'));
+    btn.disabled=false;
+  }
+}
+
 /* ---------- v139：操作記錄 ---------- */
-const AUDIT_ACT={sponsor_recruit_on:['顯示招募贊助商','ok'],sponsor_recruit_off:['隱藏招募贊助商',''],exclude_catch:['排除魚獲','bad'],approve_lb_catch:['批准上榜','ok'],restore_catch:['恢復魚獲','ok'],ban_user:['停用帳戶','bad'],unban_user:['恢復帳戶','ok'],review_approved:['批准審核','ok'],review_rejected:['拒絕審核','bad'],review_pending:['撤銷審核',''],feedback_done:['意見已處理','ok'],feedback_new:['意見重開',''],exclude_user_catches:['排除用戶全部魚獲','bad'],restore_user_catches:['恢復用戶全部魚獲','ok'],delete_user_records:['永久刪除用戶紀錄','bad'],announcement_on:['開啟公告','warn'],announcement_off:['關閉公告',''],founder_revoke:['取消創始編號','bad']};
+const AUDIT_ACT={carpool_regions_update:['更新拼船地區','ok'],sponsor_recruit_on:['顯示招募贊助商','ok'],sponsor_recruit_off:['隱藏招募贊助商',''],exclude_catch:['排除魚獲','bad'],approve_lb_catch:['批准上榜','ok'],restore_catch:['恢復魚獲','ok'],ban_user:['停用帳戶','bad'],unban_user:['恢復帳戶','ok'],review_approved:['批准審核','ok'],review_rejected:['拒絕審核','bad'],review_pending:['撤銷審核',''],feedback_done:['意見已處理','ok'],feedback_new:['意見重開',''],exclude_user_catches:['排除用戶全部魚獲','bad'],restore_user_catches:['恢復用戶全部魚獲','ok'],delete_user_records:['永久刪除用戶紀錄','bad'],announcement_on:['開啟公告','warn'],announcement_off:['關閉公告',''],founder_revoke:['取消創始編號','bad']};
 async function vAudit(){
   let rows;
   try{rows=await rpc('admin_audit_list',{p_limit:200});}
