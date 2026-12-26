@@ -2383,6 +2383,8 @@ window.openFishPickerModal = function ({
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       paintGrid();
+      const bodyEl = dlg.querySelector('.fp-body');
+      if (bodyEl) bodyEl.scrollTop = 0;
     });
   });
   gridEl.addEventListener('click', e => {
@@ -8517,10 +8519,10 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
     '<div class="fish-atlas-detail-head"><div class="fish-atlas-detail-title-row"><h2 id="fish-atlas-title">' + name + '</h2>'
     + renderPokedexEdibilityBadge(edibility) + '</div><i>'
     + escapeHtml(fish.sci || '待辨種') + '</i></div>'
+    + (!fish.custom ? '<button type="button" class="btn btn-primary ai-atlas-cta" data-ai-contribute-species="' + escapeHtml(fish.name) + '">共建香港專用 AI 認魚系統<span class="ai-atlas-cta-arrow" aria-hidden="true">→</span></button>' : '')
     + '<div class="fish-atlas-tabs" role="group" aria-label="詳情分類">'
     + sections.map(([label], i) => '<button type="button" data-fish-panel="' + i + '" aria-pressed="' + (i === 0) + '">' + label + '</button>').join('') + '</div>'
     + sections.map(([,content], i) => '<section class="fish-atlas-panel"' + (i ? ' hidden' : '') + '>' + content + '</section>').join('')
-    + (!fish.custom ? '<button type="button" class="btn btn-outline ai-atlas-cta" data-ai-contribute-species="' + escapeHtml(fish.name) + '">貢獻「' + name + '」AI 訓練相片</button>' : '')
     + '<div class="fish-atlas-lightbox" hidden><button type="button" class="fish-atlas-lightbox-close" aria-label="關閉放大圖片">✕</button><div class="fish-atlas-lightbox-body"></div></div>');
   const aiCta = dialog.querySelector('[data-ai-contribute-species]');
   if (aiCta) aiCta.onclick = () => { dialog.close(); window.aiCollectorLib?.open(aiCta.dataset.aiContributeSpecies); };
@@ -10122,15 +10124,57 @@ function reportClientError(err, source) {
 window.addEventListener('error', e => reportClientError(e.error || e.message, 'error'));
 window.addEventListener('unhandledrejection', e => reportClientError(e.reason, 'promise'));
 
-// iOS WKWebView 全 App 彈窗防背景穿透捲動：當任何 dialog / modal-overlay / 圖鑑大圖開啟時，
-// 非可捲動區（含遮罩、標題、短彈窗）禁止 touchmove 帶動底層 #main 移動。
+// iOS WKWebView 全 App 彈窗防背景穿透捲動：只針對真正可見嘅 dialog / modal-overlay / 打開中圖鑑燈箱，
+// 避免隱藏元素誤鎖全頁；並喺由背景返嚟 App 時自動自檢解鎖，防 WKWebView 捲動卡死。
+const OPEN_MODAL_SEL = 'dialog[open], .modal-overlay.show, dialog[open] .fish-atlas-lightbox:not([hidden])';
+function getVisibleOpenModal() {
+  const candidates = document.querySelectorAll(OPEN_MODAL_SEL);
+  for (const el of candidates) {
+    if (!el.isConnected || el.hidden) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) return el;
+  }
+  return null;
+}
+function recoverAppScrollOnResume() {
+  if (getVisibleOpenModal()) return;
+  document.documentElement.style.removeProperty('overflow');
+  document.documentElement.style.removeProperty('touch-action');
+  document.body.style.removeProperty('overflow');
+  const mainEl = document.getElementById('main');
+  if (!mainEl) return;
+  mainEl.style.removeProperty('overflow');
+  mainEl.style.removeProperty('touch-action');
+  // 輕微刷新 iOS WKWebView 滾動容器合成層，避免由背景返嚟後卡死唔識滑
+  const prevTop = mainEl.scrollTop;
+  mainEl.style.webkitOverflowScrolling = 'touch';
+  if (prevTop > 0) {
+    requestAnimationFrame(() => {
+      mainEl.scrollTop = prevTop;
+    });
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') recoverAppScrollOnResume();
+});
+window.addEventListener('pageshow', recoverAppScrollOnResume);
+window.addEventListener('focus', recoverAppScrollOnResume);
+try {
+  const capApp = window.Capacitor?.Plugins?.App;
+  if (capApp && typeof capApp.addListener === 'function') {
+    capApp.addListener('appStateChange', (s) => { if (s && s.isActive) recoverAppScrollOnResume(); });
+  }
+} catch (_) {}
+
 document.addEventListener('touchmove', (e) => {
-  const openModal = document.querySelector('dialog[open], .modal-overlay.show, .fish-atlas-lightbox');
+  const openModal = getVisibleOpenModal();
   if (!openModal) return;
   const target = e.target instanceof Element ? e.target : null;
   if (target && target.closest('input[type="range"], canvas')) return;
-  const activeModal = target && target.closest('dialog[open], .modal-overlay.show, .fish-atlas-lightbox');
-  if (!activeModal) { e.preventDefault(); return; }
+  const activeModal = target && target.closest(OPEN_MODAL_SEL);
+  if (!activeModal || activeModal.hidden) { e.preventDefault(); return; }
   let el = target;
   while (el && el !== document.body) {
     const cs = getComputedStyle(el);
