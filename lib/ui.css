@@ -6579,9 +6579,9 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: min(84%, 310px);
-  min-height: 40px;
-  margin: 10px auto 2px;
+  width: calc(100% - 28px);
+  min-height: 42px;
+  margin: 10px 14px 2px;
   padding: 8px 16px;
   border-radius: 12px;
   font-size: 14.5px;
