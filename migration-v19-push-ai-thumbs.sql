@@ -77,7 +77,7 @@ declare
   v_total integer := 0;
   v_mine integer := 0;
   v_today integer := 0;
-  v_daily_limit constant integer := 30;
+  v_daily_limit constant integer := 50;
   v_goal constant integer := 3000;
   v_hk_today date := (now() at time zone 'Asia/Hong_Kong')::date;
   v_species jsonb := '{}'::jsonb;
@@ -117,7 +117,7 @@ begin
 end;
 $$;
 
--- 5. 批量提交 AI 訓練魚相（驗證身份、路徑歸屬與每日 30 張上限）
+-- 5. 批量提交 AI 訓練魚相（驗證身份、路徑歸屬與每日 50 張上限）
 create or replace function public.ai_fish_samples_submit(
   p_species text,
   p_paths text[]
@@ -130,7 +130,7 @@ as $$
 declare
   v_uid uuid := auth.uid();
   v_species text := trim(coalesce(p_species, ''));
-  v_daily_limit constant integer := 30;
+  v_daily_limit constant integer := 50;
   v_hk_today date := (now() at time zone 'Asia/Hong_Kong')::date;
   v_today integer := 0;
   v_clean_paths text[];
