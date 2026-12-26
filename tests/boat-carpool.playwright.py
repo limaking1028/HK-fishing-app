@@ -1938,29 +1938,33 @@ def run_suite():
                         assert not EMOJI_RE.search(bell_text_2), f"Emoji found in inquiry/status notifications: {EMOJI_RE.findall(bell_text_2)}"
                         sheet.locator('[data-close], .com-close, button').first.click()
 
-                        # 14. v20 checks: Home AI card horizontal layout, AI collector using shared Fish Picker (no urgent chips),
+                        # 14. v22 checks: Home AI card full-width CTA + Stage 1 milestone (3A), modal intro copy,
+                        # AI collector using shared Fish Picker (all 61 built-in species), strict taxonomy tabs,
                         # Record page Top 6 + 3-per-row, 3-toggle push settings, dual-thumbnail helper
                         page.evaluate("switchView('home')")
                         home_ai = page.locator('#home-ai-collector')
                         expect(home_ai).to_be_visible()
+                        expect(home_ai).to_contain_text('訓練香港專用 AI 認魚')
+                        expect(home_ai).to_contain_text('第一階段')
                         expect(home_ai).to_contain_text('342')
-                        expect(home_ai).to_contain_text('3,000')
+                        expect(home_ai).to_contain_text('500')
                         home_layout = page.evaluate("""() => {
-                          const wrap = document.querySelector('#home-ai-collector .ai-home-title-wrap')?.getBoundingClientRect();
+                          const card = document.querySelector('#home-ai-collector')?.getBoundingClientRect();
                           const btn = document.querySelector('#home-ai-collector .ai-home-btn')?.getBoundingClientRect();
-                          return { wrapW: wrap?.width || 0, btnW: btn?.width || 0 };
+                          return { cardW: card?.width || 0, btnW: btn?.width || 0, btnH: btn?.height || 0 };
                         }""")
-                        assert home_layout['wrapW'] > 120 and 60 < home_layout['btnW'] < 160, \
-                            f"Home AI card layout broken (squashed title or full-width btn): {home_layout}"
+                        assert home_layout['btnW'] > home_layout['cardW'] * 0.75 and home_layout['btnH'] >= 44, \
+                            f"Home AI card CTA should be full-width >=44px tall: {home_layout}"
 
                         home_ai.locator('.ai-home-btn').click()
                         ai_dlg = page.locator('#ai-collector-dialog')
                         expect(ai_dlg).to_be_visible()
+                        expect(ai_dlg).to_contain_text('收集足夠香港實拍魚相後')
                         expect(ai_dlg.locator('.ai-col-chip')).to_have_count(0)
                         ai_text = ai_dlg.inner_text()
                         assert not EMOJI_RE.search(ai_text), f"Emoji found in AI collector modal: {EMOJI_RE.findall(ai_text)}"
 
-                        # Open shared Fish Picker from AI collector
+                        # Open shared Fish Picker from AI collector (all 61 built-in species, no 其他)
                         ai_dlg.locator('#ai-col-pick-fish').click()
                         fp_dlg = page.locator('#fish-picker-dialog')
                         expect(fp_dlg).to_be_visible()
@@ -1975,13 +1979,29 @@ def run_suite():
                             locked: m.overflowY === 'hidden' && m.touchAction === 'none'
                           };
                         }""")
-                        assert fp_info['count'] > 20 and not fp_info['hasOther'], f"AI Fish Picker species invalid: {fp_info}"
+                        assert fp_info['count'] == 61 and not fp_info['hasOther'], f"AI Fish Picker species invalid: {fp_info}"
                         assert fp_info['cols'] == 3, f"Fish Picker grid not 3 columns: {fp_info}"
                         assert fp_info['locked'], f"#main not scroll-locked while #fish-picker-dialog open: {fp_info}"
 
-                        # Category tab filter + Cantonese alias fuzzy search ('黃腳立' -> '黃腳鱲')
+                        # Strict taxonomy checks: 鱲魚 only true Sparidae (6), 石斑 only true groupers (8), 有毒／刺棘 all 13
+                        fp_dlg.locator('[data-fp-cat="鱲魚"]').click()
+                        expect(fp_dlg.locator('#fp-grid .fp-card')).to_have_count(6)
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="黃腳鱲"]')).to_be_visible()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="絲鱲"]')).to_be_visible()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="石剎"]')).to_have_count(0)
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="黃立鯧"]')).to_have_count(0)
+
                         fp_dlg.locator('[data-fp-cat="石斑"]').click()
+                        expect(fp_dlg.locator('#fp-grid .fp-card')).to_have_count(8)
                         expect(fp_dlg.locator('#fp-grid [data-fp-species="青斑"]')).to_be_visible()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="東星斑"]')).to_be_visible()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="石狗公"]')).to_have_count(0)
+
+                        fp_dlg.locator('[data-fp-cat="有毒／刺棘"]').click()
+                        expect(fp_dlg.locator('#fp-grid .fp-card')).to_have_count(13)
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="石頭魚"]')).to_be_visible()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="泥鯭"]')).to_be_visible()
+
                         fp_dlg.locator('[data-fp-cat="全部"]').click()
                         fp_dlg.locator('#fp-search').fill('黃腳立')
                         expect(fp_dlg.locator('#fp-grid [data-fp-species="黃腳鱲"]')).to_be_visible()

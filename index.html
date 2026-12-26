@@ -2220,14 +2220,22 @@ function selectSpeciesByName(name) {
   }
 }
 
-const FISH_CATEGORY_TABS = ['全部', '鱲類', '石斑', '礁石／有毒魚', '近岸常見', '中上層／外海', '底棲／砂泥'];
+const FISH_CATEGORY_TABS = ['全部', '鱲魚', '石斑', '笛鯛／礁岩', '中上層／迴游', '近岸／碼頭', '底棲／砂泥', '有毒／刺棘'];
 const FISH_CATEGORY_MAP = {
-  '鱲類': ['黃腳鱲', '黑鱲', '白鱲', '赤鱲', '絲鱲', '油蠟', '紅衫魚', '黃立鯧', '連尖', '火點', '牙點', '紅鮋', '石蚌', '細鱗', '三刀', '石剎'],
+  // 嚴格鯛科（Sparidae）
+  '鱲魚': ['黃腳鱲', '黑鱲', '白鱲', '絲鱲', '赤鱲', '油蠟'],
+  // 嚴格鮨科石斑類（Epinephelinae）
   '石斑': ['青斑', '芝麻斑', '沙巴龍躉', '烏絲斑', '黃釘', '老虎斑', '東星斑', '老鼠斑'],
-  '礁石／有毒魚': ['石狗公', '石崇', '老虎魚', '石頭魚', '奄釘', '坑鰜', '雞泡', '黑點多紀魨'],
-  '近岸常見': ['泥鯭', '星點泥鯭', '釘公', '沙鯭', '烏頭', '金鼓', '梳羅', '雞魚', '哨牙妹', '白鬚公', '大眼雞'],
-  '中上層／外海': ['海狼', '煙仔', '馬友', '牛廣GT', '盲鰽', '花鱸', '星鱸', '池魚', '青鱗', '鶴針'],
-  '底棲／砂泥': ['左口', '牛鰍', '沙鑽', '三鬚', '黃花', '䱛仔', '魔鬼魚', '黑點土鯆']
+  // 笛鯛科、裸頰鯛科、石鱸科與礁岩魚類
+  '笛鯛／礁岩': ['火點', '牙點', '石蚌', '紅鮋', '連尖', '細鱗', '三刀', '石剎', '哨牙妹'],
+  // 鰺科、鱸魚、梭魚、鯖鮪、馬鮁與表層群游魚
+  '中上層／迴游': ['牛廣GT', '黃立鯧', '池魚', '海狼', '煙仔', '馬友', '青鱗', '鶴針', '盲鰽', '花鱸', '星鱸'],
+  // 碼頭、河口、魚排與淺水常見魚
+  '近岸／碼頭': ['泥鯭', '星點泥鯭', '金鼓', '烏頭', '釘公', '沙鯭', '梳羅', '雞魚', '白鬚公'],
+  // 沙泥底棲與船／艇沉底釣魚種
+  '底棲／砂泥': ['左口', '牛鰍', '沙鑽', '紅衫魚', '大眼雞', '黃花', '䱛仔', '三鬚', '魔鬼魚', '黑點土鯆'],
+  // 完整對應圖鑑全 13 種具毒棘／尾刺毒／河豚毒魚種（泥鯭、金鼓、鯆魚亦同時可於棲地分類搵到）
+  '有毒／刺棘': ['石狗公', '石崇', '老虎魚', '石頭魚', '坑鰜', '奄釘', '雞泡', '黑點多紀魨', '泥鯭', '星點泥鯭', '金鼓', '魔鬼魚', '黑點土鯆']
 };
 
 function getFishCategory(fish) {
@@ -2238,18 +2246,27 @@ function getFishCategory(fish) {
     if (FISH_CATEGORY_MAP[cat]?.includes(fish.name)) return cat;
   }
   const h = String(fish.habitat || '') + String(fish.name || '');
-  if (/[鱲蠟立鯧鯛]/.test(h)) return '鱲類';
+  if (/[鱲蠟]/.test(h)) return '鱲魚';
   if (/[斑躉]/.test(h)) return '石斑';
-  if (/毒|石狗|石崇|石頭魚|老虎魚|雞泡|河豚|奄釘|坑鰜/.test(h)) return '礁石／有毒魚';
-  if (/外海|中層|浮游/.test(h)) return '中上層／外海';
+  if (/毒|石狗|石崇|石頭魚|老虎魚|雞泡|河豚|奄釘|坑鰜/.test(h)) return '有毒／刺棘';
+  if (/外海|中層|浮游|迴游/.test(h)) return '中上層／迴游';
   if (/沙|泥|底/.test(h)) return '底棲／砂泥';
-  return '近岸常見';
+  if (/礁/.test(h)) return '笛鯛／礁岩';
+  return '近岸／碼頭';
+}
+
+function fishMatchesCategory(fish, cat) {
+  if (!cat || cat === '全部') return true;
+  if (!fish || fish.custom) return false;
+  if (FISH_CATEGORY_MAP[cat]?.includes(fish.name)) return true;
+  return getFishCategory(fish) === cat;
 }
 
 function normalizeFishQuery(str) {
   return String(str || '').trim().toLowerCase()
     .replace(/立/g, '鱲')
     .replace(/蠟/g, '鱲')
+    .replace(/倉/g, '鯧')
     .replace(/班/g, '斑')
     .replace(/猛/g, '鯭')
     .replace(/秋/g, '鰍')
@@ -2329,8 +2346,7 @@ window.openFishPickerModal = function ({
 
   function paintGrid() {
     const filtered = allItems.filter(it => {
-      if (activeCat !== '全部' && !it.f.custom && getFishCategory(it.f) !== activeCat) return false;
-      if (activeCat !== '全部' && it.f.custom) return false;
+      if (activeCat !== '全部' && !fishMatchesCategory(it.f, activeCat)) return false;
       return fishMatchesQuery(it.f, query);
     });
     metaEl.textContent = filtered.length
