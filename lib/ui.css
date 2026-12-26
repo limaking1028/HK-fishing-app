@@ -622,7 +622,7 @@ html.ui-no-blur .modal-overlay {
   --ui-hero-shade: var(--ui-home-hero-shade);
   display: flex;
   align-items: flex-end;
-  min-height: clamp(212px, 62vw, 260px);
+  min-height: clamp(156px, 44vw, 190px);
   padding: var(--ui-space-3);
   background-position: center, 59% bottom;
   background-size: cover, auto 118%;
@@ -2562,7 +2562,7 @@ html.ui-glass-strong #view-home .ui-home-hero {
   margin-inline: -14px;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
-  min-height: clamp(276px, 82vw, 336px);
+  min-height: clamp(168px, 46vw, 196px);
   padding-block-start: calc(68px + env(safe-area-inset-top, 0px) - var(--hkf-safe-top, 0px));
 }
 html.ui-glass-strong #app:not(:has(> #name-modal:not([hidden]))):has(> #main > #view-home.active) > #header {
@@ -6451,13 +6451,18 @@ dialog[open] .com-composer-body,
   100% { background-position: -200% 0; }
 }
 
-/* ===== v19/v22: 首頁與圖鑑 AI 認魚相片收集 ===== */
+/* ===== v19/v24: 首頁與圖鑑 AI 認魚相片收集 ===== */
+html.ui-glass-strong #view-home #home-ai-collector.ai-home-card,
+#home-ai-collector.ai-home-card,
 .ai-home-card {
-  margin: 12px 0;
-  padding: 16px;
+  margin: 10px 0;
+  padding: 15px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  border: 1.5px solid rgba(56, 189, 248, 0.62);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 10px 26px rgba(2, 132, 199, 0.28);
+  background: linear-gradient(160deg, rgba(12, 74, 110, 0.56), rgba(8, 47, 73, 0.72));
 }
 .ai-home-title-wrap {
   display: flex;
@@ -6475,8 +6480,8 @@ dialog[open] .com-composer-body,
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #e0f2fe;
-  background: rgba(14, 165, 233, 0.28);
-  border: 1px solid rgba(56, 189, 248, 0.52);
+  background: rgba(14, 165, 233, 0.34);
+  border: 1px solid rgba(125, 211, 252, 0.6);
 }
 .ai-home-title {
   font-size: 18px;
@@ -6500,6 +6505,9 @@ dialog[open] .com-composer-body,
   font-weight: 800;
   font-size: 18px;
 }
+html.ui-glass-strong #view-home #home-ai-collector .btn.btn-primary.ai-home-btn,
+html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
+#home-ai-collector .btn.ai-home-btn,
 .btn.ai-home-btn,
 .ai-home-btn {
   width: 100%;
@@ -6510,13 +6518,13 @@ dialog[open] .com-composer-body,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 800;
   border-radius: 14px;
   color: #ffffff;
-  background: linear-gradient(135deg, #0284c7, #0ea5e9);
-  border: 1px solid rgba(125, 211, 252, 0.5);
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.34);
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);
+  border: 1px solid rgba(186, 230, 253, 0.72);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.42);
 }
 .ai-home-btn-arrow {
   font-size: 18px;

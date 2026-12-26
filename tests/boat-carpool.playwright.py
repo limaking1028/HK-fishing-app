@@ -1944,17 +1944,23 @@ def run_suite():
                         page.evaluate("switchView('home')")
                         home_ai = page.locator('#home-ai-collector')
                         expect(home_ai).to_be_visible()
-                        expect(home_ai).to_contain_text('訓練香港專用 AI 認魚')
+                        expect(home_ai).to_contain_text('共建香港專用 AI 認魚系統')
                         expect(home_ai).to_contain_text('第一階段')
                         expect(home_ai).to_contain_text('342')
                         expect(home_ai).to_contain_text('500')
                         home_layout = page.evaluate("""() => {
+                          const hero = document.querySelector('#view-home .ui-home-hero')?.getBoundingClientRect();
                           const card = document.querySelector('#home-ai-collector')?.getBoundingClientRect();
-                          const btn = document.querySelector('#home-ai-collector .ai-home-btn')?.getBoundingClientRect();
-                          return { cardW: card?.width || 0, btnW: btn?.width || 0, btnH: btn?.height || 0 };
+                          const btnEl = document.querySelector('#home-ai-collector .ai-home-btn');
+                          const btn = btnEl?.getBoundingClientRect();
+                          const btnBg = btnEl ? getComputedStyle(btnEl).backgroundImage : '';
+                          return { heroH: hero?.height || 0, cardW: card?.width || 0, btnW: btn?.width || 0, btnH: btn?.height || 0, btnBg };
                         }""")
+                        assert home_layout['heroH'] <= 220, f"Home hero too tall (expected compact 1A): {home_layout}"
                         assert home_layout['btnW'] > home_layout['cardW'] * 0.75 and home_layout['btnH'] >= 44, \
                             f"Home AI card CTA should be full-width >=44px tall: {home_layout}"
+                        assert 'linear-gradient' in home_layout['btnBg'], \
+                            f"Home AI CTA missing bright blue gradient: {home_layout}"
 
                         home_ai.locator('.ai-home-btn').click()
                         ai_dlg = page.locator('#ai-collector-dialog')
