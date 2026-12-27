@@ -24,6 +24,7 @@ jobs:
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_ANALYTICS_PRIVATE_KEY }}
           APPLE_ONGOING_REQUEST_ID: ${{ vars.APPLE_ONGOING_REQUEST_ID }}
           APPLE_SNAPSHOT_REQUEST_ID: ${{ vars.APPLE_SNAPSHOT_REQUEST_ID }}
+          APPLE_VENDOR_NUMBER: ${{ vars.APPLE_VENDOR_NUMBER }}
           SUPABASE_URL: https://lucizjohiycxdynrkjus.supabase.co
           SUPABASE_ANON_KEY: ${{ secrets.STORE_SYNC_SUPABASE_ANON_KEY }}
           STORE_SYNC_TOKEN: ${{ secrets.STORE_SYNC_TOKEN }}
