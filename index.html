@@ -90,9 +90,9 @@
   <!-- v109: 排行榜上榜條件 -->
   <script src="./lib/leaderboard.js?v=fishport-web-1.6"></script>
   <script src="./lib/text-size.js?v=fishport-web-1.4"></script>
-  <script src="./lib/community.js?v=fishport-web-1.6"></script>
-  <script src="./lib/carpool.js?v=fishport-web-1.6"></script>
-  <script src="./lib/ai-collector.js?v=fishport-web-1.6"></script>
+  <script src="./lib/community.js?v=fishport-web-1.7"></script>
+  <script src="./lib/carpool.js?v=fishport-web-1.7"></script>
+  <script src="./lib/ai-collector.js?v=fishport-web-1.7"></script>
 <!-- Route D: 簡筆風魚類 SVG icon（取代 AI 生成 PNG） -->
   <!-- Route H: 行程計時器 / 格式化 -->
   <script src="./lib/trips.js?v=fishport-web-1.6"></script>
@@ -673,7 +673,7 @@ button { touch-action: manipulation; }
   @media (prefers-reduced-motion:reduce) { .tide-chart,.tide-hours { scroll-behavior:auto; } }
 </style>
 
-  <link rel="stylesheet" href="./lib/ui.css?v=fishport-web-1.6">
+  <link rel="stylesheet" href="./lib/ui.css?v=fishport-web-1.7">
   <script>
   if (!UI_STYLEGUIDE) {
     const leafletStyle = document.createElement('link');
@@ -5243,11 +5243,14 @@ function statsFishHTML() {
 function renderMyView() {
   stopMyFish();
   const view = document.getElementById('view-my');
+  const isGuest = SB_ENABLED && !state.user;
   const accountHtml = '<div class="my-account-bar ui-glass-card">'
     + (state.user ? '<span class="my-account-avatar">' + window.community.avatarHtml(state.user.avatar) + '</span>' : '')
-    + '<span class="my-account-name">' + escapeHtml(accountName()) + '</span>'
+    + '<span class="my-account-name">' + escapeHtml(isGuest ? '訪客模式' : accountName()) + '</span>'
     + '<span class="my-account-founder">' + founderTag(state.user ? state.founderNo : null) + '</span>'
-    + '<button type="button" class="my-settings-btn" onclick="openNameDialog()">設定</button></div>';
+    + (isGuest
+      ? '<button type="button" class="my-settings-btn" onclick="renderLoginScreen()">登入</button></div>'
+      : '<button type="button" class="my-settings-btn" onclick="openNameDialog()">設定</button></div>');
   const versionHtml = '<p class="my-version">釣港 ' + APP_VERSION + '</p>';
   const subTabsHtml = '<div class="my-sub-tabs ui-seg" role="group" aria-label="我的分頁">'
     + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='log'?'active':'')+'" aria-pressed="'+(state.mySubTab==='log')+'" onclick="setMySubTab(\'log\')">魚獲記錄</button>'
@@ -5255,13 +5258,18 @@ function renderMyView() {
     + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='trips'?'active':'')+'" aria-pressed="'+(state.mySubTab==='trips')+'" onclick="setMySubTab(\'trips\')">我的行程</button>'
     + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='stats'?'active':'')+'" aria-pressed="'+(state.mySubTab==='stats')+'" onclick="setMySubTab(\'stats\')">我的統計</button>'
     + '</div>';
-  if (state.mySubTab === 'trips') {
-    view.innerHTML = accountHtml + subTabsHtml + myTripHistoryHtml() + versionHtml;
-    return;
-  }
   if (state.mySubTab === 'pokedex') {
     view.innerHTML = accountHtml + subTabsHtml + getPokedexHTML() + versionHtml;
     bindPokedex(view);
+    return;
+  }
+  if (isGuest) {
+    view.innerHTML = accountHtml + subTabsHtml + '<div id="my-guest-gate"></div>' + versionHtml;
+    renderGuestLoginPrompt('my', view.querySelector('#my-guest-gate'));
+    return;
+  }
+  if (state.mySubTab === 'trips') {
+    view.innerHTML = accountHtml + subTabsHtml + myTripHistoryHtml() + versionHtml;
     return;
   }
   if (state.mySubTab === 'stats') {
@@ -6606,7 +6614,11 @@ function lbLikeHtml(item) {
     + '<span class="lb-like-pill" aria-hidden="true"><span class="lb-like-heart">' + (item.liked ? '♥' : '♡') + '</span> ' + count + '</span></button>';
 }
 async function toggleLbLike(board, target, liked) {
-  if (!sb || !state.user) { toast('請先登入先可以讚'); return; }
+  if (!sb || !state.user) {
+    if (typeof window.promptGuestLogin === 'function') window.promptGuestLogin('讚好魚獲');
+    else toast('請先登入先可以讚');
+    return;
+  }
   try {
     const q = liked ? sb.from('lb_likes').delete().eq('user_id', state.user.id).eq('board', board).eq('target', target)
                     : sb.from('lb_likes').insert({ user_id: state.user.id, board: board, target: target });
@@ -6674,6 +6686,7 @@ function lbItemsLocal(type, period, anchor) {
 function lbKeyOf(type, item) { return type === 'biggest' ? item.id : item.likeKey; }
 function lbRowKey(type, r) { return type === 'biggest' ? r.catch_id : r.entry_id; }
 async function lbFilterBlocked(type, rows) {
+  if (!state.user) return rows;
   const keys = rows.filter(r => !r.is_mine).map(r => lbRowKey(type, r)).filter(Boolean);
   if (!keys.length) return rows;
   try {
@@ -6685,6 +6698,7 @@ async function lbFilterBlocked(type, rows) {
   } catch (e) { return rows; }
 }
 function lbMoreHtml(item) {
+  if (!state.user) return '';
   const key = lbKeyOf(state.lbType, item);
   if (item.isMine || !key) return '';
   return '<button type="button" class="lb-more" aria-label="檢舉或封鎖" title="檢舉或封鎖" data-type="' + escapeHtml(state.lbType) + '" data-key="' + escapeHtml(key) + '" data-name="' + escapeHtml(String(item.user || '')) + '" onclick="openReport(this.dataset.type,this.dataset.key,this.dataset.name)">⋯</button>';
@@ -6692,7 +6706,11 @@ function lbMoreHtml(item) {
 let _rp = null;
 const REPORT_REASONS = [['spam','垃圾／廣告'],['offensive','冒犯或騷擾'],['fake','虛假魚獲'],['photo','不當相片'],['name','不當名稱'],['other','其他']];
 function openReport(type, key, name) {
-  if (!state.user) { toast('請先登入'); return; }
+  if (!state.user) {
+    if (typeof window.promptGuestLogin === 'function') window.promptGuestLogin('檢舉或封鎖');
+    else toast('請先登入');
+    return;
+  }
   _rp = { board: type === 'biggest' ? 'biggest' : (type === 'species' ? 'species' : 'quantity'), key: key, kind: 'content', reason: 'offensive' };
   let ov = document.getElementById('report-modal');
   if (!ov) { ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'report-modal'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) closeReport(); }); }
@@ -6774,8 +6792,8 @@ async function loadShowSponsorRecruit() {
 }
 
 async function loadLeaderboardPromo() {
-  const user = state.user?.id;
-  if (!user || !sb || leaderboardPromoRequest?.user === user) return;
+  const user = state.user?.id || 'guest';
+  if (!sb || leaderboardPromoRequest?.user === user) return;
   const request = { user };
   leaderboardPromoRequest = request;
   try {
@@ -6810,7 +6828,8 @@ function renderLeaderboardPromo() {
       + (date.year === today.year ? '' : date.year + '年') + date.month + '月比賽已結束</h2></section>';
     return;
   }
-  const promo = leaderboardPromo?.user === state.user?.id ? leaderboardPromo : null;
+  const promoKey = state.user?.id || 'guest';
+  const promo = leaderboardPromo?.user === promoKey ? leaderboardPromo : null;
   const { sponsor } = promo || {};
   const contestStopped = Boolean(promo) && (!promo.contest || promo.contest.visible === false);
   const contest = contestStopped ? null : promo?.contest;
@@ -6888,7 +6907,7 @@ function lbBoardData(type, period, anchor, useServer, primary = false) {
       state.lbCache[key] = { at: Date.now(), rows: hit?.rows || [], failed: true };
     }).finally(() => {
       delete state.lbFetching[key];
-      if (community.leaderboardActive() && state.user) renderLeaderboardView();
+      if (community.leaderboardActive()) renderLeaderboardView();
     });
   }
   if (!hit) return null;
@@ -6940,14 +6959,14 @@ function lbEntryHtml(type, item, rank, useServer, today) {
 }
 
 function renderLeaderboardView() {
-  if (SB_ENABLED && !state.user) return;
   if (state.lbPeriod === 'quarter') { state.lbPeriod = 'month'; state.lbDate = null; }
   const view = document.getElementById('view-leaderboard');
+  if (!view) return;
   const {lbType: type, lbPeriod: period} = state;
   const today = lbHongKongDate();
   const date = state.lbDate || today;
   const anchor = lbAnchor(period, date);
-  const useServer = !!(SB_ENABLED && state.user && sb && !state.lbServerFailed);
+  const useServer = !!(SB_ENABLED && sb && !state.lbServerFailed);
   const hit = state.lbCache[lbCacheKey(type, period, anchor)];
   const entries = lbBoardData(type, period, anchor, useServer, true);
   const offline = !useServer || (hit?.failed && !hit.rows.length);
@@ -6962,6 +6981,9 @@ function renderLeaderboardView() {
   }
   const podium = entries?.length ? '<div id="lb-podium" class="lb-podium" aria-label="頭三名">'
     + entries.slice(0, 3).map((item, index) => lbEntryHtml(type, item, index + 1, !offline, today)).join('') + '</div>' : '';
+  const rankOrGuestCta = state.user
+    ? (useServer && !offline ? myRankHtml(type, period, anchor) : '')
+    : '<div class="ui-glass-card guest-lb-cta"><span>想同全港釣友鬥排行榜？登入記低你條魚</span><button type="button" class="btn btn-primary" onclick="renderLoginScreen()">登入</button></div>';
   view.innerHTML = '<div id="leaderboard-promo"></div>'
     + (historical ? lbPastChampionsHtml(period, anchor, useServer) : '')
     + '<div class="lb-tabs ui-seg ui-glass-blur" role="group" aria-label="排行榜類別">' + Object.entries(LB_BOARDS).map(([board, title]) =>
@@ -6972,9 +6994,10 @@ function renderLeaderboardView() {
       '<button type="button" class="lb-period ui-seg-btn ' + (period === key ? 'active' : '')
       + '" aria-pressed="' + (period === key) + '" onclick="setLbPeriod(\'' + key + '\')">' + title + '</button>').join('')
     + '</div>' + lbDatePickerHtml(period, date, today) + '</div>'
-    + (useServer && !offline ? myRankHtml(type, period, anchor) : '')
+    + rankOrGuestCta
     + podium + '<div class="lb-list">' + list + '</div>'
-    + (offline && SB_ENABLED && state.user ? '<div class="lb-rules ui-glass-card lb-offline">暫時連接唔到排行榜伺服器，只顯示你自己嘅有效紀錄。</div>' : '');
+    + (offline && SB_ENABLED && state.user ? '<div class="lb-rules ui-glass-card lb-offline">暫時連接唔到排行榜伺服器，只顯示你自己嘅有效紀錄。</div>' : '')
+    + (offline && SB_ENABLED && !state.user ? '<div class="lb-rules ui-glass-card lb-offline">暫時連接唔到排行榜伺服器，請稍後再試或登入後查看。</div>' : '');
   renderLeaderboardPromo();
 }
 function setLbType(t) { state.lbType = t; renderLeaderboardView(); }
@@ -9175,9 +9198,7 @@ function renderView(name, entering = false) {
   if (name === 'home') { renderHomeView(); return; }
   if (name === 'weather') { renderWeatherView(); return; }
   if (name === 'shops') { renderShopsView(entering); return; }
-  if (SB_ENABLED && !state.user && !(tutorialOn() && (name === 'trips' || name === 'record'))) { renderGuestLoginPrompt(name); return; }
-  if (name==='record') renderRecordView(entering);
-  else if (name==='my') {
+  if (name === 'my') {
     renderMyView();
     if (state.mySubTab === 'trips' && SB_ENABLED && state.user && !state.trips?.length) {
       const userId = state.user.id;
@@ -9187,12 +9208,59 @@ function renderView(name, entering = false) {
         if (state.view === 'my' && state.mySubTab === 'trips') renderMyView();
       });
     }
+    return;
   }
+  if (SB_ENABLED && !state.user && !(tutorialOn() && (name === 'trips' || name === 'record'))) { renderGuestLoginPrompt(name); return; }
+  if (name==='record') renderRecordView(entering);
   else if (name==='trips') renderTripsView();
   else if (name==='map') renderMapView();
 }
 function renderAll() { renderView(state.view); }
-/* v187：訪客模式 */
+/* v187 + PR#3：訪客模式（開放免登入瀏覽百科／拼船／釣港圈／排行榜／潮汐天氣，互動時引導登入） */
+function openGuestPokedex() {
+  state.mySubTab = 'pokedex';
+  switchView('my');
+}
+window.openGuestPokedex = openGuestPokedex;
+
+function closeOpenDialogsForLogin() {
+  try { window.carpoolLib?.closeDialog?.(); } catch (_) {}
+  try {
+    document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (_) {} });
+  } catch (_) {}
+}
+
+function promptGuestLogin(actionDesc = '使用呢個功能') {
+  let dlg = document.getElementById('guest-action-modal');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'guest-action-modal';
+    dlg.className = 'guest-action-dialog';
+    dlg.setAttribute('aria-labelledby', 'guest-action-title');
+    dlg.addEventListener('click', event => {
+      if (event.target === dlg) dlg.close();
+    });
+    document.body.appendChild(dlg);
+  }
+  const cleanAction = String(actionDesc || '使用呢個功能').trim();
+  const target = downloadTarget();
+  dlg.innerHTML = `<h3 id="guest-action-title">登入後即可${escapeHtml(cleanAction)}</h3>
+    <p>用 Google 或電郵一撳登入，即可拼船報名、發帖留言、記錄魚獲同上全港排行榜。</p>
+    <div class="guest-action-btns">
+      <button type="button" class="btn btn-primary" data-guest-login>立即登入／註冊</button>
+      ${target ? downloadLink(target) : ''}
+      <button type="button" class="btn btn-outline" data-guest-cancel>繼續免登入瀏覽</button>
+    </div>`;
+  dlg.querySelector('[data-guest-login]').onclick = () => {
+    dlg.close();
+    closeOpenDialogsForLogin();
+    renderLoginScreen();
+  };
+  dlg.querySelector('[data-guest-cancel]').onclick = () => dlg.close();
+  if (!dlg.open) dlg.showModal();
+}
+window.promptGuestLogin = promptGuestLogin;
+
 function renderGuestLoginPrompt(name, view = document.getElementById('view-' + name)) {
   if (!view) return;
   if (name === 'my') stopMyFish();
@@ -9200,26 +9268,37 @@ function renderGuestLoginPrompt(name, view = document.getElementById('view-' + n
   const target = downloadTarget();
   if (target) {
     view.innerHTML = `<div class="map-empty guest-login-prompt guest-download-actions">
-      <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">呢個功能要用釣港 App</div>
-      <div style="font-size:13px;color:var(--gray-4);margin-bottom:16px;">未下載都可以先睇潮汐同天氣。記錄魚獲、睇排行榜同查看自己嘅紀錄都要用 App。</div>
+      <div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">登入後即可使用個人記錄功能</div>
+      <div style="font-size:13px;color:var(--gray-4);margin-bottom:16px;">未登入都可以先睇魚類百科、拼船大廳、釣港圈、排行榜同潮汐天氣。想記錄魚獲或睇個人統計，登入即用。</div>
+      <button class="btn btn-primary" onclick="renderLoginScreen()">登入／註冊</button>
       ${downloadLink(target)}
+      <button class="btn btn-outline" onclick="openGuestPokedex()">睇魚類百科</button>
       <button class="btn btn-outline" onclick="switchWeatherTab('tide')">睇潮汐</button>
-      ${shareLoginLink('renderLoginScreen()')}
     </div>`;
     return;
   }
   view.innerHTML = '<div class="map-empty guest-login-prompt">'
     + '<div style="font-size:16px;font-weight:700;color:var(--dark);margin-bottom:6px;">登入後先可以用呢個功能</div>'
-    + '<div style="font-size:13px;color:var(--gray-4);margin-bottom:16px;">未登入都可以睇潮汐同天氣。<br>想記低自己條魚、同香港釣友比排行榜，就要登入。用電郵驗證碼就唔使記密碼。</div>'
+    + '<div style="font-size:13px;color:var(--gray-4);margin-bottom:16px;">未登入都可以睇魚類百科、拼船大廳、釣港圈、排行榜同潮汐天氣。<br>想記低自己條魚、發起拼船或睇個人統計，登入即用。</div>'
     + '<button class="btn btn-primary" onclick="renderLoginScreen()">登入／註冊</button>'
+    + ' <button class="btn btn-outline" onclick="openGuestPokedex()">睇魚類百科</button>'
     + ' <button class="btn btn-outline" onclick="switchWeatherTab(\'tide\')">睇潮汐</button></div>';
 }
-function enterGuestMode(view = 'home') {
+function enterGuestMode(view = 'home', options = {}) {
   setupGlobalHandlers();
   showApp();
   paintAccountName();
   if (view === 'weather') state.weatherTab = 'tide';
-  switchView(view);
+  if (view === 'pokedex') {
+    state.mySubTab = 'pokedex';
+    switchView('my');
+    return;
+  }
+  if (view === 'carpool') {
+    switchView('community', { communityTab: 'carpool' });
+    return;
+  }
+  switchView(view, options);
 }
 window.enterGuestMode = enterGuestMode;
 
@@ -9271,6 +9350,7 @@ function openPrivacyPolicy(event) {
 }
 
 function renderLoginScreen() {
+  closeOpenDialogsForLogin();
   community.navigate(null);
   stopLeaderboardContestTimer();
   leaderboardPromo = null;
@@ -9289,7 +9369,7 @@ function renderLoginScreen() {
       <div class="login-card">
         <div class="login-logo"><img src="icon-192.png?v=fishport-web-1.4" alt="釣港" width="72" height="72"></div>
         <div class="login-title">釣港</div>
-        <div class="login-subtitle">記低每條魚獲、同釣友鬥排行榜${downloadTarget() === APP_STORE_URL ? '<br><span style="font-size:12px;opacity:.85">iPhone 有 App，未下載都可以先睇潮汐同天氣</span>' : ''}</div>
+        <div class="login-subtitle">魚類百科・拼船大廳・潮汐天氣・全港排行榜${downloadTarget() === APP_STORE_URL ? '<br><span style="font-size:12px;opacity:.85">iPhone 有 App，未下載都可以直接逛釣港</span>' : ''}</div>
 
         <!-- 密碼登入 / 註冊(預設) -->
         <!-- v188 方案 A：Google 掣（iOS 有 Apple 掣，CSS 排第一）→ 訪客入口 → 最底「用電郵登入／註冊」。Apple 掣同 handler 同 #44 一字不差，合併 #44 唔會撞 -->
@@ -9303,7 +9383,7 @@ function renderLoginScreen() {
             透過 Apple 登入
           </button>
           <div class="login-or">或用電郵登入</div>
-          ${SB_ENABLED && !state.user ? '<button type="button" class="login-link" style="margin-top:10px" onclick="enterGuestMode()">唔登入，先睇潮汐同天氣 →</button>' : ''}
+          ${SB_ENABLED && !state.user ? '<button type="button" class="login-guest-btn" id="auth-guest-btn" onclick="enterGuestMode()">唔登入，先逛釣港（百科・拼船・釣港圈・潮汐）→</button>' : ''}
           <button type="button" class="login-link login-email-toggle" id="auth-email-toggle" onclick="showAuthEmailForm()">用電郵登入／註冊 ›</button>
           <div class="auth-email-form" id="auth-email-form">
           <div class="auth-tabs" role="tablist">
@@ -9755,8 +9835,16 @@ async function init() {
         return;
       }
       if (!state.user) {
-        renderLoginScreen();
-        setupGlobalHandlers();
+        const q = new URLSearchParams(location.search);
+        const guestView = (q.get('view') || '').toLowerCase();
+        const guestTab = (q.get('tab') || q.get('communityTab') || '').toLowerCase();
+        const openViews = new Set(['home', 'weather', 'shops', 'pokedex', 'carpool', 'community', 'leaderboard']);
+        if (openViews.has(guestView)) {
+          enterGuestMode(guestView, guestTab ? { communityTab: guestTab } : {});
+        } else {
+          renderLoginScreen();
+          setupGlobalHandlers();
+        }
         const pt = pendingShareToken(); if (pt) showServerSharedCatch(pt, true);   // v175：未登入都見到朋友條魚
         return;
       }
@@ -9909,6 +9997,9 @@ async function completeSignIn(userProfile) {
 }
 async function completeSignInInner(userProfile) {
   state.user = userProfile;
+  state.lbCache = {};
+  leaderboardPromo = null;
+  leaderboardPromoRequest = null;
   syncAiConsentUser();
   try {
     setInitStatus('正在遷移本地資料', 'migrateLocalCatches...');

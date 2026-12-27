@@ -7143,6 +7143,88 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   font-weight: 800;
 }
 
+/* PR #3: 訪客免登入瀏覽 — 互動引導登入彈窗與按鈕 */
+dialog.guest-action-dialog {
+  width: min(calc(100vw - 32px), 348px);
+  max-width: 348px;
+  padding: 24px 20px 20px;
+  border: none;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 24px 52px rgba(15, 23, 42, 0.34);
+  text-align: center;
+  margin: auto;
+}
+dialog.guest-action-dialog::backdrop {
+  background: rgba(10, 22, 40, 0.56);
+  backdrop-filter: blur(4px);
+}
+.guest-action-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.guest-action-dialog p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #475569;
+}
+.guest-action-dialog .guest-action-btns {
+  display: grid;
+  gap: 10px;
+}
+.guest-action-dialog .btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.guest-lb-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.guest-lb-cta .btn {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 8px 14px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.com-guest-comment-cta {
+  padding-top: 10px;
+}
+.com-guest-comment-cta .btn {
+  width: 100%;
+}
+.com-compose-guest {
+  opacity: 0.92;
+}
+.login-guest-btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.08);
+  color: var(--teal-dark, #0f766e);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.login-guest-btn:active {
+  background: rgba(15, 118, 110, 0.15);
+}
+
 
 
 
