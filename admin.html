@@ -433,7 +433,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 #admin-merchants .hint{display:block;color:var(--mu);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="./lib/admin-navigation.css?v=2">
-<link rel="stylesheet" href="./lib/admin-dashboard.css?v=7">
+<link rel="stylesheet" href="./lib/admin-dashboard.css?v=8">
 <link rel="stylesheet" href="./lib/admin-centers.css?v=2">
 </head>
 <body>
@@ -481,7 +481,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./lib/leaderboard.js"></script>
 <script src="./lib/admin-navigation.js?v=4"></script>
-<script src="./lib/admin-dashboard.js?v=7"></script>
+<script src="./lib/admin-dashboard.js?v=8"></script>
 <script src="./lib/admin-centers.js?v=2"></script>
 <script src="./lib/merchants.js"></script>
 <script src="./lib/ads.js?v=3"></script>
@@ -2025,11 +2025,17 @@ async function vAiSamples(reset=true){
   if(batch.length<60)S.aiDone=true;
   S.aiItems=reset?batch:S.aiItems.concat(batch);
   const paths=batch.map(x=>x.storage_path).filter(Boolean);
+  S.aiSignErr='';
   if(paths.length){
     try{
       const sr=await sb.storage.from('ai-fish-samples').createSignedUrls(paths,600);
-      (sr?.data||[]).forEach(item=>{if(item?.path&&item?.signedUrl)aiSampleUrls[item.path]=item.signedUrl;});
-    }catch(_){}
+      if(sr?.error)S.aiSignErr=sr.error.message||'未能取得相片讀取權限';
+      (sr?.data||[]).forEach(item=>{
+        if(item?.path&&item?.signedUrl){
+          aiSampleUrls[item.path]=item.signedUrl.startsWith('/')?(SB_URL+item.signedUrl):item.signedUrl;
+        }
+      });
+    }catch(err){S.aiSignErr=err?.message||'未能取得相片讀取權限';}
   }
   if(req!==aiRequest||S.tab!=='records'||S.recordsSub!=='ai')return;
   drawAiSamples();

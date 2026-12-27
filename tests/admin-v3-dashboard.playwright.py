@@ -234,6 +234,10 @@ def main():
             expect(page.locator('#dashboard-v2')).to_contain_text('招募中 4 團')
             expect(page.locator('#dashboard-v2')).to_contain_text('520 / 3,000 張')
             expect(page.locator('#dash-pages-body')).to_contain_text('拼船大廳')
+            kpi_box = page.locator('.dash-kpi-grid').bounding_box()
+            ops_box = page.locator('.dash-ops-strip').bounding_box()
+            assert kpi_box and ops_box and kpi_box['y'] + kpi_box['height'] <= ops_box['y'] + 2, \
+                f'Expected ops status strip below core KPI grid (APP downloads): kpi={kpi_box}, ops={ops_box}'
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), 'Desktop light horizontal overflow'
 
             page.locator('.dash-dl-days summary').click()
