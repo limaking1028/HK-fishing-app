@@ -567,11 +567,11 @@ begin
   execute $q$
     with counts as (
       select
-        count(*) filter (where status = 'open')::int as open,
-        count(*) filter (where status = 'full')::int as full,
-        count(*) filter (where status = 'cancelled')::int as cancelled,
-        count(*) filter (where kind = 'boat_direct')::int as boat_direct,
-        count(*) filter (where kind <> 'boat_direct')::int as angler_share
+        count(*) filter (where status = 'open')::int as open_cnt,
+        count(*) filter (where status = 'full')::int as full_cnt,
+        count(*) filter (where status = 'cancelled')::int as cancelled_cnt,
+        count(*) filter (where kind = 'boat_direct')::int as boat_direct_cnt,
+        count(*) filter (where kind <> 'boat_direct')::int as angler_share_cnt
       from public.boat_carpools
       where deleted_at is null
     ),
@@ -581,7 +581,7 @@ begin
         coalesce(count(*) filter (where status = 'pending'), 0)::int as bookings_pending
       from public.boat_carpool_bookings
     ),
-    rows as (
+    trip_rows as (
       select
         bc.id,
         bc.kind,
@@ -623,11 +623,11 @@ begin
     select jsonb_build_object(
       'enabled', true,
       'counts', jsonb_build_object(
-        'open', (select open from counts),
-        'full', (select full from counts),
-        'cancelled', (select cancelled from counts),
-        'boat_direct', (select boat_direct from counts),
-        'angler_share', (select angler_share from counts),
+        'open', (select open_cnt from counts),
+        'full', (select full_cnt from counts),
+        'cancelled', (select cancelled_cnt from counts),
+        'boat_direct', (select boat_direct_cnt from counts),
+        'angler_share', (select angler_share_cnt from counts),
         'bookings_confirmed', (select bookings_confirmed from b_counts),
         'bookings_pending', (select bookings_pending from b_counts)
       ),
@@ -655,7 +655,7 @@ begin
           'host_name', r.host_name,
           'boat_name', r.boat_name
         ) order by r.created_at desc)
-        from rows r
+        from trip_rows r
       ), '[]'::jsonb)
     )
   $q$ into v_result using v_status, v_limit;
@@ -915,6 +915,14 @@ begin
   end if;
 end;
 $$;
+
+drop policy if exists "ai_fish_samples_read_admin" on storage.objects;
+create policy "ai_fish_samples_read_admin"
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'ai-fish-samples'
+    and coalesce((select public.is_admin()), false)
+  );
 
 notify pgrst, 'reload schema';
 
