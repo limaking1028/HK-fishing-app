@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 const APP_ID = '6829719028';
 const APPLE = 'https://api.appstoreconnect.apple.com';
 const dayOffset = (day, amount) => new Date(Date.parse(day) + amount * 86400000).toISOString().slice(0, 10);
-const validDay = day => /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && dayOffset(day, 0) === day;
+const validDay = day => /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && Number.isFinite(Date.parse(day)) && dayOffset(day, 0) === day;
 const required = key => {
   if (!process.env[key]) throw new Error('Missing setting '+key);
   return process.env[key];
@@ -124,6 +124,75 @@ async function readReport(request, result, since) {
   return complete;
 }
 
+const FIRST_TIME_SALES_TYPES = new Set(['1', '1F', '1T', 'F1']);
+
+export function parseSalesSummary(text, reportDay, appId = APP_ID) {
+  if (!validDay(reportDay)) throw new Error('Invalid Apple sales report date');
+  const [header, ...lines] = String(text || '').replace(/^\uFEFF/, '').trimEnd().split(/\r?\n/);
+  if (!header) return 0;
+  const columns = header.split('\t').map(s => s.trim().replaceAll('\u00a0', ' '));
+  const [idCol, typeCol, unitsCol] = ['Apple Identifier', 'Product Type Identifier', 'Units']
+    .map(key => columns.indexOf(key));
+  if ([idCol, typeCol, unitsCol].some(n => n < 0)) {
+    throw new Error('Unexpected App Store Sales Summary header');
+  }
+  let sum = 0;
+  for (const line of lines) {
+    if (!line) continue;
+    const fields = line.split('\t');
+    if (fields.length < columns.length) continue;
+    if ((fields[idCol] || '').trim() !== appId) continue;
+    const prodType = (fields[typeCol] || '').trim();
+    if (!FIRST_TIME_SALES_TYPES.has(prodType)) continue;
+    const rawUnits = (fields[unitsCol] || '').trim();
+    if (!/^\d+$/.test(rawUnits)) continue;
+    const n = Number(rawUnits);
+    if (!Number.isSafeInteger(n) || n < 0) continue;
+    sum += n;
+  }
+  return Math.max(0, sum);
+}
+
+async function readSalesDaily(result) {
+  const vendor = (process.env.APPLE_VENDOR_NUMBER || '').trim();
+  if (!vendor) return 0;
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  let added = 0;
+  for (const offset of [-1, -2, -3, -4]) {
+    const day = dayOffset(todayUtc, offset);
+    if (result.has(day)) continue;
+    try {
+      const qs = new URLSearchParams({
+        'filter[frequency]': 'DAILY',
+        'filter[reportDate]': day,
+        'filter[reportSubType]': 'SUMMARY',
+        'filter[reportType]': 'SALES',
+        'filter[vendorNumber]': vendor
+      });
+      const res = await fetch(APPLE + '/v1/salesReports?' + qs.toString(), {
+        headers: { Authorization: 'Bearer ' + appleToken(), Accept: 'application/a-gzip' },
+        redirect: 'error',
+        signal: AbortSignal.timeout(30000)
+      });
+      if (res.status === 404) continue;
+      if (!res.ok) {
+        console.warn('Apple Sales report skipped for ' + day + ': HTTP ' + res.status);
+        continue;
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      const tsv = buf[0] === 0x1f && buf[1] === 0x8b
+        ? gunzipSync(buf, { maxOutputLength: 32 * 1024 * 1024 }).toString('utf8')
+        : buf.toString('utf8');
+      const count = parseSalesSummary(tsv, day);
+      result.set(day, { day, processing_day: todayUtc, first_time_total: count });
+      added++;
+    } catch (error) {
+      console.warn('Apple Sales report skipped for ' + day + ': ' + (error?.message || 'unknown error'));
+    }
+  }
+  return added;
+}
+
 async function postDays(days, snapshotReady) {
   const key = required('SUPABASE_ANON_KEY');
   const res = await fetch(new URL('/rest/v1/rpc/sync_apple_downloads', required('SUPABASE_URL')), {
@@ -151,8 +220,9 @@ async function main() {
   }
   const since = dayOffset(new Date().toISOString().slice(0,10), -30);
   await readReport(required('APPLE_ONGOING_REQUEST_ID'), data, since);
+  const salesFilled = await readSalesDaily(data);
   if (data.size) await postDays([...data.values()], snapshotDays > 0);
-  console.log('Apple finalized daily partitions processed: '+data.size);
+  console.log('Apple finalized daily partitions processed: '+data.size+(salesFilled?' (sales filled: '+salesFilled+')':''));
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const task = process.argv.includes('--setup') ? createReportRequests : main;

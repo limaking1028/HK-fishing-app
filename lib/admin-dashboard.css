@@ -61,7 +61,7 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 .trip-cond-more .trip-summary-grid{margin-top:10px}
 
 /* 語意顏色膠囊與圖例 */
-.sem-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin:-6px 0 18px;padding:10px 14px;background:var(--surface);border:1px solid var(--bd-2);border-radius:11px}
+.sem-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin:-6px 0 4px;padding:9px 14px;background:var(--surface);border:1px solid var(--bd-2);border-radius:11px}
 .sem-legend span{display:inline-flex;align-items:center;gap:6px}
 .sem-legend .sp{flex:1}
 .sem-legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -80,33 +80,78 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 .sem-pill.danger{background:var(--sem-danger-bg);color:var(--sem-danger);border-color:var(--sem-danger-bd)}
 .sem-pill.neutral{background:var(--sem-neutral-bg);color:var(--sem-neutral);border-color:var(--sem-neutral-bd)}
 
-/* Dashboard 整體層級間距 */
-#dashboard-v2{display:grid;gap:22px}
-.dash-tier{display:grid;gap:18px}
+/* Dashboard 整體層級間距（v3：3 區清爽高可讀版面） */
+#dashboard-v2{display:grid;gap:18px}
+.dash-tier{display:grid;gap:16px}
 
-/* 第 1 層：即時焦點大卡（左）+ 運維提醒中心（右） */
-.dash-tier-1{grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr);align-items:stretch}
-.hero-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.hero-card{background:var(--surface);border-radius:16px;padding:22px 22px 20px;box-shadow:var(--e1);border:1px solid var(--bd);border-top:4px solid var(--bd);display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:178px;transition:transform .16s var(--ease),box-shadow .16s var(--ease)}
-.hero-card.is-clickable{cursor:pointer}
-.hero-card.is-clickable:hover{transform:translateY(-2px);box-shadow:var(--e2)}
-.hero-card.sem-live{border-top-color:var(--sem-live)}
-.hero-card.sem-live .hero-ic{background:var(--sem-live-bg);color:var(--sem-live)}
-.hero-card.sem-live .hero-val{color:var(--sem-live)}
-.hero-card.sem-active{border-top-color:var(--sem-active)}
-.hero-card.sem-active .hero-ic{background:var(--sem-active-bg);color:var(--sem-active)}
-.hero-card.sem-active .hero-val{color:var(--sem-active)}
-.hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hero-lbl{font-size:14.5px;font-weight:700;color:var(--tx);display:inline-flex;align-items:center;gap:8px}
-.hero-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
-.hero-val{font-size:clamp(36px,3.6vw,48px);font-weight:750;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.hero-sub{font-size:12.5px;color:var(--mu);line-height:1.45}
-.hero-sub b{color:var(--tx)}
+/* Zone 1：運維狀態列（3 張精簡橫向卡：待處理 / Gmail / Google Drive 備份） */
+.dash-ops-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.ops-compact{background:var(--surface);border-radius:14px;padding:13px 16px;box-shadow:var(--shadow);border:1px solid var(--bd);border-left:4px solid var(--sem-neutral);display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-width:0}
+.ops-compact.tone-live{border-left-color:var(--sem-live)}
+.ops-compact.tone-warn{border-left-color:var(--sem-warn);background:color-mix(in srgb,var(--sem-warn-bg) 32%,var(--surface))}
+.ops-compact.tone-danger{border-left-color:var(--sem-danger);background:color-mix(in srgb,var(--sem-danger-bg) 38%,var(--surface))}
+.ops-compact-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.ops-compact-title{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;min-width:0;white-space:nowrap}
+.ops-compact-title svg.i{width:17px;height:17px;color:var(--mu);flex:none}
+.ops-compact-count{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1;color:var(--tx)}
+.ops-compact-body{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;font-size:12.5px;color:var(--mu);line-height:1.45}
+.ops-compact-note{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ops-compact-note.ok{color:var(--sem-live);font-weight:600}
+.ops-compact-note.warn{color:var(--tx);font-weight:600}
+.ops-job-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;font-size:11.5px;font-weight:650;border:1px solid transparent;white-space:nowrap}
+.ops-job-pill.live{background:var(--sem-live-bg);color:var(--sem-live);border-color:var(--sem-live-bd)}
+.ops-job-pill.warn{background:var(--sem-warn-bg);color:var(--sem-warn);border-color:var(--sem-warn-bd)}
+.ops-job-pill.danger{background:var(--sem-danger-bg);color:var(--sem-danger);border-color:var(--sem-danger-bd)}
+.ops-job-pill.neutral{background:var(--sem-neutral-bg);color:var(--sem-neutral);border-color:var(--sem-neutral-bd)}
+.ops-job-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 
-.pulse-dot{width:9px;height:9px;border-radius:50%;background:var(--sem-live);box-shadow:0 0 0 0 rgba(5,150,105,.5);animation:livePulse 2.2s infinite}
+/* Zone 2：核心 KPI 3×2 六宮格（留白充足，一眼讀清） */
+.dash-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.kpi-card{background:var(--surface);border-radius:16px;padding:18px 20px;box-shadow:var(--e1);border:1px solid var(--bd);border-top:4px solid var(--bd);display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;min-height:164px;text-align:left;transition:transform .16s var(--ease),box-shadow .16s var(--ease),border-color .16s}
+.kpi-card.is-clickable{cursor:pointer}
+.kpi-card.is-clickable:hover{transform:translateY(-2px);box-shadow:var(--e2)}
+.kpi-card.sem-live{border-top-color:var(--sem-live)}
+.kpi-card.sem-live .kpi-card-ic{background:var(--sem-live-bg);color:var(--sem-live)}
+.kpi-card.sem-live .kpi-card-val{color:var(--sem-live)}
+.kpi-card.sem-active{border-top-color:var(--sem-active)}
+.kpi-card.sem-active .kpi-card-ic{background:var(--sem-active-bg);color:var(--sem-active)}
+.kpi-card.sem-active .kpi-card-val{color:var(--sem-active)}
+.kpi-card.sem-growth{border-top-color:var(--sem-growth)}
+.kpi-card.sem-growth .kpi-card-ic{background:var(--sem-growth-bg);color:var(--sem-growth)}
+.kpi-card.sem-growth .kpi-card-val{color:var(--tx)}
+.kpi-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-card-lbl{font-size:13.5px;font-weight:700;color:var(--tx);display:inline-flex;align-items:center;gap:7px;min-width:0}
+.kpi-card-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.kpi-card-ic svg.i{width:18px;height:18px}
+.kpi-card-val-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 10px}
+.kpi-card-val{font-size:clamp(30px,2.8vw,40px);font-weight:750;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--tx)}
+.kpi-card-foot{display:grid;gap:5px;min-width:0}
+.kpi-card-sub{font-size:12.5px;color:var(--mu);line-height:1.45}
+.kpi-card-sub b{color:var(--tx)}
+.kpi-card-meta{font-size:11.5px;color:var(--mu);opacity:.9;line-height:1.4}
+.kpi-pill-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* 官方下載明細摺疊 */
+.dash-dl-days{margin-top:4px;font-size:12px}
+.dash-dl-days summary{cursor:pointer;color:var(--brand);font-weight:600;user-select:none}
+.dash-dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px;max-height:148px;overflow:auto;padding-right:2px}
+.dash-dl-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;border-radius:7px;background:var(--surface-2);font-variant-numeric:tabular-nums;font-size:11.5px}
+.dash-dl-item span{color:var(--mu)}
+.dash-dl-item b{color:var(--tx)}
+
+/* 第 6 卡：拼船與 AI 認魚雙模組摘要 */
+.kpi-dual{display:grid;gap:10px;margin-top:2px}
+.kpi-dual-row{padding:9px 11px;border-radius:10px;background:var(--surface-2);border:1px solid var(--bd-2);display:grid;gap:5px}
+.kpi-dual-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.kpi-dual-head b{color:var(--tx);font-weight:700}
+.kpi-dual-sub{font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums}
+.kpi-mini-bar{height:6px;border-radius:999px;background:var(--bd);overflow:hidden}
+.kpi-mini-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--sem-active),var(--sem-growth))}
+
+.pulse-dot{width:9px;height:9px;border-radius:50%;background:var(--sem-live);box-shadow:0 0 0 0 rgba(5,150,105,.5);animation:livePulse 2.2s infinite;flex:none}
 @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(5,150,105,.5)}70%{box-shadow:0 0 0 8px rgba(5,150,105,0)}100%{box-shadow:0 0 0 0 rgba(5,150,105,0)}}
 
-/* 運維提醒中心（Gmail + Drive 備份） */
+/* 運維詳情區塊（系統與提醒頁沿用） */
 .ops-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .ops-box{background:var(--surface);border-radius:16px;padding:18px 20px;box-shadow:var(--e1);border:1px solid var(--bd);border-left:4px solid var(--sem-neutral);display:flex;flex-direction:column;gap:12px;min-width:0}
 .ops-box.tone-live{border-left-color:var(--sem-live)}
@@ -115,7 +160,7 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 .ops-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ops-title{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-width:0}
 .ops-title svg.i{width:18px;height:18px;color:var(--mu)}
-.link-btn{background:none;border:0;padding:4px 6px;border-radius:7px;color:var(--brand);font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.link-btn{background:none;border:0;padding:3px 6px;border-radius:7px;color:var(--brand);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
 .link-btn:hover{background:var(--brand-weak)}
 .ops-list{display:grid;gap:8px}
 .ops-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;background:var(--surface-2)}
@@ -129,26 +174,12 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 .gmail-list b{display:block;font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gmail-list small{display:block;font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 
-/* 第 2 層：核心增長與待辦中卡 */
-.dash-tier-2{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.mid-card{background:var(--surface);border-radius:14px;padding:18px 20px;box-shadow:var(--e1);border:1px solid var(--bd);text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0;transition:border-color .15s,transform .15s}
-button.mid-card{cursor:pointer}
-button.mid-card:hover{border-color:var(--brand);transform:translateY(-1px)}
-.mid-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;color:var(--mu)}
-.mid-top i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);color:var(--mu)}
-.mid-card.sem-growth .mid-top i{background:var(--sem-growth-bg);color:var(--sem-growth)}
-.mid-card.sem-warn .mid-top i{background:var(--sem-warn-bg);color:var(--sem-warn)}
-.mid-card.sem-live .mid-top i{background:var(--sem-live-bg);color:var(--sem-live)}
-.mid-val{font-size:clamp(28px,2.5vw,34px);font-weight:750;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--tx)}
-.mid-sub{font-size:12.5px;color:var(--mu);display:block}
-.mid-meta{font-size:11.5px;color:var(--mu);opacity:.85;display:block}
-.pending-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.mini-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--surface-2);font-size:12px;font-weight:600;color:var(--tx);cursor:pointer;transition:background .15s,border-color .15s}
+.mini-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--surface-2);font-size:12px;font-weight:600;color:var(--tx);cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap}
 .mini-pill:hover{background:var(--brand-weak);border-color:var(--brand);color:var(--brand)}
 .mini-pill b{font-variant-numeric:tabular-nums}
 
-/* 第 3 層：頁面進入次數與停留時間 + 每日上線趨勢 */
-.dash-tier-3{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+/* Zone 3：頁面進入次數與停留時間 + 每日上線趨勢 */
+.dash-tier-3{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
 .dash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .pa-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .seg-group{display:inline-flex;gap:3px;padding:3px;border-radius:10px;background:var(--surface-2);border:1px solid var(--bd-2)}
@@ -159,10 +190,10 @@ button.mid-card:hover{border-color:var(--brand);transform:translateY(-1px)}
 .pa-summary b{color:var(--tx);font-variant-numeric:tabular-nums}
 .pa-since{margin-left:auto;font-size:12px}
 .pa-list{display:grid;gap:10px}
-.pa-row{display:grid;grid-template-columns:minmax(135px,180px) minmax(110px,1fr) minmax(175px,215px);align-items:center;gap:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--bd-2);background:var(--surface)}
+.pa-row{display:grid;grid-template-columns:minmax(160px,210px) minmax(90px,1fr) minmax(185px,235px);align-items:center;gap:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--bd-2);background:var(--surface)}
 .pa-row.is-featured{border-color:var(--sem-active-bd);background:color-mix(in srgb,var(--sem-active-bg) 45%,var(--surface))}
-.pa-label{display:flex;align-items:center;gap:8px;min-width:0}
-.pa-label b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-label{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.pa-label b{font-size:13.5px;white-space:nowrap}
 .pa-rank{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--mu);flex:none}
 .pa-rank.top-rank{background:var(--sem-active-bg);color:var(--sem-active)}
 .pa-bar{height:9px;border-radius:5px;background:var(--bd-2);overflow:hidden}
@@ -170,7 +201,7 @@ button.mid-card:hover{border-color:var(--brand);transform:translateY(-1px)}
 .pa-row.is-featured .pa-bar i{background:linear-gradient(90deg,var(--sem-growth),var(--sem-active))}
 .pa-metrics{text-align:right;font-variant-numeric:tabular-nums}
 .pa-m-primary{display:block;font-size:14px;font-weight:700;color:var(--tx)}
-.pa-m-sub{display:block;font-size:11.5px;color:var(--mu)}
+.pa-m-sub{display:block;font-size:11.5px;color:var(--mu);line-height:1.35}
 .dash-empty-box{padding:28px 16px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:12px}
 .dash-empty-box b{display:block;color:var(--tx);margin-bottom:4px}
 .dash-empty-box p{margin:0;font-size:13px}
@@ -183,20 +214,35 @@ button.mid-card:hover{border-color:var(--brand);transform:translateY(-1px)}
 .dash-bars small{position:absolute;top:calc(100% + 6px);font-size:11px;white-space:nowrap;color:var(--mu)}
 .dash-data summary{cursor:pointer;color:var(--brand);font-size:13px;font-weight:600}
 
+/* 拼船地區管理與 AI 認魚樣本頁 */
+.cp-region-list{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px;max-width:480px}
+.cp-region-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--surface-2)}
+.cp-region-item span{flex:1;font-weight:650;min-width:0;overflow-wrap:anywhere}
+.cp-region-form{display:flex;gap:8px;max-width:480px;margin-bottom:14px;flex-wrap:wrap}
+.cp-region-form input{flex:1;min-width:180px}
+.ai-progress-wrap{display:grid;gap:8px;margin-bottom:14px}
+.ai-progress-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ai-progress-bar{height:11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--bd-2);overflow:hidden}
+.ai-progress-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--sem-active),var(--sem-growth))}
+
 /* 危險操作收合區（用戶詳情內嘅測試資料清理） */
 .danger-zone{margin-top:18px;border:1px solid var(--sem-danger-bd);border-radius:var(--r);background:color-mix(in srgb,var(--sem-danger-bg) 35%,var(--surface));padding:16px 20px}
 .danger-zone summary{cursor:pointer;font-weight:700;color:var(--sem-danger);font-size:14.5px}
 .danger-zone .dz-body{margin-top:14px;display:grid;gap:12px}
 
 @media (max-width:1220px){
-  .dash-tier-1,.dash-tier-3{grid-template-columns:1fr}
+  .dash-tier-3{grid-template-columns:1fr}
+}
+@media (max-width:1079px){
+  .dash-ops-strip{grid-template-columns:1fr}
+  .dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:860px){
-  .ops-stack,.dash-tier-2{grid-template-columns:1fr}
+  .ops-stack{grid-template-columns:1fr}
   .pa-row{grid-template-columns:1fr;gap:6px}
   .pa-metrics{text-align:left}
   .pa-since{margin-left:0}
 }
-@media (max-width:600px){
-  .hero-metrics{grid-template-columns:1fr}
+@media (max-width:639px){
+  .dash-kpi-grid{grid-template-columns:1fr}
 }
