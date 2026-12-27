@@ -45,6 +45,7 @@ TRIPS = [{'id': 'ended-fixture', 'user_id': PROFILE['id'], 'spot': '示範已結
 FIXTURE = """
 ({profile, catches, trips, token}) => {
   window.geoCalls = 0;
+  if (profile) localStorage.setItem('hk-push-asked:' + profile.id, '1');
   Object.defineProperty(navigator, 'geolocation', {value:{
     getCurrentPosition: (_ok, fail) => { geoCalls++; fail({code:1, message:'fixture'}); }
   }});
@@ -56,7 +57,18 @@ FIXTURE = """
   window.tripQueries = [];
   window.supabase = {createClient: () => ({
     auth: {
-      getSession: async () => ({data:{session:profile ? {user:profile} : null}}),
+      getSession: async () => {
+        if (window.HKF) {
+          HKF.setOwner(profile?.id);
+          HKF.local.setItem('hk-fishing-analytics-consent', 'no');
+          HKF.local.setItem('hk_fishing_weight_unit', 'jin');
+          if (profile) {
+            HKF.local.setItem('hkf-tutorial-seen', '1');
+            HKF.local.setItem('hk-push-asked:' + profile.id, '1');
+          }
+        }
+        return {data:{session:profile ? {user:profile} : null}};
+      },
       onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}})
     },
     rpc: async (name, args) => {
@@ -253,6 +265,7 @@ def exercise_signed_in(browser, origin, size):
     expect(nav.locator('.active')).to_have_attribute('data-view', 'home')
     page.evaluate('tidesLib.ready')
     check_home_weather(page, home, check['weather'])
+    assert page.evaluate("!tutorialOn() && (!window.HKF || HKF.local.getItem('hkf-tutorial-seen') === '1')")
     check_home_controls(page, home)
     cards = home.locator('.ui-home-catch')
     expect(cards.locator('strong')).to_have_text(['黑鱲', '泥鯭', '黃腳鱲'])
