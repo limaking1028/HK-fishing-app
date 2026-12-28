@@ -1998,13 +1998,16 @@ def run_suite():
                         assert fp_info['cols'] == 3, f"Fish Picker grid not 3 columns: {fp_info}"
                         assert fp_info['locked'], f"#main not scroll-locked while #fish-picker-dialog open: {fp_info}"
 
-                        # Strict taxonomy checks: 鱲魚 only true Sparidae (6), 石斑 only true groupers (8), 有毒／刺棘 all 13
+                        # Strict taxonomy checks: 鱲魚 only true Sparidae (5, 油蠟 moved to 近岸／碼頭), 石斑 only true groupers (8), 有毒／刺棘 all 13
                         fp_dlg.locator('[data-fp-cat="鱲魚"]').click()
-                        expect(fp_dlg.locator('#fp-grid .fp-card')).to_have_count(6)
+                        expect(fp_dlg.locator('#fp-grid .fp-card')).to_have_count(5)
                         expect(fp_dlg.locator('#fp-grid [data-fp-species="黃腳鱲"]')).to_be_visible()
                         expect(fp_dlg.locator('#fp-grid [data-fp-species="絲鱲"]')).to_be_visible()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="油蠟"]')).to_have_count(0)
                         expect(fp_dlg.locator('#fp-grid [data-fp-species="石剎"]')).to_have_count(0)
                         expect(fp_dlg.locator('#fp-grid [data-fp-species="黃立鯧"]')).to_have_count(0)
+                        fp_dlg.locator('[data-fp-cat="近岸／碼頭"]').click()
+                        expect(fp_dlg.locator('#fp-grid [data-fp-species="油蠟"]')).to_be_visible()
 
                         fp_dlg.locator('[data-fp-cat="石斑"]').click()
                         expect(fp_dlg.locator('#fp-grid .fp-card')).to_have_count(8)

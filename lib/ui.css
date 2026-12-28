@@ -7225,96 +7225,77 @@ dialog.guest-action-dialog::backdrop {
   background: rgba(15, 118, 110, 0.15);
 }
 
-/* TF v1.0.7: 首頁方案 A 拼船大卡 */
+/* TF v1.0.7: 首頁方案 A 拼船入口（無外框、單行置中、放大字體） */
 #view-home .home-carpool-card {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 15px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 13px 16px;
   margin-bottom: var(--ui-space-2);
   border-radius: 18px;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
-  border: 1.5px solid rgba(251, 191, 36, 0.55);
-  background: linear-gradient(135deg, rgba(14, 58, 86, 0.92), rgba(11, 38, 60, 0.94));
+  border: none;
+  background: var(--glass-strong-bg, rgba(10, 42, 64, 0.72));
   color: #f8fafc;
-  box-shadow: 0 10px 26px rgba(4, 18, 32, 0.28);
-  transition: transform 0.12s ease, border-color 0.15s ease;
+  box-shadow: 0 8px 22px rgba(4, 18, 32, 0.22);
+  transition: transform 0.12s ease, background-color 0.15s ease;
 }
 #view-home .home-carpool-card:active {
   transform: scale(0.99);
 }
 #view-home .home-carpool-card.has-open {
-  border-color: rgba(251, 191, 36, 0.85);
-  box-shadow: 0 10px 28px rgba(245, 158, 11, 0.2);
+  border: none;
+  box-shadow: 0 8px 22px rgba(4, 18, 32, 0.24);
 }
 .home-cp-icon {
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  display: grid;
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
   place-items: center;
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.12));
-  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: transparent;
+  border: none;
   color: #fde68a;
 }
 .home-cp-icon svg {
   width: 24px;
   height: 24px;
 }
-.home-cp-copy {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-.home-cp-top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-}
 .home-cp-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 850;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   color: #ffffff;
+  white-space: nowrap;
 }
 .home-cp-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 3px 11px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   background: rgba(251, 191, 36, 0.2);
-  border: 1px solid rgba(251, 191, 36, 0.55);
+  border: none;
   color: #fde68a;
   white-space: nowrap;
 }
 .home-carpool-card.has-open .home-cp-pill {
   background: linear-gradient(135deg, #f59e0b, #d97706);
-  border-color: #fde68a;
   color: #0b1623;
-}
-.home-cp-sub {
-  font-size: 13px;
-  line-height: 1.35;
-  color: rgba(226, 238, 248, 0.88);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .home-cp-cta {
   flex: 0 0 auto;
-  padding: 7px 11px;
+  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: none;
   color: #ffffff;
   white-space: nowrap;
 }

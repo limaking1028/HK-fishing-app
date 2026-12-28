@@ -2223,7 +2223,7 @@ function selectSpeciesByName(name) {
 const FISH_CATEGORY_TABS = ['全部', '鱲魚', '石斑', '笛鯛／礁岩', '中上層／迴游', '近岸／碼頭', '底棲／砂泥', '有毒／刺棘'];
 const FISH_CATEGORY_MAP = {
   // 嚴格鯛科（Sparidae）
-  '鱲魚': ['黃腳鱲', '黑鱲', '白鱲', '絲鱲', '赤鱲', '油蠟'],
+  '鱲魚': ['黃腳鱲', '黑鱲', '白鱲', '絲鱲', '赤鱲'],
   // 嚴格鮨科石斑類（Epinephelinae）
   '石斑': ['青斑', '芝麻斑', '沙巴龍躉', '烏絲斑', '黃釘', '老虎斑', '東星斑', '老鼠斑'],
   // 笛鯛科、裸頰鯛科、石鱸科與礁岩魚類
@@ -2231,7 +2231,7 @@ const FISH_CATEGORY_MAP = {
   // 鰺科、鱸魚、梭魚、鯖鮪、馬鮁與表層群游魚
   '中上層／迴游': ['牛廣GT', '黃立鯧', '池魚', '海狼', '煙仔', '馬友', '青鱗', '鶴針', '盲鰽', '花鱸', '星鱸'],
   // 碼頭、河口、魚排與淺水常見魚
-  '近岸／碼頭': ['泥鯭', '星點泥鯭', '金鼓', '烏頭', '釘公', '沙鯭', '梳羅', '雞魚', '白鬚公'],
+  '近岸／碼頭': ['泥鯭', '星點泥鯭', '金鼓', '烏頭', '釘公', '沙鯭', '梳羅', '雞魚', '白鬚公', '油蠟'],
   // 沙泥底棲與船／艇沉底釣魚種
   '底棲／砂泥': ['左口', '牛鰍', '沙鑽', '紅衫魚', '大眼雞', '黃花', '䱛仔', '三鬚', '魔鬼魚', '黑點土鯆'],
   // 完整對應圖鑑全 13 種具毒棘／尾刺毒／河豚毒魚種（泥鯭、金鼓、鯆魚亦同時可於棲地分類搵到）
@@ -6306,7 +6306,7 @@ function drawHonorPosterCard({ badge, anglerName, founderNo, species, valueText,
     g.fillText(String(subtitle), W / 2, infoTop + 108);
   }
 
-  // 7. 底部品牌尾條
+  // 7. 底部品牌尾條（居中乾淨顯示，唔放不可點擊嘅連結提示）
   const footY = H - 72;
   g.strokeStyle = 'rgba(251, 191, 36, 0.25)';
   g.lineWidth = 1.2;
@@ -6315,14 +6315,12 @@ function drawHonorPosterCard({ badge, anglerName, founderNo, species, valueText,
   g.lineTo(px + PW, footY - 24);
   g.stroke();
 
-  g.textAlign = 'left';
-  g.font = '800 24px ' + F;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const brandLine = '釣港 FishPort · 專屬香港人的釣魚平台';
+  fitCanvasText(g, brandLine, PW - 16, 25, 19, '800', F);
   g.fillStyle = '#f8fafc';
-  g.fillText('釣港 FishPort · 香港釣魚人排行榜', px, footY + 6);
-  g.textAlign = 'right';
-  g.font = '700 21px ' + F;
-  g.fillStyle = '#fde68a';
-  g.fillText('點連結睇排名 →', px + PW, footY + 6);
+  g.fillText(brandLine, W / 2, footY + 6);
 
   return cv;
 }
@@ -6342,10 +6340,34 @@ function drawScoreCard(c, info, url, photo) {
     highlightText: highlight,
     photo
   });
-  return { canvas: cv, text: '' + c.species + ' ' + shareWeightText(c.weight) + (rank ? '\n' + highlight : '') + '\n快嚟【釣港】挑戰排行榜！' };
+  return { canvas: cv, text: '' + c.species + ' ' + shareWeightText(c.weight) + (rank ? '\n' + highlight : '') + '\n點連結睇排名 → ' + appBaseUrl().replace(/\/?$/, '/') + '?view=leaderboard&src=wa' };
 }
 
-async function shareDataUrlImage(dataUrl, fileObj, title, text, fallbackUrl) {
+async function copyShareCaptionQuiet(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function shareDataUrlImage(dataUrl, fileObj, title, text, fallbackUrl, opts) {
+  const withClipboardHint = opts?.copyCaptionOnIOS !== false;
   if (window.authLib?.isNativeIOS?.()) {
     const plugins = window.Capacitor?.Plugins;
     const filesystem = plugins?.Filesystem;
@@ -6353,6 +6375,10 @@ async function shareDataUrlImage(dataUrl, fileObj, title, text, fallbackUrl) {
     if (filesystem && share && /^data:image\/png;base64,/.test(dataUrl || '')) {
       const path = 'diaogang-celebration-' + Date.now() + '.png';
       try {
+        if (withClipboardHint && text) {
+          const copied = await copyShareCaptionQuiet(text);
+          if (copied && typeof showToast === 'function') showToast('已自動複製排行榜連結，喺 WhatsApp 說明文字貼上即可');
+        }
         const saved = await filesystem.writeFile({ path, directory: 'CACHE', data: dataUrl.split(',')[1] });
         await share.share({ title, text, files: [saved.uri] });
         return;
@@ -6371,7 +6397,8 @@ async function shareDataUrlImage(dataUrl, fileObj, title, text, fallbackUrl) {
       if (e && e.name === 'AbortError') return;
     }
   }
-  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text + (fallbackUrl ? '\n' + fallbackUrl : '')), '_blank', 'noopener');
+  const msg = fallbackUrl && text && !text.includes(fallbackUrl) ? (text + '\n' + fallbackUrl) : (text || fallbackUrl || '');
+  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank', 'noopener');
 }
 
 async function openCelebrationShareModal(post) {
@@ -6394,7 +6421,7 @@ async function openCelebrationShareModal(post) {
     : (board === 'species' ? '解鎖新魚種' : '');
   const dateTxt = post.created_at ? new Date(post.created_at).toLocaleDateString('zh-HK', { timeZone: 'Asia/Hong_Kong' }) : '';
   const subtitle = [post.public_area, dateTxt].filter(Boolean).join(' · ');
-  const shareText = '🏆 【釣港上榜喜報】' + (post.name || '釣友') + '：' + headline + '\n快嚟釣港睇全港排行榜！';
+  const shareMessage = '🏆 【釣港上榜喜報】' + (post.name || '釣友') + '：' + headline + '\n點連結睇排名 → ' + shareUrl;
 
   dlg.innerHTML = `<div class="ai-col-shell">
     <div class="ai-col-head">
@@ -6404,7 +6431,7 @@ async function openCelebrationShareModal(post) {
     <div class="com-dialog-body">
       <div class="cel-share-preview"><p class="com-status" role="status">正在繪製榮譽海報卡…</p></div>
       <div class="cel-share-actions">
-        <button type="button" class="btn btn-primary" data-cel-act="wa-img" disabled>📤 分享喜報圖片（WhatsApp／IG）</button>
+        <button type="button" class="btn btn-primary" data-cel-act="wa-img" disabled>分享喜報圖片（WhatsApp／IG）</button>
         <div class="cel-share-subrow">
           <button type="button" class="btn btn-outline" data-cel-act="wa-link">WhatsApp 連結</button>
           <button type="button" class="btn btn-outline" data-cel-act="save" disabled>儲存圖片</button>
@@ -6445,11 +6472,11 @@ async function openCelebrationShareModal(post) {
   btnImg.disabled = false;
   btnSave.disabled = false;
 
-  btnImg.onclick = () => shareDataUrlImage(dataUrl, fileObj, '釣港 上榜喜報', shareText + '\n' + shareUrl, shareUrl);
-  btnLink.onclick = () => window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText + '\n' + shareUrl), '_blank', 'noopener');
+  btnImg.onclick = () => shareDataUrlImage(dataUrl, fileObj, '釣港 上榜喜報', shareMessage, shareUrl, { copyCaptionOnIOS: true });
+  btnLink.onclick = () => window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(shareMessage), '_blank', 'noopener');
   btnSave.onclick = () => {
     if (window.authLib?.isNativeIOS?.()) {
-      shareDataUrlImage(dataUrl, fileObj, '釣港 上榜喜報', shareText, shareUrl);
+      shareDataUrlImage(dataUrl, fileObj, '釣港 上榜喜報', shareMessage, shareUrl, { copyCaptionOnIOS: false });
       return;
     }
     const a = document.createElement('a');
@@ -9297,18 +9324,12 @@ let homeCarpoolCache = null;
 function homeCarpoolCardHtml() {
   const c = homeCarpoolCache;
   const openCount = c ? c.openCount : 0;
-  const seatsLeft = c ? c.seatsLeft : 0;
-  const badgeText = openCount > 0 ? '招募中 ' + openCount + ' 團' : '認證船家 · 釣友夾船';
-  const subText = openCount > 0
-    ? '仲有 ' + seatsLeft + ' 個空位 · 認證船家及釣友夾船'
-    : '查看近期出海拼船、隨時發起夾船搵釣友';
+  const badgeText = openCount > 0 ? '招募中 ' + openCount + ' 團' : '搵釣腳';
   const ctaText = openCount > 0 ? '去睇團' : '睇拼船';
   return '<button type="button" id="home-carpool-banner" class="ui-glass-card home-carpool-card' + (openCount > 0 ? ' has-open' : '') + '" onclick="window.community && window.community.openCarpool()">'
-    + '<span class="home-cp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M4 17 2.5 12h19L20 17"/><path d="M6 12V8a2 2 0 0 1 2-2h5l3 6"/><path d="M10 6V4"/></svg></span>'
-    + '<span class="home-cp-copy">'
-    +   '<span class="home-cp-top"><strong class="home-cp-title">拼船大廳</strong><span class="home-cp-pill" data-cp-badge>' + escapeHtml(badgeText) + '</span></span>'
-    +   '<span class="home-cp-sub" data-cp-sub>' + escapeHtml(subText) + '</span>'
-    + '</span>'
+    + '<span class="home-cp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M4 17 2.5 12h19L20 17"/><path d="M6 12V8a2 2 0 0 1 2-2h5l3 6"/><path d="M10 6V4"/></svg></span>'
+    + '<strong class="home-cp-title">拼船大廳</strong>'
+    + '<span class="home-cp-pill" data-cp-badge>' + escapeHtml(badgeText) + '</span>'
     + '<span class="home-cp-cta" data-cp-cta>' + ctaText + ' <span aria-hidden="true">›</span></span>'
     + '</button>';
 }
@@ -9328,12 +9349,8 @@ async function hydrateHomeCarpoolCard(view) {
     if (!card.isConnected) return;
     card.classList.toggle('has-open', openTrips.length > 0);
     const badge = card.querySelector('[data-cp-badge]');
-    const sub = card.querySelector('[data-cp-sub]');
     const cta = card.querySelector('[data-cp-cta]');
-    if (badge) badge.textContent = openTrips.length > 0 ? ('招募中 ' + openTrips.length + ' 團') : '認證船家 · 釣友夾船';
-    if (sub) sub.textContent = openTrips.length > 0
-      ? ('仲有 ' + seatsLeft + ' 個空位 · 認證船家及釣友夾船')
-      : '暫未有招募中團 · 隨時發起拼船搵釣友';
+    if (badge) badge.textContent = openTrips.length > 0 ? ('招募中 ' + openTrips.length + ' 團') : '搵釣腳';
     if (cta) cta.innerHTML = (openTrips.length > 0 ? '去睇團' : '立即開團') + ' <span aria-hidden="true">›</span>';
   } catch (_) {}
 }
@@ -9347,6 +9364,7 @@ function renderHomeView() {
   view.innerHTML = homeHeroHtml()
     + (tutorialOn() ? '' : homeCarpoolCardHtml())
     + '<div class="ui-home-shortcuts">' + homeShortcutsHtml() + '</div>'
+    + (tutorialOn() ? '' : (window.aiCollectorLib ? window.aiCollectorLib.homeCardHtml() : ''))
     + '<section id="home-summary" class="ui-glass-card ui-home-summary">'
     + '<button type="button" class="ui-summary-link" aria-label="今日天氣潮汐，' + stationName
       + '，睇詳情" onclick="switchView(\'weather\')"></button>'
@@ -9360,7 +9378,7 @@ function renderHomeView() {
     + '<div>下次低潮<strong data-reading="low">—</strong><span class="ui-home-tide-reading" hidden></span></div></div>'
     + '<p id="home-weather-status" role="status"></p>'
     + '<button type="button" class="ui-view-back ui-home-retry" hidden>重新嘗試</button></section>'
-    + (tutorialOn() ? '' : (window.aiCollectorLib ? window.aiCollectorLib.homeCardHtml() : '') + dailyFishCardHtml() + '<div class="ad-slot" data-ad-slot="home" hidden></div><section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section>');
+    + (tutorialOn() ? '' : dailyFishCardHtml() + '<div class="ad-slot" data-ad-slot="home" hidden></div><section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section>');
   view.firstElementChild.after(banner);
   const summary = view.querySelector('#home-summary');
   summary.dataset.station = station?.code || '';

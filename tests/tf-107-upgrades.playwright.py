@@ -238,29 +238,37 @@ def run():
                 page.add_init_script(MOCK_INIT)
                 page.goto(f'{origin}/index.html')
 
-                # 1. Home Plan A full-width Carpool banner sits above 4 shortcuts with live count
+                # 1. Home Plan A Carpool banner: borderless, centered, no subtitle, sits above 4 shortcuts
                 banner = page.locator('#home-carpool-banner')
                 expect(banner).to_be_visible()
                 expect(banner).to_contain_text('拼船大廳')
                 expect(banner).to_contain_text('招募中 2 團')
-                expect(banner).to_contain_text('仲有 5 個空位')
+                expect(banner).not_to_contain_text('個空位')
+                cp_style = banner.evaluate("el => ({ border: getComputedStyle(el).borderTopStyle, justify: getComputedStyle(el).justifyContent })")
+                assert cp_style['border'] == 'none' and cp_style['justify'] == 'center', f'Unexpected carpool banner style: {cp_style}'
                 b_box = banner.bounding_box()
                 s_box = page.locator('#view-home .ui-home-shortcuts').bounding_box()
                 assert b_box['y'] + b_box['height'] <= s_box['y'] + 2, f'Carpool banner not above shortcuts: {b_box} vs {s_box}'
-                print('PASS 1: Home Plan A Carpool banner shows live count above 4 shortcuts')
+                print('PASS 1: Home Plan A Carpool banner is borderless, centered, subtitle-free, above 4 shortcuts')
 
-                # 2. AI collector Home card & modal big-text old-photo callout
+                # 2. AI collector Home card sits ABOVE weather card, its blue CTA is fully visible above bottom nav, and modal has big old-photo callout
                 ai_card = page.locator('#home-ai-collector')
                 expect(ai_card).to_contain_text('以前影落嘅舊魚相都上得！')
                 expect(ai_card).to_contain_text('唔使即場影 · 唔限年份 · 相片絕不公開')
                 expect(ai_card.locator('.ai-home-btn')).to_contain_text('由手機相簿揀舊相上傳')
+                ai_box = ai_card.bounding_box()
+                weather_box = page.locator('#home-summary').bounding_box()
+                btn_box = ai_card.locator('.ai-home-btn').bounding_box()
+                nav_box = page.locator('#bottom-nav').bounding_box()
+                assert ai_box['y'] + ai_box['height'] <= weather_box['y'] + 2, f'AI card not above weather: {ai_box} vs {weather_box}'
+                assert btn_box['y'] + btn_box['height'] <= nav_box['y'] + 2, f'AI upload button clipped behind bottom nav: {btn_box} vs {nav_box}'
                 ai_card.locator('.ai-home-btn').click()
                 ai_dlg = page.locator('#ai-collector-dialog[open]')
                 expect(ai_dlg).to_be_visible()
                 expect(ai_dlg).to_contain_text('✓ 以前影落嘅舊魚相都得')
                 expect(ai_dlg).to_contain_text('點呢度從手機相簿揀魚相（舊相都得）')
                 ai_dlg.locator('[data-close]').first.click()
-                print('PASS 2: AI collector Home card and modal display clear big old-photo callouts')
+                print('PASS 2: AI collector sits above weather with upload CTA fully visible above bottom nav')
 
                 # 3. Clicking Home Carpool banner navigates straight to Carpool tab
                 #    AND 3-second repost MUST be hidden because last trip is angler_share (even for admin!)
@@ -282,7 +290,7 @@ def run():
                 cp_dlg.locator('[data-close]').click()
                 print('PASS 4: Manage modal displays unambiguous seat formula and 我方人數（含自己） label')
 
-                # 5. Celebration post: hides 未填 fields, WhatsApp Share renders dark-gold PNG poster, View Ranking jumps to species board
+                # 5. Celebration post: hides 未填 fields, no 📤 emoji, WhatsApp Share renders dark-gold PNG poster + link copy, View Ranking jumps to species board
                 page.locator('#view-community .com-tabs [data-id="feed"]').click()
                 post = page.locator('#view-community .com-post.is-celebration')
                 expect(post).to_be_visible()
@@ -290,23 +298,26 @@ def run():
                 expect(post).not_to_contain_text('重量：未填')
                 expect(post).not_to_contain_text('長度：未填')
                 expect(post.locator('button[data-com-action="view-lb"]')).to_have_attribute('data-lb-type', 'species')
+                wa_btn = post.locator('button[data-com-action="share-celebration"]')
+                expect(wa_btn).to_have_text('分享到 WhatsApp')
                 # Open WhatsApp Share poster modal
-                post.locator('button[data-com-action="share-celebration"]').click()
+                wa_btn.click()
                 cel_dlg = page.locator('#celebration-share-dialog[open]')
                 expect(cel_dlg).to_be_visible()
+                expect(cel_dlg.locator('[data-cel-act="wa-img"]')).to_have_text('分享喜報圖片（WhatsApp／IG）')
                 poster_img = cel_dlg.locator('.cel-share-preview img')
                 expect(poster_img).to_be_visible()
                 src = poster_img.get_attribute('src') or ''
                 assert src.startswith('data:image/png;base64,'), f'Expected PNG data URL, got {src[:40]}'
                 cel_dlg.locator('[data-cel-act="wa-link"]').click()
                 opened = page.evaluate('window.__tf107.openedUrls')
-                assert any('api.whatsapp.com/send' in u and 'view%3Dleaderboard' in u for u in opened), f'Unexpected WA share URLs: {opened}'
+                assert any('api.whatsapp.com/send' in u and 'view%3Dleaderboard' in u and '%E9%BB%9E%E9%80%A3%E7%B5%90%E7%9D%87%E6%8E%92%E5%90%8D' in u for u in opened), f'Unexpected WA share URLs: {opened}'
                 cel_dlg.locator('[data-close]').click()
                 # Click View Ranking -> jumps directly to 品種王者 leaderboard!
                 post.locator('button[data-com-action="view-lb"]').click()
                 expect(page.locator('#view-leaderboard')).to_be_visible()
                 expect(page.locator('#view-leaderboard .lb-tab.active')).to_contain_text('品種王者')
-                print('PASS 5: Celebration post hides 未填, renders dark-gold PNG WhatsApp poster, and View Ranking jumps to 品種王者')
+                print('PASS 5: Celebration post hides 未填, removes 📤 emoji, sends WhatsApp ranking link, and View Ranking jumps to 品種王者')
 
                 assert not errs, f'Page errors: {errs}'
                 print('ALL TF v1.0.7 UPGRADES PLAYWRIGHT CHECKS PASSED!')
