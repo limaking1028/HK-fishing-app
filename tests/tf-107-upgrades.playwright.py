@@ -238,20 +238,20 @@ def run():
                 page.add_init_script(MOCK_INIT)
                 page.goto(f'{origin}/index.html')
 
-                # 1. Home Plan A Carpool banner: borderless, centered, no subtitle, sits above 4 shortcuts
+                # 1. Home Plan A Carpool banner: deep-navy gradient, borderless, boat left + title centered + CTA right, no subtitle
                 banner = page.locator('#home-carpool-banner')
                 expect(banner).to_be_visible()
                 expect(banner).to_contain_text('拼船大廳')
                 expect(banner).to_contain_text('招募中 2 團')
                 expect(banner).not_to_contain_text('個空位')
-                cp_style = banner.evaluate("el => ({ border: getComputedStyle(el).borderTopStyle, justify: getComputedStyle(el).justifyContent })")
-                assert cp_style['border'] == 'none' and cp_style['justify'] == 'center', f'Unexpected carpool banner style: {cp_style}'
+                cp_style = banner.evaluate("el => ({ border: getComputedStyle(el).borderTopStyle, display: getComputedStyle(el).display, bg: getComputedStyle(el).backgroundImage })")
+                assert cp_style['border'] == 'none' and cp_style['display'] == 'grid' and 'linear-gradient' in cp_style['bg'], f'Unexpected carpool banner style: {cp_style}'
                 b_box = banner.bounding_box()
                 s_box = page.locator('#view-home .ui-home-shortcuts').bounding_box()
                 assert b_box['y'] + b_box['height'] <= s_box['y'] + 2, f'Carpool banner not above shortcuts: {b_box} vs {s_box}'
-                print('PASS 1: Home Plan A Carpool banner is borderless, centered, subtitle-free, above 4 shortcuts')
+                print('PASS 1: Home Plan A Carpool banner has deep-navy bg, borderless 3-column layout, subtitle-free, above 4 shortcuts')
 
-                # 2. AI collector Home card sits ABOVE weather card, its blue CTA is fully visible above bottom nav, and modal has big old-photo callout
+                # 2. AI collector Home card sits ABOVE weather card, upload CTA above bottom nav, modal has no subtitles & dashed fish-picker outline
                 ai_card = page.locator('#home-ai-collector')
                 expect(ai_card).to_contain_text('以前影落嘅舊魚相都上得！')
                 expect(ai_card).to_contain_text('唔使即場影 · 唔限年份 · 相片絕不公開')
@@ -266,9 +266,27 @@ def run():
                 ai_dlg = page.locator('#ai-collector-dialog[open]')
                 expect(ai_dlg).to_be_visible()
                 expect(ai_dlg).to_contain_text('✓ 以前影落嘅舊魚相都得')
+                expect(ai_dlg).not_to_contain_text('唔限年份時間、唔使磅重')
                 expect(ai_dlg).to_contain_text('點呢度從手機相簿揀魚相（舊相都得）')
+                fish_btn_border = ai_dlg.locator('#ai-col-pick-fish').evaluate("el => getComputedStyle(el).borderTopStyle")
+                assert fish_btn_border == 'dashed', f'Expected dashed border on fish picker button, got {fish_btn_border}'
                 ai_dlg.locator('[data-close]').first.click()
-                print('PASS 2: AI collector sits above weather with upload CTA fully visible above bottom nav')
+                print('PASS 2: AI collector above weather with visible CTA, clean subtitle-free modal, and dashed fish-picker frame')
+
+                # 2b. Quick Fishing start trip picker: no collapsible .trip-today button; 50/50 date & time directly visible
+                page.locator('#view-home .ui-home-hero button').click()
+                expect(page.locator('#view-trips.active')).to_be_visible()
+                expect(page.locator('#view-trips button.trip-today')).to_have_count(0)
+                expect(page.locator('#trip-start-editor')).to_be_visible()
+                dt_boxes = page.evaluate("""() => {
+                  const d = document.getElementById('trip-start-date').getBoundingClientRect();
+                  const t = document.getElementById('trip-start-time').getBoundingClientRect();
+                  return { dw: d.width, tw: t.width, dVal: document.getElementById('trip-start-date').value, tVal: document.getElementById('trip-start-time').value };
+                }""")
+                assert abs(dt_boxes['dw'] - dt_boxes['tw']) <= 4 and dt_boxes['dVal'] and dt_boxes['tVal'], f'Unexpected 50/50 date/time boxes: {dt_boxes}'
+                page.locator('#view-trips button:has-text("取消")').click()
+                expect(page.locator('#view-home.active')).to_be_visible()
+                print('PASS 2b: Quick Fishing directly shows equal 50/50 prefilled date & time without redundant top strip')
 
                 # 3. Clicking Home Carpool banner navigates straight to Carpool tab
                 #    AND 3-second repost MUST be hidden because last trip is angler_share (even for admin!)

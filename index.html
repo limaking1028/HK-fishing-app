@@ -4331,11 +4331,13 @@ function syncTripStartEditor() {
 
 function toggleTripStartEditor() {
   const editor = document.getElementById('trip-start-editor');
+  if (!editor) return;
   editor.hidden = !editor.hidden;
-  document.querySelector('button.trip-today').setAttribute('aria-expanded', String(!editor.hidden));
+  const btn = document.querySelector('button.trip-today');
+  if (btn) btn.setAttribute('aria-expanded', String(!editor.hidden));
   if (!editor.hidden) {
-    if (!document.getElementById('trip-start-error').textContent) syncTripStartEditor();
-    document.getElementById('trip-start-date').focus();
+    if (!document.getElementById('trip-start-error')?.textContent) syncTripStartEditor();
+    document.getElementById('trip-start-date')?.focus();
   }
 }
 
@@ -4370,7 +4372,11 @@ function resetTripStartTime() {
 }
 
 setInterval(() => {
-  if (state.view === 'trips' && state.tripPicking && state.tripPickingStartAt == null) paintTripStartLabel();
+  if (state.view === 'trips' && state.tripPicking && state.tripPickingStartAt == null) {
+    paintTripStartLabel();
+    const activeEl = document.activeElement;
+    if (activeEl?.id !== 'trip-start-date' && activeEl?.id !== 'trip-start-time') syncTripStartEditor();
+  }
 }, 60000);
 
 function renderTripsView() {
@@ -4410,12 +4416,10 @@ function renderTripsView() {
       + '<div class="trip-help">' + subtitleText + '</div></div>'
       + (isEditing
         ? '<div class="trip-today">' + tripStartLabel(new Date(active.startedAt)) + '</div>'
-        : '<button type="button" class="trip-today" aria-label="修改行程開始時間" aria-controls="trip-start-editor" aria-expanded="false" onclick="toggleTripStartEditor()">'
-          + tripStartLabel(new Date(state.tripPickingStartAt ?? Date.now())) + '<span aria-hidden="true">▾</span></button>'
-          + '<div id="trip-start-editor" hidden><div class="form-row">'
+        : '<div id="trip-start-editor"><div class="form-row">'
           + '<label class="form-label">開始日期<input type="date" class="form-input" id="trip-start-date" onchange="onTripStartChange()"></label>'
           + '<label class="form-label">開始時間<input type="time" class="form-input" id="trip-start-time" onchange="onTripStartChange()"></label>'
-          + '</div><div class="trip-start-editor-actions"><button type="button" class="login-link" onclick="resetTripStartTime()">用而家時間</button>'
+          + '</div><div class="trip-start-editor-actions"><button type="button" class="trip-reset-now-btn" onclick="resetTripStartTime()">重設為而家時間</button>'
           + '<div id="trip-start-error" role="alert"></div></div></div>')
       // GPS 自動定位（取代下拉選擇器）
       + '<div class="gps-section"><button type="button" id="trip-gps-btn" class="gps-btn" onclick="tripGetGPS()"' + (practice ? ' disabled' : '') + '>'
@@ -4446,6 +4450,7 @@ function renderTripsView() {
       + '</div>';
   }
   view.innerHTML = html;
+  if (state.tripPicking && !state.editingActiveTrip) syncTripStartEditor();
   if (state.view === 'trips') view.classList.add('active');
   if (tutorialOn() && [2, 3, 4].includes(state.tutorial.step)) tutorialPaint();
 }
@@ -9328,8 +9333,7 @@ function homeCarpoolCardHtml() {
   const ctaText = openCount > 0 ? '去睇團' : '睇拼船';
   return '<button type="button" id="home-carpool-banner" class="ui-glass-card home-carpool-card' + (openCount > 0 ? ' has-open' : '') + '" onclick="window.community && window.community.openCarpool()">'
     + '<span class="home-cp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M4 17 2.5 12h19L20 17"/><path d="M6 12V8a2 2 0 0 1 2-2h5l3 6"/><path d="M10 6V4"/></svg></span>'
-    + '<strong class="home-cp-title">拼船大廳</strong>'
-    + '<span class="home-cp-pill" data-cp-badge>' + escapeHtml(badgeText) + '</span>'
+    + '<span class="home-cp-center"><strong class="home-cp-title">拼船大廳</strong><span class="home-cp-pill" data-cp-badge>' + escapeHtml(badgeText) + '</span></span>'
     + '<span class="home-cp-cta" data-cp-cta>' + ctaText + ' <span aria-hidden="true">›</span></span>'
     + '</button>';
 }

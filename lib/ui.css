@@ -1724,10 +1724,48 @@ button.trip-today {
 .trip-today time { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .trip-today strong { font-size: 28px; line-height: 1; }
 .trip-today-moon { white-space: nowrap; }
-#trip-start-editor .form-row { margin-bottom: 0; }
-#trip-start-editor .form-label { min-width: 0; }
-#trip-start-editor input { display: block; width: 100%; margin-top: 4px; padding-inline: 6px; }
-.trip-start-editor-actions { display: flex; align-items: center; gap: var(--ui-space-2); }
+#trip-start-editor { display: grid; gap: 6px; }
+#trip-start-editor .form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 0;
+}
+#trip-start-editor .form-label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: 700;
+}
+#trip-start-editor input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 6px;
+  min-height: 46px;
+  padding: 8px 10px;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.trip-start-editor-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.trip-reset-now-btn {
+  padding: 4px 2px;
+  min-height: 34px;
+  background: transparent;
+  border: none;
+  color: #7dd3fc;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 #trip-start-error { font-size: var(--ui-small); color: var(--ui-orange); }
 .trip-picker .gps-section {
   display: grid;
@@ -6705,6 +6743,8 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   font-size: 12.5px;
   font-weight: 600;
   color: #0369a1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .ai-col-urgent-wrap {
   display: flex;
@@ -6978,25 +7018,33 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   text-overflow: ellipsis;
 }
 
-/* AI 認魚彈窗內：魚種圖卡選擇掣 */
+/* AI 認魚彈窗內：魚種圖卡選擇掣（與下方揀相框統一藍虛線外框） */
 .ai-col-fish-trigger {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
-  border: 1.5px solid #cbd5e1;
+  padding: 13px 14px;
+  border: 1.5px dashed #38bdf8;
   border-radius: 14px;
-  background: #f8fafc;
-  color: #0f172a;
+  background: #f0f9ff;
+  color: #0369a1;
   text-align: left;
   cursor: pointer;
   min-height: 54px;
 }
+.ai-col-fish-trigger .ai-col-fish-placeholder {
+  color: #0369a1;
+  font-weight: 700;
+}
+.ai-col-fish-trigger .ai-col-fish-arrow {
+  color: #0369a1;
+}
 .ai-col-fish-trigger.has-fish {
   background: #f0f9ff;
-  border-color: #38bdf8;
+  border: 1.5px solid #38bdf8;
+  color: #0f172a;
 }
 .ai-col-fish-thumb {
   width: 64px;
@@ -7225,13 +7273,12 @@ dialog.guest-action-dialog::backdrop {
   background: rgba(15, 118, 110, 0.15);
 }
 
-/* TF v1.0.7: 首頁方案 A 拼船入口（無外框、單行置中、放大字體） */
+/* TF v1.0.7: 首頁方案 A 拼船入口（深海藍底色、無外框、船靠左・標題置中・去睇團靠右） */
 #view-home .home-carpool-card {
   width: 100%;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: center;
-  flex-wrap: nowrap;
   gap: 10px;
   padding: 13px 16px;
   margin-bottom: var(--ui-space-2);
@@ -7239,22 +7286,22 @@ dialog.guest-action-dialog::backdrop {
   text-align: center;
   cursor: pointer;
   border: none;
-  background: var(--glass-strong-bg, rgba(10, 42, 64, 0.72));
+  background: linear-gradient(135deg, rgba(14, 58, 86, 0.94), rgba(11, 38, 60, 0.96));
   color: #f8fafc;
-  box-shadow: 0 8px 22px rgba(4, 18, 32, 0.22);
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  box-shadow: 0 10px 24px rgba(4, 18, 32, 0.34);
+  transition: transform 0.12s ease, opacity 0.15s ease;
 }
 #view-home .home-carpool-card:active {
   transform: scale(0.99);
 }
 #view-home .home-carpool-card.has-open {
   border: none;
-  box-shadow: 0 8px 22px rgba(4, 18, 32, 0.24);
+  box-shadow: 0 10px 24px rgba(4, 18, 32, 0.36);
 }
 .home-cp-icon {
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   display: inline-grid;
   place-items: center;
   background: transparent;
@@ -7262,8 +7309,15 @@ dialog.guest-action-dialog::backdrop {
   color: #fde68a;
 }
 .home-cp-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 25px;
+  height: 25px;
+}
+.home-cp-center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
 }
 .home-cp-title {
   font-size: 20px;
@@ -7279,7 +7333,7 @@ dialog.guest-action-dialog::backdrop {
   border-radius: 999px;
   font-size: 13.5px;
   font-weight: 800;
-  background: rgba(251, 191, 36, 0.2);
+  background: rgba(251, 191, 36, 0.22);
   border: none;
   color: #fde68a;
   white-space: nowrap;
@@ -7290,11 +7344,11 @@ dialog.guest-action-dialog::backdrop {
 }
 .home-cp-cta {
   flex: 0 0 auto;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.15);
   border: none;
   color: #ffffff;
   white-space: nowrap;

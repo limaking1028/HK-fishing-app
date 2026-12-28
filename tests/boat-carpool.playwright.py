@@ -1974,7 +1974,7 @@ def run_suite():
                         ai_dlg = page.locator('#ai-collector-dialog')
                         expect(ai_dlg).to_be_visible()
                         expect(ai_dlg).to_contain_text('以前影落嘅舊魚相都得')
-                        expect(ai_dlg).to_contain_text('影相自動認魚')
+                        expect(ai_dlg).to_contain_text('相片只作 AI 訓練，絕不公開')
                         expect(ai_dlg.locator('.ai-col-chip')).to_have_count(0)
                         ai_text = ai_dlg.inner_text()
                         assert not EMOJI_RE.search(ai_text), f"Emoji found in AI collector modal: {EMOJI_RE.findall(ai_text)}"
