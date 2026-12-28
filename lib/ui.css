@@ -1745,13 +1745,17 @@ button.trip-today {
   min-width: 0;
   box-sizing: border-box;
   margin-top: 6px;
-  min-height: 46px;
+  min-height: 48px;
   padding: 8px 10px;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 800;
   text-align: center;
   -webkit-appearance: none;
   appearance: none;
+}
+#trip-start-editor input[type="time"] {
+  font-size: 22px;
+  letter-spacing: 0.03em;
 }
 .trip-start-editor-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
 .trip-reset-now-btn {
@@ -1766,7 +1770,14 @@ button.trip-today {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+.trip-start-moon {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fde68a;
+  white-space: nowrap;
+}
 #trip-start-error { font-size: var(--ui-small); color: var(--ui-orange); }
+#trip-start-error:empty { display: none; }
 .trip-picker .gps-section {
   display: grid;
   gap: var(--ui-space-1);

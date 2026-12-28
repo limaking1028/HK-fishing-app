@@ -4322,11 +4322,20 @@ function setTripStartBounds(date) {
   date.max = tripStartInputValues(new Date())[0];
 }
 
+function paintTripStartMoon(dateObj) {
+  const moonEl = document.getElementById('trip-start-moon');
+  if (!moonEl) return;
+  const moon = window.Astro?.getMoonPhase(dateObj || new Date(state.tripPickingStartAt ?? Date.now()));
+  moonEl.textContent = moon ? (moon.emoji + ' ' + moon.name) : '';
+}
+
 function syncTripStartEditor() {
   const date = document.getElementById('trip-start-date');
   if (!date) return;
   setTripStartBounds(date);
-  [date.value, document.getElementById('trip-start-time').value] = tripStartInputValues(new Date(state.tripPickingStartAt ?? Date.now()));
+  const dt = new Date(state.tripPickingStartAt ?? Date.now());
+  [date.value, document.getElementById('trip-start-time').value] = tripStartInputValues(dt);
+  paintTripStartMoon(dt);
 }
 
 function toggleTripStartEditor() {
@@ -4346,8 +4355,10 @@ function validTripStart(at, now = Date.now()) {
 }
 
 function paintTripStartLabel() {
+  const dt = new Date(state.tripPickingStartAt ?? Date.now());
   const button = document.querySelector('button.trip-today');
-  if (button) button.innerHTML = tripStartLabel(new Date(state.tripPickingStartAt ?? Date.now())) + '<span aria-hidden="true">▾</span>';
+  if (button) button.innerHTML = tripStartLabel(dt) + '<span aria-hidden="true">▾</span>';
+  paintTripStartMoon(dt);
 }
 
 function onTripStartChange() {
@@ -4405,7 +4416,7 @@ function renderTripsView() {
     const titleText = isEditing ? '編輯這次行程' : 'GPS 自動識別這次行程';
     const practice = tutorialOn();
     const subtitleText = practice ? '教學示範：釣點已自動識別，揀釣法同釣餌就得'
-      : isEditing ? '可重新定位釣點或調整釣法/釣餌' : '點按下方按鈕，無需手動選擇釣點';
+      : isEditing ? '可重新定位釣點或調整釣法/釣餌' : '';
     const detectedSpot = state.tripPickingDetectedSpot || (state.tripPickingLat && state.tripPickingSpot ? state.tripPickingSpot : '');
     const spotHtml = detectedSpot
       ? '<div class="gps-detected-spot">已識別：<b>' + escapeHtml(detectedSpot) + '</b></div>'
@@ -4413,14 +4424,14 @@ function renderTripsView() {
     html += '<div class="trip-picker trip-section ui-glass-card">'
       + '<div class="trip-picker-heading">'
       + '<h2>' + titleText + '</h2>'
-      + '<div class="trip-help">' + subtitleText + '</div></div>'
+      + (subtitleText ? '<div class="trip-help">' + subtitleText + '</div>' : '') + '</div>'
       + (isEditing
         ? '<div class="trip-today">' + tripStartLabel(new Date(active.startedAt)) + '</div>'
         : '<div id="trip-start-editor"><div class="form-row">'
           + '<label class="form-label">開始日期<input type="date" class="form-input" id="trip-start-date" onchange="onTripStartChange()"></label>'
           + '<label class="form-label">開始時間<input type="time" class="form-input" id="trip-start-time" onchange="onTripStartChange()"></label>'
           + '</div><div class="trip-start-editor-actions"><button type="button" class="trip-reset-now-btn" onclick="resetTripStartTime()">重設為而家時間</button>'
-          + '<div id="trip-start-error" role="alert"></div></div></div>')
+          + '<span id="trip-start-moon" class="trip-start-moon"></span></div><div id="trip-start-error" role="alert"></div></div>')
       // GPS 自動定位（取代下拉選擇器）
       + '<div class="gps-section"><button type="button" id="trip-gps-btn" class="gps-btn" onclick="tripGetGPS()"' + (practice ? ' disabled' : '') + '>'
       + (practice ? '已自動定位' : state.tripPickingLat ? '重新定位' : '啟用 GPS 自動識別') + '</button>'
