@@ -244,8 +244,8 @@ def run():
                 expect(banner).to_contain_text('拼船大廳')
                 expect(banner).to_contain_text('招募中 2 團')
                 expect(banner).not_to_contain_text('個空位')
-                cp_style = banner.evaluate("el => ({ border: getComputedStyle(el).borderTopStyle, display: getComputedStyle(el).display, bg: getComputedStyle(el).backgroundImage })")
-                assert cp_style['border'] == 'none' and cp_style['display'] == 'grid' and 'linear-gradient' in cp_style['bg'], f'Unexpected carpool banner style: {cp_style}'
+                cp_style = banner.evaluate("el => ({ border: getComputedStyle(el).borderTopStyle, display: getComputedStyle(el).display, bg: getComputedStyle(el).backgroundImage, h: el.getBoundingClientRect().height })")
+                assert cp_style['border'] == 'solid' and cp_style['display'] == 'grid' and 'linear-gradient' in cp_style['bg'] and cp_style['h'] >= 60, f'Unexpected carpool banner style: {cp_style}'
                 b_box = banner.bounding_box()
                 s_box = page.locator('#view-home .ui-home-shortcuts').bounding_box()
                 assert b_box['y'] + b_box['height'] <= s_box['y'] + 2, f'Carpool banner not above shortcuts: {b_box} vs {s_box}'

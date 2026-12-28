@@ -7273,30 +7273,31 @@ dialog.guest-action-dialog::backdrop {
   background: rgba(15, 118, 110, 0.15);
 }
 
-/* TF v1.0.7: 首頁方案 A 拼船入口（深海藍底色、無外框、船靠左・標題置中・去睇團靠右） */
+/* TF v1.0.7: 首頁方案 A 拼船入口（深海藍底色、同款冰白玻璃外框、上下加闊、船靠左・標題置中・去睇團靠右） */
 #view-home .home-carpool-card {
   width: 100%;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 10px;
-  padding: 13px 16px;
+  min-height: 62px;
+  padding: 17px 16px;
   margin-bottom: var(--ui-space-2);
   border-radius: 18px;
   text-align: center;
   cursor: pointer;
-  border: none;
+  border: 1.5px solid var(--glass-strong-border, rgba(221, 250, 255, 0.38));
   background: linear-gradient(135deg, rgba(14, 58, 86, 0.94), rgba(11, 38, 60, 0.96));
   color: #f8fafc;
-  box-shadow: 0 10px 24px rgba(4, 18, 32, 0.34);
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 24px rgba(4, 18, 32, 0.34);
+  transition: transform 0.12s ease, border-color 0.15s ease;
 }
 #view-home .home-carpool-card:active {
   transform: scale(0.99);
 }
 #view-home .home-carpool-card.has-open {
-  border: none;
-  box-shadow: 0 10px 24px rgba(4, 18, 32, 0.36);
+  border-color: rgba(221, 250, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px rgba(4, 18, 32, 0.36);
 }
 .home-cp-icon {
   flex: 0 0 auto;
