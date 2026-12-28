@@ -1328,8 +1328,8 @@ def run_suite():
 
                         dlg.locator('button[data-cp-action="manage"]').click()
                         expect(dlg).to_be_visible()
-                        expect(dlg.locator('.cp-stepper-label strong')).to_have_text('已有人數')
-                        expect(dlg.locator('.cp-stepper-label small')).to_have_count(0)
+                        expect(dlg.locator('.cp-stepper-label strong')).to_have_text('我方人數（含自己）')
+                        expect(dlg.locator('.cp-stepper-label small')).to_have_text('不含下方釣港團員')
                         expect(dlg).not_to_contain_text('暫時未有已確認嘅 App 團員')
                         expect(dlg).not_to_contain_text('暫時未有待確認申請')
                         # v15: Non-captain (angler_share) manage modal MUST hide '收訂模板' and use .is-3 grid (3 buttons)
@@ -1386,7 +1386,8 @@ def run_suite():
                         # Full trip disappears from '全部拼船' (5 -> 4) and remains visible in '我的' as full card
                         dlg.locator('button[data-m-util="roster"]').click()
                         dlg.locator('button[data-ext-delta="1"]').click()
-                        expect(dlg).to_contain_text('已報 5 / 5 位')
+                        expect(dlg).to_contain_text('全船 5 位：我方 3 ＋ 釣港團員 2 ＝ 已報 5 位')
+                        expect(dlg).to_contain_text('已滿員')
                         dlg.locator('button[data-m-util="toggle-full"]').click()
                         expect(dlg).to_contain_text('仲差 1 位')
                         dlg.locator('button[data-m-util="toggle-full"]').click()
@@ -1972,7 +1973,8 @@ def run_suite():
                         home_ai.locator('.ai-home-btn').click()
                         ai_dlg = page.locator('#ai-collector-dialog')
                         expect(ai_dlg).to_be_visible()
-                        expect(ai_dlg).to_contain_text('收集足夠香港實拍魚相後')
+                        expect(ai_dlg).to_contain_text('以前影落嘅舊魚相都得')
+                        expect(ai_dlg).to_contain_text('影相自動認魚')
                         expect(ai_dlg.locator('.ai-col-chip')).to_have_count(0)
                         ai_text = ai_dlg.inner_text()
                         assert not EMOJI_RE.search(ai_text), f"Emoji found in AI collector modal: {EMOJI_RE.findall(ai_text)}"

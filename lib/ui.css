@@ -7143,6 +7143,326 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   font-weight: 800;
 }
 
+/* PR #3: 訪客免登入瀏覽 — 互動引導登入彈窗與按鈕 */
+dialog.guest-action-dialog {
+  width: min(calc(100vw - 32px), 348px);
+  max-width: 348px;
+  padding: 24px 20px 20px;
+  border: none;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 24px 52px rgba(15, 23, 42, 0.34);
+  text-align: center;
+  margin: auto;
+}
+dialog.guest-action-dialog::backdrop {
+  background: rgba(10, 22, 40, 0.56);
+  backdrop-filter: blur(4px);
+}
+.guest-action-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.guest-action-dialog p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #475569;
+}
+.guest-action-dialog .guest-action-btns {
+  display: grid;
+  gap: 10px;
+}
+.guest-action-dialog .btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.guest-lb-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.guest-lb-cta .btn {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 8px 14px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.com-guest-comment-cta {
+  padding-top: 10px;
+}
+.com-guest-comment-cta .btn {
+  width: 100%;
+}
+.com-compose-guest {
+  opacity: 0.92;
+}
+.login-guest-btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.08);
+  color: var(--teal-dark, #0f766e);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.login-guest-btn:active {
+  background: rgba(15, 118, 110, 0.15);
+}
+
+/* TF v1.0.7: 首頁方案 A 拼船大卡 */
+#view-home .home-carpool-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 15px;
+  margin-bottom: var(--ui-space-2);
+  border-radius: 18px;
+  text-align: left;
+  cursor: pointer;
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  background: linear-gradient(135deg, rgba(14, 58, 86, 0.92), rgba(11, 38, 60, 0.94));
+  color: #f8fafc;
+  box-shadow: 0 10px 26px rgba(4, 18, 32, 0.28);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+#view-home .home-carpool-card:active {
+  transform: scale(0.99);
+}
+#view-home .home-carpool-card.has-open {
+  border-color: rgba(251, 191, 36, 0.85);
+  box-shadow: 0 10px 28px rgba(245, 158, 11, 0.2);
+}
+.home-cp-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.12));
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+.home-cp-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.home-cp-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.home-cp-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.home-cp-title {
+  font-size: 18px;
+  font-weight: 850;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+.home-cp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  white-space: nowrap;
+}
+.home-carpool-card.has-open .home-cp-pill {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-color: #fde68a;
+  color: #0b1623;
+}
+.home-cp-sub {
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(226, 238, 248, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-cp-cta {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* TF v1.0.7: AI 認魚大字舊相重點標語 */
+.ai-home-callout {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  margin: 2px 0;
+}
+.ai-home-callout-main {
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.3;
+  color: #fef08a;
+}
+html:not(.ui-glass-strong) .ai-home-callout-main {
+  color: #92400e;
+}
+.ai-home-callout-sub {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: rgba(241, 245, 249, 0.92);
+}
+html:not(.ui-glass-strong) .ai-home-callout-sub {
+  color: #475569;
+}
+.ai-col-points {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.ai-col-point {
+  display: grid;
+  gap: 2px;
+}
+.ai-col-point strong {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.ai-col-point span {
+  font-size: 13px;
+  color: #475569;
+  padding-left: 16px;
+}
+
+/* TF v1.0.7: 上榜喜報行動列（查看排名 + 分享到 WhatsApp）與分享彈窗 */
+.com-celebration-cta-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.com-cel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+.com-cel-btn:active {
+  transform: scale(0.98);
+}
+.com-cel-btn-rank {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(217, 119, 6, 0.2));
+  border: 1.5px solid rgba(251, 191, 36, 0.7);
+  color: #fde68a;
+}
+html:not(.ui-glass-strong) .com-cel-btn-rank {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+.com-cel-btn-wa {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border: 1.5px solid rgba(134, 239, 172, 0.55);
+  color: #ffffff;
+}
+.cel-share-preview {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 12px;
+}
+.cel-share-preview img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(4, 18, 32, 0.32);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+.cel-share-actions {
+  display: grid;
+  gap: 8px;
+}
+.cel-share-actions .btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+.cel-share-subrow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* TF v1.0.7: 拼船管理名單人數拆解小字 */
+.cp-stepper-label {
+  display: grid;
+  gap: 2px;
+}
+.cp-stepper-label small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  line-height: 1.3;
+}
+.cp-summary-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #1e293b;
+}
+.cp-summary-breakdown strong {
+  color: #0f172a;
+}
+.cp-summary-breakdown .cp-rem-highlight {
+  color: #b45309;
+  font-weight: 800;
+}
+
 
 
 
