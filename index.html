@@ -779,8 +779,8 @@ button { touch-action: manipulation; }
   <dialog class="ui-glass-card" id="record-trip-dialog" aria-labelledby="record-trip-dialog-title" onclick="if(event.target===this)this.close()">
     <p id="record-trip-dialog-title">選擇記錄方式</p>
     <form method="dialog" class="modal-btns record-quick-choices">
-      <button type="submit" class="btn btn-primary" autofocus>✨ AI 認魚 ／ 快記一條</button>
-      <button type="button" class="btn btn-outline" onclick="startQuickTrip()">🎣 開始釣魚行程</button>
+      <button type="submit" class="btn btn-primary" autofocus>✨ AI 認魚 ／ 快速記錄</button>
+      <button type="button" class="btn btn-outline" onclick="startQuickTrip()">🎣 開啟完整行程</button>
     </form>
   </dialog>
 
@@ -4962,7 +4962,7 @@ function tutorialInstallGuards() {
   window.tripsLib.clearActiveTrip = function () { if (tutorialOn()) return; return clear.call(window.tripsLib); };
 }
 const tutorialSteps = [
-  ['撳「快速釣魚」', '#view-home .ui-quick-action'],
+  ['撳「開啟釣魚行程」', '#view-home .ui-quick-action'],
   ['揀一個釣法', '#trip-method-select'],
   ['揀一個釣餌', '#trip-bait-select'],
   ['撳「開始行程」', '#view-trips button[onclick="confirmStartTrip();"]'],
@@ -8827,7 +8827,7 @@ const homeShortcuts = [
 ];
 
 function homeHeroHtml(interactive = true) {
-  const label = state.activeTrip ? '繼續行程' : '快速釣魚';
+  const label = state.activeTrip ? '繼續行程' : '開啟釣魚行程';
   const description = state.activeTrip ? '返回進行中行程' : '直接開始 GPS 定位';
   return '<div class="ui-hero ui-hero-alt ui-home-hero">'
     + '<button type="button" class="ui-quick-action" aria-label="' + label + '，' + description + '"'
@@ -8951,7 +8951,7 @@ function homeCatchListHtml() {
   const dateTime = catchItem => (catchItem.date || '') + 'T' + (catchItem.time || '');
   const recent = state.catches.filter(c => c.isMine && !c.isDemo)
     .sort((a, b) => dateTime(b).localeCompare(dateTime(a))).slice(0, 3);
-  if (!recent.length) return '<p class="ui-glass-card ui-home-empty">仲未有魚獲，撳快速釣魚開始啦</p>';
+  if (!recent.length) return '<p class="ui-glass-card ui-home-empty">仲未有魚獲，撳「開啟釣魚行程」開始啦</p>';
   return '<div class="ui-home-catches">' + recent.map(c => {
     const photo = catchThumbHtml(c, {klass:'ui-home-catch-image', zoom:false});
     const isSpeciesArt = !c.photoUrl;
