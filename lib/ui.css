@@ -1724,11 +1724,60 @@ button.trip-today {
 .trip-today time { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .trip-today strong { font-size: 28px; line-height: 1; }
 .trip-today-moon { white-space: nowrap; }
-#trip-start-editor .form-row { margin-bottom: 0; }
-#trip-start-editor .form-label { min-width: 0; }
-#trip-start-editor input { display: block; width: 100%; margin-top: 4px; padding-inline: 6px; }
-.trip-start-editor-actions { display: flex; align-items: center; gap: var(--ui-space-2); }
+#trip-start-editor { display: grid; gap: 6px; }
+#trip-start-editor .form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 0;
+}
+#trip-start-editor .form-label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: 700;
+}
+#trip-start-editor input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 6px;
+  min-height: 48px;
+  padding: 8px 10px;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#trip-start-editor input[type="time"] {
+  font-size: 22px;
+  letter-spacing: 0.03em;
+}
+.trip-start-editor-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.trip-reset-now-btn {
+  padding: 4px 2px;
+  min-height: 34px;
+  background: transparent;
+  border: none;
+  color: #7dd3fc;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.trip-start-moon {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fde68a;
+  white-space: nowrap;
+}
 #trip-start-error { font-size: var(--ui-small); color: var(--ui-orange); }
+#trip-start-error:empty { display: none; }
 .trip-picker .gps-section {
   display: grid;
   gap: var(--ui-space-1);
@@ -6705,6 +6754,8 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   font-size: 12.5px;
   font-weight: 600;
   color: #0369a1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .ai-col-urgent-wrap {
   display: flex;
@@ -6978,25 +7029,33 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   text-overflow: ellipsis;
 }
 
-/* AI 認魚彈窗內：魚種圖卡選擇掣 */
+/* AI 認魚彈窗內：魚種圖卡選擇掣（與下方揀相框統一藍虛線外框） */
 .ai-col-fish-trigger {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
-  border: 1.5px solid #cbd5e1;
+  padding: 13px 14px;
+  border: 1.5px dashed #38bdf8;
   border-radius: 14px;
-  background: #f8fafc;
-  color: #0f172a;
+  background: #f0f9ff;
+  color: #0369a1;
   text-align: left;
   cursor: pointer;
   min-height: 54px;
 }
+.ai-col-fish-trigger .ai-col-fish-placeholder {
+  color: #0369a1;
+  font-weight: 700;
+}
+.ai-col-fish-trigger .ai-col-fish-arrow {
+  color: #0369a1;
+}
 .ai-col-fish-trigger.has-fish {
   background: #f0f9ff;
-  border-color: #38bdf8;
+  border: 1.5px solid #38bdf8;
+  color: #0f172a;
 }
 .ai-col-fish-thumb {
   width: 64px;
@@ -7223,6 +7282,232 @@ dialog.guest-action-dialog::backdrop {
 }
 .login-guest-btn:active {
   background: rgba(15, 118, 110, 0.15);
+}
+
+/* TF v1.0.7: 首頁方案 A 拼船入口（深海藍底色、同款冰白玻璃外框、上下加闊、船靠左・標題置中・去睇團靠右） */
+#view-home .home-carpool-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 17px 16px;
+  margin-bottom: var(--ui-space-2);
+  border-radius: 18px;
+  text-align: center;
+  cursor: pointer;
+  border: 1.5px solid var(--glass-strong-border, rgba(221, 250, 255, 0.38));
+  background: linear-gradient(135deg, rgba(14, 58, 86, 0.94), rgba(11, 38, 60, 0.96));
+  color: #f8fafc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 24px rgba(4, 18, 32, 0.34);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+#view-home .home-carpool-card:active {
+  transform: scale(0.99);
+}
+#view-home .home-carpool-card.has-open {
+  border-color: rgba(221, 250, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px rgba(4, 18, 32, 0.36);
+}
+.home-cp-icon {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  color: #fde68a;
+}
+.home-cp-icon svg {
+  width: 25px;
+  height: 25px;
+}
+.home-cp-center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.home-cp-title {
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.home-cp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+  background: rgba(251, 191, 36, 0.22);
+  border: none;
+  color: #fde68a;
+  white-space: nowrap;
+}
+.home-carpool-card.has-open .home-cp-pill {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0b1623;
+}
+.home-cp-cta {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* TF v1.0.7: AI 認魚大字舊相重點標語 */
+.ai-home-callout {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  margin: 2px 0;
+}
+.ai-home-callout-main {
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.3;
+  color: #fef08a;
+}
+html:not(.ui-glass-strong) .ai-home-callout-main {
+  color: #92400e;
+}
+.ai-home-callout-sub {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: rgba(241, 245, 249, 0.92);
+}
+html:not(.ui-glass-strong) .ai-home-callout-sub {
+  color: #475569;
+}
+.ai-col-points {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.ai-col-point {
+  display: grid;
+  gap: 2px;
+}
+.ai-col-point strong {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.ai-col-point span {
+  font-size: 13px;
+  color: #475569;
+  padding-left: 16px;
+}
+
+/* TF v1.0.7: 上榜喜報行動列（查看排名 + 分享到 WhatsApp）與分享彈窗 */
+.com-celebration-cta-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.com-cel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+.com-cel-btn:active {
+  transform: scale(0.98);
+}
+.com-cel-btn-rank {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(217, 119, 6, 0.2));
+  border: 1.5px solid rgba(251, 191, 36, 0.7);
+  color: #fde68a;
+}
+html:not(.ui-glass-strong) .com-cel-btn-rank {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+.com-cel-btn-wa {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border: 1.5px solid rgba(134, 239, 172, 0.55);
+  color: #ffffff;
+}
+.cel-share-preview {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 12px;
+}
+.cel-share-preview img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(4, 18, 32, 0.32);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+.cel-share-actions {
+  display: grid;
+  gap: 8px;
+}
+.cel-share-actions .btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+.cel-share-subrow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* TF v1.0.7: 拼船管理名單人數拆解小字 */
+.cp-stepper-label {
+  display: grid;
+  gap: 2px;
+}
+.cp-stepper-label small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  line-height: 1.3;
+}
+.cp-summary-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #1e293b;
+}
+.cp-summary-breakdown strong {
+  color: #0f172a;
+}
+.cp-summary-breakdown .cp-rem-highlight {
+  color: #b45309;
+  font-weight: 800;
 }
 
 
