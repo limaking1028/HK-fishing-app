@@ -84,6 +84,18 @@ test('SQL migration and rollback define balanced tables, RPCs, and security gran
   assert.match(mig, /global_daily_limit integer not null default 250/);
   assert.match(mig, /model_name text not null default 'gemini-3\.5-flash-lite'/);
   assert.match(mig, /public\.admin_log\(/);
+
+  // Perceptual dHash duplicate-photo blocking & balanced rollback
+  assert.match(mig, /add column if not exists image_dhash text/);
+  assert.match(mig, /create or replace function public\.dhash_distance\(p_a text, p_b text\)/);
+  assert.match(mig, /create or replace function public\.ai_fish_samples_check_duplicates\(p_hashes text\[\]\)/);
+  assert.match(mig, /create or replace function public\.ai_fish_samples_submit_v2\(/);
+  assert.match(mig, /AI_SAMPLE_DUPLICATE/);
+  assert.match(mig, /coalesce\(source, 'home_upload'\) = 'home_upload'/);
+  assert.match(rb, /drop function if exists public\.ai_fish_samples_submit_v2\(text, text\[\], text\[\]\)/);
+  assert.match(rb, /drop function if exists public\.ai_fish_samples_check_duplicates\(text\[\]\)/);
+  assert.match(rb, /drop function if exists public\.dhash_distance\(text, text\)/);
+  assert.match(rb, /drop column if exists image_dhash/);
 });
 
 test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick protection, out-of-catalog, toxic alert)', async () => {
@@ -332,4 +344,106 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
   });
   assert.equal(uploadedTrainingPaths.length, 0);
   assert.equal(linkCatchCalls[0].p_submit_training, false);
+
+  // Case 8: With consent + duplicate dHash, skips Storage upload while still linking catch log
+  aiConsent = true;
+  uploadedTrainingPaths = [];
+  linkCatchCalls = [];
+  fakeWindow.aiCollectorLib = {
+    computeImageDHash: async () => 'a1b2c3d4e5f60789',
+    resetCache() {}
+  };
+  const origRpc = fakeWindow.aiIdentifyLib; // keep ref
+  assert.ok(origRpc);
+  fakeWindow.aiIdentifyLib.init({
+    sb: {
+      auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) },
+      storage: {
+        from(bucket) {
+          return {
+            async upload(p) {
+              uploadedTrainingPaths.push({ bucket, path: p });
+              return { error: null };
+            }
+          };
+        }
+      },
+      rpc: async (name, args) => {
+        if (name === 'ai_fish_samples_check_duplicates') {
+          return { data: { duplicate_indices: [0], threshold: 6 }, error: null };
+        }
+        if (name === 'ai_identify_link_catch') {
+          linkCatchCalls.push(args);
+          return { data: { linked: true, sample_saved: false, duplicate_skipped: true }, error: null };
+        }
+        return { data: {}, error: null };
+      }
+    },
+    sbUrl: 'https://example.supabase.co',
+    sbKey: 'anon',
+    getUser: () => ({ id: 'u-1' }),
+    getSpecies: () => speciesList,
+    hasSelectedSpecies: () => false,
+    isTutorial: () => false,
+    applySpeciesIndex: () => {},
+    getAiConsent: () => true,
+    setAiConsent: async () => {},
+    stripImageMeta: async (f) => f,
+    toast() {}
+  });
+  await fakeWindow.aiIdentifyLib.afterCatchSubmitted({
+    logId: 'log-dup',
+    catchId: 'catch-101',
+    finalSpecies: '黃腳鱲',
+    isCustom: false,
+    photoFile: { type: 'image/jpeg' }
+  });
+  assert.equal(uploadedTrainingPaths.length, 0, 'Duplicate trip photo must NOT re-upload to Storage');
+  assert.equal(linkCatchCalls[0].p_submit_training, false);
+  assert.equal(linkCatchCalls[0].p_image_dhash, 'a1b2c3d4e5f60789');
 });
+
+test('lib/ai-collector.js 64-bit dHash computation & Hamming distance accuracy', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'lib/ai-collector.js'), 'utf8');
+  const sandbox = {
+    document: { getElementById: () => null },
+    window: {}
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(src, sandbox);
+
+  const { computeDHashFromRgba, hammingDistanceHex } = sandbox.aiCollectorLib;
+  assert.equal(typeof computeDHashFromRgba, 'function');
+  assert.equal(typeof hammingDistanceHex, 'function');
+
+  // Build a 9x8 synthetic pattern (bright on left -> dark on right alternating by row)
+  const makeRgba = (fn) => {
+    const arr = new Uint8ClampedArray(9 * 8 * 4);
+    for (let y = 0; y < 8; y++) {
+      for (let x = 0; x < 9; x++) {
+        const v = Math.max(0, Math.min(255, Math.round(fn(x, y))));
+        const off = (y * 9 + x) * 4;
+        arr[off] = v;
+        arr[off + 1] = v;
+        arr[off + 2] = v;
+        arr[off + 3] = 255;
+      }
+    }
+    return arr;
+  };
+
+  const imgA = makeRgba((x, y) => (y % 2 === 0 ? 220 - x * 20 : 40 + x * 20));
+  const imgASlightlyDarker = makeRgba((x, y) => (y % 2 === 0 ? 220 - x * 20 : 40 + x * 20) * 0.85 + 5);
+  const imgInverted = makeRgba((x, y) => 255 - (y % 2 === 0 ? 220 - x * 20 : 40 + x * 20));
+
+  const hashA = computeDHashFromRgba(imgA);
+  const hashA2 = computeDHashFromRgba(imgASlightlyDarker);
+  const hashInv = computeDHashFromRgba(imgInverted);
+
+  assert.match(hashA, /^[0-9a-f]{16}$/);
+  assert.equal(hammingDistanceHex(hashA, hashA), 0);
+  assert.ok(hammingDistanceHex(hashA, hashA2) <= 6, 'Brightness/compression tweak stays within duplicate threshold');
+  assert.equal(hammingDistanceHex(hashA, hashInv), 64, 'Completely inverted image has max Hamming distance 64');
+  assert.equal(hammingDistanceHex('invalid', hashA), 64, 'Malformed hash safely returns 64');
+});
+

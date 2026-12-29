@@ -81,14 +81,15 @@ create index if not exists ai_identify_logs_created_idx
 alter table public.ai_identify_logs enable row level security;
 revoke all on table public.ai_identify_logs from public, anon, authenticated;
 
--- 4. 擴展現有 ai_fish_samples（若已建立）：區分「首頁舊相」vs「行程自動收集」
+-- 4. 擴展現有 ai_fish_samples（若已建立）：區分「首頁舊相」vs「行程自動收集」並儲存 64-bit 視覺指紋防重複
 do $$
 begin
   if to_regclass('public.ai_fish_samples') is not null then
     alter table public.ai_fish_samples
       add column if not exists source text not null default 'home_upload',
       add column if not exists catch_id uuid,
-      add column if not exists ai_predicted_species text;
+      add column if not exists ai_predicted_species text,
+      add column if not exists image_dhash text;
 
     if not exists (
       select 1 from pg_constraint
@@ -102,9 +103,257 @@ begin
 
     create index if not exists ai_fish_samples_source_idx
       on public.ai_fish_samples (source, created_at desc);
+
+    create index if not exists ai_fish_samples_user_dhash_idx
+      on public.ai_fish_samples (user_id, image_dhash)
+      where image_dhash is not null and status <> 'rejected';
   end if;
 end;
 $$;
+
+-- 4b. 64-bit dHash 視覺指紋漢明距離（0 = 完全相同，<= 6 = 同一張相或其壓縮／輕微裁切版本）
+create or replace function public.dhash_distance(p_a text, p_b text)
+returns integer
+language sql
+immutable
+strict
+set search_path = ''
+as $$
+  select case
+    when p_a ~ '^[0-9a-fA-F]{16}$' and p_b ~ '^[0-9a-fA-F]{16}$' then
+      pg_catalog.bit_count((('x' || lower(p_a))::bit(64)) # (('x' || lower(p_b))::bit(64)))::integer
+    else 64
+  end;
+$$;
+
+revoke all on function public.dhash_distance(text, text) from public, anon, authenticated;
+grant execute on function public.dhash_distance(text, text) to authenticated, service_role;
+
+-- 4c. 上傳 Storage 前預先檢查相片指紋是否與該用戶過往已交樣本（含首頁及行程收集）或同批內重複
+create or replace function public.ai_fish_samples_check_duplicates(p_hashes text[])
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_threshold constant integer := 6;
+  v_len integer := coalesce(array_length(p_hashes, 1), 0);
+  v_existing text[] := array[]::text[];
+  v_seen text[] := array[]::text[];
+  v_dup_indices integer[] := array[]::integer[];
+  v_i integer;
+  v_h text;
+  v_other text;
+  v_is_dup boolean;
+begin
+  if v_uid is null then
+    raise exception 'AUTH_REQUIRED' using errcode = '42501';
+  end if;
+
+  if v_len = 0 then
+    return jsonb_build_object('duplicate_indices', '[]'::jsonb, 'threshold', v_threshold);
+  end if;
+
+  if v_len > 20 then
+    raise exception 'AI_SAMPLE_BATCH_LIMIT' using errcode = '22023';
+  end if;
+
+  if to_regclass('public.ai_fish_samples') is not null then
+    execute $q$
+      select coalesce(array_agg(image_dhash), array[]::text[])
+      from public.ai_fish_samples
+      where user_id = $1
+        and status <> 'rejected'
+        and image_dhash is not null
+    $q$ into v_existing using v_uid;
+  end if;
+
+  for v_i in 1..v_len loop
+    v_h := lower(btrim(coalesce(p_hashes[v_i], '')));
+    if v_h !~ '^[0-9a-f]{16}$' then
+      continue;
+    end if;
+
+    v_is_dup := false;
+
+    foreach v_other in array v_seen loop
+      if public.dhash_distance(v_h, v_other) <= v_threshold then
+        v_is_dup := true;
+        exit;
+      end if;
+    end loop;
+
+    if not v_is_dup and v_existing is not null then
+      foreach v_other in array v_existing loop
+        if public.dhash_distance(v_h, v_other) <= v_threshold then
+          v_is_dup := true;
+          exit;
+        end if;
+      end loop;
+    end if;
+
+    if v_is_dup then
+      v_dup_indices := array_append(v_dup_indices, v_i - 1);
+    else
+      v_seen := array_append(v_seen, v_h);
+    end if;
+  end loop;
+
+  return jsonb_build_object(
+    'duplicate_indices', to_jsonb(coalesce(v_dup_indices, array[]::integer[])),
+    'threshold', v_threshold
+  );
+end;
+$$;
+
+revoke all on function public.ai_fish_samples_check_duplicates(text[]) from public, anon, authenticated;
+grant execute on function public.ai_fish_samples_check_duplicates(text[]) to authenticated;
+
+-- 4d. 升級版批量提交 AI 訓練魚相（強制驗證 64-bit 視覺指紋去重，防止日日重交舊相呃額度）
+create or replace function public.ai_fish_samples_submit_v2(
+  p_species text,
+  p_paths text[],
+  p_hashes text[]
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_species text := btrim(coalesce(p_species, ''));
+  v_daily_limit constant integer := 50;
+  v_threshold constant integer := 6;
+  v_hk_today date := (now() at time zone 'Asia/Hong_Kong')::date;
+  v_today integer := 0;
+  v_len integer := coalesce(array_length(p_paths, 1), 0);
+  v_hlen integer := coalesce(array_length(p_hashes, 1), 0);
+  v_existing text[] := array[]::text[];
+  v_seen text[] := array[]::text[];
+  v_keep_paths text[] := array[]::text[];
+  v_keep_hashes text[] := array[]::text[];
+  v_skipped integer := 0;
+  v_inserted integer := 0;
+  v_i integer;
+  v_path text;
+  v_h text;
+  v_other text;
+  v_is_dup boolean;
+  v_stats jsonb;
+begin
+  if v_uid is null then
+    raise exception 'AUTH_REQUIRED' using errcode = '42501';
+  end if;
+
+  if v_species = '' or char_length(v_species) > 60 or v_species in ('其他', '其他魚種', '未知', '未知魚種') then
+    raise exception 'AI_SAMPLE_BAD_SPECIES' using errcode = '22023';
+  end if;
+
+  if v_len = 0 then
+    raise exception 'AI_SAMPLE_NO_PATHS' using errcode = '22023';
+  end if;
+
+  if v_len > 10 or v_hlen <> v_len then
+    raise exception 'AI_SAMPLE_BATCH_LIMIT' using errcode = '22023';
+  end if;
+
+  if to_regclass('public.ai_fish_samples') is null then
+    raise exception 'AI_SAMPLE_NOT_READY' using errcode = 'P0001';
+  end if;
+
+  -- 同用戶鎖定，避免並發同時交同一張相繞過去重
+  perform pg_advisory_xact_lock(hashtext('ai_fish_samples_user:' || v_uid::text));
+
+  execute $q$
+    select count(*)::int
+    from public.ai_fish_samples
+    where user_id = $1
+      and (created_at at time zone 'Asia/Hong_Kong')::date = $2
+  $q$ into v_today using v_uid, v_hk_today;
+
+  execute $q$
+    select coalesce(array_agg(image_dhash), array[]::text[])
+    from public.ai_fish_samples
+    where user_id = $1
+      and status <> 'rejected'
+      and image_dhash is not null
+  $q$ into v_existing using v_uid;
+
+  for v_i in 1..v_len loop
+    v_path := btrim(coalesce(p_paths[v_i], ''));
+    v_h := lower(btrim(coalesce(p_hashes[v_i], '')));
+
+    if v_path = '' or position(v_uid::text || '/' in v_path) <> 1 or position('..' in v_path) > 0 then
+      raise exception 'AI_SAMPLE_BAD_PATH' using errcode = '22023';
+    end if;
+
+    if v_h !~ '^[0-9a-f]{16}$' then
+      v_h := null;
+    end if;
+
+    v_is_dup := false;
+    if v_h is not null then
+      foreach v_other in array v_seen loop
+        if public.dhash_distance(v_h, v_other) <= v_threshold then
+          v_is_dup := true;
+          exit;
+        end if;
+      end loop;
+
+      if not v_is_dup and v_existing is not null then
+        foreach v_other in array v_existing loop
+          if public.dhash_distance(v_h, v_other) <= v_threshold then
+            v_is_dup := true;
+            exit;
+          end if;
+        end loop;
+      end if;
+    end if;
+
+    if v_is_dup then
+      v_skipped := v_skipped + 1;
+    else
+      v_keep_paths := array_append(v_keep_paths, v_path);
+      v_keep_hashes := array_append(v_keep_hashes, v_h);
+      if v_h is not null then
+        v_seen := array_append(v_seen, v_h);
+      end if;
+    end if;
+  end loop;
+
+  if coalesce(array_length(v_keep_paths, 1), 0) = 0 then
+    raise exception 'AI_SAMPLE_DUPLICATE' using errcode = 'P0001';
+  end if;
+
+  if v_today + array_length(v_keep_paths, 1) > v_daily_limit then
+    raise exception 'AI_SAMPLE_DAILY_LIMIT' using errcode = 'P0001';
+  end if;
+
+  for v_i in 1..array_length(v_keep_paths, 1) loop
+    execute $q$
+      insert into public.ai_fish_samples (user_id, species, storage_path, source, image_dhash)
+      values ($1, $2, $3, 'home_upload', $4)
+      on conflict (storage_path) do nothing
+    $q$ using v_uid, v_species, v_keep_paths[v_i], v_keep_hashes[v_i];
+    if found then
+      v_inserted := v_inserted + 1;
+    end if;
+  end loop;
+
+  v_stats := public.ai_fish_samples_stats();
+  return v_stats || jsonb_build_object(
+    'inserted', v_inserted,
+    'skipped_duplicates', v_skipped
+  );
+end;
+$$;
+
+revoke all on function public.ai_fish_samples_submit_v2(text, text[], text[]) from public, anon, authenticated;
+grant execute on function public.ai_fish_samples_submit_v2(text, text[], text[]) to authenticated;
 
 -- 5. 用戶查詢今日 AI 認魚配額狀態
 create or replace function public.ai_identify_quota_status()
@@ -224,6 +473,7 @@ begin
         select 1 from public.ai_fish_samples
         where user_id = $1
           and status <> 'rejected'
+          and coalesce(source, 'home_upload') = 'home_upload'
           and (created_at at time zone 'Asia/Hong_Kong')::date = $2
       )
     $q$ into v_has_upload using v_uid, v_day;
@@ -410,13 +660,15 @@ $$;
 revoke all on function public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text) from public, anon, authenticated;
 grant execute on function public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text) to service_role;
 
--- 9. 提交魚獲後回寫最終確認魚種，並於用戶已授權時自動寫入訓練樣本庫（計入首頁進度條）
+-- 9. 提交魚獲後回寫最終確認魚種，並於用戶已授權時自動寫入訓練樣本庫（計入首頁進度條，並記低視覺指紋防重複）
+drop function if exists public.ai_identify_link_catch(uuid, text, uuid, text, boolean);
 create or replace function public.ai_identify_link_catch(
   p_log_id uuid default null,
   p_final_species text default null,
   p_catch_id uuid default null,
   p_storage_path text default null,
-  p_submit_training boolean default false
+  p_submit_training boolean default false,
+  p_image_dhash text default null
 )
 returns jsonb
 language plpgsql
@@ -427,12 +679,18 @@ declare
   v_uid uuid := auth.uid();
   v_final text := left(nullif(btrim(coalesce(p_final_species, '')), ''), 60);
   v_path text := nullif(btrim(coalesce(p_storage_path, '')), '');
+  v_dhash text := lower(btrim(coalesce(p_image_dhash, '')));
   v_predicted text := null;
   v_consented boolean := false;
+  v_is_dup boolean := false;
   v_sample_saved boolean := false;
 begin
   if v_uid is null then
     raise exception 'AUTH_REQUIRED' using errcode = '42501';
+  end if;
+
+  if v_dhash !~ '^[0-9a-f]{16}$' then
+    v_dhash := null;
   end if;
 
   if p_log_id is not null and v_final is not null then
@@ -461,23 +719,38 @@ begin
     end if;
 
     if coalesce(v_consented, false) then
-      execute $q$
-        insert into public.ai_fish_samples (user_id, species, storage_path, source, catch_id, ai_predicted_species)
-        values ($1, $2, $3, 'trip_auto', $4, $5)
-      $q$ using v_uid, v_final, v_path, p_catch_id, v_predicted;
-      v_sample_saved := true;
+      if v_dhash is not null then
+        execute $q$
+          select exists (
+            select 1 from public.ai_fish_samples
+            where user_id = $1
+              and status <> 'rejected'
+              and image_dhash is not null
+              and public.dhash_distance(image_dhash, $2) <= 6
+          )
+        $q$ into v_is_dup using v_uid, v_dhash;
+      end if;
+
+      if not coalesce(v_is_dup, false) then
+        execute $q$
+          insert into public.ai_fish_samples (user_id, species, storage_path, source, catch_id, ai_predicted_species, image_dhash)
+          values ($1, $2, $3, 'trip_auto', $4, $5, $6)
+        $q$ using v_uid, v_final, v_path, p_catch_id, v_predicted, v_dhash;
+        v_sample_saved := true;
+      end if;
     end if;
   end if;
 
   return jsonb_build_object(
     'linked', (p_log_id is not null and v_final is not null),
-    'sample_saved', v_sample_saved
+    'sample_saved', v_sample_saved,
+    'duplicate_skipped', v_is_dup
   );
 end;
 $$;
 
-revoke all on function public.ai_identify_link_catch(uuid, text, uuid, text, boolean) from public, anon, authenticated;
-grant execute on function public.ai_identify_link_catch(uuid, text, uuid, text, boolean) to authenticated;
+revoke all on function public.ai_identify_link_catch(uuid, text, uuid, text, boolean, text) from public, anon, authenticated;
+grant execute on function public.ai_identify_link_catch(uuid, text, uuid, text, boolean, text) to authenticated;
 
 -- 10. 升級管理後台樣本列表 RPC：加入 source（home_upload / trip_auto）與來源分項統計
 create or replace function public.ai_fish_samples_admin_list(
