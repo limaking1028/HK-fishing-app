@@ -2033,7 +2033,7 @@ function renderRecordView(entering = false) {
     + '<section class="record-section ui-glass-card">'
     + '<div id="catch-spot-visible">' + (hasSpot ? '' : spotFields) + '</div>'
     + '<details class="catch-defaults"><summary><span id="catch-defaults-label"></span><span class="catch-defaults-more">更多資料</span></summary>'
-    + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-weight">重量（選填・5 小時內可補）</label><div class="input-suffix"><input type="number" class="form-input" id="catch-weight" placeholder="0.0" step="any" min="0" inputmode="decimal" oninput="updateWeightConv()"><select id="catch-weight-unit" aria-label="重量單位" class="weight-unit-select" onchange="onWeightUnitChange(this)">'+weightUnitOptionsHtml(state.weightInputUnit||weightLib.getPref())+'</select></div><div class="login-hint" id="catch-weight-conv" style="min-height:14px"></div></div><div class="form-group"><label class="form-label" for="catch-length">長度（選填）</label><div class="input-suffix"><input type="number" class="form-input" id="catch-length" placeholder="0" step="0.5" min="0"><span class="suffix">cm</span></div></div></div>'
+    + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-weight">重量（選填）</label><div class="input-suffix"><input type="number" class="form-input" id="catch-weight" placeholder="0.0" step="any" min="0" inputmode="decimal" oninput="updateWeightConv()"><select id="catch-weight-unit" aria-label="重量單位" class="weight-unit-select" onchange="onWeightUnitChange(this)">'+weightUnitOptionsHtml(state.weightInputUnit||weightLib.getPref())+'</select></div><div class="login-hint" id="catch-weight-conv" style="min-height:14px"></div></div><div class="form-group"><label class="form-label" for="catch-length">長度（選填）</label><div class="input-suffix"><input type="number" class="form-input" id="catch-length" placeholder="0" step="0.5" min="0"><span class="suffix">cm</span></div></div></div>'
     + '<div class="form-group"><label class="form-label">重量照片（選填・重量王者必備）</label><button type="button" class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><span class="upload-icon">上載顯示重量照片</span></button><div class="record-help">冇磅都得，行程結束後 5 小時內可以補</div><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>'
     + '<div id="catch-spot-collapsible">' + (hasSpot ? spotFields : '') + '</div>'
     + '<details class="catch-datetime"><summary><span>日期／時間</span> <time id="catch-datetime-label"></time></summary>'
@@ -2830,7 +2830,7 @@ function setPhotoPreview(kind, file) {
   };
   const replace = document.createElement('button');
   replace.type = 'button';
-  replace.className = 'login-link';
+  replace.className = 'login-link photo-replace-btn';
   replace.textContent = '換一張';
   replace.onclick = () => clearPhotoSelection(kind);
   preview.append(img, replace);

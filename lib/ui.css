@@ -7256,23 +7256,23 @@ dialog.guest-action-dialog::backdrop {
   min-width: 0;
 }
 .ai-id-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--ui-text, #0f172a);
 }
 .ai-id-beta {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: rgba(14, 165, 233, 0.16);
   color: #0369a1;
   border: 1px solid rgba(14, 165, 233, 0.4);
 }
 .ai-id-quota-pill {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  padding: 2px 9px;
+  padding: 2px 10px;
   border-radius: 999px;
   background: rgba(15, 118, 110, 0.14);
   color: var(--ui-teal, #0f766e);
@@ -7288,7 +7288,7 @@ dialog.guest-action-dialog::backdrop {
   border: 1px solid rgba(148, 163, 184, 0.55);
   background: rgba(148, 163, 184, 0.28);
   color: #334155;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.18s ease, border-color 0.18s ease;
@@ -7308,19 +7308,19 @@ dialog.guest-action-dialog::backdrop {
   color: #ffffff;
 }
 .ai-id-body {
-  margin-top: 9px;
+  margin-top: 10px;
 }
 .ai-id-note {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.58;
   color: var(--ui-muted, #475569);
 }
 .ai-id-loading {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 600;
   color: #0369a1;
   padding: 6px 2px;
@@ -7338,7 +7338,7 @@ dialog.guest-action-dialog::backdrop {
 .ai-id-result {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 .ai-id-result-top {
   display: flex;
@@ -7348,19 +7348,19 @@ dialog.guest-action-dialog::backdrop {
   flex-wrap: wrap;
 }
 .ai-id-result-name {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--ui-text, #0f172a);
 }
 .ai-id-result-name strong {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--ui-teal, #0f766e);
 }
 .ai-id-conf {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
-  padding: 2px 9px;
+  padding: 3px 11px;
   border-radius: 999px;
 }
 .ai-id-conf.is-high { background: rgba(16, 185, 129, 0.2); color: #047857; border: 1px solid rgba(16, 185, 129, 0.45); }
@@ -7368,41 +7368,41 @@ dialog.guest-action-dialog::backdrop {
 .ai-id-conf.is-low { background: rgba(148, 163, 184, 0.24); color: #475569; border: 1px solid rgba(148, 163, 184, 0.45); }
 .ai-id-reason {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--ui-text, #1e293b);
 }
 .ai-id-multi {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #0369a1;
   background: rgba(14, 165, 233, 0.14);
   border: 1px solid rgba(14, 165, 233, 0.35);
-  padding: 6px 10px;
+  padding: 7px 11px;
   border-radius: 9px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .ai-id-chips {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 3px;
 }
 .ai-id-chips-lbl {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ui-muted, #475569);
 }
 .ai-id-chip {
-  min-height: 32px;
-  padding: 4px 11px;
+  min-height: 36px;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid rgba(15, 118, 110, 0.42);
   background: rgba(255, 255, 255, 0.8);
   color: #0f766e;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -7413,14 +7413,14 @@ dialog.guest-action-dialog::backdrop {
 }
 .ai-id-disclaimer {
   margin: 2px 0 0;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--ui-muted, #64748b);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .ai-id-hazard {
   border-radius: 11px;
-  padding: 9px 11px;
-  font-size: 13px;
+  padding: 10px 12px;
+  font-size: 14px;
   line-height: 1.5;
   margin-bottom: 6px;
 }
@@ -7938,3 +7938,44 @@ body.theme-night #view-record .elig-body,
 body.ui-night #view-record .elig-body {
   border-top-color: rgba(148, 163, 184, 0.25);
 }
+
+/* 「換一張」按鈕：加膠囊背景色＋放大字體，深海玻璃背景清晰易撳 */
+#view-record .photo-replace-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 112px;
+  min-height: 40px;
+  margin: 12px auto 0;
+  padding: 8px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  background: rgba(15, 118, 110, 0.14);
+  color: #0f766e;
+  border: 1.5px solid rgba(15, 118, 110, 0.38);
+}
+#view-record .photo-replace-btn:hover {
+  text-decoration: none;
+}
+html.ui-glass-strong #view-record .photo-replace-btn,
+body.theme-night #view-record .photo-replace-btn,
+body.ui-night #view-record .photo-replace-btn {
+  background: rgba(56, 189, 248, 0.24);
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.62);
+  box-shadow: 0 3px 10px rgba(3, 18, 28, 0.25);
+}
+
+/* 重量單位下拉保留足夠寬度，唔會把「公斤」擠斷 */
+#view-record .weight-unit-select {
+  flex: 0 0 auto;
+  min-width: 72px;
+  padding-inline: 8px 6px;
+}
+#view-record .catch-defaults .form-row {
+  align-items: start;
+}
+
