@@ -1,4 +1,4 @@
-const CACHE = 'hk-fishing-v228';  // v228：同步 iOS v1.0.6（拼船、AI 認魚、61 種魚類百科透明插畫）
+const CACHE = 'hk-fishing-v229';  // v229：同步 iOS v1.0.7（首頁拼船入口、AI舊相引導、黑金海報分享、快速釣魚日期時間與月相、油蠟分類修正）
 // v180：v102 起 SW 停用（舊版網絡優先快取 index/lib 引起問題）。目前處理魚種相同內置頭像：
 //   install 時 預先快取圖片；fetch 對已列出嘅頭像同魚種相用 cache-first；其他請求唔 respondWith，行返瀏覽器正常網絡。
 //   activate 時刪走所有舊 cache（包括 v101–v179 留低嘅）。

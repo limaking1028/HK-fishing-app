@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=fishport-web-1.4">
   <link rel="icon" type="image/png" href="icon-192.png?v=fishport-web-1.4">
   <meta name="apple-mobile-web-app-title" content="釣港">
-  <title>釣港 v228</title>
+  <title>釣港 v229</title>
   <!-- v164 B1：通用連結預覽（WhatsApp／FB／Telegram） -->
   <meta name="description" content="香港釣魚記錄：記低每條魚獲、同釣友鬥排行榜。">
   <meta property="og:type" content="website">
@@ -90,9 +90,9 @@
   <!-- v109: 排行榜上榜條件 -->
   <script src="./lib/leaderboard.js?v=fishport-web-1.6"></script>
   <script src="./lib/text-size.js?v=fishport-web-1.4"></script>
-  <script src="./lib/community.js?v=fishport-web-1.7"></script>
-  <script src="./lib/carpool.js?v=fishport-web-1.7"></script>
-  <script src="./lib/ai-collector.js?v=fishport-web-1.7"></script>
+  <script src="./lib/community.js?v=fishport-web-1.8"></script>
+  <script src="./lib/carpool.js?v=fishport-web-1.8"></script>
+  <script src="./lib/ai-collector.js?v=fishport-web-1.8"></script>
 <!-- Route D: 簡筆風魚類 SVG icon（取代 AI 生成 PNG） -->
   <!-- Route H: 行程計時器 / 格式化 -->
   <script src="./lib/trips.js?v=fishport-web-1.6"></script>
@@ -673,7 +673,7 @@ button { touch-action: manipulation; }
   @media (prefers-reduced-motion:reduce) { .tide-chart,.tide-hours { scroll-behavior:auto; } }
 </style>
 
-  <link rel="stylesheet" href="./lib/ui.css?v=fishport-web-1.7">
+  <link rel="stylesheet" href="./lib/ui.css?v=fishport-web-1.8">
   <script>
   if (!UI_STYLEGUIDE) {
     const leafletStyle = document.createElement('link');
@@ -1453,7 +1453,7 @@ function genSampleCatches() {
 /* ===== State & Persistence ===== */
 const STORAGE_KEY = 'hk_fishing_catches_v5';
 const USERNAME_KEY = 'hk_fishing_username';
-const APP_VERSION = 'v228';
+const APP_VERSION = 'v229';
 let state = { view:'home', weatherTab:'tide', tideOpenStation:null, tideForecastOpen:{}, tripDetailFromMy:false, mySubTab:'log', catches:[], user: null, selectedSpecies:null, customSpecies:'', selectedMethod:'', customMethod:'', selectedBait:'', customBait:'', selectedSpot:'', customSpot:'', lbType:'biggest', lbPeriod:'month', lbDate:null, lbCache:{}, lbFetching:{}, lbServerFailed:false, photoAgeSec:null, weightInputUnit:null, myFilter:'all', formSuccess:false, lastCatchId:null, ui:{ expandedSections:{}, expandedSpecies:{}, expandedPokedex:{} }, trips:[], activeTrip:null, tripDetailId:null, tripTickHandle:null, tripPicking:false, tripPickingFromHome:false, tripPickingFromRecord:false, tripPickingFromView:'', skipRecordTripDialogOnce:false, tripPickingSpot:'', tripPickingDetectedSpot:'', tripPickingCustom:'', tripPickingMethod:'', tripPickingBait:'', tripPickingLat:null, tripPickingLng:null, tripPickingAccuracy:null, geoStatus:'idle', userLocation:null, nearestStations:[], geoError:null, geoRequestedAt:0, pinnedSpecies:[], speciesExpanded:false };
 
 // 載入用戶 pin 嘅魚種（持久化）
@@ -2223,7 +2223,7 @@ function selectSpeciesByName(name) {
 const FISH_CATEGORY_TABS = ['全部', '鱲魚', '石斑', '笛鯛／礁岩', '中上層／迴游', '近岸／碼頭', '底棲／砂泥', '有毒／刺棘'];
 const FISH_CATEGORY_MAP = {
   // 嚴格鯛科（Sparidae）
-  '鱲魚': ['黃腳鱲', '黑鱲', '白鱲', '絲鱲', '赤鱲', '油蠟'],
+  '鱲魚': ['黃腳鱲', '黑鱲', '白鱲', '絲鱲', '赤鱲'],
   // 嚴格鮨科石斑類（Epinephelinae）
   '石斑': ['青斑', '芝麻斑', '沙巴龍躉', '烏絲斑', '黃釘', '老虎斑', '東星斑', '老鼠斑'],
   // 笛鯛科、裸頰鯛科、石鱸科與礁岩魚類
@@ -2231,7 +2231,7 @@ const FISH_CATEGORY_MAP = {
   // 鰺科、鱸魚、梭魚、鯖鮪、馬鮁與表層群游魚
   '中上層／迴游': ['牛廣GT', '黃立鯧', '池魚', '海狼', '煙仔', '馬友', '青鱗', '鶴針', '盲鰽', '花鱸', '星鱸'],
   // 碼頭、河口、魚排與淺水常見魚
-  '近岸／碼頭': ['泥鯭', '星點泥鯭', '金鼓', '烏頭', '釘公', '沙鯭', '梳羅', '雞魚', '白鬚公'],
+  '近岸／碼頭': ['泥鯭', '星點泥鯭', '金鼓', '烏頭', '釘公', '沙鯭', '梳羅', '雞魚', '白鬚公', '油蠟'],
   // 沙泥底棲與船／艇沉底釣魚種
   '底棲／砂泥': ['左口', '牛鰍', '沙鑽', '紅衫魚', '大眼雞', '黃花', '䱛仔', '三鬚', '魔鬼魚', '黑點土鯆'],
   // 完整對應圖鑑全 13 種具毒棘／尾刺毒／河豚毒魚種（泥鯭、金鼓、鯆魚亦同時可於棲地分類搵到）
@@ -4322,20 +4322,31 @@ function setTripStartBounds(date) {
   date.max = tripStartInputValues(new Date())[0];
 }
 
+function paintTripStartMoon(dateObj) {
+  const moonEl = document.getElementById('trip-start-moon');
+  if (!moonEl) return;
+  const moon = window.Astro?.getMoonPhase(dateObj || new Date(state.tripPickingStartAt ?? Date.now()));
+  moonEl.textContent = moon ? (moon.emoji + ' ' + moon.name) : '';
+}
+
 function syncTripStartEditor() {
   const date = document.getElementById('trip-start-date');
   if (!date) return;
   setTripStartBounds(date);
-  [date.value, document.getElementById('trip-start-time').value] = tripStartInputValues(new Date(state.tripPickingStartAt ?? Date.now()));
+  const dt = new Date(state.tripPickingStartAt ?? Date.now());
+  [date.value, document.getElementById('trip-start-time').value] = tripStartInputValues(dt);
+  paintTripStartMoon(dt);
 }
 
 function toggleTripStartEditor() {
   const editor = document.getElementById('trip-start-editor');
+  if (!editor) return;
   editor.hidden = !editor.hidden;
-  document.querySelector('button.trip-today').setAttribute('aria-expanded', String(!editor.hidden));
+  const btn = document.querySelector('button.trip-today');
+  if (btn) btn.setAttribute('aria-expanded', String(!editor.hidden));
   if (!editor.hidden) {
-    if (!document.getElementById('trip-start-error').textContent) syncTripStartEditor();
-    document.getElementById('trip-start-date').focus();
+    if (!document.getElementById('trip-start-error')?.textContent) syncTripStartEditor();
+    document.getElementById('trip-start-date')?.focus();
   }
 }
 
@@ -4344,8 +4355,10 @@ function validTripStart(at, now = Date.now()) {
 }
 
 function paintTripStartLabel() {
+  const dt = new Date(state.tripPickingStartAt ?? Date.now());
   const button = document.querySelector('button.trip-today');
-  if (button) button.innerHTML = tripStartLabel(new Date(state.tripPickingStartAt ?? Date.now())) + '<span aria-hidden="true">▾</span>';
+  if (button) button.innerHTML = tripStartLabel(dt) + '<span aria-hidden="true">▾</span>';
+  paintTripStartMoon(dt);
 }
 
 function onTripStartChange() {
@@ -4370,7 +4383,11 @@ function resetTripStartTime() {
 }
 
 setInterval(() => {
-  if (state.view === 'trips' && state.tripPicking && state.tripPickingStartAt == null) paintTripStartLabel();
+  if (state.view === 'trips' && state.tripPicking && state.tripPickingStartAt == null) {
+    paintTripStartLabel();
+    const activeEl = document.activeElement;
+    if (activeEl?.id !== 'trip-start-date' && activeEl?.id !== 'trip-start-time') syncTripStartEditor();
+  }
 }, 60000);
 
 function renderTripsView() {
@@ -4399,7 +4416,7 @@ function renderTripsView() {
     const titleText = isEditing ? '編輯這次行程' : 'GPS 自動識別這次行程';
     const practice = tutorialOn();
     const subtitleText = practice ? '教學示範：釣點已自動識別，揀釣法同釣餌就得'
-      : isEditing ? '可重新定位釣點或調整釣法/釣餌' : '點按下方按鈕，無需手動選擇釣點';
+      : isEditing ? '可重新定位釣點或調整釣法/釣餌' : '';
     const detectedSpot = state.tripPickingDetectedSpot || (state.tripPickingLat && state.tripPickingSpot ? state.tripPickingSpot : '');
     const spotHtml = detectedSpot
       ? '<div class="gps-detected-spot">已識別：<b>' + escapeHtml(detectedSpot) + '</b></div>'
@@ -4407,16 +4424,14 @@ function renderTripsView() {
     html += '<div class="trip-picker trip-section ui-glass-card">'
       + '<div class="trip-picker-heading">'
       + '<h2>' + titleText + '</h2>'
-      + '<div class="trip-help">' + subtitleText + '</div></div>'
+      + (subtitleText ? '<div class="trip-help">' + subtitleText + '</div>' : '') + '</div>'
       + (isEditing
         ? '<div class="trip-today">' + tripStartLabel(new Date(active.startedAt)) + '</div>'
-        : '<button type="button" class="trip-today" aria-label="修改行程開始時間" aria-controls="trip-start-editor" aria-expanded="false" onclick="toggleTripStartEditor()">'
-          + tripStartLabel(new Date(state.tripPickingStartAt ?? Date.now())) + '<span aria-hidden="true">▾</span></button>'
-          + '<div id="trip-start-editor" hidden><div class="form-row">'
+        : '<div id="trip-start-editor"><div class="form-row">'
           + '<label class="form-label">開始日期<input type="date" class="form-input" id="trip-start-date" onchange="onTripStartChange()"></label>'
           + '<label class="form-label">開始時間<input type="time" class="form-input" id="trip-start-time" onchange="onTripStartChange()"></label>'
-          + '</div><div class="trip-start-editor-actions"><button type="button" class="login-link" onclick="resetTripStartTime()">用而家時間</button>'
-          + '<div id="trip-start-error" role="alert"></div></div></div>')
+          + '</div><div class="trip-start-editor-actions"><button type="button" class="trip-reset-now-btn" onclick="resetTripStartTime()">重設為而家時間</button>'
+          + '<span id="trip-start-moon" class="trip-start-moon"></span></div><div id="trip-start-error" role="alert"></div></div>')
       // GPS 自動定位（取代下拉選擇器）
       + '<div class="gps-section"><button type="button" id="trip-gps-btn" class="gps-btn" onclick="tripGetGPS()"' + (practice ? ' disabled' : '') + '>'
       + (practice ? '已自動定位' : state.tripPickingLat ? '重新定位' : '啟用 GPS 自動識別') + '</button>'
@@ -4446,6 +4461,7 @@ function renderTripsView() {
       + '</div>';
   }
   view.innerHTML = html;
+  if (state.tripPicking && !state.editingActiveTrip) syncTripStartEditor();
   if (state.view === 'trips') view.classList.add('active');
   if (tutorialOn() && [2, 3, 4].includes(state.tutorial.step)) tutorialPaint();
 }
@@ -6110,42 +6126,384 @@ function loadCardPhoto(src) {
     im.src = src;
   });
 }
-function drawScoreCard(c, info, url, photo) {
-  // v168：有相 = 幾乎全闊；橫相 4:3（600×450），直相 4:5（600×750，直相只裁走少少高度，魚頭魚尾保留）；下面內容整體向下移 d
-  const PW = 600, PH = photo ? (photo.naturalHeight > photo.naturalWidth ? 750 : 450) : 0, d = photo ? 140 + PH + 10 - 330 : 0;
-  const W = 720, H = 770 + d, cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const g = cv.getContext('2d');
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b5563'); bg.addColorStop(1, '#063540');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(40, 120, W - 80, 610 + d, 28) : g.rect(40, 120, W - 80, 610 + d); g.fill();
-  g.textAlign = 'center';
-  const F = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  const fno = c.isMine && Number.isInteger(state.founderNo) ? state.founderNo : null;   // v174
-  g.fillStyle = '#fff'; g.font = '700 44px ' + F; g.fillText('釣港 成績卡', W / 2, fno ? 66 : 80);
-  if (fno) { g.fillStyle = '#fde68a'; g.font = '700 26px ' + F; g.fillText('創始釣友 #' + fno, W / 2, 106); }
-  const wd = weightDisplay(c), wtxt = wd.value + wd.unit;
-  if (photo) {   // v168：置中裁切填滿＋圓角
-    const bx = 60, by = 140, bw = PW, bh = PH, sc = Math.max(bw / photo.naturalWidth, bh / photo.naturalHeight);
-    const sw = bw / sc, sh = bh / sc;
-    g.save(); g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 20) : g.rect(bx, by, bw, bh); g.clip();
-    g.drawImage(photo, (photo.naturalWidth - sw) / 2, (photo.naturalHeight - sh) / 2, sw, sh, bx, by, bw, bh); g.restore();
-    g.fillStyle = '#0f172a'; g.translate(0, d);
-  } else { g.fillStyle = '#0f172a'; g.font = '120px ' + F; g.fillText('🐠', W / 2, 290); }
-  g.font = '700 64px ' + F; g.fillText(c.species, W / 2, 400);
-  g.fillStyle = '#0b5563'; g.font = '800 88px ' + F; g.fillText(wtxt, W / 2, 500);
-  g.fillStyle = '#64748b'; g.font = '32px ' + F;
-  g.fillText('' + publicSpot(c) + ' · ' + formatDate(c.date), W / 2, 565);
-  const rank = bestRank(info && info.ranks);
-  if (rank) {
-    g.fillStyle = '#fde68a'; g.fillRect(90, 605, W - 180, 80);
-    g.fillStyle = '#92400e'; g.font = '700 36px ' + F; g.fillText(scoreCardPromo(c, rank, wtxt), W / 2, 658);
-  } else {
-    g.fillStyle = '#334155'; g.font = '600 34px ' + F; g.fillText(scoreCardPromo(c, null, wtxt), W / 2, 658);
+function fitCanvasText(g, text, maxW, maxPx, minPx, weight, fontFamily) {
+  let size = maxPx;
+  while (size > minPx) {
+    g.font = weight + ' ' + size + 'px ' + fontFamily;
+    if (g.measureText(text).width <= maxW) break;
+    size -= 2;
   }
-  // v168：底部「嚟挑戰排行榜／網址／QR」已移除（點連結已經會跳去網站）
-  return { canvas: cv, text: '' + c.species + ' ' + shareWeightText(c.weight) + (rank ? '\n' + scoreCardPromo(c, rank, wtxt) : '') + '\n快嚟【釣港】挑戰排行榜！' };
+  g.font = weight + ' ' + size + 'px ' + fontFamily;
+  return size;
 }
+
+function drawHonorPosterCard({ badge, anglerName, founderNo, species, valueText, subtitle, highlightText, photo }) {
+  const F = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const W = 720;
+  const PW = 608;
+  const PH = photo ? (photo.naturalHeight > photo.naturalWidth ? 640 : 456) : 210;
+  const photoTop = 186;
+  const infoTop = photoTop + PH + 26;
+  const H = infoTop + 216;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d');
+  const rr = (x, y, w, h, r) => {
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, w, h, r);
+    else g.rect(x, y, w, h);
+  };
+
+  // 1. 深海午夜藍漸變底 + 頂部柔光 + 海浪暗紋
+  const bg = g.createLinearGradient(0, 0, W * 0.25, H);
+  bg.addColorStop(0, '#041422');
+  bg.addColorStop(0.52, '#0a2d43');
+  bg.addColorStop(1, '#041320');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+
+  const glow = g.createRadialGradient(W / 2, 110, 20, W / 2, 110, 380);
+  glow.addColorStop(0, 'rgba(251, 191, 36, 0.18)');
+  glow.addColorStop(0.55, 'rgba(14, 132, 149, 0.12)');
+  glow.addColorStop(1, 'rgba(4, 20, 34, 0)');
+  g.fillStyle = glow;
+  g.fillRect(0, 0, W, 480);
+
+  g.save();
+  g.strokeStyle = 'rgba(251, 191, 36, 0.08)';
+  g.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    g.beginPath();
+    const wy = H - 72 + i * 20;
+    g.moveTo(0, wy);
+    g.bezierCurveTo(W * 0.28, wy - 24, W * 0.65, wy + 22, W, wy - 12);
+    g.stroke();
+  }
+  g.restore();
+
+  // 2. 香檳金雙線外框
+  rr(24, 24, W - 48, H - 48, 30);
+  g.strokeStyle = 'rgba(251, 191, 36, 0.62)';
+  g.lineWidth = 2.5;
+  g.stroke();
+  rr(34, 34, W - 68, H - 68, 24);
+  g.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+  g.lineWidth = 1.2;
+  g.stroke();
+
+  // 3. 頂部榮譽徽章 + 釣友名稱 + 創始釣友金牌
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const badgeLabel = badge || '🏆 釣港 · 官方成績卡';
+  g.font = '800 24px ' + F;
+  const bw = Math.min(W - 120, Math.max(280, g.measureText(badgeLabel).width + 52));
+  rr((W - bw) / 2, 54, bw, 46, 23);
+  const badgeGrad = g.createLinearGradient((W - bw) / 2, 54, (W + bw) / 2, 100);
+  badgeGrad.addColorStop(0, '#fde68a');
+  badgeGrad.addColorStop(0.5, '#f59e0b');
+  badgeGrad.addColorStop(1, '#fbbf24');
+  g.fillStyle = badgeGrad;
+  g.fill();
+  g.fillStyle = '#091724';
+  g.fillText(badgeLabel, W / 2, 78);
+
+  const nameText = String(anglerName || '香港釣友').trim();
+  const founderText = Number.isInteger(founderNo) ? '創始釣友 #' + founderNo : '';
+  g.font = '800 30px ' + F;
+  if (founderText) {
+    const nw = g.measureText(nameText).width;
+    g.font = '800 20px ' + F;
+    const fw = g.measureText(founderText).width + 26;
+    const gap = 14;
+    const totalW = nw + gap + fw;
+    const startX = (W - totalW) / 2;
+    g.textAlign = 'left';
+    g.font = '800 30px ' + F;
+    g.fillStyle = '#f8fafc';
+    g.fillText(nameText, startX, 142);
+    rr(startX + nw + gap, 125, fw, 34, 17);
+    g.fillStyle = 'rgba(251, 191, 36, 0.22)';
+    g.fill();
+    g.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+    g.lineWidth = 1.5;
+    g.stroke();
+    g.fillStyle = '#fde68a';
+    g.font = '800 20px ' + F;
+    g.textAlign = 'center';
+    g.fillText(founderText, startX + nw + gap + fw / 2, 142);
+  } else {
+    g.fillStyle = '#f8fafc';
+    g.fillText(nameText, W / 2, 142);
+  }
+
+  // 4. 主角魚相（海報構圖＋暗角壓印大字魚名與成績）
+  const px = (W - PW) / 2;
+  if (photo) {
+    const sc = Math.max(PW / photo.naturalWidth, PH / photo.naturalHeight);
+    const sw = PW / sc, sh = PH / sc;
+    g.save();
+    rr(px, photoTop, PW, PH, 22);
+    g.clip();
+    g.drawImage(photo, (photo.naturalWidth - sw) / 2, (photo.naturalHeight - sh) / 2, sw, sh, px, photoTop, PW, PH);
+    const vig = g.createLinearGradient(0, photoTop + PH * 0.45, 0, photoTop + PH);
+    vig.addColorStop(0, 'rgba(4, 18, 30, 0)');
+    vig.addColorStop(0.6, 'rgba(4, 18, 30, 0.56)');
+    vig.addColorStop(1, 'rgba(4, 18, 30, 0.92)');
+    g.fillStyle = vig;
+    g.fillRect(px, photoTop + PH * 0.45, PW, PH * 0.55);
+    g.restore();
+
+    rr(px, photoTop, PW, PH, 22);
+    g.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+    g.lineWidth = 2;
+    g.stroke();
+
+    // 相片底角壓印魚種大字 + 成就數值
+    g.save();
+    g.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    g.shadowBlur = 12;
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    const spText = String(species || '香港漁獲');
+    fitCanvasText(g, spText, valueText ? PW - 230 : PW - 48, 54, 34, '800', F);
+    g.fillStyle = '#ffffff';
+    g.fillText(spText, px + 26, photoTop + PH - 28);
+    if (valueText) {
+      g.textAlign = 'right';
+      fitCanvasText(g, String(valueText), 240, 48, 28, '800', F);
+      g.fillStyle = '#fde68a';
+      g.fillText(String(valueText), px + PW - 26, photoTop + PH - 28);
+    }
+    g.restore();
+  } else {
+    rr(px, photoTop, PW, PH, 22);
+    const cardGrad = g.createLinearGradient(px, photoTop, px + PW, photoTop + PH);
+    cardGrad.addColorStop(0, 'rgba(14, 62, 90, 0.9)');
+    cardGrad.addColorStop(1, 'rgba(8, 35, 56, 0.92)');
+    g.fillStyle = cardGrad;
+    g.fill();
+    g.strokeStyle = 'rgba(251, 191, 36, 0.48)';
+    g.lineWidth = 2;
+    g.stroke();
+
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const spText = String(species || '香港漁獲');
+    fitCanvasText(g, spText, PW - 48, 58, 36, '800', F);
+    g.fillStyle = '#ffffff';
+    g.fillText(spText, W / 2, photoTop + (valueText ? 76 : PH / 2));
+    if (valueText) {
+      fitCanvasText(g, String(valueText), PW - 48, 56, 32, '800', F);
+      g.fillStyle = '#fde68a';
+      g.fillText(String(valueText), W / 2, photoTop + 148);
+    }
+  }
+
+  // 5. 榮譽成績玻璃橫條
+  rr(px, infoTop, PW, 74, 18);
+  g.fillStyle = 'rgba(251, 191, 36, 0.14)';
+  g.fill();
+  g.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+  g.lineWidth = 1.8;
+  g.stroke();
+
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const hl = String(highlightText || '已收錄於釣港全港排行榜');
+  fitCanvasText(g, hl, PW - 44, 30, 20, '800', F);
+  g.fillStyle = '#fef3c7';
+  g.fillText(hl, W / 2, infoTop + 38);
+
+  // 6. 副標題（地區・日期）
+  if (subtitle) {
+    g.font = '600 24px ' + F;
+    g.fillStyle = 'rgba(203, 213, 225, 0.9)';
+    g.fillText(String(subtitle), W / 2, infoTop + 108);
+  }
+
+  // 7. 底部品牌尾條（居中乾淨顯示，唔放不可點擊嘅連結提示）
+  const footY = H - 72;
+  g.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.moveTo(px, footY - 24);
+  g.lineTo(px + PW, footY - 24);
+  g.stroke();
+
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const brandLine = '釣港 FishPort · 專屬香港人的釣魚平台';
+  fitCanvasText(g, brandLine, PW - 16, 25, 19, '800', F);
+  g.fillStyle = '#f8fafc';
+  g.fillText(brandLine, W / 2, footY + 6);
+
+  return cv;
+}
+
+function drawScoreCard(c, info, url, photo) {
+  const fno = c.isMine && Number.isInteger(state.founderNo) ? state.founderNo : null;
+  const wd = weightDisplay(c), wtxt = wd.value + wd.unit;
+  const rank = bestRank(info && info.ranks);
+  const highlight = scoreCardPromo(c, rank, wtxt);
+  const cv = drawHonorPosterCard({
+    badge: rank ? '🏆 釣港 · 官方上榜成績卡' : '🎣 釣港 · 漁獲成績卡',
+    anglerName: c.isMine ? accountName() : (c.user || '香港釣友'),
+    founderNo: fno,
+    species: c.species,
+    valueText: wtxt,
+    subtitle: publicSpot(c) + ' · ' + formatDate(c.date),
+    highlightText: highlight,
+    photo
+  });
+  return { canvas: cv, text: '' + c.species + ' ' + shareWeightText(c.weight) + (rank ? '\n' + highlight : '') + '\n點連結睇排名 → ' + appBaseUrl().replace(/\/?$/, '/') + '?view=leaderboard&src=wa' };
+}
+
+async function copyShareCaptionQuiet(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function shareDataUrlImage(dataUrl, fileObj, title, text, fallbackUrl, opts) {
+  const withClipboardHint = opts?.copyCaptionOnIOS !== false;
+  if (window.authLib?.isNativeIOS?.()) {
+    const plugins = window.Capacitor?.Plugins;
+    const filesystem = plugins?.Filesystem;
+    const share = plugins?.Share;
+    if (filesystem && share && /^data:image\/png;base64,/.test(dataUrl || '')) {
+      const path = 'diaogang-celebration-' + Date.now() + '.png';
+      try {
+        if (withClipboardHint && text) {
+          const copied = await copyShareCaptionQuiet(text);
+          if (copied && typeof showToast === 'function') showToast('已自動複製排行榜連結，喺 WhatsApp 說明文字貼上即可');
+        }
+        const saved = await filesystem.writeFile({ path, directory: 'CACHE', data: dataUrl.split(',')[1] });
+        await share.share({ title, text, files: [saved.uri] });
+        return;
+      } catch (e) {
+        if (String((e && e.message) || e).trim().toLowerCase() === 'share canceled') return;
+      } finally {
+        try { await filesystem.deleteFile({ path, directory: 'CACHE' }); } catch (_) {}
+      }
+    }
+  }
+  if (fileObj && navigator.canShare && navigator.share && navigator.canShare({ files: [fileObj] })) {
+    try {
+      await navigator.share({ title, text, files: [fileObj] });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  const msg = fallbackUrl && text && !text.includes(fallbackUrl) ? (text + '\n' + fallbackUrl) : (text || fallbackUrl || '');
+  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
+
+async function openCelebrationShareModal(post) {
+  if (!post) return;
+  let dlg = document.getElementById('celebration-share-dialog');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'celebration-share-dialog';
+    dlg.className = 'ui-glass-card com-dialog';
+    dlg.setAttribute('aria-label', '分享上榜喜報');
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    document.body.appendChild(dlg);
+  }
+  const board = /品種王者/.test(post.caption || '') ? 'species' : /數量王者/.test(post.caption || '') ? 'quantity' : 'biggest';
+  const boardName = board === 'species' ? '品種王者榜' : board === 'quantity' ? '數量王者榜' : '重量王者榜';
+  const shareUrl = appBaseUrl().replace(/\/?$/, '/') + '?view=leaderboard&src=wa';
+  const headline = String(post.caption || ('通過' + boardName + '審核！')).replace(/^🏆\s*/, '');
+  const weightTxt = post.weight_kg != null && Number.isFinite(Number(post.weight_kg))
+    ? (window.weightLib ? window.weightLib.format(Number(post.weight_kg), getWeightUnit()) : (Number(post.weight_kg).toFixed(2) + ' kg'))
+    : (board === 'species' ? '解鎖新魚種' : '');
+  const dateTxt = post.created_at ? new Date(post.created_at).toLocaleDateString('zh-HK', { timeZone: 'Asia/Hong_Kong' }) : '';
+  const subtitle = [post.public_area, dateTxt].filter(Boolean).join(' · ');
+  const shareMessage = '🏆 【釣港上榜喜報】' + (post.name || '釣友') + '：' + headline + '\n點連結睇排名 → ' + shareUrl;
+
+  dlg.innerHTML = `<div class="ai-col-shell">
+    <div class="ai-col-head">
+      <h2>分享上榜喜報</h2>
+      <button type="button" class="ai-col-close" data-close aria-label="關閉">關閉</button>
+    </div>
+    <div class="com-dialog-body">
+      <div class="cel-share-preview"><p class="com-status" role="status">正在繪製榮譽海報卡…</p></div>
+      <div class="cel-share-actions">
+        <button type="button" class="btn btn-primary" data-cel-act="wa-img" disabled>分享喜報圖片（WhatsApp／IG）</button>
+        <div class="cel-share-subrow">
+          <button type="button" class="btn btn-outline" data-cel-act="wa-link">WhatsApp 連結</button>
+          <button type="button" class="btn btn-outline" data-cel-act="save" disabled>儲存圖片</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  dlg.querySelector('[data-close]').onclick = () => dlg.close();
+  if (!dlg.open) dlg.showModal();
+
+  const photoUrl = (Array.isArray(post.photoUrls) && post.photoUrls[0]) || post.photo_url || null;
+  let photo = null;
+  if (photoUrl) {
+    try { photo = await loadCardPhoto(photoUrl); } catch (_) { photo = null; }
+  }
+  const makeCard = img => drawHonorPosterCard({
+    badge: '🏆 釣港 · 官方上榜喜報',
+    anglerName: post.name || '釣友',
+    founderNo: Number.isInteger(Number(post.founder_no)) ? Number(post.founder_no) : null,
+    species: post.species || '上榜漁獲',
+    valueText: weightTxt,
+    subtitle,
+    highlightText: headline,
+    photo: img
+  });
+  let cv = makeCard(photo), dataUrl;
+  try { dataUrl = cv.toDataURL('image/png'); }
+  catch (_) { cv = makeCard(null); dataUrl = cv.toDataURL('image/png'); }
+  let fileObj = null;
+  cv.toBlob(b => { if (b) fileObj = new File([b], 'fishport-celebration.png', { type: 'image/png' }); }, 'image/png');
+
+  if (!dlg.open) return;
+  const preview = dlg.querySelector('.cel-share-preview');
+  preview.innerHTML = '<img alt="上榜喜報海報卡" src="' + dataUrl + '">';
+  const btnImg = dlg.querySelector('[data-cel-act="wa-img"]');
+  const btnLink = dlg.querySelector('[data-cel-act="wa-link"]');
+  const btnSave = dlg.querySelector('[data-cel-act="save"]');
+  btnImg.disabled = false;
+  btnSave.disabled = false;
+
+  btnImg.onclick = () => shareDataUrlImage(dataUrl, fileObj, '釣港 上榜喜報', shareMessage, shareUrl, { copyCaptionOnIOS: true });
+  btnLink.onclick = () => window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(shareMessage), '_blank', 'noopener');
+  btnSave.onclick = () => {
+    if (window.authLib?.isNativeIOS?.()) {
+      shareDataUrlImage(dataUrl, fileObj, '釣港 上榜喜報', shareMessage, shareUrl, { copyCaptionOnIOS: false });
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'fishport-celebration.png';
+    a.click();
+    showToast('已開始儲存喜報卡');
+  };
+}
+window.openCelebrationShareModal = openCelebrationShareModal;
+
 async function renderScoreCard(id, wrapId) {
   wrapId = wrapId || 'score-card-wrap';   // v171：記錄頁或者我的魚獲分享彈窗
   const live = () => (wrapId === 'score-card-wrap' ? state.lastCatchId === id : state.shareCardId === id) && document.getElementById(wrapId);
@@ -6160,7 +6518,7 @@ async function renderScoreCard(id, wrapId) {
   wrap.querySelector('.sc-w').textContent = wd.value + wd.unit;
   wrap.querySelector('.sc-pl').textContent = '' + publicSpot(c) + ' · ' + formatDate(c.date);
   const ph = wrap.querySelector('.sc-ph');
-  if (!ph.querySelector('img')) ph.innerHTML = expectPhoto ? '<span style="font-size:14px;color:#64748b;">相片準備中…</span>' : '<span style="font-size:56px;">🐟</span>';
+  if (!ph.querySelector('img')) ph.innerHTML = expectPhoto ? '<span style="font-size:14px;color:#94a3b8;">相片準備中…</span>' : '<span style="font-size:56px;">🐟</span>';
   if (String(c.id).startsWith('temp-')) return;   // 未存好：等正式 id 先攞分享連結
   let sh = { url: appBaseUrl(), info: null };
   state.shareCache = state.shareCache || {};
@@ -6177,17 +6535,17 @@ async function renderScoreCard(id, wrapId) {
   if (photo) { photo.classList.add('user-photo'); photo.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;'; photo.alt = '魚相'; ph.innerHTML = ''; ph.appendChild(photo); }   // 只換相部分（頁面預覽用 cover）
   else if (expectPhoto) ph.innerHTML = '<span style="font-size:56px;">🐟</span>';
 }
-function scoreCardShell() {   // v177：掣喺上面，卡固定高度
+function scoreCardShell() {   // v177 + TF1.0.7：深海黑金榮譽海報卡預覽＋掣喺上面
   return '<div style="width:100%;max-width:320px;margin:0 auto 10px;display:flex;flex-direction:column;gap:8px;">'
     + '<button class="btn btn-outline" data-action="card-link">分享連結（WhatsApp）</button>'
     + '<div style="display:flex;gap:6px;">'
     + '<button class="btn btn-outline" style="flex:1;padding:10px 4px;font-size:14px;white-space:nowrap;" data-action="card-wa">分享圖片</button>'
     + '<button class="btn btn-outline" style="flex:1;padding:10px 4px;font-size:14px;white-space:nowrap;" data-action="card-save">儲存</button></div></div>'
-    + '<div class="sc-box" style="width:100%;max-width:320px;margin:0 auto;border-radius:14px;background:#0b5563;box-shadow:0 4px 16px rgba(0,0,0,.18);padding:10px 12px 12px;box-sizing:border-box;">'
-    + '<div style="color:#fff;font-weight:700;font-size:15px;margin-bottom:8px;">釣港 成績卡</div>'
-    + '<div style="background:#fff;border-radius:10px;overflow:hidden;color:#0f172a;">'
-    + '<div class="sc-ph" style="height:150px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>'
-    + '<div style="padding:8px 8px 10px;"><div class="sc-sp" style="font-weight:700;font-size:20px;"></div><div class="sc-w" style="font-weight:800;font-size:24px;color:#0b5563;"></div><div class="sc-pl" style="font-size:13px;color:#64748b;"></div></div></div></div>';
+    + '<div class="sc-box" style="width:100%;max-width:320px;margin:0 auto;border-radius:16px;background:linear-gradient(155deg,#051828,#0b3148);border:1.5px solid rgba(251,191,36,.6);box-shadow:0 10px 24px rgba(4,18,32,.32);padding:12px;box-sizing:border-box;">'
+    + '<div style="display:inline-block;padding:3px 12px;border-radius:999px;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#091724;font-weight:800;font-size:12px;margin-bottom:8px;">🏆 釣港 官方成績卡</div>'
+    + '<div style="background:rgba(4,20,34,.72);border:1px solid rgba(251,191,36,.35);border-radius:12px;overflow:hidden;color:#f8fafc;">'
+    + '<div class="sc-ph" style="height:150px;background:#0a2538;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>'
+    + '<div style="padding:10px 10px 12px;"><div class="sc-sp" style="font-weight:800;font-size:20px;color:#fff;"></div><div class="sc-w" style="font-weight:800;font-size:24px;color:#fde68a;"></div><div class="sc-pl" style="font-size:13px;color:#cbd5e1;"></div></div></div></div>';
 }
 function scoreCardReady() { if (state.scoreCard) return true; showToast('相片準備中，請等等…'); return false; }   // v177：分享圖片／儲存先要等相
 function cardLinkReady() { if (state.cardLink) return true; showToast('分享連結準備中，請等等…'); return false; }   // v177
@@ -8978,6 +9336,40 @@ function openDailyFish(fishName) {
   if (dialog && entry) openPokedexDetail(dialog, entry);
 }
 
+let homeCarpoolCache = null;
+function homeCarpoolCardHtml() {
+  const c = homeCarpoolCache;
+  const openCount = c ? c.openCount : 0;
+  const badgeText = openCount > 0 ? '招募中 ' + openCount + ' 團' : '搵釣腳';
+  const ctaText = openCount > 0 ? '去睇團' : '睇拼船';
+  return '<button type="button" id="home-carpool-banner" class="ui-glass-card home-carpool-card' + (openCount > 0 ? ' has-open' : '') + '" onclick="window.community && window.community.openCarpool(null, null, null, \'home\')">'
+    + '<span class="home-cp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M4 17 2.5 12h19L20 17"/><path d="M6 12V8a2 2 0 0 1 2-2h5l3 6"/><path d="M10 6V4"/></svg></span>'
+    + '<span class="home-cp-center"><strong class="home-cp-title">拼船大廳</strong><span class="home-cp-pill" data-cp-badge>' + escapeHtml(badgeText) + '</span></span>'
+    + '<span class="home-cp-cta" data-cp-cta>' + ctaText + ' <span aria-hidden="true">›</span></span>'
+    + '</button>';
+}
+
+async function hydrateHomeCarpoolCard(view) {
+  const card = (view || document).querySelector('#home-carpool-banner');
+  if (!card || !SB_ENABLED || !sb) return;
+  if (homeCarpoolCache && Date.now() - homeCarpoolCache.at < 60000) return;
+  try {
+    const { data, error } = await sb.rpc('carpool_list', {
+      p_kind: null, p_region: null, p_merchant_id: null, p_mine: false
+    });
+    if (error || !Array.isArray(data)) return;
+    const openTrips = data.filter(r => r && r.status === 'open' && Number(r.remaining_seats ?? 1) > 0);
+    const seatsLeft = openTrips.reduce((sum, r) => sum + Math.max(0, Number(r.remaining_seats) || 0), 0);
+    homeCarpoolCache = { at: Date.now(), openCount: openTrips.length, seatsLeft };
+    if (!card.isConnected) return;
+    card.classList.toggle('has-open', openTrips.length > 0);
+    const badge = card.querySelector('[data-cp-badge]');
+    const cta = card.querySelector('[data-cp-cta]');
+    if (badge) badge.textContent = openTrips.length > 0 ? ('招募中 ' + openTrips.length + ' 團') : '搵釣腳';
+    if (cta) cta.innerHTML = (openTrips.length > 0 ? '去睇團' : '立即開團') + ' <span aria-hidden="true">›</span>';
+  } catch (_) {}
+}
+
 function renderHomeView() {
   const view = document.getElementById('view-home');
   const station = window.tidesLib?.getStationMeta(state.nearestStations?.[0]?.code)
@@ -8985,7 +9377,9 @@ function renderHomeView() {
   const stationName = escapeHtml(station?.name_zh || '—');
   const banner = document.getElementById('active-trip-banner');
   view.innerHTML = homeHeroHtml()
+    + (tutorialOn() ? '' : homeCarpoolCardHtml())
     + '<div class="ui-home-shortcuts">' + homeShortcutsHtml() + '</div>'
+    + (tutorialOn() ? '' : (window.aiCollectorLib ? window.aiCollectorLib.homeCardHtml() : ''))
     + '<section id="home-summary" class="ui-glass-card ui-home-summary">'
     + '<button type="button" class="ui-summary-link" aria-label="今日天氣潮汐，' + stationName
       + '，睇詳情" onclick="switchView(\'weather\')"></button>'
@@ -8999,7 +9393,7 @@ function renderHomeView() {
     + '<div>下次低潮<strong data-reading="low">—</strong><span class="ui-home-tide-reading" hidden></span></div></div>'
     + '<p id="home-weather-status" role="status"></p>'
     + '<button type="button" class="ui-view-back ui-home-retry" hidden>重新嘗試</button></section>'
-    + (tutorialOn() ? '' : (window.aiCollectorLib ? window.aiCollectorLib.homeCardHtml() : '') + dailyFishCardHtml() + '<div class="ad-slot" data-ad-slot="home" hidden></div><section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section>');
+    + (tutorialOn() ? '' : dailyFishCardHtml() + '<div class="ad-slot" data-ad-slot="home" hidden></div><section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section>');
   view.firstElementChild.after(banner);
   const summary = view.querySelector('#home-summary');
   summary.dataset.station = station?.code || '';
@@ -9007,6 +9401,7 @@ function renderHomeView() {
   summary.querySelector('.ui-home-retry').addEventListener('click', () => loadHomeWeather(summary, station));
   if (!tutorialOn()) {
     loadHomeWeather(summary, station);
+    hydrateHomeCarpoolCard(view);
     if (window.aiCollectorLib) window.aiCollectorLib.hydrateHomeCard(view);
     if (window.adsLib && sb) window.adsLib.renderSlot(view.querySelector('[data-ad-slot="home"]'), 'home', sb);
     if (window.community && typeof window.community.refreshGlobalBell === 'function') window.community.refreshGlobalBell();
@@ -10200,10 +10595,10 @@ if (!UI_STYLEGUIDE && 'serviceWorker' in navigator) {
     if (hadController) reloadAppOnce('worker:' + controller.scriptURL);
     hadController = true;
   });
-  workers.register('sw.js?v=fishport-web-1.6').catch(e => console.warn('[sw]', e));
+  workers.register('sw.js?v=fishport-web-1.8').catch(e => console.warn('[sw]', e));
 }
 /* ---------- v152：客戶端錯誤回報 + 公告橫幅（失敗都唔影響 App 運作） ---------- */
-const APP_BUILD_LABEL = 'v228';
+const APP_BUILD_LABEL = 'v229';
 const ERR_REPORTED = new Set();
 let errReportCount = 0;
 function reportClientError(err, source) {
