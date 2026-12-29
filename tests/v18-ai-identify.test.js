@@ -1,0 +1,335 @@
+/* ============================================================
+ * tests/v18-ai-identify.test.js
+ * Unit + DOM-like logic tests for V1.8 AI Fish Auto-Identify
+ * Run: node --test tests/v18-ai-identify.test.js
+ * ============================================================ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.resolve(__dirname, '..');
+
+function loadEdgeFunctionText() {
+  return fs.readFileSync(path.join(ROOT, 'supabase/functions/ai-identify-fish/index.ts'), 'utf8');
+}
+
+function loadIndexHtml() {
+  return fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+}
+
+test('Edge Function 61-species catalog stays 100% synced with index.html FISH_SPECIES', () => {
+  const html = loadIndexHtml();
+  const start = html.indexOf('const FISH_SPECIES = [');
+  const end = html.indexOf('const FISHING_SPOTS =', start);
+  assert.ok(start > 0 && end > start, 'FISH_SPECIES block found');
+  const block = html.slice(start, end);
+  const sandbox = {};
+  vm.runInNewContext(block + '\nthis.species = FISH_SPECIES;', sandbox);
+  const builtIn = sandbox.species.filter(f => f && !f.custom);
+  assert.equal(builtIn.length, 61, 'index.html has 61 built-in HK fish species');
+
+  const edgeSrc = loadEdgeFunctionText();
+  for (const sp of builtIn) {
+    assert.ok(
+      edgeSrc.includes(`name: '${sp.name}'`),
+      `Edge Function catalog must include built-in species: ${sp.name}`
+    );
+  }
+
+  // Every species with explicit risk in index.html must be marked hazard: 'toxic' in Edge Function
+  for (const sp of builtIn.filter(f => f.risk)) {
+    const re = new RegExp(`name:\\s*'${sp.name}'[^\\n]*hazard:\\s*'toxic'`);
+    assert.match(edgeSrc, re, `Risk species ${sp.name} must have hazard: 'toxic' in Edge Function`);
+  }
+
+  // Every species with explicit food warning in index.html must be marked hazard: 'food' in Edge Function
+  for (const sp of builtIn.filter(f => f.food)) {
+    const re = new RegExp(`name:\\s*'${sp.name}'[^\\n]*hazard:\\s*'food'`);
+    assert.match(edgeSrc, re, `Food-risk species ${sp.name} must have hazard: 'food' in Edge Function`);
+  }
+});
+
+test('Edge Function enforces minimal thinking, store:false, and Interactions API JSON schema', () => {
+  const edgeSrc = loadEdgeFunctionText();
+  assert.match(edgeSrc, /generativelanguage\.googleapis\.com\/v1\/interactions/);
+  assert.match(edgeSrc, /store:\s*false/);
+  assert.match(edgeSrc, /thinking_level:\s*'minimal'/);
+  assert.match(edgeSrc, /type:\s*'text'[\s\S]*mime_type:\s*'application\/json'/);
+  assert.match(edgeSrc, /ai_identify_consume_quota/);
+  assert.match(edgeSrc, /ai_identify_complete_log/);
+});
+
+test('SQL migration and rollback define balanced tables, RPCs, and security grants', () => {
+  const mig = fs.readFileSync(path.join(ROOT, 'migration-v235-ai-identify.sql'), 'utf8');
+  const rb = fs.readFileSync(path.join(ROOT, 'rollback-v235-ai-identify.sql'), 'utf8');
+
+  const requiredTables = ['ai_identify_settings', 'ai_identify_daily_bonus', 'ai_identify_logs'];
+  for (const tbl of requiredTables) {
+    assert.match(mig, new RegExp(`create table if not exists public\\.${tbl}`), `migration creates ${tbl}`);
+    assert.match(mig, new RegExp(`alter table public\\.${tbl} enable row level security`), `${tbl} enables RLS`);
+    assert.match(rb, new RegExp(`drop table if exists public\\.${tbl}`), `rollback drops ${tbl}`);
+  }
+
+  // service_role-only RPCs must NOT be granted to anon or authenticated
+  assert.match(mig, /revoke all on function public\.ai_identify_consume_quota\(uuid\) from public, anon, authenticated/);
+  assert.match(mig, /grant execute on function public\.ai_identify_consume_quota\(uuid\) to service_role/);
+  assert.match(mig, /revoke all on function public\.ai_identify_complete_log\(/);
+  assert.match(mig, /grant execute on function public\.ai_identify_complete_log\([\s\S]*?to service_role/);
+
+  // Defaults match agreed /grill-me decisions
+  assert.match(mig, /daily_user_limit integer not null default 5/);
+  assert.match(mig, /bonus_unlock_amount integer not null default 2/);
+  assert.match(mig, /global_daily_limit integer not null default 250/);
+  assert.match(mig, /model_name text not null default 'gemini-3\.5-flash-lite'/);
+  assert.match(mig, /public\.admin_log\(/);
+});
+
+test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick protection, out-of-catalog, toxic alert)', async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'lib/ai-identify.js'), 'utf8');
+  const storage = new Map();
+  let appliedCalls = [];
+  let openedDialogs = [];
+  let mountedHtml = '';
+
+  const barEl = {
+    isConnected: true,
+    hidden: false,
+    _html: '',
+    set innerHTML(v) { this._html = v; mountedHtml = v; },
+    get innerHTML() { return this._html; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; }
+  };
+
+  const fakeDoc = {
+    body: { appendChild() {} },
+    getElementById(id) {
+      if (id === 'ai-identify-bar') return barEl;
+      return null;
+    },
+    createElement() {
+      const dlg = {
+        id: '',
+        className: '',
+        open: false,
+        innerHTML: '',
+        setAttribute() {},
+        querySelector() { return { onclick: null, addEventListener() {} }; },
+        querySelectorAll() { return []; },
+        showModal() { this.open = true; openedDialogs.push(this.id); },
+        close() { this.open = false; }
+      };
+      return dlg;
+    }
+  };
+
+  let nextFetchResponse = null;
+  const fakeWindow = {
+    localStorage: {
+      getItem: k => storage.has(k) ? storage.get(k) : null,
+      setItem: (k, v) => storage.set(k, String(v))
+    },
+    document: fakeDoc,
+    navigator: { vibrate() {} },
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    FileReader: class {
+      readAsDataURL() {
+        this.result = 'data:image/jpeg;base64,' + 'A'.repeat(120);
+        setTimeout(() => this.onload && this.onload(), 0);
+      }
+    },
+    fetch: async () => ({
+      ok: nextFetchResponse.status === 200,
+      status: nextFetchResponse.status,
+      json: async () => nextFetchResponse.body
+    })
+  };
+  fakeWindow.window = fakeWindow;
+
+  vm.runInNewContext(src, fakeWindow);
+  assert.ok(fakeWindow.aiIdentifyLib, 'aiIdentifyLib attached to window');
+
+  let hasSelected = false;
+  let aiConsent = true;
+  let uploadedTrainingPaths = [];
+  let linkCatchCalls = [];
+  const speciesList = [
+    { name: '黃腳鱲', icon: '🐠' },
+    { name: '石頭魚', icon: '🐡', risk: '致命劇毒棘' },
+    { name: '東星斑', icon: '🐠', food: '雪卡毒風險' },
+    { name: '其他', icon: '🐟', custom: true }
+  ];
+
+  fakeWindow.aiIdentifyLib.init({
+    sb: {
+      auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) },
+      storage: {
+        from(bucket) {
+          return {
+            async upload(p) {
+              uploadedTrainingPaths.push({ bucket, path: p });
+              return { error: null };
+            }
+          };
+        }
+      },
+      rpc: async (name, args) => {
+        if (name === 'ai_identify_quota_status') {
+          return { data: { enabled: true, is_admin: false, daily_limit: 5, bonus_unlock_amount: 2, bonus_claimed: false, used_today: 0, total_limit: 5, remaining: 5, global_exhausted: false } };
+        }
+        if (name === 'ai_identify_link_catch') {
+          linkCatchCalls.push(args);
+          return { data: { linked: true, sample_saved: !!args.p_submit_training } };
+        }
+        return { data: {} };
+      }
+    },
+    sbUrl: 'https://example.supabase.co',
+    sbKey: 'anon',
+    getUser: () => ({ id: 'u-1' }),
+    getSpecies: () => speciesList,
+    hasSelectedSpecies: () => hasSelected,
+    isTutorial: () => false,
+    applySpeciesIndex: (idx, customText) => {
+      hasSelected = true;
+      appliedCalls.push({ idx, customText });
+    },
+    getAiConsent: () => aiConsent,
+    setAiConsent: async (v) => { aiConsent = v; },
+    stripImageMeta: async (f) => f,
+    toast() {}
+  });
+
+  // Case 1: Catalog match auto-selects 黃腳鱲
+  nextFetchResponse = {
+    status: 200,
+    body: {
+      ok: true,
+      log_id: 'log-1',
+      is_fish_photo: true,
+      multiple_fish: false,
+      hazard_level: 'none',
+      candidates: [{ species_name: '黃腳鱲', in_catalog: true, confidence: 'high', reason_zh_hk: '腹鰭鮮黃' }],
+      quota: { remaining: 4, total_limit: 5, daily_limit: 5, bonus_claimed: false, bonus_unlock_amount: 2 }
+    }
+  };
+  fakeWindow.aiIdentifyLib.onCatchPhotoSelected({ type: 'image/jpeg' });
+  await new Promise(r => setTimeout(r, 30));
+  assert.deepEqual(appliedCalls[0], { idx: 0, customText: '' });
+  assert.match(mountedHtml, /黃腳鱲/);
+  assert.match(mountedHtml, /今日剩 4\/5/);
+
+  // Case 2: Out-of-catalog species auto-selects 其他 + fills customSpecies
+  hasSelected = false;
+  appliedCalls = [];
+  nextFetchResponse = {
+    status: 200,
+    body: {
+      ok: true,
+      log_id: 'log-2',
+      is_fish_photo: true,
+      multiple_fish: false,
+      hazard_level: 'none',
+      candidates: [{ species_name: '龍膽石斑', in_catalog: false, confidence: 'medium', reason_zh_hk: '非清單魚種' }],
+      quota: { remaining: 3, total_limit: 5, daily_limit: 5, bonus_claimed: false, bonus_unlock_amount: 2 }
+    }
+  };
+  fakeWindow.aiIdentifyLib.onCatchPhotoSelected({ type: 'image/jpeg' });
+  await new Promise(r => setTimeout(r, 30));
+  assert.deepEqual(appliedCalls[0], { idx: 3, customText: '龍膽石斑' });
+
+  // Case 3: Toxic fish triggers toxic warning dialog even when user already manually picked
+  hasSelected = true;
+  appliedCalls = [];
+  openedDialogs = [];
+  nextFetchResponse = {
+    status: 200,
+    body: {
+      ok: true,
+      log_id: 'log-3',
+      is_fish_photo: true,
+      multiple_fish: false,
+      hazard_level: 'toxic',
+      hazard_species: '石頭魚',
+      hazard_label: '致命劇毒棘',
+      hazard_advice: '切勿徒手觸碰',
+      candidates: [{ species_name: '石頭魚', in_catalog: true, confidence: 'high', reason_zh_hk: '岩石狀劇毒魚', hazard: 'toxic' }],
+      quota: { remaining: 2, total_limit: 5, daily_limit: 5, bonus_claimed: false, bonus_unlock_amount: 2 }
+    }
+  };
+  fakeWindow.aiIdentifyLib.onCatchPhotoSelected({ type: 'image/jpeg' });
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(appliedCalls.length, 0, 'Must NOT overwrite species already manually selected by user');
+  assert.ok(openedDialogs.includes('ai-toxic-alert-dialog'), 'Toxic warning dialog must pop up');
+
+  // Case 4: Food-safety fish shows orange food banner without popup modal
+  hasSelected = false;
+  openedDialogs = [];
+  nextFetchResponse = {
+    status: 200,
+    body: {
+      ok: true,
+      log_id: 'log-4',
+      is_fish_photo: true,
+      multiple_fish: false,
+      hazard_level: 'food',
+      hazard_species: '東星斑',
+      hazard_label: '雪卡毒風險',
+      hazard_advice: '野生大型個體有雪卡毒風險',
+      candidates: [{ species_name: '東星斑', in_catalog: true, confidence: 'high', reason_zh_hk: '鮮紅身滿佈藍點', hazard: 'food' }],
+      quota: { remaining: 1, total_limit: 5, daily_limit: 5, bonus_claimed: false, bonus_unlock_amount: 2 }
+    }
+  };
+  fakeWindow.aiIdentifyLib.onCatchPhotoSelected({ type: 'image/jpeg' });
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(openedDialogs.length, 0, 'Food safety must NOT pop up blocking modal');
+  assert.match(mountedHtml, /is-food/);
+  assert.match(mountedHtml, /雪卡毒風險/);
+
+  // Case 5: User hits 5/5 daily limit -> shows +2 unlock button
+  hasSelected = false;
+  nextFetchResponse = {
+    status: 429,
+    body: {
+      ok: false,
+      error_code: 'AI_USER_LIMIT',
+      quota: { remaining: 0, total_limit: 5, daily_limit: 5, bonus_claimed: false, bonus_unlock_amount: 2 }
+    }
+  };
+  fakeWindow.aiIdentifyLib.onCatchPhotoSelected({ type: 'image/jpeg' });
+  await new Promise(r => setTimeout(r, 30));
+  assert.match(mountedHtml, /免費解鎖今日 \+2 次/);
+
+  // Case 6: Submitting catch with AI consent uploads de-EXIF sample & links catch
+  await fakeWindow.aiIdentifyLib.afterCatchSubmitted({
+    logId: 'log-1',
+    catchId: 'catch-99',
+    finalSpecies: '黃腳鱲',
+    isCustom: false,
+    photoFile: { type: 'image/jpeg' }
+  });
+  assert.equal(uploadedTrainingPaths.length, 1);
+  assert.equal(uploadedTrainingPaths[0].bucket, 'ai-fish-samples');
+  assert.equal(linkCatchCalls[0].p_submit_training, true);
+  assert.equal(linkCatchCalls[0].p_final_species, '黃腳鱲');
+
+  // Case 7: Without consent, does NOT upload training photo
+  aiConsent = false;
+  uploadedTrainingPaths = [];
+  linkCatchCalls = [];
+  await fakeWindow.aiIdentifyLib.afterCatchSubmitted({
+    logId: 'log-2',
+    catchId: 'catch-100',
+    finalSpecies: '黃腳鱲',
+    isCustom: false,
+    photoFile: { type: 'image/jpeg' }
+  });
+  assert.equal(uploadedTrainingPaths.length, 0);
+  assert.equal(linkCatchCalls[0].p_submit_training, false);
+});
