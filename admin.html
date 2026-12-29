@@ -2126,30 +2126,76 @@ function aiLivePanelHtml(){
   const lv=aiLiveCache;
   if(!lv)return '';
   if(lv.missing){
-    return '<section class="card" style="margin-bottom:16px"><h2>實時 AI 認魚（Beta）營運與熔斷</h2><p class="hint" style="margin:6px 0 0">尚未套用 <code>migration-v235-ai-identify.sql</code>。喺測試庫執行後，呢度會顯示每日全站熔斷用量、毒魚警示統計同即時開關。</p></section>';
+    return '<section class="card" style="margin-bottom:16px"><h2>實時 AI 認魚（測試版）系統用量與 API 額度</h2><p class="hint" style="margin:6px 0 0">尚未套用 <code>migration-v235-ai-identify.sql</code>。喺測試庫執行後，呢度會顯示系統使用次數、API Token 用量、每月 US$10 免費額度同即時開關。</p></section>';
   }
   const cfg=lv.settings||{};
   const gUsed=Number(lv.today_global_calls||0);
+  const todayAll=Number(lv.today_all_calls||gUsed);
   const gLimit=Math.max(1,Number(cfg.global_daily_limit||250));
   const gPct=Math.min(100,Math.round(gUsed*100/gLimit));
   const pillCls=!cfg.enabled?'bad':(gPct>=100?'bad':(gPct>=80?'warn':'active'));
   const pillTxt=!cfg.enabled?'已暫停':(gPct>=100?'已觸發今日熔斷':(gPct>=80?'接近今日熔斷':'運作中'));
+
+  // 本月與歷史使用次數 + Gemini API 實際 Token 與 US$10 免費額度估算
+  const monthTotal=Number(lv.month_total_calls||0);
+  const monthUser=Number(lv.month_user_calls||0);
+  const monthAdmin=Number(lv.month_admin_calls||0);
+  const allTime=Number(lv.all_time_calls||monthTotal);
+  const inTok=Number(lv.month_input_tokens||0);
+  const outTok=Number(lv.month_output_tokens||0);
+  const thkTok=Number(lv.month_thought_tokens||0);
+  const trackedCalls=Number(lv.month_tracked_calls||0);
+  const untrackedCalls=Math.max(0,monthTotal-trackedCalls);
+  // gemini-3.5-flash-lite 單價：Input $0.30/1M，Output + Thinking $2.50/1M；未記 token 舊記錄估 $0.0014/次
+  const estUsd=(inTok*0.30+(outTok+thkTok)*2.50)/1e6 + untrackedCalls*0.0014;
+  const estHkd=estUsd*7.8;
+  const freeCreditUsd=10.0;
+  const remUsd=Math.max(0,freeCreditUsd-estUsd);
+  const creditPct=Math.min(100,Math.round((estUsd/freeCreditUsd)*1000)/10);
+  const avgUsdPerCall=monthTotal>0?Math.max(0.0008,estUsd/monthTotal):0.0015;
+  const estRemCalls=Math.floor(remUsd/avgUsdPerCall);
+
   const linked=Number(lv.linked_catches||0);
   const corrected=Number(lv.corrected_count||0);
   const acceptRate=linked>0?Math.round((linked-corrected)*100/linked)+'%':'—';
   const k=(icn,l,v,s)=>'<div class="kpi"><span class="l">'+ic(icn)+l+'</span><span class="v">'+esc(v)+'</span><span class="s">'+esc(s||'')+'</span></div>';
+
+  const dailyRows=Array.isArray(lv.daily)?lv.daily:[];
+  const activeDaily=dailyRows.filter(r=>(Number(r.all_calls||r.calls||0)>0));
+  const topSp=Array.isArray(lv.top_species)?lv.top_species:[];
+  const topSpHtml=topSp.length
+    ?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+topSp.map(s=>'<span class="pill">'+esc(s.species)+' <b>'+Number(s.count||0)+'</b></span>').join('')+'</div>'
+    :'<p class="hint" style="margin:6px 0 0">近 14 日暫未有辨識紀錄</p>';
+  const dailyTableHtml=activeDaily.length
+    ?'<div class="tw" style="margin-top:8px"><table class="t"><thead><tr><th>日期</th><th>總調用</th><th>釣友調用</th><th>獨立用戶</th><th>API Tokens</th></tr></thead><tbody>'
+      +activeDaily.map(r=>'<tr><td class="first" data-l="日期">'+esc(r.day)+'</td><td data-l="總調用"><b>'+Number(r.all_calls??r.calls??0).toLocaleString('zh-HK')+'</b></td><td data-l="釣友調用">'+Number(r.calls||0).toLocaleString('zh-HK')+'</td><td data-l="獨立用戶">'+Number(r.users||0)+' 人</td><td data-l="API Tokens">'+(Number(r.tokens||0)>0?Number(r.tokens).toLocaleString('zh-HK'):'—')+'</td></tr>').join('')
+      +'</tbody></table></div>'
+    :'<p class="hint" style="margin:6px 0 0">近 14 日暫未有每日調用紀錄</p>';
+
   return '<section class="card" style="margin-bottom:16px">'
     +'<div class="ai-progress-wrap">'
-    +'<div class="ai-progress-head"><h2 style="margin:0">實時 AI 認魚（Beta）營運與安全熔斷</h2><span class="sem-pill '+pillCls+'">'+esc(pillTxt)+'</span></div>'
+    +'<div class="ai-progress-head"><h2 style="margin:0">實時 AI 認魚（測試版）系統用量與 API 額度</h2><span class="sem-pill '+pillCls+'">'+esc(pillTxt)+'</span></div>'
     +'<div class="ai-progress-bar" role="progressbar" aria-valuenow="'+gUsed+'" aria-valuemin="0" aria-valuemax="'+gLimit+'"><i style="width:'+(gUsed>0?Math.max(3,gPct):0)+'%"></i></div>'
-    +'<p class="hint" style="margin:0">今日全站非管理員調用：<b>'+gUsed.toLocaleString('zh-HK')+'</b> / '+gLimit.toLocaleString('zh-HK')+' 次（'+gPct+'%）· 預計對應 Google AI Pro 免費 US$10／月額度（250 次／日 ≈ US$9.4／月）。</p>'
+    +'<p class="hint" style="margin:0">今日安全熔斷（一般釣友）：<b>'+gUsed.toLocaleString('zh-HK')+'</b> / '+gLimit.toLocaleString('zh-HK')+' 次（'+gPct+'%）· 含管理員測試共 <b>'+todayAll.toLocaleString('zh-HK')+'</b> 次。</p>'
     +'</div>'
-    +'<div class="grid kpis">'
-    +k('spark','14 日成功辨識',lv.total_ok||0,'獨立用戶 '+(lv.unique_users||0)+' 人 · 均耗時 '+(lv.avg_latency_ms||0)+'ms')
-    +k('shield','安全秒警觸發',(lv.toxic_alerts||0)+(lv.food_alerts||0),'劇毒彈窗 '+(lv.toxic_alerts||0)+' · 食安橫幅 '+(lv.food_alerts||0))
-    +k('fish','確認採納率',acceptRate,'已提交確認 '+linked+' 條 · 糾正 '+corrected+' 條')
-    +k('coins','+2 解鎖次數',(lv.bonus_merchant_browse||0)+(lv.bonus_sample_upload||0),'睇商戶 '+(lv.bonus_merchant_browse||0)+' · 傳舊相 '+(lv.bonus_sample_upload||0))
+    +'<div class="ai-progress-wrap" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)">'
+    +'<div class="ai-progress-head"><strong style="font-size:14px">本月 API 額度追蹤（'+esc(lv.month||'本月')+' · Google AI Pro 免費 US$10／月）</strong><a class="btn sm" href="https://aistudio.google.com/spend" target="_blank" rel="noopener noreferrer">核對 Google 官方帳單 ↗</a></div>'
+    +'<div class="ai-progress-bar" role="progressbar" aria-valuenow="'+Math.round(creditPct)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+(estUsd>0?Math.max(2,Math.min(100,creditPct)):0)+'%"></i></div>'
+    +'<p class="hint" style="margin:0">本月估算已用：<b>US$'+estUsd.toFixed(4)+'</b>（約 <b>HK$'+estHkd.toFixed(2)+'</b>，佔 US$10 免費額度 <b>'+creditPct.toFixed(1)+'%</b>）· 免費額度尚餘約 <b>US$'+remUsd.toFixed(2)+'</b>（約可再認 <b>'+estRemCalls.toLocaleString('zh-HK')+'</b> 次）。</p>'
+    +'<p class="hint" style="margin:4px 0 0">本月累計 Tokens：Input <b>'+inTok.toLocaleString('zh-HK')+'</b> · Output <b>'+outTok.toLocaleString('zh-HK')+'</b> · Thinking <b>'+thkTok.toLocaleString('zh-HK')+'</b>'+(untrackedCalls>0?'（另有 '+untrackedCalls+' 次早期呼叫按均值估算）':'')+'。</p>'
     +'</div>'
+    +'<div class="grid kpis" style="margin-top:14px">'
+    +k('cal','今日總調用',todayAll.toLocaleString('zh-HK'),'釣友 '+gUsed+' · 管理員 '+Math.max(0,todayAll-gUsed))
+    +k('spark','本月總調用',monthTotal.toLocaleString('zh-HK'),'釣友 '+monthUser+' · 管理員 '+monthAdmin)
+    +k('chart','歷史累計調用',allTime.toLocaleString('zh-HK'),'14 日獨立釣友 '+(lv.unique_users||0)+' 人 · 均耗時 '+(lv.avg_latency_ms||0)+'ms')
+    +k('shield','安全警示與錯誤',(lv.toxic_alerts||0)+(lv.food_alerts||0),'劇毒 '+(lv.toxic_alerts||0)+' · 食安 '+(lv.food_alerts||0)+' · 失敗退額 '+(lv.total_err||0))
+    +k('fish','確認採納率',acceptRate,'已提交確認 '+linked+' 條 · 手動改魚 '+corrected+' 條')
+    +k('coins','+2 解鎖次數',(lv.bonus_sample_upload||0)+(lv.bonus_merchant_browse||0),'貢獻魚相解鎖 '+(lv.bonus_sample_upload||0)+' 次')
+    +'</div>'
+    +'<details style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><summary style="cursor:pointer;font-weight:700;font-size:13px">查看近 14 日每日使用次數 &amp; 熱門辨識魚種</summary>'
+    +dailyTableHtml
+    +'<div style="margin-top:10px"><strong style="font-size:13px">近 14 日最常辨識魚種 Top 10</strong>'+topSpHtml+'</div>'
+    +'</details>'
     +'<form id="ai-live-settings-form" onsubmit="aiSaveIdentifySettings(event)" style="display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">'
     +'<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">'
     +'<label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="enabled"'+(cfg.enabled!==false?' checked':'')+'> 啟用實時 AI 認魚</label>'
