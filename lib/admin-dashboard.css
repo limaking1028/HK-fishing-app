@@ -230,6 +230,31 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 .danger-zone summary{cursor:pointer;font-weight:700;color:var(--sem-danger);font-size:14.5px}
 .danger-zone .dz-body{margin-top:14px;display:grid;gap:12px}
 
+/* 入口來源與關鍵動作點擊分析 */
+.ea-card{margin-top:16px}
+.ea-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ea-panel{padding:14px 16px;border-radius:12px;border:1px solid var(--bd-2);background:var(--surface-2);display:grid;gap:12px;align-content:start}
+.ea-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ea-panel-head h3{margin:0;font-size:15px}
+.ea-stack-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--bd-2);gap:2px}
+.ea-seg{display:block;height:100%}
+.ea-seg.is-home{background:#f59e0b}
+.ea-seg.is-comm{background:#0ea5e9}
+.ea-seg.is-mer{background:#10b981}
+.ea-seg.is-empty{background:var(--bd-2)}
+.ea-rows{display:grid;gap:9px}
+.ea-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto 46px;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:var(--surface);border:1px solid var(--bd-2)}
+.ea-dot{width:10px;height:10px;border-radius:50%}
+.ea-dot.is-home{background:#f59e0b}
+.ea-dot.is-comm{background:#0ea5e9}
+.ea-dot.is-mer{background:#10b981}
+.ea-name{font-size:13.5px;font-weight:650;min-width:0;overflow-wrap:anywhere}
+.ea-val{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ea-pct{font-size:12.5px;color:var(--mu);text-align:right;font-variant-numeric:tabular-nums}
+.ea-action-row{display:grid;gap:6px;padding:8px 10px;border-radius:9px;background:var(--surface);border:1px solid var(--bd-2)}
+.ea-action-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ea-action-top .ea-val{margin-left:auto}
+
 @media (max-width:1220px){
   .dash-tier-3{grid-template-columns:1fr}
 }
@@ -239,6 +264,7 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 }
 @media (max-width:860px){
   .ops-stack{grid-template-columns:1fr}
+  .ea-grid{grid-template-columns:1fr}
   .pa-row{grid-template-columns:1fr;gap:6px}
   .pa-metrics{text-align:left}
   .pa-since{margin-left:0}
