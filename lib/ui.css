@@ -7785,6 +7785,8 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
 /* Dialogs: 劇毒警告 / 授權邀請 / +2 解鎖（統一高對比白底深字，任何背景都清晰） */
 .ai-id-dialog {
   width: min(92vw, 420px);
+  height: fit-content;
+  min-height: 0;
   padding: 0;
   border-radius: 20px;
   overflow: hidden;
