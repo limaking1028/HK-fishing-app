@@ -10,6 +10,7 @@ drop function if exists public.admin_ai_identify_settings_save(boolean, integer,
 drop function if exists public.admin_ai_identify_overview(integer);
 drop function if exists public.ai_identify_link_catch(uuid, text, uuid, text, boolean, text);
 drop function if exists public.ai_identify_link_catch(uuid, text, uuid, text, boolean);
+drop function if exists public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text, integer, integer, integer);
 drop function if exists public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text);
 drop function if exists public.ai_identify_consume_quota(uuid);
 drop function if exists public.ai_identify_claim_bonus(text);
