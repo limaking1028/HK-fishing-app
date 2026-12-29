@@ -202,6 +202,15 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 .pa-metrics{text-align:right;font-variant-numeric:tabular-nums}
 .pa-m-primary{display:block;font-size:14px;font-weight:700;color:var(--tx)}
 .pa-m-sub{display:block;font-size:11.5px;color:var(--mu);line-height:1.35}
+.pa-card .dash-head{margin-bottom:12px}
+.pa-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.seg-group[hidden]{display:none!important}
+.pa-nowrap{white-space:nowrap}
+.pa-toggle-wrap{margin-top:12px;display:flex;justify-content:center}
+.pa-toggle-btn{width:100%;justify-content:center;font-weight:700}
+.pa-tabs{display:inline-flex;gap:4px;padding:3px;border-radius:10px;background:var(--surface-2);border:1px solid var(--bd-2)}
+.pa-tabs .btn{border:none;background:transparent;min-height:32px;padding:4px 12px;font-weight:700;color:var(--mu);box-shadow:none}
+.pa-tabs .btn[aria-pressed="true"]{background:var(--brand);color:var(--brand-tx,#fff)}
 .dash-empty-box{padding:28px 16px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:12px}
 .dash-empty-box b{display:block;color:var(--tx);margin-bottom:4px}
 .dash-empty-box p{margin:0;font-size:13px}
@@ -232,7 +241,8 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 
 /* 入口來源與關鍵動作點擊分析 */
 .ea-card{margin-top:16px}
-.ea-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ea-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ea-grid-stack{grid-template-columns:1fr}
 .ea-panel{padding:14px 16px;border-radius:12px;border:1px solid var(--bd-2);background:var(--surface-2);display:grid;gap:12px;align-content:start}
 .ea-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ea-panel-head h3{margin:0;font-size:15px}

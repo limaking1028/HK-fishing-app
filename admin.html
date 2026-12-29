@@ -456,8 +456,8 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 #admin-ads .ad-admin-head h3{margin:0 0 4px;font-size:19px}
 #admin-ads .ad-admin-sub{margin:0;color:var(--mu);font-size:13.5px}
 #admin-ads .ad-form{display:grid;gap:16px;margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid var(--bd-2)}
-#admin-ads .ad-sec{margin:0;padding:16px;border:1px solid var(--bd-2);border-radius:var(--r-sm);background:var(--bg);display:grid;gap:14px;min-width:0}
-#admin-ads .ad-sec legend{padding:0 6px;font-size:14px;font-weight:800;color:var(--tx)}
+#admin-ads .ad-sec{margin:0;padding:18px;border:1px solid var(--bd-2);border-radius:var(--r-sm);background:var(--bg);display:grid;gap:14px;min-width:0}
+#admin-ads .ad-sec-title{margin:0;padding-bottom:10px;border-bottom:1px solid var(--bd-2);font-size:14.5px;font-weight:800;color:var(--tx);line-height:1.35}
 #admin-ads .ad-grid{display:grid;gap:14px}
 #admin-ads .ad-grid-title{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 #admin-ads .ad-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -467,6 +467,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 #admin-ads .ad-req{color:#f87171}
 #admin-ads :is(input:not([type=checkbox]):not([type=file]),select,textarea){width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--bd);border-radius:var(--r-sm);background:var(--surface);color:var(--tx);font:inherit;font-size:14.5px;box-sizing:border-box;min-width:0;max-width:100%}
 #admin-ads :is(input,select,textarea):focus{outline:none;border-color:var(--brand);box-shadow:var(--ring)}
+#admin-ads .ad-dt-row{display:grid;grid-template-columns:minmax(0,1fr) 114px;gap:8px;align-items:stretch}
 #admin-ads .ad-inline-group{display:flex;gap:8px;align-items:stretch}
 #admin-ads .ad-inline-group input{flex:1 1 auto}
 #admin-ads .ad-inline-group .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
@@ -504,7 +505,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 }
 </style>
 <link rel="stylesheet" href="./lib/admin-navigation.css?v=2">
-<link rel="stylesheet" href="./lib/admin-dashboard.css?v=9">
+<link rel="stylesheet" href="./lib/admin-dashboard.css?v=10">
 <link rel="stylesheet" href="./lib/admin-centers.css?v=2">
 </head>
 <body>
@@ -552,10 +553,10 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./lib/leaderboard.js"></script>
 <script src="./lib/admin-navigation.js?v=4"></script>
-<script src="./lib/admin-dashboard.js?v=9"></script>
+<script src="./lib/admin-dashboard.js?v=10"></script>
 <script src="./lib/admin-centers.js?v=2"></script>
 <script src="./lib/merchants.js?v=captain-bind-1"></script>
-<script src="./lib/ads.js?v=4"></script>
+<script src="./lib/ads.js?v=5"></script>
 <script src="./lib/weight.js?v=fishport-web-1.4"></script>
 <script src="./lib/community.js?v=admin-redesign-1"></script>
 <script>
