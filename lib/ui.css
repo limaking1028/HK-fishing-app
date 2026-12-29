@@ -8264,3 +8264,27 @@ body.ui-night #view-record .photo-replace-btn {
   align-items: start;
 }
 
+/* 正中間「+ 記錄」2 選 1 快速卡（無副標題、雙大掣） */
+#record-trip-dialog {
+  height: fit-content;
+  min-height: 0;
+  padding: 20px 18px;
+}
+#record-trip-dialog-title {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+#record-trip-dialog .record-quick-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#record-trip-dialog .record-quick-choices .btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+
