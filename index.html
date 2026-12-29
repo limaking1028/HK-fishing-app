@@ -776,11 +776,11 @@ button { touch-action: manipulation; }
       <form method="dialog"><button type="submit" autofocus aria-label="關閉">關閉</button></form>
     </figure>
   </dialog>
-  <dialog class="ui-glass-card" id="record-trip-dialog" aria-labelledby="record-trip-dialog-title">
-    <p id="record-trip-dialog-title">開啟行程記錄將有更多釣魚數據分析</p>
-    <form method="dialog" class="modal-btns">
-      <button type="button" class="btn btn-primary" onclick="startQuickTrip()">開啟行程</button>
-      <button type="submit" class="btn btn-outline" autofocus>取消</button>
+  <dialog class="ui-glass-card" id="record-trip-dialog" aria-labelledby="record-trip-dialog-title" onclick="if(event.target===this)this.close()">
+    <p id="record-trip-dialog-title">選擇記錄方式</p>
+    <form method="dialog" class="modal-btns record-quick-choices">
+      <button type="submit" class="btn btn-primary" autofocus>✨ AI 認魚 ／ 快記一條</button>
+      <button type="button" class="btn btn-outline" onclick="startQuickTrip()">🎣 開始釣魚行程</button>
     </form>
   </dialog>
 
