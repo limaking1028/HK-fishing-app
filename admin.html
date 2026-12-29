@@ -452,6 +452,56 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 .mer-cap-badge.ok{background:#dcfce7;color:#166534}
 .mer-cap-badge.expired{background:#fee2e2;color:#991b1b}
 .mer-cap-none{color:var(--mu);font-size:13px}
+#admin-ads .ad-admin-head{margin-bottom:16px}
+#admin-ads .ad-admin-head h3{margin:0 0 4px;font-size:19px}
+#admin-ads .ad-admin-sub{margin:0;color:var(--mu);font-size:13.5px}
+#admin-ads .ad-form{display:grid;gap:16px;margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid var(--bd-2)}
+#admin-ads .ad-sec{margin:0;padding:16px;border:1px solid var(--bd-2);border-radius:var(--r-sm);background:var(--bg);display:grid;gap:14px;min-width:0}
+#admin-ads .ad-sec legend{padding:0 6px;font-size:14px;font-weight:800;color:var(--tx)}
+#admin-ads .ad-grid{display:grid;gap:14px}
+#admin-ads .ad-grid-title{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#admin-ads .ad-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#admin-ads .ad-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#admin-ads .ad-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+#admin-ads .ad-field label{font-size:13.5px;font-weight:700;color:var(--tx);line-height:1.35}
+#admin-ads .ad-req{color:#f87171}
+#admin-ads :is(input:not([type=checkbox]):not([type=file]),select,textarea){width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--bd);border-radius:var(--r-sm);background:var(--surface);color:var(--tx);font:inherit;font-size:14.5px;box-sizing:border-box;min-width:0;max-width:100%}
+#admin-ads :is(input,select,textarea):focus{outline:none;border-color:var(--brand);box-shadow:var(--ring)}
+#admin-ads .ad-inline-group{display:flex;gap:8px;align-items:stretch}
+#admin-ads .ad-inline-group input{flex:1 1 auto}
+#admin-ads .ad-inline-group .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
+#admin-ads .ad-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+#admin-ads .ad-presets .btn{min-height:32px;padding:4px 10px;font-size:12.5px}
+#admin-ads .ad-file-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:1px dashed var(--bd);border-radius:var(--r-sm);background:var(--surface)}
+#admin-ads [hidden]{display:none!important}
+#admin-ads .ad-file-row input[type=file]{max-width:100%;font-size:13px;color:var(--tx)}
+#admin-ads .ad-hint{font-size:12.5px;color:var(--mu)}
+#admin-ads .ad-preview-box{display:grid;gap:8px}
+#admin-ads .ad-preview-label{font-size:13px;font-weight:700;color:var(--mu)}
+#admin-ads .ad-preview-stage{padding:16px;border-radius:14px;background:linear-gradient(160deg,#082032,#0e334d);max-width:440px;border:1px solid var(--bd-2)}
+#admin-ads .ad-submit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#admin-ads .ad-submit-row .btn{min-height:44px;padding-inline:20px;font-weight:700}
+#admin-ads .ad-list-section h3{margin:0 0 12px;font-size:17px}
+#admin-ads .ad-list{display:grid;gap:10px}
+#admin-ads .ad-empty{margin:0;color:var(--mu);font-size:14px}
+#admin-ads .ad-item-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--bd-2);border-radius:var(--r-sm);background:var(--bg)}
+#admin-ads .ad-item-thumb{width:68px;height:52px;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--bd-2)}
+#admin-ads .ad-item-main{flex:1 1 240px;min-width:0;display:grid;gap:4px}
+#admin-ads .ad-item-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#admin-ads .ad-item-title{font-size:15px}
+#admin-ads .ad-item-sub{font-size:13.5px;color:var(--mu)}
+#admin-ads .ad-item-meta{font-size:12.5px;color:var(--mu)}
+#admin-ads .ad-item-note{font-size:12.5px;color:#38bdf8}
+#admin-ads .ad-item-actions{display:flex;gap:6px;flex-wrap:wrap}
+#admin-ads .ad-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+#admin-ads .ad-pill-on{background:#dcfce7;color:#166534}
+#admin-ads .ad-pill-wait{background:#fef3c7;color:#92400e}
+#admin-ads .ad-pill-off{background:#e2e8f0;color:#475569}
+#admin-ads .ad-pill-place{background:#e0f2fe;color:#075985}
+#admin-ads .ad-pill-layout{background:#f3e8ff;color:#6b21a8}
+@media (max-width:780px){
+  #admin-ads .ad-grid-title,#admin-ads .ad-grid-2,#admin-ads .ad-grid-3{grid-template-columns:1fr}
+}
 </style>
 <link rel="stylesheet" href="./lib/admin-navigation.css?v=2">
 <link rel="stylesheet" href="./lib/admin-dashboard.css?v=8">
@@ -505,7 +555,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 <script src="./lib/admin-dashboard.js?v=8"></script>
 <script src="./lib/admin-centers.js?v=2"></script>
 <script src="./lib/merchants.js?v=captain-bind-1"></script>
-<script src="./lib/ads.js?v=3"></script>
+<script src="./lib/ads.js?v=4"></script>
 <script src="./lib/weight.js?v=fishport-web-1.4"></script>
 <script src="./lib/community.js?v=admin-redesign-1"></script>
 <script>
