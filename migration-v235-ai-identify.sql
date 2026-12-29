@@ -63,9 +63,17 @@ create table if not exists public.ai_identify_logs (
   catch_id uuid,
   model_used text,
   latency_ms integer check (latency_ms is null or latency_ms >= 0),
+  input_tokens integer check (input_tokens is null or input_tokens >= 0),
+  output_tokens integer check (output_tokens is null or output_tokens >= 0),
+  thought_tokens integer check (thought_tokens is null or thought_tokens >= 0),
   error_code text,
   created_at timestamptz not null default now()
 );
+
+alter table public.ai_identify_logs
+  add column if not exists input_tokens integer check (input_tokens is null or input_tokens >= 0),
+  add column if not exists output_tokens integer check (output_tokens is null or output_tokens >= 0),
+  add column if not exists thought_tokens integer check (thought_tokens is null or thought_tokens >= 0);
 
 create index if not exists ai_identify_logs_user_day_idx
   on public.ai_identify_logs (user_id, day)
@@ -619,8 +627,9 @@ $$;
 revoke all on function public.ai_identify_consume_quota(uuid) from public, anon, authenticated;
 grant execute on function public.ai_identify_consume_quota(uuid) to service_role;
 
--- 8. 伺服器端寫回 AI 識別結果（僅限 Edge Function service_role 呼叫）
+-- 8. 伺服器端寫回 AI 識別結果與實際 API Token 用量（僅限 Edge Function service_role 呼叫）
 --    若上游 API 錯誤標記 status='error'，將自動退回該次配額不扣用戶次數。
+drop function if exists public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text);
 create or replace function public.ai_identify_complete_log(
   p_log_id uuid,
   p_status text,
@@ -633,7 +642,10 @@ create or replace function public.ai_identify_complete_log(
   p_candidates jsonb default '[]'::jsonb,
   p_model_used text default null,
   p_latency_ms integer default null,
-  p_error_code text default null
+  p_error_code text default null,
+  p_input_tokens integer default null,
+  p_output_tokens integer default null,
+  p_thought_tokens integer default null
 )
 returns void
 language plpgsql
@@ -652,13 +664,16 @@ begin
       candidates = coalesce(p_candidates, '[]'::jsonb),
       model_used = coalesce(nullif(btrim(coalesce(p_model_used, '')), ''), model_used),
       latency_ms = case when p_latency_ms is not null and p_latency_ms >= 0 then p_latency_ms else null end,
+      input_tokens = case when p_input_tokens is not null and p_input_tokens >= 0 then p_input_tokens else input_tokens end,
+      output_tokens = case when p_output_tokens is not null and p_output_tokens >= 0 then p_output_tokens else output_tokens end,
+      thought_tokens = case when p_thought_tokens is not null and p_thought_tokens >= 0 then p_thought_tokens else thought_tokens end,
       error_code = left(nullif(btrim(coalesce(p_error_code, '')), ''), 80)
   where id = p_log_id;
 end;
 $$;
 
-revoke all on function public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text) from public, anon, authenticated;
-grant execute on function public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text) to service_role;
+revoke all on function public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text, integer, integer, integer) from public, anon, authenticated;
+grant execute on function public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text, integer, integer, integer) to service_role;
 
 -- 9. 提交魚獲後回寫最終確認魚種，並於用戶已授權時自動寫入訓練樣本庫（計入首頁進度條，並記低視覺指紋防重複）
 drop function if exists public.ai_identify_link_catch(uuid, text, uuid, text, boolean);
@@ -830,7 +845,7 @@ $$;
 revoke all on function public.ai_fish_samples_admin_list(text, integer, integer) from public, anon, authenticated;
 grant execute on function public.ai_fish_samples_admin_list(text, integer, integer) to authenticated;
 
--- 11. 管理後台：實時 AI 認魚（Beta）14 日營運與安全熔斷概覽
+-- 11. 管理後台：實時 AI 認魚（測試版）使用次數、API 用量與安全熔斷概覽
 create or replace function public.admin_ai_identify_overview(p_days integer default 14)
 returns jsonb
 language plpgsql
@@ -841,11 +856,21 @@ as $$
 declare
   v_days integer := least(greatest(coalesce(p_days, 14), 1), 90);
   v_today date := (now() at time zone 'Asia/Hong_Kong')::date;
+  v_month_start date := date_trunc('month', v_today)::date;
   v_since date := v_today - (v_days - 1);
   v_cfg record;
   v_today_global integer := 0;
   v_today_all integer := 0;
+  v_month_total_calls integer := 0;
+  v_month_user_calls integer := 0;
+  v_month_admin_calls integer := 0;
+  v_all_time_calls integer := 0;
+  v_month_input_tokens bigint := 0;
+  v_month_output_tokens bigint := 0;
+  v_month_thought_tokens bigint := 0;
+  v_month_tracked_calls integer := 0;
   v_total_ok integer := 0;
+  v_total_all_ok integer := 0;
   v_total_err integer := 0;
   v_unique_users integer := 0;
   v_fish_ok integer := 0;
@@ -878,18 +903,35 @@ begin
 
   select
     count(*) filter (where status = 'ok')::integer,
+    count(*) filter (where status = 'ok' and is_admin_call = false)::integer,
+    count(*) filter (where status = 'ok' and is_admin_call = true)::integer,
+    coalesce(sum(input_tokens) filter (where status = 'ok'), 0)::bigint,
+    coalesce(sum(output_tokens) filter (where status = 'ok'), 0)::bigint,
+    coalesce(sum(thought_tokens) filter (where status = 'ok'), 0)::bigint,
+    count(*) filter (where status = 'ok' and (input_tokens is not null or output_tokens is not null))::integer
+  into v_month_total_calls, v_month_user_calls, v_month_admin_calls,
+       v_month_input_tokens, v_month_output_tokens, v_month_thought_tokens, v_month_tracked_calls
+  from public.ai_identify_logs
+  where day >= v_month_start and day <= v_today;
+
+  select count(*)::integer into v_all_time_calls
+  from public.ai_identify_logs
+  where status = 'ok';
+
+  select
+    count(*) filter (where status = 'ok' and is_admin_call = false)::integer,
+    count(*) filter (where status = 'ok')::integer,
     count(*) filter (where status = 'error')::integer,
-    count(distinct user_id) filter (where status = 'ok')::integer,
+    count(distinct user_id) filter (where status = 'ok' and is_admin_call = false)::integer,
     count(*) filter (where status = 'ok' and is_fish_photo = true)::integer,
     count(*) filter (where status = 'ok' and hazard_level = 'toxic')::integer,
     count(*) filter (where status = 'ok' and hazard_level = 'food')::integer,
     count(*) filter (where status = 'ok' and final_species is not null)::integer,
     count(*) filter (where status = 'ok' and user_corrected = true)::integer,
     coalesce(round(avg(latency_ms) filter (where status = 'ok' and latency_ms is not null))::integer, 0)
-  into v_total_ok, v_total_err, v_unique_users, v_fish_ok, v_toxic_alerts, v_food_alerts, v_linked, v_corrected, v_avg_ms
+  into v_total_ok, v_total_all_ok, v_total_err, v_unique_users, v_fish_ok, v_toxic_alerts, v_food_alerts, v_linked, v_corrected, v_avg_ms
   from public.ai_identify_logs
-  where day between v_since and v_today
-    and is_admin_call = false;
+  where day between v_since and v_today;
 
   select
     count(*) filter (where bonus_type = 'merchant_browse')::integer,
@@ -904,7 +946,6 @@ begin
     select top_species as sp, count(*)::integer as cnt
     from public.ai_identify_logs
     where day between v_since and v_today
-      and is_admin_call = false
       and status = 'ok'
       and top_species is not null
     group by top_species
@@ -914,16 +955,22 @@ begin
 
   select coalesce(jsonb_agg(jsonb_build_object(
     'day', to_char(d.day, 'YYYY-MM-DD'),
-    'calls', coalesce(l.calls, 0),
-    'users', coalesce(l.users, 0)
+    'calls', coalesce(l.user_calls, 0),
+    'all_calls', coalesce(l.all_calls, 0),
+    'users', coalesce(l.users, 0),
+    'tokens', coalesce(l.tokens, 0)
   ) order by d.day desc), '[]'::jsonb)
   into v_daily
   from generate_series(v_since, v_today, interval '1 day') as d(day)
   left join (
-    select day, count(*)::integer as calls, count(distinct user_id)::integer as users
+    select
+      day,
+      count(*) filter (where is_admin_call = false)::integer as user_calls,
+      count(*)::integer as all_calls,
+      count(distinct user_id)::integer as users,
+      coalesce(sum(coalesce(input_tokens, 0) + coalesce(output_tokens, 0) + coalesce(thought_tokens, 0)), 0)::bigint as tokens
     from public.ai_identify_logs
     where day between v_since and v_today
-      and is_admin_call = false
       and status = 'ok'
     group by day
   ) l on l.day = d.day::date;
@@ -931,6 +978,7 @@ begin
   return jsonb_build_object(
     'days', v_days,
     'today', to_char(v_today, 'YYYY-MM-DD'),
+    'month', to_char(v_month_start, 'YYYY-MM'),
     'settings', jsonb_build_object(
       'enabled', v_cfg.enabled,
       'daily_user_limit', v_cfg.daily_user_limit,
@@ -941,7 +989,16 @@ begin
     ),
     'today_global_calls', v_today_global,
     'today_all_calls', v_today_all,
+    'month_total_calls', v_month_total_calls,
+    'month_user_calls', v_month_user_calls,
+    'month_admin_calls', v_month_admin_calls,
+    'all_time_calls', v_all_time_calls,
+    'month_input_tokens', v_month_input_tokens,
+    'month_output_tokens', v_month_output_tokens,
+    'month_thought_tokens', v_month_thought_tokens,
+    'month_tracked_calls', v_month_tracked_calls,
     'total_ok', v_total_ok,
+    'total_all_ok', v_total_all_ok,
     'total_err', v_total_err,
     'unique_users', v_unique_users,
     'fish_ok', v_fish_ok,

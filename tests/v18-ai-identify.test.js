@@ -51,11 +51,12 @@ test('Edge Function 61-species catalog stays 100% synced with index.html FISH_SP
   }
 });
 
-test('Edge Function enforces minimal thinking, store:false, and Interactions API JSON schema', () => {
+test('Edge Function enforces low thinking, store:false, threadfin/mullet guard, and Interactions API JSON schema', () => {
   const edgeSrc = loadEdgeFunctionText();
   assert.match(edgeSrc, /generativelanguage\.googleapis\.com\/v1\/interactions/);
   assert.match(edgeSrc, /store:\s*false/);
-  assert.match(edgeSrc, /thinking_level:\s*'minimal'/);
+  assert.match(edgeSrc, /thinking_level:\s*'low'/);
+  assert.match(edgeSrc, /馬友 \(Eleutheronema tetradactylum\) vs 烏頭 \(Mugil cephalus\)/);
   assert.match(edgeSrc, /type:\s*'text'[\s\S]*mime_type:\s*'application\/json'/);
   assert.match(edgeSrc, /ai_identify_consume_quota/);
   assert.match(edgeSrc, /ai_identify_complete_log/);
@@ -92,6 +93,11 @@ test('SQL migration and rollback define balanced tables, RPCs, and security gran
   assert.match(mig, /create or replace function public\.ai_fish_samples_submit_v2\(/);
   assert.match(mig, /AI_SAMPLE_DUPLICATE/);
   assert.match(mig, /coalesce\(source, 'home_upload'\) = 'home_upload'/);
+  assert.match(mig, /input_tokens integer/);
+  assert.match(mig, /output_tokens integer/);
+  assert.match(mig, /thought_tokens integer/);
+  assert.match(mig, /'month_total_calls'/);
+  assert.match(mig, /'all_time_calls'/);
   assert.match(rb, /drop function if exists public\.ai_fish_samples_submit_v2\(text, text\[\], text\[\]\)/);
   assert.match(rb, /drop function if exists public\.ai_fish_samples_check_duplicates\(text\[\]\)/);
   assert.match(rb, /drop function if exists public\.dhash_distance\(text, text\)/);
