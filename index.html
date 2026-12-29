@@ -10476,6 +10476,20 @@ async function completeSignInInner(userProfile) {
         renderSpeciesSelector();
         try { updateEligibilityHint(); } catch (_) {}
       },
+      openFishAtlas: (fishName) => {
+        const entry = getPokedexEntries().find(({ fish }) => fish.name === fishName);
+        if (!entry) return false;
+        let dialog = document.getElementById('ai-fish-atlas-dialog');
+        if (!dialog) {
+          dialog = document.createElement('dialog');
+          dialog.id = 'ai-fish-atlas-dialog';
+          dialog.className = 'fish-atlas-detail';
+          dialog.setAttribute('aria-labelledby', 'fish-atlas-title');
+          document.body.appendChild(dialog);
+        }
+        openPokedexDetail(dialog, entry);
+        return true;
+      },
       getAiConsent: () => !!(aiConsentState && aiConsentState.id === state.user?.id && aiConsentState.record?.consent),
       setAiConsent: async (val) => {
         if (!aiConsentState || aiConsentState.id !== state.user?.id || !aiConsentState.record) {
