@@ -8140,10 +8140,86 @@ body.ui-night .ai-id-chip.active {
   color: #ffffff;
 }
 
-
-
-
-
-
-
-
+/* ============================================================
+ * V1.8 精簡版「上榜條件」可展開狀態條
+ * ============================================================ */
+#view-record .elig-box {
+  padding: 10px 12px;
+}
+#view-record .elig-details {
+  margin: 0;
+}
+#view-record .elig-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+#view-record .elig-summary::-webkit-details-marker {
+  display: none;
+}
+#view-record .elig-head-text {
+  min-width: 0;
+  flex: 1;
+}
+#view-record .elig-box .elig-title {
+  margin-bottom: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#view-record .elig-missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+#view-record .elig-miss-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(180, 83, 9, 0.12);
+  color: #b45309;
+}
+#view-record .elig-more {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+#view-record .elig-more::after {
+  content: ' ▾';
+}
+#view-record .elig-details[open] .elig-more::after {
+  content: ' ▴';
+}
+#view-record .elig-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.28);
+  font-size: 12px;
+  line-height: 1.65;
+}
+html.ui-glass-strong #view-record .elig-miss-tag,
+body.theme-night #view-record .elig-miss-tag,
+body.ui-night #view-record .elig-miss-tag {
+  background: rgba(248, 113, 113, 0.18);
+  border: 1px solid rgba(252, 165, 165, 0.42);
+  color: #fecaca;
+}
+html.ui-glass-strong #view-record .elig-more,
+body.theme-night #view-record .elig-more,
+body.ui-night #view-record .elig-more {
+  color: #bae6fd;
+}
+html.ui-glass-strong #view-record .elig-body,
+body.theme-night #view-record .elig-body,
+body.ui-night #view-record .elig-body {
+  border-top-color: rgba(148, 163, 184, 0.25);
+}

@@ -2028,14 +2028,13 @@ function renderRecordView(entering = false) {
   const hasSpot = !!state.selectedSpot && (state.selectedSpot !== '其他' || !!state.customSpot.trim());
   view.innerHTML =
       '<section class="record-section record-photos ui-glass-card"><div class="form-group"><label class="form-label">魚獲照片 <span class="req">*</span></label><button type="button" class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><span class="upload-icon">即時拍攝魚獲照片（必填）</span></button><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="login-link" id="catch-gallery-button" onclick="document.getElementById(\'catch-photo-gallery\').click()">從相簿揀（拍攝超過 30 分鐘就唔計排行榜）</button><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
-    + '<div class="form-group"><label class="form-label">重量照片（選填）</label><button type="button" class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><span class="upload-icon">上載顯示重量照片（重量王者必備條件）</span></button><div class="record-help">冇磅都得，行程結束後 5 小時內可以補</div><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>'
     + '</section><div id="ai-identify-bar" class="ai-identify-bar" hidden></div><div class="record-form-card record-species-card ui-glass-card">'
     + '<div class="form-group"><label class="form-label">魚種（選填・行程結束後 5 小時內補都得）</label><div id="species-selector"></div></div></div>'
     + '<section class="record-section ui-glass-card">'
-    + '<details class="catch-weight-later"><summary>重量／長度（選填・行程結束後 5 小時內補都得）</summary>'
-    + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-weight">重量</label><div class="input-suffix"><input type="number" class="form-input" id="catch-weight" placeholder="0.0" step="any" min="0" inputmode="decimal" oninput="updateWeightConv()"><select id="catch-weight-unit" aria-label="重量單位" class="weight-unit-select" onchange="onWeightUnitChange(this)">'+weightUnitOptionsHtml(state.weightInputUnit||weightLib.getPref())+'</select></div><div class="login-hint" id="catch-weight-conv" style="min-height:14px"></div></div><div class="form-group"><label class="form-label" for="catch-length">長度</label><div class="input-suffix"><input type="number" class="form-input" id="catch-length" placeholder="0" step="0.5" min="0"><span class="suffix">cm</span></div></div></div>'
-    + '</details><div id="catch-spot-visible">' + (hasSpot ? '' : spotFields) + '</div>'
-    + '<details class="catch-defaults"><summary><span id="catch-defaults-label"></span><span class="catch-defaults-more">顯示更多</span></summary>'
+    + '<div id="catch-spot-visible">' + (hasSpot ? '' : spotFields) + '</div>'
+    + '<details class="catch-defaults"><summary><span id="catch-defaults-label"></span><span class="catch-defaults-more">更多資料</span></summary>'
+    + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-weight">重量（選填・5 小時內可補）</label><div class="input-suffix"><input type="number" class="form-input" id="catch-weight" placeholder="0.0" step="any" min="0" inputmode="decimal" oninput="updateWeightConv()"><select id="catch-weight-unit" aria-label="重量單位" class="weight-unit-select" onchange="onWeightUnitChange(this)">'+weightUnitOptionsHtml(state.weightInputUnit||weightLib.getPref())+'</select></div><div class="login-hint" id="catch-weight-conv" style="min-height:14px"></div></div><div class="form-group"><label class="form-label" for="catch-length">長度（選填）</label><div class="input-suffix"><input type="number" class="form-input" id="catch-length" placeholder="0" step="0.5" min="0"><span class="suffix">cm</span></div></div></div>'
+    + '<div class="form-group"><label class="form-label">重量照片（選填・重量王者必備）</label><button type="button" class="photo-upload" id="proof-upload" onclick="document.getElementById(\'catch-proof\').click()"><span class="upload-icon">上載顯示重量照片</span></button><div class="record-help">冇磅都得，行程結束後 5 小時內可以補</div><input type="file" id="catch-proof" accept="image/*" style="display:none" onchange="previewProof(this)"><div id="proof-preview-container"></div></div>'
     + '<div id="catch-spot-collapsible">' + (hasSpot ? spotFields : '') + '</div>'
     + '<details class="catch-datetime"><summary><span>日期／時間</span> <time id="catch-datetime-label"></time></summary>'
     + '<div class="form-row"><div class="form-group"><label class="form-label" for="catch-date">日期</label><input type="date" class="form-input" id="catch-date" value="'+today+'" max="'+today+'" onchange="onDateChange()"></div><div class="form-group"><label class="form-label" for="catch-time">時間</label><input type="time" class="form-input" id="catch-time" value="'+nowTime+'" onchange="onDateChange()"></div></div>'
@@ -2209,9 +2208,9 @@ function selectSpeciesByName(name) {
     state.customSpecies = '';
     window.aiIdentifyLib?.notifyManualSpeciesPick();
     renderSpeciesSelector();  // 只更新魚種區，不重畫整個表單（避免清空已輸入的重量/備註/照片）
-    // 揀「其他」要先輸入名；選填重量收埋時，捲去展開掣。
+    // 揀「其他」要先輸入名；選填資料收埋時，捲去展開掣。
     if (!tutorialOn() && !document.getElementById('custom-species')) {
-      const section = document.querySelector('.catch-weight-later');
+      const section = document.querySelector('.catch-defaults');
       const target = section?.querySelector(section.open ? '#catch-weight' : 'summary');
       target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
@@ -2887,31 +2886,43 @@ window.renderTestModeToggle = renderTestModeToggle;
 function updateEligibilityHint() {
   const box = document.getElementById('elig-box');
   if (!box || !window.lbLib) return;
+  const wasOpen = !!box.querySelector('details.elig-details')?.open;
   const c = currentEligibilityInput();
   const r = lbLib.check(c, localDateStr());
   const bad = new Set(r.reasons);
   const testMode = !!(state.isAdmin && state.testMode);
   if (testMode) { bad.delete('no_gps'); bad.delete('outside_hk'); r.eligible = bad.size === 0; }   // v160：測試模式略過 GPS
   const groups = [
-    ['即時影相', ['no_photo', 'photo_invalid', 'photo_not_fresh'], false],
-    [testMode ? 'GPS 定位（測試模式略過）' : 'GPS 定位（香港範圍）', ['no_gps', 'outside_hk'], false],
-    ['日期（7 日內）', ['date_future', 'date_old'], false],
-    ['列表內魚種', ['species_not_listed'], c._speciesPending]
+    ['即時影相', '需即時影相', ['no_photo', 'photo_invalid', 'photo_not_fresh'], false],
+    [testMode ? 'GPS 定位（測試模式略過）' : 'GPS 定位（香港範圍）', '需香港 GPS', ['no_gps', 'outside_hk'], false],
+    ['日期（7 日內）', '需 7 日內日期', ['date_future', 'date_old'], false],
+    ['列表內魚種', '需列表魚種', ['species_not_listed'], c._speciesPending]
   ];
-  let html = '';
+  let detailHtml = '';
+  const missingTags = [];
   groups.forEach(g => {
-    const hit = g[1].find(code => bad.has(code));
-    const cls = g[2] ? 'pend' : (hit ? 'bad' : 'ok');
-    const icon = g[2] ? '○' : (hit ? '✗' : '✓');
-    html += '<div class="elig-row ' + cls + '">' + (icon ? icon + ' ' : '') + g[0] + (hit && !g[2] ? ' — ' + escapeHtml(lbLib.reasonText(hit)) : '') + '</div>';
+    const hit = g[2].find(code => bad.has(code));
+    const cls = g[3] ? 'pend' : (hit ? 'bad' : 'ok');
+    const icon = g[3] ? '○' : (hit ? '✗' : '✓');
+    if (hit && !g[3]) missingTags.push('<span class="elig-miss-tag">✗ ' + escapeHtml(g[1]) + '</span>');
+    detailHtml += '<div class="elig-row ' + cls + '">' + (icon ? icon + ' ' : '') + g[0] + (hit && !g[3] ? ' — ' + escapeHtml(lbLib.reasonText(hit)) : '') + '</div>';
   });
   // v159：重量王者另外要磅／尺相 + 管理員審核（數量／品種王者唔使）
   const pf = document.getElementById('catch-proof'), hasProof = !!(pf && pf.files && pf.files[0]);
   const weightReady = hasProof && c.weight > 0;
-  html += '<div class="elig-row ' + (weightReady ? 'ok' : 'pend') + '">' + (weightReady ? '✓ ' : '○ ')
+  detailHtml += '<div class="elig-row ' + (weightReady ? 'ok' : 'pend') + '">' + (weightReady ? '✓ ' : '○ ')
     + '重量王者：行程結束後 5 小時內補重量同磅相（審核後上榜）</div>';
+  const summaryTitle = r.eligible
+    ? '✓ 符合上榜條件' + (weightReady ? '（含重量王者）' : ' · 重量王者 5 小時內可補')
+    : '未計排行榜（仍可儲存記錄）';
+  const missingLine = !r.eligible && missingTags.length
+    ? '<div class="elig-missing">' + missingTags.join('') + '</div>'
+    : '';
   box.className = 'elig-box' + (r.eligible ? ' ok' : '');
-  box.innerHTML = '<div class="elig-title">' + (r.eligible ? '符合上榜條件' : '上榜條件（未符合都可以儲存記錄，只係唔計排行榜）') + '</div>' + html;
+  box.innerHTML = '<details class="elig-details"' + (wasOpen ? ' open' : '') + '>'
+    + '<summary class="elig-summary"><div class="elig-head-text"><div class="elig-title">' + summaryTitle + '</div>' + missingLine + '</div><span class="elig-more">詳情</span></summary>'
+    + '<div class="elig-body">' + detailHtml + '</div>'
+    + '</details>';
 }
 window.updateEligibilityHint = updateEligibilityHint;
 function previewProof(input) {
@@ -3000,8 +3011,9 @@ function submitCatch() {
   let weightFields;
   try { weightFields = readOptionalWeight(document.getElementById('catch-weight'), state.weightInputUnit || weightLib.getPref()); }
   catch (e) {
-    document.querySelector('.catch-weight-later').open = true;
-    document.getElementById('catch-weight').focus();
+    const detailsEl = document.querySelector('.catch-defaults');
+    if (detailsEl) detailsEl.open = true;
+    document.getElementById('catch-weight')?.focus();
     toast(e.message);
     return;
   }
