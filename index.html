@@ -3542,9 +3542,8 @@ function renderActiveTripBanner() {
         + '<div class="atb-meta">' + summary.count + ' 條魚 · ' + fmtWeight(summary.totalWeight) + (tallyTotal(t.id) ? ' · <span class="tally-chip">計數 ' + tallyTotal(t.id) + ' 條</span>' : '') + '</div>'
         + tideChip
       + '</div>'
-      + '<div class="atb-actions"><button class="atb-btn" onclick="event.stopPropagation();addCatchInTrip();">加魚</button>'
+      + '<div class="atb-actions">'
       + '<button class="atb-btn" aria-label="快速計數" onclick="event.stopPropagation();openTallySheet();">計數</button>'
-      + '<button class="atb-btn" onclick="event.stopPropagation();editActiveTrip();">編輯</button>'
       + '<button class="atb-end" onclick="event.stopPropagation();endTrip(false);">結束</button></div>'
     + '</div>';
 }
@@ -4436,8 +4435,9 @@ function renderTripsView() {
     const tags = [];
     if (active.method) tags.push('' + escapeHtml(active.method));
     if (active.bait) tags.push('' + escapeHtml(active.bait));
-    html += '<div class="trip-section ui-glass-card">'
-      + '<b>行程進行中</b> · 計時和操作按鈕在頂部橫幅' + (tags.length ? '<br>' + tags.join(' · ') : '')
+    html += '<div class="trip-section ui-glass-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">'
+      + '<div><b>行程進行中</b> · 計時和結束按鈕在頂部橫幅' + (tags.length ? '<br>' + tags.join(' · ') : '') + '</div>'
+      + '<button type="button" class="btn btn-outline" style="width:auto;min-height:36px;padding:6px 12px;font-size:13px;flex:none;" onclick="editActiveTrip()">編輯行程</button>'
     + '</div>';
   } else if (state.tripPicking) {
     // 進入 picker（開始新行程 或 編輯進行中行程）
@@ -4614,7 +4614,7 @@ function renderTripDetailView(id) {
     html += '<div class="trip-empty ui-glass-card">這次行程還沒有魚獲</div>';
   }
   if (justEnded) html += '<div class="trip-actions trip-ended-actions">'
-    + '<button class="btn btn-outline" onclick="state.mySubTab=\'log\';switchView(\'my\');">查看我的魚獲</button>'
+    + '<button class="btn btn-outline" onclick="state.mySubTab=\'trips\';switchView(\'my\');">查看我的行程</button>'
     + '<button class="btn btn-primary" onclick="startQuickTrip()">▶ 開始新行程</button></div>';
   view.innerHTML = html;
 }
