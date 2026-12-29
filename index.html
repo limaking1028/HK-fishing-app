@@ -8548,7 +8548,7 @@ function openPokedexDetail(dialog, {fish, catches, safety, edibility}) {
     + sections.map(([,content], i) => '<section class="fish-atlas-panel"' + (i ? ' hidden' : '') + '>' + content + '</section>').join('')
     + '<div class="fish-atlas-lightbox" hidden><button type="button" class="fish-atlas-lightbox-close" aria-label="關閉放大圖片">✕</button><div class="fish-atlas-lightbox-body"></div></div>');
   const aiCta = dialog.querySelector('[data-ai-contribute-species]');
-  if (aiCta) aiCta.onclick = () => { dialog.close(); window.aiCollectorLib?.open(aiCta.dataset.aiContributeSpecies); };
+  if (aiCta) aiCta.onclick = () => { window.trackEntryClick?.('ai_from_pokedex'); dialog.close(); window.aiCollectorLib?.open(aiCta.dataset.aiContributeSpecies); };
   const tabs = [...dialog.querySelectorAll('[data-fish-panel]')];
   const panels = [...dialog.querySelectorAll('.fish-atlas-panel')];
   let activePanel = 0;
@@ -9383,7 +9383,7 @@ function renderLoginScreen() {
             透過 Apple 登入
           </button>
           <div class="login-or">或用電郵登入</div>
-          ${SB_ENABLED && !state.user ? '<button type="button" class="login-guest-btn" id="auth-guest-btn" onclick="enterGuestMode()">唔登入，先逛釣港（百科・拼船・釣港圈・潮汐）→</button>' : ''}
+          ${SB_ENABLED && !state.user ? '<button type="button" class="login-guest-btn" id="auth-guest-btn" onclick="window.trackEntryClick && window.trackEntryClick(\'guest_browse_click\'); enterGuestMode()">唔登入，先逛釣港（百科・拼船・釣港圈・潮汐）→</button>' : ''}
           <button type="button" class="login-link login-email-toggle" id="auth-email-toggle" onclick="showAuthEmailForm()">用電郵登入／註冊 ›</button>
           <div class="auth-email-form" id="auth-email-form">
           <div class="auth-tabs" role="tablist">
@@ -9766,6 +9766,14 @@ function trackVisit() {
     ev.forEach(e => { sb.rpc('track_event', { p_event: e, p_src: src }).then(() => {}, () => {}); });
   } catch (e) {}
 }
+
+function trackEntryClick(entryKey) {
+  try {
+    if (!SB_ENABLED || !sb || !entryKey) return;
+    sb.rpc('track_entry_click', { p_entry: entryKey }).then(() => {}, () => {});
+  } catch (e) {}
+}
+window.trackEntryClick = trackEntryClick;
 
 async function init() {
   try {
