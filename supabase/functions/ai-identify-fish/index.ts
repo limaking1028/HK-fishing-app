@@ -107,7 +107,8 @@ const HK_FISH_CATALOG: CatalogFish[] = [
   { name: '池魚', sci: 'Trachurus japonicus' },
   { name: '青鱗', sci: 'Sardinella lemuru' },
   { name: '大眼雞', sci: 'Priacanthus macracanthus' },
-  { name: '鶴針', sci: 'Tylosurus crocodilus' }
+  { name: '鶴針', sci: 'Tylosurus crocodilus' },
+  { name: '連米', sci: 'Gerres filamentosus' }
 ];
 
 const CATALOG_MAP = new Map<string, CatalogFish>(HK_FISH_CATALOG.map(f => [f.name, f]));
@@ -118,13 +119,14 @@ const CATALOG_PROMPT_LIST = HK_FISH_CATALOG
 
 const SYSTEM_INSTRUCTION = `你是香港海釣魚類辨識專家，服務香港釣魚 App「釣港」。
 請根據用戶拍攝的相片仔細觀察解剖特徵（吻部、口裂位置與大小、眼位、鱗片、魚鰭及斑紋）再下結論，並嚴格遵守以下規則：
-1. 優先從「釣港 61 種香港常見魚類清單」精準匹配最接近的香港俗名：
+1. 優先從「釣港 62 種香港常見魚類清單」精準匹配最接近的香港俗名：
 ${CATALOG_PROMPT_LIST}
 2. 重要易混淆香港魚種辨別提示（務必逐項核對，切勿單靠單一特徵草率下結論）：
    - 馬友 (Eleutheronema tetradactylum) vs 烏頭 (Mugil cephalus)：兩者皆為銀灰流線身且均有「脂眼瞼」，絕不可單憑脂眼瞼就判斷為烏頭！必須仔細看「吻部與口裂」：
      * 馬友：吻部圓鈍明顯向前突出、下位大口、口裂極大並明顯向後伸過眼睛後緣（口緣常帶淡黃／淡橙色）、眼靠前近吻端、胸鰭下方有 4 條游離絲（冰堆或手遮住魚鰭時，仍可憑圓鈍突吻＋向後延伸過眼的下位大口與黑緣背鰭辨認）。
      * 烏頭：頭頂寬扁平坦、端位極細小口（口裂遠在眼前方，絕不伸到眼下）、上唇厚平、體側常有多條平直暗灰縱紋、全身大圓鱗。
    - 盲鰽 (Lates calcarifer) vs 花鱸 (Lateolabrax japonicus) vs 星鱸 (Sciaenops ocellatus)：盲鰽額部明顯凹陷、尾鰭圓形、下顎微凸、眼常反紅光；花鱸頭尖長、體側或背鰭常帶細黑點、尾鰭微凹；星鱸（紅鼓魚／眼斑擬石首魚）體呈古銅金紅、尾柄上方基部具 1 個（偶有多個）醒目白環大黑圓斑。
+   - 連米 (Gerres filamentosus)：俗稱連咪／三角連米／銀米，銀白側扁菱形身、大圓眼、伸縮管狀小口、深叉尾，最具辨識度為第二條背鰭棘特別拉長成細絲狀（長棘），體側上部常有淡灰斑點列，切勿與白鱲或黃腳鱲混淆。
    - 池魚 (Trachurus japonicus) vs 青鱗 (Sardinella lemuru) vs 煙仔 (Scombridae)：池魚側線後方具明顯硬棱鱗；青鱗體扁薄銀亮、腹緣有鋸齒棱鱗；煙仔紡錘粗壯、尾柄細且具小離鰭。
    - 老虎魚 (Paracentropogon rubripinnis)：背鰭起點在眼上方、毒棘極長、體型細小紅褐，切勿與石狗公混淆。
    - 石頭魚 (Synanceia verrucosa)：頭部寬扁多瘤突如岩石、眼小朝上，劇毒。
@@ -137,7 +139,7 @@ ${CATALOG_PROMPT_LIST}
 5. 嚴格校準信心等級（confidence）與多候選原則：
    - 只有在目標魚的關鍵識別部位（口形、頭型、鱗紋、魚鰭／尾鰭）全部清晰露出無遮擋、且與其他魚種無混淆可能時，才可給 "high"。
    - 若相片出現以下任一情況：魚身被冰塊／手／魚桶部分遮擋、俯視／背面角度睇唔清側身與胸鰭、多條魚重疊、光線反光、或屬易混淆類群（銀身魚、鱲魚、石斑、鱸魚），第一候選最高只可給 "medium"（特徵不清則給 "low"），並且必須同時列出 2–3 個最接近的 candidates 供用戶點選切換！
-6. 最多回傳 3 個 candidates（按可能性由高至低）。若目標魚確實屬於清單內的魚，species_name 必須一字不差使用清單內的香港俗名並設 in_catalog=true；若確定不在 61 種清單內，設 in_catalog=false 並給出香港常用俗名或中文正式名。
+6. 最多回傳 3 個 candidates（按可能性由高至低）。若目標魚確實屬於清單內的魚，species_name 必須一字不差使用清單內的香港俗名並設 in_catalog=true；若確定不在 62 種清單內，設 in_catalog=false 並給出香港常用俗名或中文正式名。
 7. 每個 candidate 的 reason_zh_hk 用簡短自然香港繁體中文（15–32 字）描述你在圖中實際見到的關鍵外觀特徵（切勿捏造被遮擋部位）。
 8. 如魚種具毒棘／有毒尾刺／刺傷劇毒風險，ai_hazard_level 設 "toxic"；如屬河豚毒或雪卡毒等食用風險設 "food"；否則 "none"。`;
 

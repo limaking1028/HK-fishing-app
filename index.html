@@ -1015,6 +1015,7 @@ const FISH_SPECIES = [
   { name: '青鱗', icon: '🐟', sci: 'Sardinella lemuru', habitat: '碼頭·避風塘·魚排表層', desc: '沙丁魚類，青背銀腹群居表層小魚，碼頭魚皮鉤新手必中魚種兼常用活餌。', rarity: 'common', photo: null, atlasIllustration: 'photos/atlas-sardinella' },
   { name: '大眼雞', icon: '🐠', sci: 'Priacanthus macracanthus', habitat: '深水礁區·外海沙泥底', desc: '紅目鰱，大眼鮮紅厚皮，香港船釣及艇釣極常見的潮州凍食名魚。', rarity: 'common', photo: null, atlasIllustration: 'photos/atlas-red-bigeye' },
   { name: '鶴針', icon: '🐟', sci: 'Tylosurus crocodilus', habitat: '碼頭·海灣表層', desc: '鶴鱵（水針），體型細長如針、上下頜尖長具利齒，喜於水面追逐小魚及假餌。', rarity: 'common', photo: null, atlasIllustration: 'photos/atlas-needlefish' },
+  { name: '連米', icon: '🐟', sci: 'Gerres filamentosus', habitat: '沙泥底·碼頭·海灣', desc: '曳絲鑽嘴魚（三角連米／連咪），銀白側扁、伸縮小口、第二背鰭棘拉長成細絲狀，香港近岸沙底極常見。', rarity: 'common', photo: 'photos/連米' },
   { name: '其他', icon: '🐟', custom: true, photo: null},
 ];
 const FISHING_SPOTS = [
@@ -2235,7 +2236,7 @@ const FISH_CATEGORY_MAP = {
   // 碼頭、河口、魚排與淺水常見魚
   '近岸／碼頭': ['泥鯭', '星點泥鯭', '金鼓', '烏頭', '釘公', '沙鯭', '梳羅', '雞魚', '白鬚公'],
   // 沙泥底棲與船／艇沉底釣魚種
-  '底棲／砂泥': ['左口', '牛鰍', '沙鑽', '紅衫魚', '大眼雞', '黃花', '䱛仔', '三鬚', '魔鬼魚', '黑點土鯆'],
+  '底棲／砂泥': ['左口', '牛鰍', '沙鑽', '連米', '紅衫魚', '大眼雞', '黃花', '䱛仔', '三鬚', '魔鬼魚', '黑點土鯆'],
   // 完整對應圖鑑全 13 種具毒棘／尾刺毒／河豚毒魚種（泥鯭、金鼓、鯆魚亦同時可於棲地分類搵到）
   '有毒／刺棘': ['石狗公', '石崇', '老虎魚', '石頭魚', '坑鰜', '奄釘', '雞泡', '黑點多紀魨', '泥鯭', '星點泥鯭', '金鼓', '魔鬼魚', '黑點土鯆']
 };
@@ -8107,6 +8108,7 @@ const POKEDEX_ALIASES = {
   '青鱗': '沙丁魚 青鱗仔',
   '大眼雞': '紅目鰱 木棉',
   '鶴針': '鶴鱵 水針',
+  '連米': '連咪 三角連米 銀米 曳絲鑽嘴魚 長棘銀鱸 鑽嘴魚',
 };
 
 const POKEDEX_FOOD_GUIDE = 'https://www.cfs.gov.hk/tc_chi/consumer_zone/consumer_zone_5_Keys_to_Food_Safety.html';
@@ -8121,6 +8123,7 @@ const POKEDEX_NO_REPORTED_TOXICITY = {
   '沙鑽': 'https://www.fishbase.se/summary/Sillago-japonica',
   '左口': 'https://www.fishbase.org/summary/1351',
   '馬友': 'https://www.fishbase.se/summary/340',
+  '連米': 'https://www.fishbase.se/summary/Gerres-filamentosus',
 };
 const POKEDEX_VENOM_SOURCES = {
   '泥鯭': 'https://fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=344&genusname=Siganus&speciesname=fuscescens',
@@ -8253,6 +8256,7 @@ const POKEDEX_EDIBILITY = {
   '青鱗': { rating: 3, cook: ['酥炸', '香煎', '椒鹽'], note: '體型細小多細骨，適合香炸連骨食；更常用作釣大魚的活餌或切肉餌。' },
   '大眼雞': { rating: 5, cook: ['凍食（潮州打冷）', '清蒸', '豆醬煮'], note: '香港經典潮州凍食名魚，厚皮易剝、肉質雪白實淨鮮甜。' },
   '鶴針': { rating: 4, cook: ['香煎', '椒鹽', '鹽燒'], note: '肉質紮實少細骨；魚骨天然呈藍綠色屬正常現象，可安心食用；解鉤留意尖嘴利齒。' },
+  '連米': { rating: 4, cook: ['清蒸', '油鹽水', '香煎'], note: '肉質雪白鮮甜細嫩，但細骨略多，適合清蒸或油鹽水。' },
 };
 
 const POKEDEX_PROFILES = {
@@ -8317,6 +8321,7 @@ const POKEDEX_PROFILES = {
   '青鱗': { alias: '沙丁魚類、青鱗仔', habitat: '碼頭、避風塘、魚排表層', season: '全年（夏秋成群）', size: '10–18 cm', methods: '魚皮鉤（Sabiki）、手竿', bait: '魚皮鉤、蝦糠、麵包碎', tips: '表層群居小魚，見到水面反銀光下魚皮鉤即可連中；離水極易死亡，作活餌需備打氣泵。' },
   '大眼雞': { alias: '紅目鰱、木棉', habitat: '深水礁區、外海沙泥底', season: '全年（秋冬較肥）', size: '20–35 cm', methods: '船釣、艇釣沉底', bait: '蝦仁、生蝦、魷魚絲', tips: '大眼鮮紅、魚皮厚實粗糙，香港外海艇釣主力食用魚；晨昏及夜間覓食特別積極。' },
   '鶴針': { alias: '鶴鱵、水針', habitat: '碼頭、海灣表層', season: '夏秋至初冬', size: '35–80 cm', methods: '水面漂流、路亞、磯釣', bait: '生蝦、魚仔、水面假餌、麵包', tips: '細長尖嘴佈滿細利牙，常貼近水面高速追餌，中魚後愛躍出水面洗鰓；解鉤小心尖嘴刺傷及剪線。' },
+  '連米': { alias: '連咪、三角連米、銀米、曳絲鑽嘴魚', habitat: '近岸沙泥底、碼頭、海灣、河口', season: '全年（夏秋最常見）', size: '12–25 cm', methods: '沉底、手絲、投竿、磯釣', bait: '青蟲、紅蟲、細蝦仁', tips: '魚身銀白側扁，第二條背鰭棘特別拉長成細絲狀，吻部可伸縮於沙底覓食；咬口輕巧，用細鉤配青蟲或蝦仁最易中魚。' },
 };
 
 function getPokedexProfile(fish) {

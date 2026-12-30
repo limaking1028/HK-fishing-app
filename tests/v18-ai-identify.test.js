@@ -19,7 +19,7 @@ function loadIndexHtml() {
   return fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 }
 
-test('Edge Function 61-species catalog stays 100% synced with index.html FISH_SPECIES', () => {
+test('Edge Function 62-species catalog stays 100% synced with index.html FISH_SPECIES', () => {
   const html = loadIndexHtml();
   const start = html.indexOf('const FISH_SPECIES = [');
   const end = html.indexOf('const FISHING_SPOTS =', start);
@@ -28,7 +28,7 @@ test('Edge Function 61-species catalog stays 100% synced with index.html FISH_SP
   const sandbox = {};
   vm.runInNewContext(block + '\nthis.species = FISH_SPECIES;', sandbox);
   const builtIn = sandbox.species.filter(f => f && !f.custom);
-  assert.equal(builtIn.length, 61, 'index.html has 61 built-in HK fish species');
+  assert.equal(builtIn.length, 62, 'index.html has 62 built-in HK fish species');
 
   const edgeSrc = loadEdgeFunctionText();
   for (const sp of builtIn) {
