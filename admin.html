@@ -426,13 +426,39 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 #admin-merchants label[for="mer-active"]{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 #admin-merchants img{margin-bottom:8px;border-radius:8px}
 #admin-merchants .mer-sections{margin:0 0 12px}
-.mer-boat-details{margin-top:16px;padding:14px;border-radius:var(--r-sm);background:var(--ink);color:#fff}
-.mer-boat-details h3{margin:0 0 12px;font-size:18px;color:#fff}
+.mer-admin-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#admin-merchants .mer-admin-bar [data-mer-add]{margin-bottom:0}
+.mer-admin-note{margin-top:3px;font-size:12.5px;color:#0284c7;line-height:1.35;overflow-wrap:anywhere}
+.mer-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.mer-form-head h2{margin:0}
+.mer-form{display:grid;gap:14px}
+.mer-sec{margin:0 0 14px;padding:16px;border:1px solid var(--bd-2);border-radius:var(--r-sm);background:var(--bg)}
+.mer-sec-title{margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--bd-2);font-size:14.5px;font-weight:800;color:var(--tx)}
+.mer-sec-internal{border-color:#93c5fd;background:rgba(59,130,246,.06)}
+.mer-inline-group{display:flex;gap:8px;align-items:stretch}
+.mer-inline-group input{flex:1 1 auto}
+.mer-inline-group .btn{flex:0 0 auto;white-space:nowrap}
+.mer-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#admin-merchants .mer-presets .btn{min-height:32px;padding:4px 10px;font-size:12.5px}
+.mer-pay-btn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--surface);color:var(--mu);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+.mer-pay-btn:hover{border-color:#16a34a;color:#15803d}
+.mer-pay-btn.is-paid{background:#dcfce7;border-color:#86efac;color:#166534}
+.mer-pay-btn.is-lg{min-height:42px;padding:8px 16px;font-size:14px}
+.mer-pay-btn small{font-size:11px;opacity:.85;font-weight:600}
+.ad-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ad-list-head h3{margin:0}
+.ai-relabel-row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.ai-relabel-row select{flex:1 1 auto;min-width:0;min-height:34px;padding:4px 8px;border:1px solid var(--bd);border-radius:var(--r-sm);background:var(--surface);color:var(--tx);font:inherit;font-size:12.5px}
+.ai-relabel-row .btn{flex:0 0 auto;min-height:34px;padding:4px 10px;font-size:12px}
+.chip.is-unclassified{border-color:#f59e0b;color:#b45309;font-weight:800}
+.chip.is-unclassified[aria-pressed="true"]{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.mer-boat-details{margin-top:0;padding:16px;border-radius:var(--r-sm);background:var(--ink);color:#fff}
+.mer-boat-details h3{margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.15);font-size:15px;color:#fff}
 .mer-boat-details label:has(+ textarea[required]){color:#f5b94a}
 #admin-merchants .mer-boat-details .hint{color:var(--ink-tx)}
 #admin-merchants .hint{display:block;color:var(--mu);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
-.mer-captain-box{margin-top:16px;padding:14px;border-radius:var(--r-sm);border:1px solid var(--bd);background:var(--bg);display:grid;gap:10px}
-.mer-captain-box h3{margin:0;font-size:16px}
+.mer-captain-box{margin:0 0 14px;padding:16px;border-radius:var(--r-sm);border:1px solid var(--bd);background:var(--bg);display:grid;gap:10px}
+.mer-captain-box h3{margin:0;font-size:15px}
 .mer-cap-current{padding:10px 12px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--bd-2)}
 .mer-cap-bound{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mer-cap-unbound{color:var(--mu);font-size:13.5px}
@@ -555,8 +581,8 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 <script src="./lib/admin-navigation.js?v=4"></script>
 <script src="./lib/admin-dashboard.js?v=10"></script>
 <script src="./lib/admin-centers.js?v=2"></script>
-<script src="./lib/merchants.js?v=captain-bind-1"></script>
-<script src="./lib/ads.js?v=5"></script>
+<script src="./lib/merchants.js?v=admin-v2"></script>
+<script src="./lib/ads.js?v=6"></script>
 <script src="./lib/weight.js?v=fishport-web-1.4"></script>
 <script src="./lib/community.js?v=admin-redesign-1"></script>
 <script>
@@ -2068,8 +2094,9 @@ async function cpSaveRegions(){
   }
 }
 
-/* ---------- AI 認魚訓練樣本（歸入「魚獲與行程」） ---------- */
+/* ---------- AI 認魚訓練樣本與實時認魚監控（歸入「魚獲與行程」） ---------- */
 let aiDataCache=null;
+let aiLiveCache=null;
 let aiSampleUrls={};
 let aiRequest=0;
 async function vAiSamples(reset=true){
@@ -2077,6 +2104,9 @@ async function vAiSamples(reset=true){
   if(reset){S.aiItems=[];S.aiDone=false;aiSampleUrls={};}
   const offset=reset?0:S.aiItems.length;
   let res;
+  const livePromise=reset
+    ? rpc('admin_ai_identify_overview',{p_days:14}).catch(e=>missingRPC(e)?{missing:true}:null)
+    : Promise.resolve(aiLiveCache);
   try{
     res=await rpc('ai_fish_samples_admin_list',{p_species:S.aiSpecies||null,p_limit:60,p_offset:offset});
   }catch(e){
@@ -2087,10 +2117,12 @@ async function vAiSamples(reset=true){
     }
     throw e;
   }
+  const liveRes=await livePromise;
   if(req!==aiRequest||S.tab!=='records'||S.recordsSub!=='ai')return;
   aiDataCache=res||{enabled:false};
+  aiLiveCache=liveRes;
   if(res?.enabled===false){
-    $('main').innerHTML=header('魚獲與行程')+recordsSubTabs()+'<section class="card">'+empty('spark','尚未建立 AI 認魚資料表','套用 iOS v1.0.6 資料庫升級後，釣友上傳嘅訓練魚相會顯示喺呢度')+'</section>';
+    $('main').innerHTML=header('魚獲與行程')+recordsSubTabs()+aiLivePanelHtml()+'<section class="card">'+empty('spark','尚未建立 AI 認魚資料表','套用 iOS v1.0.6 資料庫升級後，釣友上傳嘅訓練魚相會顯示喺呢度')+'</section>';
     return;
   }
   const batch=Array.isArray(res.items)?res.items:[];
@@ -2116,6 +2148,125 @@ function aiFilterSpecies(sp){
   S.aiSpecies=sp||'';
   vAiSamples(true).catch(e=>toast(e.message));
 }
+function aiLivePanelHtml(){
+  const lv=aiLiveCache;
+  if(!lv)return '';
+  if(lv.missing){
+    return '<section class="card" style="margin-bottom:16px"><h2>實時 AI 認魚（測試版）系統用量與 API 額度</h2><p class="hint" style="margin:6px 0 0">尚未套用 <code>migration-v235-ai-identify.sql</code>。喺測試庫執行後，呢度會顯示系統使用次數、API Token 用量、每月 US$10 免費額度同即時開關。</p></section>';
+  }
+  const cfg=lv.settings||{};
+  const gUsed=Number(lv.today_global_calls||0);
+  const todayAll=Number(lv.today_all_calls||gUsed);
+  const gLimit=Math.max(1,Number(cfg.global_daily_limit||250));
+  const gPct=Math.min(100,Math.round(gUsed*100/gLimit));
+  const pillCls=!cfg.enabled?'bad':(gPct>=100?'bad':(gPct>=80?'warn':'active'));
+  const pillTxt=!cfg.enabled?'已暫停':(gPct>=100?'已觸發今日熔斷':(gPct>=80?'接近今日熔斷':'運作中'));
+
+  // 本月與歷史使用次數 + Gemini API 實際 Token 與 US$10 免費額度估算
+  const monthTotal=Number(lv.month_total_calls||0);
+  const monthUser=Number(lv.month_user_calls||0);
+  const monthAdmin=Number(lv.month_admin_calls||0);
+  const allTime=Number(lv.all_time_calls||monthTotal);
+  const inTok=Number(lv.month_input_tokens||0);
+  const outTok=Number(lv.month_output_tokens||0);
+  const thkTok=Number(lv.month_thought_tokens||0);
+  const trackedCalls=Number(lv.month_tracked_calls||0);
+  const untrackedCalls=Math.max(0,monthTotal-trackedCalls);
+  // gemini-3.5-flash-lite 單價：Input $0.30/1M，Output + Thinking $2.50/1M；未記 token 舊記錄估 $0.0014/次
+  const estUsd=(inTok*0.30+(outTok+thkTok)*2.50)/1e6 + untrackedCalls*0.0014;
+  const estHkd=estUsd*7.8;
+  const freeCreditUsd=10.0;
+  const remUsd=Math.max(0,freeCreditUsd-estUsd);
+  const creditPct=Math.min(100,Math.round((estUsd/freeCreditUsd)*1000)/10);
+  const avgUsdPerCall=monthTotal>0?Math.max(0.0008,estUsd/monthTotal):0.0015;
+  const estRemCalls=Math.floor(remUsd/avgUsdPerCall);
+
+  const linked=Number(lv.linked_catches||0);
+  const corrected=Number(lv.corrected_count||0);
+  const acceptRate=linked>0?Math.round((linked-corrected)*100/linked)+'%':'—';
+  const k=(icn,l,v,s)=>'<div class="kpi"><span class="l">'+ic(icn)+l+'</span><span class="v">'+esc(v)+'</span><span class="s">'+esc(s||'')+'</span></div>';
+
+  const dailyRows=Array.isArray(lv.daily)?lv.daily:[];
+  const activeDaily=dailyRows.filter(r=>(Number(r.all_calls||r.calls||0)>0));
+  const topSp=Array.isArray(lv.top_species)?lv.top_species:[];
+  const topSpHtml=topSp.length
+    ?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+topSp.map(s=>'<span class="pill">'+esc(s.species)+' <b>'+Number(s.count||0)+'</b></span>').join('')+'</div>'
+    :'<p class="hint" style="margin:6px 0 0">近 14 日暫未有辨識紀錄</p>';
+  const topCorr=Array.isArray(lv.top_corrections)?lv.top_corrections:[];
+  const topCorrHtml=topCorr.length
+    ?'<div class="tw" style="margin-top:8px"><table class="t"><thead><tr><th>AI 原本辨識</th><th>釣友改為</th><th>次數</th></tr></thead><tbody>'
+      +topCorr.map(c=>'<tr><td class="first" data-l="AI 原本辨識">'+esc(c.predicted)+'</td><td data-l="釣友改為"><b>'+esc(c.actual)+'</b></td><td data-l="次數">'+Number(c.count||0)+' 次</td></tr>').join('')
+      +'</tbody></table></div>'
+    :'<p class="hint" style="margin:6px 0 0">近 14 日暫未有手動改魚紀錄（或模型判斷全數獲採納）</p>';
+  const dailyTableHtml=activeDaily.length
+    ?'<div class="tw" style="margin-top:8px"><table class="t"><thead><tr><th>日期</th><th>總調用</th><th>釣友調用</th><th>獨立用戶</th><th>API Tokens</th></tr></thead><tbody>'
+      +activeDaily.map(r=>'<tr><td class="first" data-l="日期">'+esc(r.day)+'</td><td data-l="總調用"><b>'+Number(r.all_calls??r.calls??0).toLocaleString('zh-HK')+'</b></td><td data-l="釣友調用">'+Number(r.calls||0).toLocaleString('zh-HK')+'</td><td data-l="獨立用戶">'+Number(r.users||0)+' 人</td><td data-l="API Tokens">'+(Number(r.tokens||0)>0?Number(r.tokens).toLocaleString('zh-HK'):'—')+'</td></tr>').join('')
+      +'</tbody></table></div>'
+    :'<p class="hint" style="margin:6px 0 0">近 14 日暫未有每日調用紀錄</p>';
+
+  return '<section class="card" style="margin-bottom:16px">'
+    +'<div class="ai-progress-wrap">'
+    +'<div class="ai-progress-head"><h2 style="margin:0">實時 AI 認魚（測試版）系統用量與 API 額度</h2><span class="sem-pill '+pillCls+'">'+esc(pillTxt)+'</span></div>'
+    +'<div class="ai-progress-bar" role="progressbar" aria-valuenow="'+gUsed+'" aria-valuemin="0" aria-valuemax="'+gLimit+'"><i style="width:'+(gUsed>0?Math.max(3,gPct):0)+'%"></i></div>'
+    +'<p class="hint" style="margin:0">今日安全熔斷（一般釣友）：<b>'+gUsed.toLocaleString('zh-HK')+'</b> / '+gLimit.toLocaleString('zh-HK')+' 次（'+gPct+'%）· 含管理員測試共 <b>'+todayAll.toLocaleString('zh-HK')+'</b> 次。</p>'
+    +'</div>'
+    +'<div class="ai-progress-wrap" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)">'
+    +'<div class="ai-progress-head"><strong style="font-size:14px">本月 API 額度追蹤（'+esc(lv.month||'本月')+' · Google AI Pro 免費 US$10／月）</strong><a class="btn sm" href="https://aistudio.google.com/spend" target="_blank" rel="noopener noreferrer">核對 Google 官方帳單 ↗</a></div>'
+    +'<div class="ai-progress-bar" role="progressbar" aria-valuenow="'+Math.round(creditPct)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+(estUsd>0?Math.max(2,Math.min(100,creditPct)):0)+'%"></i></div>'
+    +'<p class="hint" style="margin:0">本月估算已用：<b>US$'+estUsd.toFixed(4)+'</b>（約 <b>HK$'+estHkd.toFixed(2)+'</b>，佔 US$10 免費額度 <b>'+creditPct.toFixed(1)+'%</b>）· 免費額度尚餘約 <b>US$'+remUsd.toFixed(2)+'</b>（約可再認 <b>'+estRemCalls.toLocaleString('zh-HK')+'</b> 次）。</p>'
+    +'<p class="hint" style="margin:4px 0 0">本月累計 Tokens：Input <b>'+inTok.toLocaleString('zh-HK')+'</b> · Output <b>'+outTok.toLocaleString('zh-HK')+'</b> · Thinking <b>'+thkTok.toLocaleString('zh-HK')+'</b>'+(untrackedCalls>0?'（另有 '+untrackedCalls+' 次早期呼叫按均值估算）':'')+'。</p>'
+    +'</div>'
+    +'<div class="grid kpis" style="margin-top:14px">'
+    +k('cal','今日總調用',todayAll.toLocaleString('zh-HK'),'釣友 '+gUsed+' · 管理員 '+Math.max(0,todayAll-gUsed))
+    +k('spark','本月總調用',monthTotal.toLocaleString('zh-HK'),'釣友 '+monthUser+' · 管理員 '+monthAdmin)
+    +k('chart','歷史累計調用',allTime.toLocaleString('zh-HK'),'14 日獨立釣友 '+(lv.unique_users||0)+' 人 · 均耗時 '+(lv.avg_latency_ms||0)+'ms')
+    +k('shield','安全警示與錯誤',(lv.toxic_alerts||0)+(lv.food_alerts||0),'劇毒 '+(lv.toxic_alerts||0)+' · 食安 '+(lv.food_alerts||0)+' · 失敗退額 '+(lv.total_err||0))
+    +k('fish','確認採納率',acceptRate,'已提交確認 '+linked+' 條 · 手動改魚 '+corrected+' 條')
+    +k('coins','+2 解鎖次數',(lv.bonus_sample_upload||0)+(lv.bonus_merchant_browse||0),'貢獻魚相解鎖 '+(lv.bonus_sample_upload||0)+' 次')
+    +'</div>'
+    +'<details style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><summary style="cursor:pointer;font-weight:700;font-size:13px">查看近 14 日每日用量、熱門魚種 &amp; AI 最常認錯對照表</summary>'
+    +dailyTableHtml
+    +'<div style="margin-top:10px"><strong style="font-size:13px">近 14 日 AI 最常認錯對照表（方便日後調整 Prompt）</strong>'+topCorrHtml+'</div>'
+    +'<div style="margin-top:10px"><strong style="font-size:13px">近 14 日最常辨識魚種 Top 10</strong>'+topSpHtml+'</div>'
+    +'</details>'
+    +'<form id="ai-live-settings-form" onsubmit="aiSaveIdentifySettings(event)" style="display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">'
+    +'<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">'
+    +'<label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" name="enabled"'+(cfg.enabled!==false?' checked':'')+'> 啟用實時 AI 認魚</label>'
+    +'<label>每人每日基本額度 <input type="number" name="daily_user_limit" min="1" max="50" value="'+esc(cfg.daily_user_limit??5)+'" style="width:72px"></label>'
+    +'<label>每日解鎖加碼 <input type="number" name="bonus_unlock_amount" min="0" max="10" value="'+esc(cfg.bonus_unlock_amount??2)+'" style="width:72px"></label>'
+    +'<label>全站每日熔斷 <input type="number" name="global_daily_limit" min="10" max="50000" value="'+esc(cfg.global_daily_limit??250)+'" style="width:92px"></label>'
+    +'<label>模型 <select name="model_name">'
+      +'<option value="gemini-3.5-flash-lite"'+(cfg.model_name==='gemini-3.5-flash-lite'||!cfg.model_name?' selected':'')+'>gemini-3.5-flash-lite（省錢首選）</option>'
+      +'<option value="gemini-helium"'+(cfg.model_name==='gemini-helium'?' selected':'')+'>gemini-helium（高階準確）</option>'
+      +'<option value="gemini-3.1-flash-lite"'+(cfg.model_name==='gemini-3.1-flash-lite'?' selected':'')+'>gemini-3.1-flash-lite</option>'
+    +'</select></label>'
+    +'<button type="submit" class="btn pri sm" id="ai-live-save-btn">儲存設定</button>'
+    +'</div>'
+    +'</form></section>';
+}
+async function aiSaveIdentifySettings(event){
+  event.preventDefault();
+  const form=event.target;
+  const btn=$('ai-live-save-btn');
+  if(btn)btn.disabled=true;
+  try{
+    await rpc('admin_ai_identify_settings_save',{
+      p_enabled:!!form.enabled.checked,
+      p_daily_user_limit:Number(form.daily_user_limit.value)||5,
+      p_bonus_unlock_amount:Number(form.bonus_unlock_amount.value),
+      p_global_daily_limit:Number(form.global_daily_limit.value)||250,
+      p_model_name:form.model_name.value||'gemini-3.5-flash-lite'
+    });
+    toast('已儲存實時 AI 認魚設定，即時生效');
+    await vAiSamples(true);
+  }catch(e){
+    toast('儲存失敗：'+(e.message||'請稍後再試'));
+    if(btn)btn.disabled=false;
+  }
+}
+function aiBuiltInSpeciesList(){
+  return [...new Set([...Object.keys((window.lbLib&&window.lbLib.LIMITS)||{}),'連米'])];
+}
 function drawAiSamples(){
   const d=aiDataCache||{};
   const total=Number(d.total||0);
@@ -2123,37 +2274,61 @@ function drawAiSamples(){
   const stage=total>=goal?'目標達成':total>=1500?'最終階段（目標 3,000 張）':total>=500?'第二階段（目標 1,500 張）':'第一階段（目標 500 張）';
   const pct=Math.min(100,Math.round(total*100/goal));
   const speciesRows=Array.isArray(d.species_counts)?d.species_counts:[];
+  const homeCount=Number(d.home_count??total);
+  const tripAutoCount=Number(d.trip_auto_count??0);
+  const unclassifiedCount=Number(d.unclassified_count??(speciesRows.find(s=>s.species==='待分類')?.count||0));
+  const verifiedCount=Number(d.verified_count??0);
+  const catalogSpecies=aiBuiltInSpeciesList();
   const k=(icn,l,v,s)=>'<div class="kpi"><span class="l">'+ic(icn)+l+'</span><span class="v">'+esc(v)+'</span><span class="s">'+esc(s||'')+'</span></div>';
   const chips='<button type="button" class="chip" aria-pressed="'+(!S.aiSpecies)+'" onclick="aiFilterSpecies(\'\')">全部魚種 ('+total+')</button>'
-    +speciesRows.map(s=>'<button type="button" class="chip" aria-pressed="'+(S.aiSpecies===s.species)+'" data-sp="'+esc(s.species)+'" onclick="aiFilterSpecies(this.dataset.sp)">'+esc(s.species)+' '+esc(s.count)+'</button>').join('');
-  let h=header('魚獲與行程')+recordsSubTabs();
+    +speciesRows.map(s=>'<button type="button" class="chip'+(s.species==='待分類'?' is-unclassified':'')+'" aria-pressed="'+(S.aiSpecies===s.species)+'" data-sp="'+esc(s.species)+'" onclick="aiFilterSpecies(this.dataset.sp)">'+esc(s.species)+' '+esc(s.count)+'</button>').join('');
+  let h=header('魚獲與行程')+recordsSubTabs()+aiLivePanelHtml();
   h+='<section class="card" style="margin-bottom:16px"><div class="ai-progress-wrap">'
     +'<div class="ai-progress-head"><h2 style="margin:0">AI 認魚訓練樣本進度</h2><span class="sem-pill active">'+esc(stage)+'</span></div>'
     +'<div class="ai-progress-bar" role="progressbar" aria-valuenow="'+total+'" aria-valuemin="0" aria-valuemax="'+goal+'"><i style="width:'+(total>0?Math.max(3,pct):0)+'%"></i></div>'
-    +'<p class="hint" style="margin:0">已收集 <b>'+total.toLocaleString('zh-HK')+'</b> / '+goal.toLocaleString('zh-HK')+' 張（'+pct+'%）· 相片存放於私人儲存桶 <code>ai-fish-samples</code>，與排行榜完全獨立。</p>'
+    +'<p class="hint" style="margin:0">已收集 <b>'+total.toLocaleString('zh-HK')+'</b> / '+goal.toLocaleString('zh-HK')+' 張（'+pct+'%）· 首頁舊相 <b>'+homeCount.toLocaleString('zh-HK')+'</b> 張 ＋ 行程收集 <b>'+tripAutoCount.toLocaleString('zh-HK')+'</b> 張 · 待分類 <b>'+unclassifiedCount.toLocaleString('zh-HK')+'</b> 張 · 已覆核 <b>'+verifiedCount.toLocaleString('zh-HK')+'</b> 張 · 存放於私人儲存桶 <code>ai-fish-samples</code>。</p>'
     +'</div>'
     +'<div class="grid kpis">'
-    +k('cal','今日新增',d.today||0,'香港時間今日上傳')
+    +k('cal','今日新增',d.today||0,'香港時間今日入庫')
     +k('users','貢獻釣友',d.contributors||0,'累計不重複用戶')
-    +k('fish','已覆蓋魚種',speciesRows.length,'種內建香港魚類')
+    +k('fish','已覆蓋魚種',speciesRows.filter(s=>s.species!=='待分類').length,'種內建香港魚類（待分類 '+unclassifiedCount+' 張）')
     +'</div></section>';
-  h+='<section class="card"><h2>樣本相片篩選與審閱</h2><div class="chips" role="group" aria-label="魚種篩選">'+chips+'</div>';
+  h+='<section class="card"><h2>樣本相片篩選與分類工作台</h2><div class="chips" role="group" aria-label="魚種篩選">'+chips+'</div>';
   if(!S.aiItems.length){
-    h+=empty('image',S.aiSpecies?'此魚種暫未有樣本':'暫未有 AI 認魚訓練樣本','釣友從首頁或圖鑑上傳魚相後會顯示喺呢度');
+    h+=empty('image',S.aiSpecies?'此魚種暫未有樣本':'暫未有 AI 認魚訓練樣本','釣友從首頁、圖鑑或記錄魚獲授權提交後會顯示喺呢度');
   }else{
     h+='<div class="photos">'+S.aiItems.map(item=>{
       const u=safeImg(aiSampleUrls[item.storage_path]||'');
+      const srcPill=item.source==='trip_auto'?'<span class="pill brand">行程收集</span>':'<span class="pill">首頁舊相</span>';
+      const stPill=item.status==='verified'?' <span class="pill ok">已覆核</span>':(item.species==='待分類'?' <span class="pill warn">待分類</span>':'');
       const cap=esc((item.species||'')+' · '+(item.display_name||'匿名釣友'));
+      const selId='ai-sp-'+esc(item.id);
+      const opts='<option value="">— 揀正確魚種 —</option>'+catalogSpecies.map(sp=>'<option value="'+esc(sp)+'"'+(item.species===sp?' selected':'')+'>'+esc(sp)+'</option>').join('');
       return '<article class="ph">'
         +(u?'<button class="im" type="button" aria-label="放大樣本" data-url="'+esc(u)+'" data-cap="'+cap+'" onclick="zoom(this.dataset.url,this.dataset.cap)"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(item.species||'魚相')+'"></button>':'<div class="noimg">載入中／無權限</div>')
-        +'<div class="m"><b>'+esc(item.species||'—')+'</b><span class="d">'+esc(item.display_name||'匿名釣友')+' · '+esc(fmt(item.created_at))+'</span>'
-        +'<button type="button" class="btn sm ghost-bad" data-id="'+esc(item.id)+'" data-sp="'+esc(item.species||'')+'" onclick="aiDeleteSample(this.dataset.id,this.dataset.sp)">'+ic('ban')+'剔除樣本</button>'
+        +'<div class="m"><b>'+esc(item.species||'—')+' '+srcPill+stPill+'</b><span class="d">'+esc(item.display_name||'匿名釣友')+' · '+esc(fmt(item.created_at))+'</span>'
+        +(catalogSpecies.length?'<div class="ai-relabel-row"><select id="'+selId+'" aria-label="指定魚種">'+opts+'</select><button type="button" class="btn sm pri" data-id="'+esc(item.id)+'" onclick="aiRelabelSample(this.dataset.id,\''+selId+'\',this)">確認分類</button></div>':'')
+        +'<button type="button" class="btn sm ghost-bad" style="margin-top:6px" data-id="'+esc(item.id)+'" data-sp="'+esc(item.species||'')+'" onclick="aiDeleteSample(this.dataset.id,this.dataset.sp)">'+ic('ban')+'剔除樣本</button>'
         +'</div></article>';
     }).join('')+'</div>';
     if(!S.aiDone)h+='<div style="text-align:center;margin-top:16px"><button type="button" class="btn" onclick="vAiSamples(false)">載入更多樣本</button></div>';
   }
   h+='</section>';
   $('main').innerHTML=h;
+}
+async function aiRelabelSample(id,selId,btn){
+  const sel=$(selId);
+  const sp=sel?String(sel.value||'').trim():'';
+  if(!sp){toast('請先揀選正確魚種');return;}
+  if(btn)btn.disabled=true;
+  try{
+    await rpc('ai_fish_samples_admin_relabel',{p_id:id,p_species:sp});
+    toast('已歸類為「'+sp+'」並標記已覆核');
+    await vAiSamples(true);
+  }catch(e){
+    toast(missingRPC(e)?'請先套用最新版 V1.8 SQL 以啟用分類功能':(e.message||'分類失敗'));
+    if(btn)btn.disabled=false;
+  }
 }
 async function aiDeleteSample(id,species){
   const r=await ask({title:'剔除此 AI 訓練樣本？',body:'魚種「'+(species||'—')+'」。標記為已拒絕後，將不會計入收集進度及 AI 訓練集。',ok:'確定剔除',danger:true});
@@ -2165,7 +2340,7 @@ async function aiDeleteSample(id,species){
   }catch(e){toast(e.message||'剔除失敗');}
 }
 
-const AUDIT_ACT={carpool_regions_update:['更新拼船地區','ok'],carpool_cancel:['下架拼船團','bad'],sponsor_recruit_on:['顯示招募贊助商','ok'],sponsor_recruit_off:['隱藏招募贊助商',''],sponsor_on:['設定排行榜贊助','ok'],sponsor_off:['關閉排行榜贊助',''],contest_on:['開啟比賽預告','ok'],contest_off:['關閉比賽預告',''],exclude_catch:['排除魚獲','bad'],approve_lb_catch:['批准上榜','ok'],restore_catch:['恢復魚獲','ok'],ban_user:['停用帳戶','bad'],unban_user:['恢復帳戶','ok'],review_approved:['批准審核','ok'],review_rejected:['拒絕審核','bad'],review_pending:['撤銷審核',''],feedback_done:['意見已處理','ok'],feedback_new:['意見重開',''],exclude_user_catches:['排除用戶全部魚獲','bad'],restore_user_catches:['恢復用戶全部魚獲','ok'],delete_user_records:['永久刪除用戶紀錄','bad'],admin_add:['設為管理員','warn'],admin_remove:['移除管理員',''],announcement_on:['開啟公告','warn'],announcement_off:['關閉公告',''],founder_revoke:['取消創始編號','bad']};
+const AUDIT_ACT={ai_identify_settings_update:['更新 AI 認魚設定','ok'],carpool_regions_update:['更新拼船地區','ok'],carpool_cancel:['下架拼船團','bad'],sponsor_recruit_on:['顯示招募贊助商','ok'],sponsor_recruit_off:['隱藏招募贊助商',''],sponsor_on:['設定排行榜贊助','ok'],sponsor_off:['關閉排行榜贊助',''],contest_on:['開啟比賽預告','ok'],contest_off:['關閉比賽預告',''],exclude_catch:['排除魚獲','bad'],approve_lb_catch:['批准上榜','ok'],restore_catch:['恢復魚獲','ok'],ban_user:['停用帳戶','bad'],unban_user:['恢復帳戶','ok'],review_approved:['批准審核','ok'],review_rejected:['拒絕審核','bad'],review_pending:['撤銷審核',''],feedback_done:['意見已處理','ok'],feedback_new:['意見重開',''],exclude_user_catches:['排除用戶全部魚獲','bad'],restore_user_catches:['恢復用戶全部魚獲','ok'],delete_user_records:['永久刪除用戶紀錄','bad'],admin_add:['設為管理員','warn'],admin_remove:['移除管理員',''],announcement_on:['開啟公告','warn'],announcement_off:['關閉公告',''],founder_revoke:['取消創始編號','bad']};
 async function vAudit(){
   let rows;
   try{rows=await rpc('admin_audit_list',{p_limit:200});}
