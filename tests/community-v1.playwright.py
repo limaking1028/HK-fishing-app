@@ -496,7 +496,7 @@ def app_flow(browser, origin):
     expect(report).to_be_hidden()
 
     tabs.get_by_role('button', name='釣友故事').click()
-    heading = community.get_by_role('heading', name='一百個釣友的故事')
+    heading = community.get_by_role('heading', name='釣友故事')
     expect(heading).to_be_visible()
     expect(community.get_by_text('100 個故事，已出', exact=False)).to_have_count(0)
     categories = community.get_by_role('group', name='故事分類')
