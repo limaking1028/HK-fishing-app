@@ -66,7 +66,7 @@ test('SQL migration and rollback define balanced tables, RPCs, and security gran
   const mig = fs.readFileSync(path.join(ROOT, 'migration-v235-ai-identify.sql'), 'utf8');
   const rb = fs.readFileSync(path.join(ROOT, 'rollback-v235-ai-identify.sql'), 'utf8');
 
-  const requiredTables = ['ai_identify_settings', 'ai_identify_daily_bonus', 'ai_identify_logs'];
+  const requiredTables = ['ai_identify_settings', 'ai_identify_daily_bonus', 'ai_identify_logs', 'business_admin_meta'];
   for (const tbl of requiredTables) {
     assert.match(mig, new RegExp(`create table if not exists public\\.${tbl}`), `migration creates ${tbl}`);
     assert.match(mig, new RegExp(`alter table public\\.${tbl} enable row level security`), `${tbl} enables RLS`);
@@ -86,11 +86,12 @@ test('SQL migration and rollback define balanced tables, RPCs, and security gran
   assert.match(mig, /model_name text not null default 'gemini-3\.5-flash-lite'/);
   assert.match(mig, /public\.admin_log\(/);
 
-  // Perceptual dHash duplicate-photo blocking & balanced rollback
+  // Perceptual dHash duplicate-photo blocking, admin workbench, private billing meta & balanced rollback
   assert.match(mig, /add column if not exists image_dhash text/);
   assert.match(mig, /create or replace function public\.dhash_distance\(p_a text, p_b text\)/);
   assert.match(mig, /create or replace function public\.ai_fish_samples_check_duplicates\(p_hashes text\[\]\)/);
   assert.match(mig, /create or replace function public\.ai_fish_samples_submit_v2\(/);
+  assert.match(mig, /create or replace function public\.ai_fish_samples_admin_relabel\(/);
   assert.match(mig, /AI_SAMPLE_DUPLICATE/);
   assert.match(mig, /coalesce\(source, 'home_upload'\) = 'home_upload'/);
   assert.match(mig, /input_tokens integer/);
@@ -98,6 +99,11 @@ test('SQL migration and rollback define balanced tables, RPCs, and security gran
   assert.match(mig, /thought_tokens integer/);
   assert.match(mig, /'month_total_calls'/);
   assert.match(mig, /'all_time_calls'/);
+  assert.match(mig, /'unclassified_count'/);
+  assert.match(mig, /'top_corrections'/);
+  assert.match(mig, /revoke all on table public\.business_admin_meta from public, anon, authenticated/);
+  assert.match(mig, /business_admin_meta_admin_all/);
+  assert.match(rb, /drop function if exists public\.ai_fish_samples_admin_relabel\(uuid, text\)/);
   assert.match(rb, /drop function if exists public\.ai_fish_samples_submit_v2\(text, text\[\], text\[\]\)/);
   assert.match(rb, /drop function if exists public\.ai_fish_samples_check_duplicates\(text\[\]\)/);
   assert.match(rb, /drop function if exists public\.dhash_distance\(text, text\)/);

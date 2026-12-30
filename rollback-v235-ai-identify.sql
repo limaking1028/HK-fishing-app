@@ -8,6 +8,7 @@ begin;
 
 drop function if exists public.admin_ai_identify_settings_save(boolean, integer, integer, integer, text);
 drop function if exists public.admin_ai_identify_overview(integer);
+drop function if exists public.ai_fish_samples_admin_relabel(uuid, text);
 drop function if exists public.ai_identify_link_catch(uuid, text, uuid, text, boolean, text);
 drop function if exists public.ai_identify_link_catch(uuid, text, uuid, text, boolean);
 drop function if exists public.ai_identify_complete_log(uuid, text, boolean, boolean, text, boolean, text, text, jsonb, text, integer, text, integer, integer, integer);
@@ -19,6 +20,7 @@ drop function if exists public.ai_fish_samples_submit_v2(text, text[], text[]);
 drop function if exists public.ai_fish_samples_check_duplicates(text[]);
 drop function if exists public.dhash_distance(text, text);
 
+drop table if exists public.business_admin_meta;
 drop table if exists public.ai_identify_logs;
 drop table if exists public.ai_identify_daily_bonus;
 drop table if exists public.ai_identify_settings;
