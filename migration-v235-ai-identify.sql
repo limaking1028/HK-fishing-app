@@ -1180,4 +1180,15 @@ create policy business_admin_meta_admin_all on public.business_admin_meta
   using ((select public.is_admin()))
   with check ((select public.is_admin()));
 
+-- 14. 同步新增香港常見魚種「連米」（Gerres filamentosus）排行榜重量上限（1.0 kg）
+do $$
+begin
+  if to_regclass('public.species_limits') is not null then
+    insert into public.species_limits (species, max_kg)
+    values ('連米', 1)
+    on conflict (species) do update set max_kg = excluded.max_kg;
+  end if;
+end;
+$$;
+
 commit;
