@@ -2275,14 +2275,16 @@ function normalizeFishQuery(str) {
     .replace(/秋/g, '鰍')
     .replace(/槽/g, '鰽')
     .replace(/龍膽/g, '龍躉')
-    .replace(/紅油/g, '紅鮋');
+    .replace(/紅油/g, '紅鮋')
+    .replace(/連咪/g, '連米');
 }
 
 function fishMatchesQuery(fish, rawQuery) {
   const q = normalizeFishQuery(rawQuery);
   if (!q) return true;
+  const alias = (typeof POKEDEX_ALIASES === 'object' && POKEDEX_ALIASES) ? POKEDEX_ALIASES[fish.name] : '';
   const hay = normalizeFishQuery(
-    [fish.name, fish.displayName, fish.habitat, fish.desc, fish.sci].filter(Boolean).join(' ')
+    [fish.name, fish.displayName, alias, fish.habitat, fish.desc, fish.sci].filter(Boolean).join(' ')
   );
   if (hay.includes(q)) return true;
   if (q === '河豚' && (fish.name === '雞泡' || fish.name === '黑點多紀魨')) return true;
