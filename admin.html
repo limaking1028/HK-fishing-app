@@ -8,6 +8,7 @@
 <title>管理後台 · 釣港</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <script>(function(){try{var t=localStorage.getItem('adm_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+<link rel="preconnect" href="https://lucizjohiycxdynrkjus.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
@@ -609,6 +610,69 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,cls)=>'<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 const safeImg=u=>(typeof u==='string'&&u.indexOf(SB_URL+'/storage/')===0)?u:'';
+function admCatchThumb(u){
+  if(typeof u!=='string')return '';
+  const m='/storage/v1/object/public/catch-photos/';
+  const i=u.indexOf(m);if(i<0)return u;
+  const rel=u.slice(i+m.length);if(rel.includes('/thumbs/'))return u;
+  const s=rel.indexOf('/');if(s<=0)return u;
+  return u.slice(0,i+m.length)+rel.slice(0,s)+'/thumbs/'+rel.slice(s+1);
+}
+function admAiThumbPath(p){
+  if(typeof p!=='string')return '';
+  const s=p.indexOf('/');if(s<=0)return '';
+  const rest=p.slice(s+1);if(rest.startsWith('thumbs/'))return '';
+  return p.slice(0,s)+'/thumbs/'+rest.replace(/\.[^.\/]+$/,'')+'.webp';
+}
+function admImgFallback(img){
+  const full=img&&img.getAttribute('data-full-src');
+  if(full&&img.src!==full){img.removeAttribute('data-full-src');img.src=full;return;}
+  if(img)img.onerror=null;
+}
+const admSignedCache=new Map();
+function admLoadSignedCache(bucket){
+  let map=admSignedCache.get(bucket);if(map)return map;
+  map=new Map();admSignedCache.set(bucket,map);
+  try{
+    const raw=sessionStorage.getItem('adm_signed_v1:'+bucket);
+    if(raw){const obj=JSON.parse(raw),now=Date.now();if(obj&&typeof obj==='object'){for(const [k,v] of Object.entries(obj)){if(v&&typeof v.u==='string'&&Number(v.e)>now+60000)map.set(k,{u:v.u,e:Number(v.e)});}}}
+  }catch(_){}
+  return map;
+}
+function admSaveSignedCache(bucket,map){
+  try{
+    const now=Date.now(),keep=[];
+    for(const [k,v] of map.entries()){if(v&&v.e>now+60000)keep.push([k,v]);}
+    const trimmed=keep.slice(-300);
+    if(trimmed.length!==map.size){map.clear();for(const [k,v] of trimmed)map.set(k,v);}
+    sessionStorage.setItem('adm_signed_v1:'+bucket,JSON.stringify(Object.fromEntries(trimmed)));
+  }catch(_){}
+}
+async function admSignedUrlsCached(bucket,rawPaths){
+  const paths=[...new Set((rawPaths||[]).filter(Boolean))];
+  const out={};
+  if(!paths.length||!sb)return {urls:out,error:''};
+  const cache=admLoadSignedCache(bucket),now=Date.now(),missing=[];
+  for(const p of paths){const hit=cache.get(p);if(hit&&hit.e>now+60000)out[p]=hit.u;else missing.push(p);}
+  let errMsg='',changed=false;
+  if(missing.length){
+    const exp=now+45*60*1000;
+    for(let i=0;i<missing.length;i+=100){
+      try{
+        const sr=await sb.storage.from(bucket).createSignedUrls(missing.slice(i,i+100),3600);
+        if(sr?.error&&!errMsg)errMsg=sr.error.message||'未能取得相片讀取權限';
+        (sr?.data||[]).forEach(item=>{
+          if(item?.path&&item?.signedUrl){
+            const u=item.signedUrl.startsWith('/')?(SB_URL+item.signedUrl):item.signedUrl;
+            out[item.path]=u;cache.set(item.path,{u,e:exp});changed=true;
+          }
+        });
+      }catch(e){if(!errMsg)errMsg=e?.message||'未能取得相片讀取權限';}
+    }
+    if(changed)admSaveSignedCache(bucket,cache);
+  }
+  return {urls:out,error:errMsg};
+}
 const fmt=t=>t?new Date(t).toLocaleString('sv-SE',{timeZone:'Asia/Hong_Kong'}).slice(0,16):'—';
 const ago=t=>{if(!t)return'從未登入';const d=(Date.now()-new Date(t))/864e5;return d<1?'今日':d<2?'昨日':Math.floor(d)+' 日前';};
 const rt=c=>(window.lbLib&&lbLib.reasonText)?lbLib.reasonText(c):(c||'');
@@ -1174,25 +1238,26 @@ async function vReview(){
   let h = header('審核與檢舉') + reviewSubTabs();
 
   if (sub === 'weight') {
-    await Promise.all(S.lbp.map(async c=>{
-      if(!c.proof_path)return;
-      try{const r=await sb.storage.from('catch-proof').createSignedUrl(c.proof_path,600);c.proof_url=r.data&&r.data.signedUrl;}catch(e){}
-    }));
+    const proofPaths = S.lbp.map(c => c.proof_path).filter(Boolean);
+    if (proofPaths.length) {
+      const { urls: pMap } = await admSignedUrlsCached('catch-proof', proofPaths);
+      S.lbp.forEach(c => { if (c.proof_path && pMap[c.proof_path]) c.proof_url = pMap[c.proof_path]; });
+    }
     if (S.tab !== 'review' || request !== reviewRequest) return;
     h += '<section class="card" id="lbp-card"><div class="dash-head"><div><h2>重量王者待審核</h2><p class="hint" style="margin:2px 0 0">每個時段頭 10 名須核對磅／尺相。「超重」只係提示；改魚種、重量或磅相後須重審。</p></div>'
       + '<button class="btn sm ghost-bad" type="button" onclick="purgeTest(null)">'+ic('ban')+'清走所有測試魚獲</button></div>';
     if (!S.lbp.length) h += empty('check','冇待審核魚獲','全部重量王者項目已處理');
-    else h += '<div class="rv-photos">'+S.lbp.map((c,i)=>{const u=safeImg(c.photo_url);return '<div class="ph" data-center-id="'+esc(c.id)+'">'
-      +(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+' '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
-      +(c.proof_url&&safeImg(c.proof_url)?'<button class="im" type="button" aria-label="放大磅／尺相" onclick="zoom(\''+esc(c.proof_url)+'\',\'磅／尺相 '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" src="'+esc(c.proof_url)+'" alt="磅／尺相"></button>':'<div class="noimg">無磅相</div>')
+    else h += '<div class="rv-photos">'+S.lbp.map((c,i)=>{const u=safeImg(c.photo_url);const t=u?admCatchThumb(u):'';return '<div class="ph" data-center-id="'+esc(c.id)+'">'
+      +(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+' '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" decoding="async" src="'+esc(t||u)+'" data-full-src="'+esc(u)+'" onerror="admImgFallback(this)" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
+      +(c.proof_url&&safeImg(c.proof_url)?'<button class="im" type="button" aria-label="放大磅／尺相" onclick="zoom(\''+esc(c.proof_url)+'\',\'磅／尺相 '+esc(catchWeightLabel(c.weight_kg))+'\')"><img loading="lazy" decoding="async" src="'+esc(c.proof_url)+'" alt="磅／尺相"></button>':'<div class="noimg">無磅相</div>')
       +'<div class="m"><b>'+esc(c.display_name||'（未命名）')+'</b><span>'+(c.is_test?'<span class="pill warn">測試</span> ':'')+(c.over_limit?'<span class="pill bad">超重</span> ':'')+esc(c.species)+' · '+esc(catchWeightLabel(c.weight_kg))+(c.max_kg?'（上限 '+esc(c.max_kg)+'）':'')+'</span><span class="d">'+fmt(c.created_at)+'</span>'
       +'<span class="act"><button class="btn sm ok" type="button"'+(c.proof_url&&safeImg(c.proof_url)?'':' disabled title="冇磅相，唔可以批准"')+' onclick="lbpDecide('+i+',true)">'+ic('check')+'批准</button><button class="btn sm ghost-bad" type="button" onclick="lbpDecide('+i+',false)">'+ic('ban')+'排除</button>'+(c.is_test?'<button class="btn sm ghost-bad" type="button" onclick="purgeTest('+i+')">刪除測試</button>':'')+'</span></div></div>';}).join('')+'</div>';
     h += '</section>';
   } else if (sub === 'species') {
     h += '<section class="card" id="spp-card"><h2>品種王者待審核</h2><p class="hint">每人每個新魚種首次需審一次（只需睇魚相確認魚種，毋須磅相）。批准後該魚種一直計入品種榜。</p>';
     if (!S.spp.length) h += empty('check','冇待審核新魚種','全部新魚種申請已處理');
-    else h += '<div class="rv-photos">'+S.spp.map((c,i)=>{const u=safeImg(c.photo_url);return '<div class="ph" data-center-id="'+esc(c.catch_id)+'">'
-      +(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
+    else h += '<div class="rv-photos">'+S.spp.map((c,i)=>{const u=safeImg(c.photo_url);const t=u?admCatchThumb(u):'';return '<div class="ph" data-center-id="'+esc(c.catch_id)+'">'
+      +(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+'\')"><img loading="lazy" decoding="async" src="'+esc(t||u)+'" data-full-src="'+esc(u)+'" onerror="admImgFallback(this)" alt="'+esc(c.species)+'"></button>':'<div class="noimg">無相片</div>')
       +'<div class="m"><b>'+esc(c.display_name||'（未命名）')+'</b><span>'+(c.rejected_before?'<span class="pill warn">曾拒絕</span> ':'')+esc(c.species)+'</span><span class="d">'+esc(c.date||'')+' · '+fmt(c.created_at)+'</span>'
       +'<span class="act"><button class="btn sm ok" type="button"'+(u?'':' disabled title="冇相，唔可以批准"')+' onclick="sppDecide('+i+',true)">'+ic('check')+'批准</button><button class="btn sm ghost-bad" type="button" onclick="sppDecide('+i+',false)">'+ic('ban')+'拒絕</button></span></div></div>';}).join('')+'</div>';
     h += '</section>';
@@ -1201,7 +1266,7 @@ async function vReview(){
     if (!S.queue.length) h += '<div class="card"><h2>大量魚獲待審核（同行程同魚種超過 30 條）</h2>'+empty('check','冇待審核項目','全部處理好咗')+'</div>';
     S.queue.forEach((g,i)=>{
       h+='<section data-center-id="'+esc(g.trip_id)+'" data-center-label="'+esc(g.species)+'" class="card" style="margin-bottom:14px"><div class="top" style="margin-bottom:0"><div><b style="font-size:16px">'+esc(g.display_name||'（未命名）')+'</b> <span class="pill warn">'+esc(g.species)+' · '+g.catch_count+' 條</span><div class="d" style="color:var(--mu);font-size:13px">行程 '+fmt(g.started_at)+(g.spot?' · '+esc(g.spot):'')+'</div></div></div>'
-       +'<div class="rv-photos">'+(g.catches||[]).map(c=>{const u=safeImg(c.photo_url);return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(g.species)+' '+esc(catchWeightLabel(c.weight_kg))+' · '+fmt(c.created_at)+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(g.species)+'"></button>':'<div class="noimg">無相片</div>')+'<div class="m"><span>'+fmt(c.created_at).slice(5)+'</span><span class="d">'+esc(c.weight_kg)+' kg</span></div></div>';}).join('')+'</div>'
+       +'<div class="rv-photos">'+(g.catches||[]).map(c=>{const u=safeImg(c.photo_url);const t=u?admCatchThumb(u):'';return '<div class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(g.species)+' '+esc(catchWeightLabel(c.weight_kg))+' · '+fmt(c.created_at)+'\')"><img loading="lazy" decoding="async" src="'+esc(t||u)+'" data-full-src="'+esc(u)+'" onerror="admImgFallback(this)" alt="'+esc(g.species)+'"></button>':'<div class="noimg">無相片</div>')+'<div class="m"><span>'+fmt(c.created_at).slice(5)+'</span><span class="d">'+esc(c.weight_kg)+' kg</span></div></div>';}).join('')+'</div>'
        +'<div class="act"><button class="btn ok" onclick="decide('+i+',\'approved\')">'+ic('check')+'批准</button><button class="btn bad" onclick="decide('+i+',\'rejected\')">'+ic('x')+'拒絕</button></div></section>';
     });
     h += '</section><section class="card" id="review-history" style="margin-top:16px"><h2>最近審核紀錄</h2>'
@@ -1267,8 +1332,8 @@ function drawPhotos(){
   h+='<div class="chips" role="group" aria-label="篩選">'+F.map(f=>'<button type="button" class="chip" aria-pressed="'+(S.photoFilter===f[0])+'" onclick="photoFilter(\''+f[0]+'\')">'+f[1]+'</button>').join('')
     +(S.photoUser?'<button type="button" class="chip" aria-pressed="true" onclick="photoUser(null)">只睇：'+esc(S.photoUserName||'此用戶')+' '+ic('x')+'</button>':'')+'</div>';
   if(!vis.length)h+='<div class="card">'+empty('image','冇符合條件嘅相片','試下轉換篩選條件')+'</div>';
-  else h+='<div class="photos">'+vis.map(p=>{const i=S.photos.indexOf(p);const u=safeImg(p.photo_url);
-    return '<article class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(p.display_name||'')+' · '+esc(p.species)+' '+esc(catchWeightLabel(p.weight_kg))+'\')"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(p.species)+'"></button>':'<div class="noimg">無相片</div>')
+  else h+='<div class="photos">'+vis.map((p,idx)=>{const i=S.photos.indexOf(p);const u=safeImg(p.photo_url);const t=u?admCatchThumb(u):'';
+    return '<article class="ph">'+(u?'<button class="im" type="button" aria-label="放大相片" onclick="zoom(\''+esc(u)+'\',\''+esc(p.display_name||'')+' · '+esc(p.species)+' '+esc(catchWeightLabel(p.weight_kg))+'\')"><img loading="'+(idx<6?'eager':'lazy')+'" decoding="async" src="'+esc(t||u)+'" data-full-src="'+esc(u)+'" onerror="admImgFallback(this)" alt="'+esc(p.species)+'"></button>':'<div class="noimg">無相片</div>')
      +'<div class="m"><button class="u" type="button" onclick="photoUser(\''+esc(p.user_id)+'\',\''+esc(p.display_name||'')+'\')">'+esc(p.display_name||'—')+'</button><span>'+esc(p.species)+' · '+esc(catchWeightLabel(p.weight_kg))+'</span><span class="d">'+fmt(p.created_at)+'</span><span>'+tag(p)+'</span>'
      +(p.eligible||p.excluded?'<button class="btn sm '+(p.excluded?'':'ghost-bad')+'" type="button" onclick="excl('+i+')">'+(p.excluded?ic('undo')+'恢復':ic('ban')+'排除')+'</button>':'')+'</div></article>';}).join('')+'</div>';
   if(!S.photoDone&&S.photos.length)h+='<div style="text-align:center;margin-top:16px"><button class="btn" onclick="vPhotos(false)">載入更多</button></div>';
@@ -2095,20 +2160,22 @@ async function cpSaveRegions(){
 }
 
 /* ---------- AI 認魚訓練樣本與實時認魚監控（歸入「魚獲與行程」） ---------- */
+const AI_PAGE_SIZE=24;
 let aiDataCache=null;
 let aiLiveCache=null;
 let aiSampleUrls={};
+let aiSampleThumbUrls={};
 let aiRequest=0;
 async function vAiSamples(reset=true){
   const req=++aiRequest;
-  if(reset){S.aiItems=[];S.aiDone=false;aiSampleUrls={};}
+  if(reset){S.aiItems=[];S.aiDone=false;}
   const offset=reset?0:S.aiItems.length;
   let res;
   const livePromise=reset
     ? rpc('admin_ai_identify_overview',{p_days:14}).catch(e=>missingRPC(e)?{missing:true}:null)
     : Promise.resolve(aiLiveCache);
   try{
-    res=await rpc('ai_fish_samples_admin_list',{p_species:S.aiSpecies||null,p_limit:60,p_offset:offset});
+    res=await rpc('ai_fish_samples_admin_list',{p_species:S.aiSpecies||null,p_limit:AI_PAGE_SIZE,p_offset:offset});
   }catch(e){
     if(req!==aiRequest||S.tab!=='records'||S.recordsSub!=='ai')return;
     if(missingRPC(e)){
@@ -2126,20 +2193,17 @@ async function vAiSamples(reset=true){
     return;
   }
   const batch=Array.isArray(res.items)?res.items:[];
-  if(batch.length<60)S.aiDone=true;
+  if(batch.length<AI_PAGE_SIZE)S.aiDone=true;
   S.aiItems=reset?batch:S.aiItems.concat(batch);
-  const paths=batch.map(x=>x.storage_path).filter(Boolean);
+  const fullPaths=batch.map(x=>x.storage_path).filter(Boolean);
+  const thumbPairs=fullPaths.map(p=>[p,admAiThumbPath(p)]).filter(([,tp])=>!!tp);
+  const allPaths=[...fullPaths,...thumbPairs.map(([,tp])=>tp)];
   S.aiSignErr='';
-  if(paths.length){
-    try{
-      const sr=await sb.storage.from('ai-fish-samples').createSignedUrls(paths,600);
-      if(sr?.error)S.aiSignErr=sr.error.message||'未能取得相片讀取權限';
-      (sr?.data||[]).forEach(item=>{
-        if(item?.path&&item?.signedUrl){
-          aiSampleUrls[item.path]=item.signedUrl.startsWith('/')?(SB_URL+item.signedUrl):item.signedUrl;
-        }
-      });
-    }catch(err){S.aiSignErr=err?.message||'未能取得相片讀取權限';}
+  if(allPaths.length){
+    const {urls,error}=await admSignedUrlsCached('ai-fish-samples',allPaths);
+    if(error)S.aiSignErr=error;
+    fullPaths.forEach(p=>{if(urls[p])aiSampleUrls[p]=urls[p];});
+    thumbPairs.forEach(([p,tp])=>{if(urls[tp])aiSampleThumbUrls[p]=urls[tp];});
   }
   if(req!==aiRequest||S.tab!=='records'||S.recordsSub!=='ai')return;
   drawAiSamples();
@@ -2297,15 +2361,17 @@ function drawAiSamples(){
   if(!S.aiItems.length){
     h+=empty('image',S.aiSpecies?'此魚種暫未有樣本':'暫未有 AI 認魚訓練樣本','釣友從首頁、圖鑑或記錄魚獲授權提交後會顯示喺呢度');
   }else{
-    h+='<div class="photos">'+S.aiItems.map(item=>{
-      const u=safeImg(aiSampleUrls[item.storage_path]||'');
+    h+='<div class="photos">'+S.aiItems.map((item,idx)=>{
+      const fullUrl=safeImg(aiSampleUrls[item.storage_path]||'');
+      const thumbUrl=safeImg(aiSampleThumbUrls[item.storage_path]||'')||fullUrl;
       const srcPill=item.source==='trip_auto'?'<span class="pill brand">行程收集</span>':'<span class="pill">首頁舊相</span>';
       const stPill=item.status==='verified'?' <span class="pill ok">已覆核</span>':(item.species==='待分類'?' <span class="pill warn">待分類</span>':'');
       const cap=esc((item.species||'')+' · '+(item.display_name||'匿名釣友'));
       const selId='ai-sp-'+esc(item.id);
       const opts='<option value="">— 揀正確魚種 —</option>'+catalogSpecies.map(sp=>'<option value="'+esc(sp)+'"'+(item.species===sp?' selected':'')+'>'+esc(sp)+'</option>').join('');
+      const imgAttrs='loading="'+(idx<6?'eager':'lazy')+'" decoding="async"'+(idx<6?' fetchpriority="high"':'');
       return '<article class="ph">'
-        +(u?'<button class="im" type="button" aria-label="放大樣本" data-url="'+esc(u)+'" data-cap="'+cap+'" onclick="zoom(this.dataset.url,this.dataset.cap)"><img loading="lazy" src="'+esc(u)+'" alt="'+esc(item.species||'魚相')+'"></button>':'<div class="noimg">載入中／無權限</div>')
+        +(thumbUrl?'<button class="im" type="button" aria-label="放大樣本" data-url="'+esc(fullUrl||thumbUrl)+'" data-cap="'+cap+'" onclick="zoom(this.dataset.url,this.dataset.cap)"><img '+imgAttrs+' src="'+esc(thumbUrl)+'"'+(fullUrl&&fullUrl!==thumbUrl?' data-full-src="'+esc(fullUrl)+'" onerror="admImgFallback(this)"':'')+' alt="'+esc(item.species||'魚相')+'"></button>':'<div class="noimg">載入中／無權限</div>')
         +'<div class="m"><b>'+esc(item.species||'—')+' '+srcPill+stPill+'</b><span class="d">'+esc(item.display_name||'匿名釣友')+' · '+esc(fmt(item.created_at))+'</span>'
         +(catalogSpecies.length?'<div class="ai-relabel-row"><select id="'+selId+'" aria-label="指定魚種">'+opts+'</select><button type="button" class="btn sm pri" data-id="'+esc(item.id)+'" onclick="aiRelabelSample(this.dataset.id,\''+selId+'\',this)">確認分類</button></div>':'')
         +'<button type="button" class="btn sm ghost-bad" style="margin-top:6px" data-id="'+esc(item.id)+'" data-sp="'+esc(item.species||'')+'" onclick="aiDeleteSample(this.dataset.id,this.dataset.sp)">'+ic('ban')+'剔除樣本</button>'
@@ -2316,6 +2382,20 @@ function drawAiSamples(){
   h+='</section>';
   $('main').innerHTML=h;
 }
+function aiPatchSpeciesCount(oldSp,newSp){
+  if(!aiDataCache||!Array.isArray(aiDataCache.species_counts))return;
+  const rows=aiDataCache.species_counts;
+  if(oldSp){
+    const o=rows.find(r=>r.species===oldSp);
+    if(o){o.count=Math.max(0,Number(o.count||0)-1);}
+  }
+  if(newSp){
+    const n=rows.find(r=>r.species===newSp);
+    if(n)n.count=Number(n.count||0)+1;
+    else rows.push({species:newSp,count:1});
+  }
+  aiDataCache.species_counts=rows.filter(r=>Number(r.count||0)>0);
+}
 async function aiRelabelSample(id,selId,btn){
   const sel=$(selId);
   const sp=sel?String(sel.value||'').trim():'';
@@ -2324,7 +2404,20 @@ async function aiRelabelSample(id,selId,btn){
   try{
     await rpc('ai_fish_samples_admin_relabel',{p_id:id,p_species:sp});
     toast('已歸類為「'+sp+'」並標記已覆核');
-    await vAiSamples(true);
+    const item=S.aiItems.find(x=>String(x.id)===String(id));
+    if(item&&aiDataCache){
+      const oldSp=item.species,wasVer=item.status==='verified';
+      item.species=sp;item.status='verified';
+      if(oldSp!==sp){
+        aiPatchSpeciesCount(oldSp,sp);
+        if(oldSp==='待分類'&&aiDataCache.unclassified_count>0)aiDataCache.unclassified_count--;
+      }
+      if(!wasVer)aiDataCache.verified_count=Number(aiDataCache.verified_count||0)+1;
+      if(S.aiSpecies&&S.aiSpecies!==sp)S.aiItems=S.aiItems.filter(x=>String(x.id)!==String(id));
+      drawAiSamples();
+    }else{
+      await vAiSamples(true);
+    }
   }catch(e){
     toast(missingRPC(e)?'請先套用最新版 V1.8 SQL 以啟用分類功能':(e.message||'分類失敗'));
     if(btn)btn.disabled=false;
@@ -2336,7 +2429,18 @@ async function aiDeleteSample(id,species){
   try{
     await rpc('ai_fish_samples_admin_delete',{p_id:id});
     toast('已剔除樣本');
-    await vAiSamples(true);
+    const idx=S.aiItems.findIndex(x=>String(x.id)===String(id));
+    if(idx>=0&&aiDataCache){
+      const item=S.aiItems[idx];
+      S.aiItems.splice(idx,1);
+      aiPatchSpeciesCount(item.species,null);
+      aiDataCache.total=Math.max(0,Number(aiDataCache.total||0)-1);
+      if(item.species==='待分類'&&aiDataCache.unclassified_count>0)aiDataCache.unclassified_count--;
+      if(item.status==='verified'&&aiDataCache.verified_count>0)aiDataCache.verified_count--;
+      drawAiSamples();
+    }else{
+      await vAiSamples(true);
+    }
   }catch(e){toast(e.message||'剔除失敗');}
 }
 
@@ -2401,7 +2505,7 @@ async function vUserDetail(){
   if(ud.length)h+='<section class="card" style="margin-top:16px"><h2>近 30 日每日使用（分鐘）</h2><div class="bars" role="img" aria-label="近 30 日每日使用分鐘">'+ud.map(x=>'<div class="c" title="'+esc(x.day)+'：'+x.min+' 分鐘"><b>'+Math.round(x.min)+'</b><i style="height:'+Math.max(3,Math.round(x.min*100/umax))+'%"></i></div>').join('')+'</div></section>';
   const cs=d.catches||[];
   h+='<section id="user-center-catches" class="card" style="margin-top:16px"><h2>魚獲（最近 '+cs.length+' 條）</h2>'+(cs.length?'<div class="tw" style="box-shadow:none;margin-top:8px"><table class="t"><thead><tr><th>相</th><th>魚種</th><th>重量</th><th>釣點</th><th>日期</th><th>上榜</th></tr></thead><tbody>'
-   +cs.map(c=>{const u=safeImg(c.photo_url);return '<tr><td class="first" data-l="相">'+(u?'<button class="im" type="button" aria-label="放大相片" style="border:0;padding:0;background:none;cursor:zoom-in" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+'\')"><img src="'+esc(u)+'" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></button>':'—')+'</td>'
+   +cs.map(c=>{const u=safeImg(c.photo_url);const t=u?admCatchThumb(u):'';return '<tr><td class="first" data-l="相">'+(u?'<button class="im" type="button" aria-label="放大相片" style="border:0;padding:0;background:none;cursor:zoom-in" onclick="zoom(\''+esc(u)+'\',\''+esc(c.species)+'\')"><img src="'+esc(t||u)+'" data-full-src="'+esc(u)+'" onerror="admImgFallback(this)" alt="" loading="lazy" decoding="async" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></button>':'—')+'</td>'
      +'<td data-l="魚種"><b>'+esc(c.species)+'</b></td><td class="num" data-l="重量">'+esc(catchWeightLabel(c.weight_kg))+'</td><td data-l="釣點">'+esc(c.spot||'—')+'</td><td data-l="日期">'+esc(c.date||'')+' '+esc((c.time||'').slice(0,5))+'</td>'
      +'<td data-l="上榜">'+(c.excluded?'<span class="pill bad">已排除</span>':c.eligible?'<span class="pill ok">符合</span>':'<span class="pill warn">'+esc(rt(c.reason)||'唔符合')+'</span>')+'</td></tr>';}).join('')+'</tbody></table></div>':empty('fish','未有魚獲'))+'</section>';
   const ts=d.trips||[];
@@ -2409,7 +2513,7 @@ async function vUserDetail(){
    +ts.map(x=>{const mins=x.ended_at?Math.round((new Date(x.ended_at)-new Date(x.started_at))/60000):null;const tl=Object.entries(x.tally||{});
      return '<tr><td class="first" data-l="開始">'+esc(fmt(x.started_at))+'</td><td data-l="釣點">'+esc(x.spot||'—')+'</td><td data-l="時長">'+(mins==null?'<span class="pill warn">進行中</span>':Math.floor(mins/60)+'小時'+mins%60+'分')+'</td><td class="num" data-l="魚獲">'+esc(x.catch_count==null?'—':x.catch_count)+'</td>'
      +'<td data-l="快速計數">'+(tl.length?tl.map(e=>'<span class="pill">'+esc(e[0])+' '+esc(e[1])+'</span>').join(' '):'—')+'</td>'
-     +'<td data-l="收成相">'+((x.haul_photos||[]).map(safeImg).filter(Boolean).map(u=>'<button class="im" type="button" aria-label="放大相片" style="border:0;padding:0;background:none;cursor:zoom-in" onclick="zoom(\''+esc(u)+'\',\'收成相\')"><img src="'+esc(u)+'" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></button>').join(' ')||'—')+'</td></tr>';}).join('')+'</tbody></table></div>':empty('trip','未有行程'))+'</section>';
+     +'<td data-l="收成相">'+((x.haul_photos||[]).map(safeImg).filter(Boolean).map(u=>{const t=admCatchThumb(u)||u;return '<button class="im" type="button" aria-label="放大相片" style="border:0;padding:0;background:none;cursor:zoom-in" onclick="zoom(\''+esc(u)+'\',\'收成相\')"><img src="'+esc(t)+'" data-full-src="'+esc(u)+'" onerror="admImgFallback(this)" alt="" loading="lazy" decoding="async" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></button>';}).join(' ')||'—')+'</td></tr>';}).join('')+'</tbody></table></div>':empty('trip','未有行程'))+'</section>';
   const fbs=d.feedback||[];
   if(fbs.length)h+='<section class="card" style="margin-top:16px"><h2>意見回饋</h2>'+fbs.map(f=>'<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><span class="pill '+FB_CAT[fbKind(f)][1]+'">'+esc(FB_CAT[fbKind(f)][0])+'</span> <span class="pill '+(f.status==='done'?'ok':'warn')+'">'+(f.status==='done'?'已處理':'未處理')+'</span> <small>'+esc(fmt(f.created_at))+'</small><p style="white-space:pre-wrap;word-break:break-word;margin:6px 0 0">'+esc(f.message)+'</p></div>').join('')+'</section>';
   const au=d.audit||[];

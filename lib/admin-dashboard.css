@@ -282,3 +282,23 @@ body.rail .side .theme-btn{width:46px;justify-content:center;margin-bottom:0}
 @media (max-width:639px){
   .dash-kpi-grid{grid-template-columns:1fr}
 }
+.ai-home-shortcut{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 16px;margin:0 0 12px;border-radius:var(--r,14px);
+  border:1px solid var(--sem-active-bd,#bae6fd);
+  background:linear-gradient(90deg,var(--sem-active-bg,#f0f9ff),var(--surface,#fff));
+  color:var(--tx,#0f172a);font:inherit;cursor:pointer;text-align:left;
+  box-shadow:var(--shadow);transition:transform .14s ease,border-color .15s ease,box-shadow .15s ease;
+}
+.ai-home-shortcut:hover{border-color:var(--sem-active,#0284c7);box-shadow:var(--e1);transform:translateY(-1px)}
+.ai-home-shortcut:active{transform:translateY(0)}
+.ai-home-shortcut-l{display:inline-flex;align-items:center;gap:8px;font-size:14.5px}
+.ai-home-shortcut-l svg.i{width:20px;height:20px;color:var(--sem-active,#0284c7)}
+.ai-home-shortcut-r{display:inline-flex;align-items:center;gap:14px;margin-left:auto}
+.ai-home-shortcut-stat{font-size:13.5px;color:var(--mu,#64748b)}
+.ai-home-shortcut-stat b{font-size:18px;font-weight:750;color:var(--tx,#0f172a);font-variant-numeric:tabular-nums;margin:0 2px}
+.ai-home-shortcut-go{font-size:13px;font-weight:650;color:var(--sem-active,#0284c7);white-space:nowrap}
+@media (max-width:640px){
+  .ai-home-shortcut{padding:11px 13px}
+  .ai-home-shortcut-r{width:100%;justify-content:space-between;margin-left:0}
+}

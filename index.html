@@ -934,6 +934,13 @@ button { touch-action: manipulation; }
 const SB_URL  = 'https://lucizjohiycxdynrkjus.supabase.co';
 const SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1Y2l6am9oaXljeGR5bnJranVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0NTA2MjgsImV4cCI6MjEwNjAyNjYyOH0.O_fpj_TK9d1zDHHc5SciYaQkB_-meuFfpbrIQbsJboU';
 const SB_ENABLED = SB_URL.startsWith('https://') && SB_KEY.length > 20;
+if (SB_ENABLED && document.head) {
+  const pc = document.createElement('link');
+  pc.rel = 'preconnect';
+  pc.href = SB_URL;
+  pc.crossOrigin = 'anonymous';
+  document.head.appendChild(pc);
+}
 
 // 安全初始化 Supabase client：如果 CDN 還沒載入，不會崩潰
 // auth.js 的 ensureSb() 會在需要時重新嘗試初始化
@@ -1155,7 +1162,7 @@ const PHOTO_MAX_EDGE = 1920;
 const PHOTO_JPEG_QUALITY = 0.85;
 const PROOF_MAX_EDGE = 2048;
 const PROOF_JPEG_QUALITY = 0.88;
-async function stripImageMeta(file, { maxEdge = PHOTO_MAX_EDGE, quality = PHOTO_JPEG_QUALITY } = {}) {
+async function stripImageMeta(file, { maxEdge = PHOTO_MAX_EDGE, quality = PHOTO_JPEG_QUALITY, format = 'image/jpeg' } = {}) {
   if (!file) return file;
   const DECODE_ERR = '呢張相讀唔到（可能係 HEIC 格式）。請揀 JPG／PNG 相，或者喺相機設定改用「最兼容」格式再影。';
   let bmp, url = null;
@@ -1174,14 +1181,20 @@ async function stripImageMeta(file, { maxEdge = PHOTO_MAX_EDGE, quality = PHOTO_
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);   // 透明 PNG 轉 JPG 用白底
   ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
   if (bmp.close) bmp.close();
-  const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', quality));
+  let mime = format === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  let blob = await new Promise(ok => cv.toBlob(ok, mime, quality));
+  if (mime === 'image/webp' && (!blob || blob.type !== 'image/webp')) {
+    mime = 'image/jpeg';
+    blob = await new Promise(ok => cv.toBlob(ok, mime, quality));
+  }
   if (!blob) throw new Error(DECODE_ERR);
-  console.debug('[相片壓縮]', file.size, '→', blob.size, 'bytes');
-  return new File([blob], 'photo.jpg', { type: 'image/jpeg', lastModified: file.lastModified });
+  const ext = mime === 'image/webp' ? 'webp' : 'jpg';
+  console.debug('[相片壓縮]', file.size, '→', blob.size, 'bytes', mime);
+  return new File([blob], 'photo.' + ext, { type: mime, lastModified: file.lastModified });
 }
 
-const CATCH_THUMB_EDGE = 240;
-const CATCH_THUMB_QUALITY = 0.78;
+const CATCH_THUMB_EDGE = 360;
+const CATCH_THUMB_QUALITY = 0.80;
 
 function catchThumbUrl(url) {
   if (typeof url !== 'string') return '';
@@ -1574,14 +1587,15 @@ function catchThumbHtml(c, opts) {
   const fallbackSvg = '<span class="fish-fallback-icon" aria-hidden="true">' + (fishInfo.icon || '🐟') + '</span>';
   const safeAlt = escapeHtml(c.species);
   const speciesImg = fishInfo.atlasIllustration || fishInfo.photo;
-  // 1) 用戶上傳照片（最高優先）
+  // 1) 用戶上傳照片（最高優先；清單顯示 360px 縮圖秒開，無縮圖自動回落原圖，點擊放大永遠睇高清原圖）
   if (c.photoUrl) {
     const fallback = speciesImg
       ? fishPhotoImg(speciesImg, fishInfo.icon, klass).replace('alt=""', 'alt="' + safeAlt + '"')
       : fallbackSvg;
-    // fallback HTML 放入 data 屬性（escape 後），載入失敗時由 photoFallback 還原
+    const thumbUrl = catchThumbUrl(c.photoUrl) || c.photoUrl;
+    const fullAttr = thumbUrl !== c.photoUrl ? ' data-full-src="' + escapeHtml(c.photoUrl) + '"' : '';
     const zoomAttr = opts.zoom !== false && /^https:\/\//.test(c.photoUrl) ? ' data-zoom="' + escapeHtml(c.photoUrl) + '"' : '';   // v138：點相放大
-    return '<img class="' + klass + ' ui-catch-upload"' + zoomAttr + ' src="' + escapeHtml(c.photoUrl) + '" alt="' + safeAlt + '" loading="lazy" '
+    return '<img class="' + klass + ' ui-catch-upload"' + zoomAttr + fullAttr + ' src="' + escapeHtml(thumbUrl) + '" alt="' + safeAlt + '" loading="lazy" decoding="async" '
       + 'data-fallback="' + escapeHtml(fallback) + '" onerror="photoFallback(this)">';
   }
   // 2) 魚種圖鑑插圖／照片
@@ -1841,6 +1855,12 @@ document.addEventListener('keydown', event => {
 window.openPhotoZoom = openPhotoZoom; window.closePhotoZoom = closePhotoZoom;
 
 function photoFallback(img) {
+  const full = img.getAttribute('data-full-src');
+  if (full && img.src !== full) {
+    img.removeAttribute('data-full-src');
+    img.src = full;
+    return;
+  }
   img.onerror = null;
   const f = img.getAttribute('data-fallback');
   if (f) img.outerHTML = f;
@@ -2028,7 +2048,7 @@ function renderRecordView(entering = false) {
   })();
   const hasSpot = !!state.selectedSpot && (state.selectedSpot !== '其他' || !!state.customSpot.trim());
   view.innerHTML =
-      '<section class="record-section record-photos ui-glass-card"><div class="form-group"><label class="form-label">魚獲照片 <span class="req">*</span></label><button type="button" class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><span class="upload-icon">即時拍攝魚獲照片（必填）</span></button><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="login-link" id="catch-gallery-button" onclick="document.getElementById(\'catch-photo-gallery\').click()">從相簿揀（拍攝超過 30 分鐘就唔計排行榜）</button><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
+      '<section class="record-section record-photos ui-glass-card"><div class="form-group"><label class="form-label">魚獲照片 <span class="req">*</span></label><button type="button" class="photo-upload" id="catch-upload" onclick="document.getElementById(\'catch-photo\').click()"><span class="upload-icon">即時拍攝魚獲照片（必填）</span></button><input type="file" id="catch-photo" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)"><button type="button" class="photo-gallery-btn" id="catch-gallery-button" onclick="openCatchGalleryPicker()">從相簿揀相</button><p class="photo-gallery-hint" id="catch-gallery-hint">拍攝超過 30 分鐘唔計排行榜</p><input type="file" id="catch-photo-gallery" accept="image/*" style="display:none" onchange="previewPhoto(this)"><div id="photo-preview-container"></div></div>'
     + '</section><div id="ai-identify-bar" class="ai-identify-bar" hidden></div><div class="record-form-card record-species-card ui-glass-card">'
     + '<div class="form-group"><label class="form-label">魚種（選填・行程結束後 5 小時內補都得）</label><div id="species-selector"></div></div></div>'
     + '<section class="record-section ui-glass-card">'
@@ -2792,13 +2812,83 @@ async function autoDetectSpot(lat, lng) {
   // 第三層：保留其他 + GPS
   return { type: 'none', distance: Math.round(closestDist) };
 }
-// 相片：即時影相 input 同相簿 input，只保留最後揀嘅一張
+// 相片：即時影相 input、網頁相簿 input、及 iOS 原生相簿（直入 PHPicker 免彈三選項），只保留最後揀嘅一張
+let nativeCatchPhotoFile = null;
 function getPhotoFile() {
+  if (nativeCatchPhotoFile) return nativeCatchPhotoFile;
   const a = document.getElementById('catch-photo'), b = document.getElementById('catch-photo-gallery');
   return (a && a.files && a.files[0]) || (b && b.files && b.files[0]) || null;
 }
+function parseExifPhotoAgeSec(exif) {
+  if (!exif || typeof exif !== 'object') return null;
+  const raw = exif.DateTimeOriginal || exif.DateTimeDigitized || exif.DateTime
+    || exif['{Exif}']?.DateTimeOriginal || exif['{Exif}']?.DateTimeDigitized || exif['{TIFF}']?.DateTime;
+  if (typeof raw !== 'string') return null;
+  const m = raw.trim().match(/^(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/);
+  if (!m) return null;
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+  if (Number.isNaN(dt.getTime())) return null;
+  return Math.max(0, Math.round((Date.now() - dt.getTime()) / 1000));
+}
+async function hkfPickAlbumPhotos({ multiple = false, limit = 1 } = {}) {
+  const cap = window.Capacitor;
+  const cam = cap?.Plugins?.Camera;
+  if (cap?.getPlatform?.() !== 'ios' || !cam) return undefined;
+  try {
+    if (multiple && typeof cam.pickImages === 'function') {
+      const res = await cam.pickImages({ quality: 90, limit: Math.max(1, Number(limit) || 4), correctOrientation: true });
+      const items = Array.isArray(res?.photos) ? res.photos : [];
+      const files = [];
+      for (let i = 0; i < items.length; i++) {
+        const p = items[i];
+        if (!p?.webPath) continue;
+        const blob = await fetch(p.webPath).then(r => r.blob());
+        const ext = (p.format || 'jpeg').toLowerCase() === 'png' ? 'png' : 'jpg';
+        const f = new File([blob], `album_${Date.now()}_${i}.${ext}`, { type: blob.type || (ext === 'png' ? 'image/png' : 'image/jpeg') });
+        f._exifAgeSec = parseExifPhotoAgeSec(p.exif);
+        files.push(f);
+      }
+      return files;
+    }
+    if (typeof cam.getPhoto === 'function') {
+      const p = await cam.getPhoto({ source: 'PHOTOS', resultType: 'uri', quality: 92, correctOrientation: true });
+      if (!p?.webPath) return [];
+      const blob = await fetch(p.webPath).then(r => r.blob());
+      const ext = (p.format || 'jpeg').toLowerCase() === 'png' ? 'png' : 'jpg';
+      const f = new File([blob], `album_${Date.now()}.${ext}`, { type: blob.type || (ext === 'png' ? 'image/png' : 'image/jpeg') });
+      f._exifAgeSec = parseExifPhotoAgeSec(p.exif);
+      return [f];
+    }
+  } catch (e) {
+    const msg = String(e?.message || e || '').toLowerCase();
+    if (msg.includes('cancel') || msg.includes('user')) return [];
+    console.warn('[native album picker]', e);
+    return undefined;
+  }
+  return undefined;
+}
+window.hkfPickAlbumPhotos = hkfPickAlbumPhotos;
+
+async function openCatchGalleryPicker() {
+  const picked = await hkfPickAlbumPhotos({ multiple: false, limit: 1 });
+  if (picked === undefined) {
+    document.getElementById('catch-photo-gallery')?.click();
+    return;
+  }
+  const file = picked[0];
+  if (!file) return;
+  for (const id of PHOTO_PREVIEWS.catch.inputs) {
+    const inp = document.getElementById(id);
+    if (inp) inp.value = '';
+  }
+  nativeCatchPhotoFile = file;
+  const ageSec = file._exifAgeSec != null ? file._exifAgeSec : 999999;
+  applyCatchPhotoFile(file, ageSec);
+}
+window.openCatchGalleryPicker = openCatchGalleryPicker;
+
 const PHOTO_PREVIEWS = {
-  catch: { inputs: ['catch-photo', 'catch-photo-gallery'], pickers: ['catch-upload', 'catch-gallery-button'], container: 'photo-preview-container', alt: '魚獲照片' },
+  catch: { inputs: ['catch-photo', 'catch-photo-gallery'], pickers: ['catch-upload', 'catch-gallery-button', 'catch-gallery-hint'], container: 'photo-preview-container', alt: '魚獲照片' },
   proof: { inputs: ['catch-proof'], pickers: ['proof-upload'], container: 'proof-preview-container', alt: '重量照片' }
 };
 const pendingPhotoUrls = new Map();
@@ -2813,7 +2903,10 @@ function setPhotoPreview(kind, file) {
   if (!preview) return;
   pendingPhotoUrls.get(kind)?.();
   preview.replaceChildren();
-  for (const id of pickers) document.getElementById(id).hidden = !!file;
+  for (const id of pickers) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = !!file;
+  }
   if (!file) return;
 
   const img = document.createElement('img');
@@ -2846,6 +2939,7 @@ function clearPhotoSelection(kind) {
     if (input) input.value = '';
   }
   if (kind === 'catch') {
+    nativeCatchPhotoFile = null;
     state.photoAgeSec = null;
     window.aiIdentifyLib?.onCatchPhotoCleared();
   }
@@ -2934,14 +3028,8 @@ function previewProof(input) {
   setPhotoPreview('proof', file);
   updateEligibilityHint();
 }
-function previewPhoto(input) {
-  const file = input.files[0];
-  if (!file) { clearPhotoSelection('catch'); return; }
-  for (const id of PHOTO_PREVIEWS.catch.inputs) {
-    const other = document.getElementById(id);
-    if (other !== input) other.value = '';
-  }
-  state.photoAgeSec = Math.round((Date.now() - (file.lastModified || 0)) / 1000);
+function applyCatchPhotoFile(file, ageSec) {
+  state.photoAgeSec = ageSec;
   setPhotoPreview('catch', file);
   updateEligibilityHint();
   window.aiIdentifyLib?.onCatchPhotoSelected(file);
@@ -2961,6 +3049,16 @@ function previewPhoto(input) {
       advance();
     }
   }
+}
+function previewPhoto(input) {
+  const file = input.files[0];
+  if (!file) { clearPhotoSelection('catch'); return; }
+  nativeCatchPhotoFile = null;
+  for (const id of PHOTO_PREVIEWS.catch.inputs) {
+    const other = document.getElementById(id);
+    if (other !== input) other.value = '';
+  }
+  applyCatchPhotoFile(file, Math.round((Date.now() - (file.lastModified || 0)) / 1000));
 }
 
 function weightUnitOptionsHtml(sel) {
@@ -6669,7 +6767,7 @@ function openRepPicker() {
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;';
   ov.innerHTML = '<div style="background:#fff;border-radius:12px;padding:14px;max-width:92vw;max-height:80vh;overflow:auto;">'
     + '<div style="font-weight:700;margin-bottom:8px;">揀數量／品種王者代表相</div>'
-    + (mine.length ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' + mine.map(c => '<img class="user-photo" src="' + escapeHtml(c.photoUrl) + '" alt="' + escapeHtml(c.species || '') + '" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="setRepPhoto(\'' + escapeHtml(c.id) + '\')">').join('') + '</div>'
+    + (mine.length ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' + mine.map(c => { const t = catchThumbUrl(c.photoUrl) || c.photoUrl; return '<img class="user-photo" src="' + escapeHtml(t) + '" data-full-src="' + escapeHtml(c.photoUrl) + '" onerror="photoFallback(this)" alt="' + escapeHtml(c.species || '') + '" loading="lazy" decoding="async" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="setRepPhoto(\'' + escapeHtml(c.id) + '\')">'; }).join('') + '</div>'
                    : '<div style="color:#888;">你未有已上載嘅魚獲相</div>')
     + '<button type="button" class="login-link" style="margin-top:10px;" onclick="document.getElementById(\'rep-picker\').remove()">關閉</button></div>';
 }

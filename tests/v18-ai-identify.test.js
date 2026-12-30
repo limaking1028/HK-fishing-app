@@ -338,8 +338,10 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
     isCustom: false,
     photoFile: { type: 'image/jpeg' }
   });
-  assert.equal(uploadedTrainingPaths.length, 1);
+  assert.equal(uploadedTrainingPaths.length, 2);
   assert.equal(uploadedTrainingPaths[0].bucket, 'ai-fish-samples');
+  assert.equal(uploadedTrainingPaths[1].bucket, 'ai-fish-samples');
+  assert.match(uploadedTrainingPaths[1].path, /\/thumbs\//);
   assert.equal(linkCatchCalls[0].p_submit_training, true);
   assert.equal(linkCatchCalls[0].p_final_species, '黃腳鱲');
 
