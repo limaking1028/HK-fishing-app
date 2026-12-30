@@ -6685,6 +6685,28 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   font-weight: 600;
   line-height: 1.45;
 }
+.ai-col-preset-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0c4a6e;
+  font-size: 13.5px;
+}
+.ai-col-preset-clear {
+  border: 1px solid #7dd3fc;
+  background: #ffffff;
+  color: #0369a1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .ai-col-step {
   display: flex;
   flex-direction: column;

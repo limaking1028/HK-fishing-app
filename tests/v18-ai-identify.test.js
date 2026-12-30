@@ -451,5 +451,10 @@ test('lib/ai-collector.js 64-bit dHash computation & Hamming distance accuracy',
   assert.ok(hammingDistanceHex(hashA, hashA2) <= 6, 'Brightness/compression tweak stays within duplicate threshold');
   assert.equal(hammingDistanceHex(hashA, hashInv), 64, 'Completely inverted image has max Hamming distance 64');
   assert.equal(hammingDistanceHex('invalid', hashA), 64, 'Malformed hash safely returns 64');
+
+  // Plan A: species-free photo contribution defaults to 待分類 and omits manual species picker
+  assert.ok(src.includes("UNCLASSIFIED_SPECIES = '待分類'"), 'Defaults unclassified uploads to 待分類');
+  assert.ok(!src.includes('id="ai-col-pick-fish"'), 'Manual species picker step removed from collector modal');
 });
+
 
