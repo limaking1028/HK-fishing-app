@@ -80,7 +80,7 @@ const HK_FISH_CATALOG: CatalogFish[] = [
   { name: '煙仔', sci: 'Scombridae / bonito' },
   { name: '馬友', sci: 'Eleutheronema tetradactylum' },
   { name: '花鱸', sci: 'Lateolabrax japonicus' },
-  { name: '星鱸', sci: 'Lateolabrax / local bass' },
+  { name: '星鱸', sci: 'Sciaenops ocellatus' },
   { name: '黃立鯧', sci: 'Trachinotus blochii' },
   { name: '石剎', sci: 'Abudefduf bengalensis' },
   { name: '黃花', sci: 'Larimichthys crocea' },
@@ -124,7 +124,7 @@ ${CATALOG_PROMPT_LIST}
    - 馬友 (Eleutheronema tetradactylum) vs 烏頭 (Mugil cephalus)：兩者皆為銀灰流線身且均有「脂眼瞼」，絕不可單憑脂眼瞼就判斷為烏頭！必須仔細看「吻部與口裂」：
      * 馬友：吻部圓鈍明顯向前突出、下位大口、口裂極大並明顯向後伸過眼睛後緣（口緣常帶淡黃／淡橙色）、眼靠前近吻端、胸鰭下方有 4 條游離絲（冰堆或手遮住魚鰭時，仍可憑圓鈍突吻＋向後延伸過眼的下位大口與黑緣背鰭辨認）。
      * 烏頭：頭頂寬扁平坦、端位極細小口（口裂遠在眼前方，絕不伸到眼下）、上唇厚平、體側常有多條平直暗灰縱紋、全身大圓鱗。
-   - 盲鰽 (Lates calcarifer) vs 花鱸 (Lateolabrax japonicus) vs 星鱸：盲鰽額部明顯凹陷、尾鰭圓形、下顎微凸、眼常反紅光；花鱸／星鱸頭尖長、體側或背鰭常帶黑點、尾鰭微凹。
+   - 盲鰽 (Lates calcarifer) vs 花鱸 (Lateolabrax japonicus) vs 星鱸 (Sciaenops ocellatus)：盲鰽額部明顯凹陷、尾鰭圓形、下顎微凸、眼常反紅光；花鱸頭尖長、體側或背鰭常帶細黑點、尾鰭微凹；星鱸（紅鼓魚／眼斑擬石首魚）體呈古銅金紅、尾柄上方基部具 1 個（偶有多個）醒目白環大黑圓斑。
    - 池魚 (Trachurus japonicus) vs 青鱗 (Sardinella lemuru) vs 煙仔 (Scombridae)：池魚側線後方具明顯硬棱鱗；青鱗體扁薄銀亮、腹緣有鋸齒棱鱗；煙仔紡錘粗壯、尾柄細且具小離鰭。
    - 老虎魚 (Paracentropogon rubripinnis)：背鰭起點在眼上方、毒棘極長、體型細小紅褐，切勿與石狗公混淆。
    - 石頭魚 (Synanceia verrucosa)：頭部寬扁多瘤突如岩石、眼小朝上，劇毒。
