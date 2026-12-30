@@ -1450,6 +1450,46 @@ html:has(#catch-preview[open]) { overflow: hidden; }
 }
 #view-record #catch-upload { --record-upload-border: var(--glass-strong-accent); }
 #view-record #proof-upload { --record-upload-border: #81b8c5; }
+#view-record .photo-gallery-btn:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 24px);
+  min-height: 48px;
+  margin: 12px auto 0;
+  padding: 10px 16px;
+  border-radius: var(--glass-radius-md);
+  border: 1px solid rgba(15, 118, 110, 0.36);
+  background: rgba(15, 118, 110, 0.14);
+  color: var(--ui-teal, #0f766e);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease;
+}
+#view-record .photo-gallery-btn:active {
+  transform: scale(0.985);
+}
+html.ui-glass-strong #view-record .photo-gallery-btn,
+body.theme-night #view-record .photo-gallery-btn,
+body.ui-night #view-record .photo-gallery-btn {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(125, 211, 252, 0.52);
+  color: #f0f9ff;
+}
+#view-record .photo-gallery-hint:not([hidden]) {
+  margin: 7px auto 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ui-muted, #64748b);
+}
+html.ui-glass-strong #view-record .photo-gallery-hint,
+body.theme-night #view-record .photo-gallery-hint,
+body.ui-night #view-record .photo-gallery-hint {
+  color: rgba(203, 213, 225, 0.85);
+}
 #view-record .success-screen { background: var(--glass-bg-strong); border-radius: var(--glass-radius-lg); }
 #view-record .success-note {
   display: flex;
@@ -7645,7 +7685,7 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
 .ai-id-result {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 .ai-id-result-top {
   display: flex;
@@ -7655,19 +7695,19 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   flex-wrap: wrap;
 }
 .ai-id-result-name {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--ui-text, #0f172a);
 }
 .ai-id-result-name strong {
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 800;
   color: var(--ui-teal, #0f766e);
 }
 .ai-id-conf {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
-  padding: 3px 11px;
+  padding: 4px 12px;
   border-radius: 999px;
 }
 .ai-id-conf.is-high { background: rgba(16, 185, 129, 0.2); color: #047857; border: 1px solid rgba(16, 185, 129, 0.45); }
@@ -7675,19 +7715,18 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
 .ai-id-conf.is-low { background: rgba(148, 163, 184, 0.24); color: #475569; border: 1px solid rgba(148, 163, 184, 0.45); }
 .ai-id-reason {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--ui-text, #1e293b);
 }
 .ai-id-multi {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   color: #0369a1;
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(14, 165, 233, 0.35);
-  padding: 7px 11px;
-  border-radius: 9px;
+  background: transparent;
+  border: 0;
+  padding: 0;
   line-height: 1.5;
 }
 .ai-id-chips {
@@ -7695,21 +7734,21 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 .ai-id-chips-lbl {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ui-muted, #475569);
 }
 .ai-id-chip {
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 7px 15px;
   border-radius: 999px;
   border: 1px solid rgba(15, 118, 110, 0.42);
   background: rgba(255, 255, 255, 0.8);
   color: #0f766e;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -7719,8 +7758,8 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   color: #ffffff;
 }
 .ai-id-disclaimer {
-  margin: 2px 0 0;
-  font-size: 13px;
+  margin: 0;
+  font-size: 13.5px;
   color: var(--ui-muted, #64748b);
   line-height: 1.5;
 }
@@ -8143,9 +8182,9 @@ body.ui-night .ai-id-conf.is-low {
 html.ui-glass-strong .ai-id-multi,
 body.theme-night .ai-id-multi,
 body.ui-night .ai-id-multi {
-  background: rgba(14, 165, 233, 0.22);
-  border-color: rgba(125, 211, 252, 0.48);
-  color: #e0f2fe;
+  background: transparent;
+  border-color: transparent;
+  color: #7dd3fc;
 }
 html.ui-glass-strong .ai-id-chip,
 body.theme-night .ai-id-chip,

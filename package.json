@@ -9,6 +9,7 @@
   "devDependencies": {
     "@capacitor/app": "^7.1.2",
     "@capacitor/browser": "^7.0.5",
+    "@capacitor/camera": "^7.0.5",
     "@capacitor/cli": "^7.4.0",
     "@capacitor/core": "^7.4.0",
     "@capacitor/filesystem": "^7.1.9",
