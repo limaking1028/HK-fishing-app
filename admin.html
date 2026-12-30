@@ -2265,7 +2265,7 @@ async function aiSaveIdentifySettings(event){
   }
 }
 function aiBuiltInSpeciesList(){
-  return Object.keys((window.lbLib&&window.lbLib.LIMITS)||{});
+  return [...new Set([...Object.keys((window.lbLib&&window.lbLib.LIMITS)||{}),'連米'])];
 }
 function drawAiSamples(){
   const d=aiDataCache||{};
