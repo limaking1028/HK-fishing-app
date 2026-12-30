@@ -767,7 +767,7 @@ $$;
 revoke all on function public.ai_identify_link_catch(uuid, text, uuid, text, boolean, text) from public, anon, authenticated;
 grant execute on function public.ai_identify_link_catch(uuid, text, uuid, text, boolean, text) to authenticated;
 
--- 10. 升級管理後台樣本列表 RPC：加入 source（home_upload / trip_auto）與來源分項統計
+-- 10. 升級管理後台樣本列表 RPC：加入 source（home_upload / trip_auto）、待分類／已覆核統計與來源分項
 create or replace function public.ai_fish_samples_admin_list(
   p_species text default null,
   p_limit integer default 60,
@@ -803,8 +803,13 @@ begin
       'contributors', (select count(distinct user_id)::int from public.ai_fish_samples where status <> 'rejected'),
       'home_count', (select count(*)::int from public.ai_fish_samples where status <> 'rejected' and coalesce(source, 'home_upload') = 'home_upload'),
       'trip_auto_count', (select count(*)::int from public.ai_fish_samples where status <> 'rejected' and source = 'trip_auto'),
+      'unclassified_count', (select count(*)::int from public.ai_fish_samples where status <> 'rejected' and species = '待分類'),
+      'verified_count', (select count(*)::int from public.ai_fish_samples where status = 'verified'),
       'species_counts', coalesce((
-        select jsonb_agg(jsonb_build_object('species', s.species, 'count', s.cnt) order by s.cnt desc, s.species asc)
+        select jsonb_agg(
+          jsonb_build_object('species', s.species, 'count', s.cnt)
+          order by (case when s.species = '待分類' then 0 else 1 end), s.cnt desc, s.species asc
+        )
         from (
           select species, count(*)::int as cnt
           from public.ai_fish_samples
@@ -845,7 +850,61 @@ $$;
 revoke all on function public.ai_fish_samples_admin_list(text, integer, integer) from public, anon, authenticated;
 grant execute on function public.ai_fish_samples_admin_list(text, integer, integer) to authenticated;
 
--- 11. 管理後台：實時 AI 認魚（測試版）使用次數、API 用量與安全熔斷概覽
+-- 10b. 管理後台：一鍵重新分類／確認 AI 訓練樣本魚種（將「待分類」或誤標樣本改為正確魚種並標記 verified）
+create or replace function public.ai_fish_samples_admin_relabel(
+  p_id uuid,
+  p_species text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_species text := btrim(coalesce(p_species, ''));
+  v_row record;
+begin
+  if not coalesce((select public.is_admin()), false) then
+    raise exception 'FORBIDDEN' using errcode = '42501';
+  end if;
+
+  if p_id is null then
+    raise exception 'AI_SAMPLE_BAD_ID' using errcode = '22023';
+  end if;
+
+  if v_species = '' or char_length(v_species) > 60 or v_species in ('其他', '其他魚種', '未知', '未知魚種', '待分類') then
+    raise exception 'AI_SAMPLE_BAD_SPECIES' using errcode = '22023';
+  end if;
+
+  if to_regclass('public.ai_fish_samples') is null then
+    raise exception 'AI_SAMPLE_NOT_READY' using errcode = 'P0001';
+  end if;
+
+  execute $q$
+    update public.ai_fish_samples
+    set species = $2,
+        status = 'verified'
+    where id = $1
+      and status <> 'rejected'
+    returning id, species, status
+  $q$ into v_row using p_id, v_species;
+
+  if v_row.id is null then
+    raise exception 'AI_SAMPLE_NOT_FOUND' using errcode = 'P0002';
+  end if;
+
+  return jsonb_build_object(
+    'id', v_row.id,
+    'species', v_row.species,
+    'status', v_row.status
+  );
+end;
+$$;
+
+revoke all on function public.ai_fish_samples_admin_relabel(uuid, text) from public, anon, authenticated;
+grant execute on function public.ai_fish_samples_admin_relabel(uuid, text) to authenticated;
+
+-- 11. 管理後台：實時 AI 認魚（測試版）使用次數、API 用量、認錯對照表與安全熔斷概覽
 create or replace function public.admin_ai_identify_overview(p_days integer default 14)
 returns jsonb
 language plpgsql
@@ -882,6 +941,7 @@ declare
   v_bonus_merchant integer := 0;
   v_bonus_sample integer := 0;
   v_top_species jsonb;
+  v_top_corrections jsonb;
   v_daily jsonb;
 begin
   if not coalesce((select public.is_admin()), false) then
@@ -953,6 +1013,22 @@ begin
     limit 10
   ) t;
 
+  select coalesce(jsonb_agg(jsonb_build_object('predicted', c.pred, 'actual', c.act, 'count', c.cnt) order by c.cnt desc, c.pred asc), '[]'::jsonb)
+  into v_top_corrections
+  from (
+    select top_species as pred, final_species as act, count(*)::integer as cnt
+    from public.ai_identify_logs
+    where day between v_since and v_today
+      and status = 'ok'
+      and user_corrected = true
+      and top_species is not null
+      and final_species is not null
+      and top_species <> final_species
+    group by top_species, final_species
+    order by cnt desc, pred asc
+    limit 10
+  ) c;
+
   select coalesce(jsonb_agg(jsonb_build_object(
     'day', to_char(d.day, 'YYYY-MM-DD'),
     'calls', coalesce(l.user_calls, 0),
@@ -1010,6 +1086,7 @@ begin
     'bonus_merchant_browse', v_bonus_merchant,
     'bonus_sample_upload', v_bonus_sample,
     'top_species', v_top_species,
+    'top_corrections', v_top_corrections,
     'daily', v_daily
   );
 end;
@@ -1081,5 +1158,26 @@ $$;
 
 revoke all on function public.admin_ai_identify_settings_save(boolean, integer, integer, integer, text) from public, anon, authenticated;
 grant execute on function public.admin_ai_identify_settings_save(boolean, integer, integer, integer, text) to authenticated;
+
+-- 13. 管理後台專用：商戶與廣告收款狀態及內部備註（獨立私密表，嚴禁公開讀取）
+create table if not exists public.business_admin_meta (
+  entity_type text not null check (entity_type in ('merchant', 'ad')),
+  entity_id uuid not null,
+  is_paid boolean not null default false,
+  paid_at date,
+  admin_note text not null default '' check (char_length(admin_note) <= 500),
+  updated_at timestamptz not null default now(),
+  primary key (entity_type, entity_id)
+);
+
+alter table public.business_admin_meta enable row level security;
+revoke all on table public.business_admin_meta from public, anon, authenticated;
+grant select, insert, update, delete on table public.business_admin_meta to authenticated;
+
+drop policy if exists business_admin_meta_admin_all on public.business_admin_meta;
+create policy business_admin_meta_admin_all on public.business_admin_meta
+  for all to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
 
 commit;
