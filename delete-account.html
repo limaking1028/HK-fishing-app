@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>刪除帳戶 — 釣港</title>
+<title>刪除帳戶 — 釣港 FishPort</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 18px 60px; color: #1a2a3a; line-height: 1.7; background: #fafbfc; }
   h1 { font-size: 24px; color: #0a6e7a; border-bottom: 3px solid #0a6e7a; padding-bottom: 8px; }
@@ -14,13 +14,13 @@
 </head>
 <body>
   <h1>🗑️ 刪除帳戶與資料</h1>
-  <p><b>釣港</b>的用戶可以隨時永久刪除自己的帳戶及所有相關資料。</p>
+  <p><b>釣港 FishPort</b> 的用戶可以隨時永久刪除自己的帳戶及所有相關資料。</p>
 
   <h2>方法一：在 App 內刪除（最快）</h2>
   <ol>
     <li>打開 App，登入你的帳戶</li>
-    <li>點右上角的 <b>👤 名稱</b></li>
-    <li>按 <b>「⚠️ 永久刪除帳戶」</b>，再按指示輸入「刪除」確認</li>
+    <li>點進入 <b>「我的」›「設定」</b></li>
+    <li>按 <b>「永久刪除帳戶」</b>，並按指示輸入「刪除」確認</li>
   </ol>
 
   <h2>方法二：無法開啟 App 時，以電郵申請</h2>
@@ -29,25 +29,28 @@
 
   <h2>會刪除哪些資料？</h2>
   <ul>
-    <li>帳戶資料（電郵地址、顯示名稱）</li>
-    <li>全部魚獲記錄（包括 GPS 位置、備註、統計數據）</li>
-    <li>全部釣魚行程記錄</li>
-    <li>你上傳的魚獲照片</li>
-    <li>你主動送出的意見回饋文字</li>
+    <li>帳戶資料（電郵地址、顯示名稱、自訂頭像）</li>
+    <li>全部魚獲記錄（包括 GPS 位置、備註、統計數據）及釣魚行程記錄</li>
+    <li>你上傳的魚獲照片及磅／尺證明相片</li>
+    <li>釣港圈動態、留言、讚好、通知紀錄及檢舉／封鎖設定</li>
+    <li>拼船開團與報名紀錄（包括你填寫的 WhatsApp 聯絡號碼）</li>
+    <li>推送通知裝置代碼（<code>device_tokens</code>）及通知分類偏好（<code>notification_prefs</code>）</li>
+    <li>AI 訓練授權紀錄及你主動送出的意見回饋</li>
   </ul>
   <div class="box warn">刪除後<b>無法復原</b>。</div>
 
   <h2>想保留帳戶，只刪除部分資料？</h2>
-  <p>你毋須刪除帳戶，亦可以自行刪除資料：</p>
+  <p>你毋須刪除帳戶，亦可以自行管理部分資料：</p>
   <ul>
-    <li><b>刪除單條魚獲</b>：喺魚獲記錄入面按該條記錄嘅刪除掣。</li>
-    <li><b>清除所有記錄</b>：打開 App，登入後點右上角「👤 名稱」，按「🗑️ 清除所有記錄」。會刪除你全部魚獲同釣魚行程，顯示名稱同帳戶會保留。</li>
+    <li><b>刪除單條魚獲／動態</b>：在魚獲記錄或釣港圈動態內按刪除掣。</li>
+    <li><b>清除所有記錄</b>：在 App「設定」按「清除所有記錄」，會刪除全部魚獲同釣魚行程，帳戶與顯示名稱會保留。</li>
+    <li><b>關閉通知或 AI 訓練授權</b>：在 App「設定」隨時關閉「開啟通知」或「魚獲相用於 AI 訓練」。</li>
   </ul>
 
-  <h2>資料保留</h2>
-  <p>刪除後，上述資料會從資料庫永久移除。備份副本最多於 30 天內由託管服務的循環備份自動清除。</p>
-  <p><b>自動錯誤紀錄</b>（App 出現程式錯誤時自動回報，包括錯誤訊息、程式碼位置、App 版本、頁面路徑同用戶 ID，不含魚獲內容、照片、GPS 位置、電郵或密碼）最多保存 30 日，之後自動刪除。刪除帳戶後，你嘅錯誤紀錄會於 30 日內自動清除。除此之外，我們不會為其他目的保留你的資料。</p>
+  <h2>資料保留與備份清理</h2>
+  <p>刪除帳戶後，上述資料會從主要資料庫永久移除；循環備份副本最多於 30 日內自動清除。</p>
+  <p><b>自動錯誤紀錄</b>（僅含錯誤訊息、程式碼位置、App 版本、頁面路徑及用戶 ID，不含魚獲內容、照片、GPS 位置、電郵或密碼）最多保存 30 日後自動清除；創始釣友號碼僅保留已派出編號紀錄以防重複派發（不含任何個人識別資料）。</p>
 
-  <p style="margin-top:32px"><a href="privacy.html">← 隱私政策</a></p>
+  <p style="margin-top:32px"><a href="privacy.html">← 私隱政策</a> · <a href="support.html">聯絡支援</a></p>
 </body>
 </html>
