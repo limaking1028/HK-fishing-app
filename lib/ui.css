@@ -6742,27 +6742,49 @@ html.ui-glass-strong #view-home #home-ai-collector .ai-home-btn,
   background: #f0f9ff;
   border: 1px solid #bae6fd;
   border-radius: 14px;
-  padding: 12px 14px;
+  padding: 13px 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
-.ai-col-stats-row {
+.ai-col-stats-line {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
-  font-size: 13.5px;
+  gap: 10px;
+  font-size: 15px;
   color: #0c4a6e;
-  flex-wrap: wrap;
+  line-height: 1.35;
+}
+.ai-col-stats-lbl {
+  font-weight: 700;
+}
+.ai-col-stats-val {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0369a1;
 }
 .ai-col-total-num {
-  font-size: 17px;
+  font-size: 23px;
+  font-weight: 800;
   color: #0369a1;
+  font-variant-numeric: tabular-nums;
 }
 .ai-col-mine {
-  font-size: 12.5px;
-  color: #0369a1;
+  font-size: 15px;
+  color: #0f766e;
+}
+.ai-col-mine .ai-col-stats-val {
+  color: #0f766e;
+}
+.ai-col-mine-num {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f766e;
+  font-variant-numeric: tabular-nums;
+}
+.ai-col-stats-box .ai-home-bar {
+  margin-top: 4px;
 }
 .ai-col-success {
   background: #ecfdf5;
@@ -7603,12 +7625,12 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   min-width: 0;
 }
 .ai-id-title {
-  font-size: 16px;
+  font-size: 17.5px;
   font-weight: 800;
   color: var(--ui-text, #0f172a);
 }
 .ai-id-beta {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 9px;
   border-radius: 999px;
@@ -7617,7 +7639,7 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   border: 1px solid rgba(14, 165, 233, 0.4);
 }
 .ai-id-quota-pill {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   padding: 2px 10px;
   border-radius: 999px;
@@ -7635,7 +7657,7 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   border: 1px solid rgba(148, 163, 184, 0.55);
   background: rgba(148, 163, 184, 0.28);
   color: #334155;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.18s ease, border-color 0.18s ease;
@@ -7655,11 +7677,11 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   color: #ffffff;
 }
 .ai-id-body {
-  margin-top: 10px;
+  margin-top: 11px;
 }
 .ai-id-note {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 16px;
   line-height: 1.58;
   color: var(--ui-muted, #475569);
 }
@@ -7667,7 +7689,7 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 600;
   color: #0369a1;
   padding: 6px 2px;
@@ -7685,7 +7707,7 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
 .ai-id-result {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 .ai-id-result-top {
   display: flex;
@@ -7695,19 +7717,19 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   flex-wrap: wrap;
 }
 .ai-id-result-name {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--ui-text, #0f172a);
 }
 .ai-id-result-name strong {
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 800;
   color: var(--ui-teal, #0f766e);
 }
 .ai-id-conf {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 800;
-  padding: 4px 12px;
+  padding: 4px 13px;
   border-radius: 999px;
 }
 .ai-id-conf.is-high { background: rgba(16, 185, 129, 0.2); color: #047857; border: 1px solid rgba(16, 185, 129, 0.45); }
@@ -7715,13 +7737,13 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
 .ai-id-conf.is-low { background: rgba(148, 163, 184, 0.24); color: #475569; border: 1px solid rgba(148, 163, 184, 0.45); }
 .ai-id-reason {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 17.5px;
+  line-height: 1.62;
   color: var(--ui-text, #1e293b);
 }
 .ai-id-multi {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 600;
   color: #0369a1;
   background: transparent;
@@ -7737,18 +7759,18 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
   margin-top: 2px;
 }
 .ai-id-chips-lbl {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--ui-muted, #475569);
 }
 .ai-id-chip {
-  min-height: 38px;
-  padding: 7px 15px;
+  min-height: 40px;
+  padding: 7px 16px;
   border-radius: 999px;
   border: 1px solid rgba(15, 118, 110, 0.42);
   background: rgba(255, 255, 255, 0.8);
   color: #0f766e;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -7759,7 +7781,7 @@ html:not(.ui-glass-strong) .com-cel-btn-rank {
 }
 .ai-id-disclaimer {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--ui-muted, #64748b);
   line-height: 1.5;
 }
