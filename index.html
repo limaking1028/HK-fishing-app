@@ -5398,6 +5398,7 @@ function renderMyView() {
     + (isGuest
       ? '<button type="button" class="my-settings-btn" onclick="renderLoginScreen()">登入</button></div>'
       : '<button type="button" class="my-settings-btn" onclick="openNameDialog()">設定</button></div>');
+  const pushSlotHtml = isGuest ? '' : '<div id="my-push-card-slot"></div>';
   const versionHtml = '<p class="my-version">釣港 ' + APP_VERSION + '</p>';
   const subTabsHtml = '<div class="my-sub-tabs ui-seg" role="group" aria-label="我的分頁">'
     + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='log'?'active':'')+'" aria-pressed="'+(state.mySubTab==='log')+'" onclick="setMySubTab(\'log\')">魚獲記錄</button>'
@@ -5406,8 +5407,9 @@ function renderMyView() {
     + '<button type="button" class="my-sub-tab ui-seg-btn '+(state.mySubTab==='stats'?'active':'')+'" aria-pressed="'+(state.mySubTab==='stats')+'" onclick="setMySubTab(\'stats\')">我的統計</button>'
     + '</div>';
   if (state.mySubTab === 'pokedex') {
-    view.innerHTML = accountHtml + subTabsHtml + getPokedexHTML() + versionHtml;
+    view.innerHTML = accountHtml + pushSlotHtml + subTabsHtml + getPokedexHTML() + versionHtml;
     bindPokedex(view);
+    window.pushLib?.mountMyCard?.(view);
     return;
   }
   if (isGuest) {
@@ -5416,11 +5418,13 @@ function renderMyView() {
     return;
   }
   if (state.mySubTab === 'trips') {
-    view.innerHTML = accountHtml + subTabsHtml + myTripHistoryHtml() + versionHtml;
+    view.innerHTML = accountHtml + pushSlotHtml + subTabsHtml + myTripHistoryHtml() + versionHtml;
+    window.pushLib?.mountMyCard?.(view);
     return;
   }
   if (state.mySubTab === 'stats') {
-    view.innerHTML = accountHtml + subTabsHtml + getMyStatsHTML() + versionHtml;
+    view.innerHTML = accountHtml + pushSlotHtml + subTabsHtml + getMyStatsHTML() + versionHtml;
+    window.pushLib?.mountMyCard?.(view);
     const canvas = view.querySelector('.stats-fish');
     if (state.view === 'my' && canvas) {
       statsFish = initPixelFish(canvas, {
@@ -5491,7 +5495,7 @@ function renderMyView() {
     + '<button type="button" class="collapsible-header ui-glass-card" aria-expanded="'+recExpanded+'" onclick="toggleSection(\''+recKey+'\')"><span class="collapsible-title">'+recordsLabel+'</span><span class="collapsible-arrow" aria-hidden="true">▶</span></button>'
     + '<div class="collapsible-content">' + listHtml + '</div>'
     + '</div>';
-  view.innerHTML = accountHtml + subTabsHtml + splitPromptHtml()
+  view.innerHTML = accountHtml + pushSlotHtml + subTabsHtml + splitPromptHtml()
     + '<div class="stats-row">' + statsFishHTML()
     + '<div class="stat-card ui-glass-card"><div class="stat-value">'+totalCatches+'</div><div class="stat-label">總魚獲</div></div>'
     + '<div class="stat-card ui-glass-card"><div class="stat-value">'+weightDisplay({weight: totalWeightKg}).value+'<span class="stat-unit">'+weightDisplay({weight: totalWeightKg}).unit+'</span></div><div class="stat-label">總重量</div></div>'
@@ -5508,6 +5512,7 @@ function renderMyView() {
     + '<button type="button" class="my-month-step" aria-label="下一個月" onclick="stepMyMonth(1)">›</button>'
     + '</div></div>'
     + allRecordsHtml + versionHtml;
+  window.pushLib?.mountMyCard?.(view);
   community.updateShareButtons(view);
   if (state.view === 'my') {
     statsFish = initPixelFish(view.querySelector('.stats-fish'), {
@@ -9291,13 +9296,15 @@ const homeShortcuts = [
 
 function homeHeroHtml(interactive = true) {
   const label = state.activeTrip ? '繼續行程' : '開啟釣魚行程';
-  const description = state.activeTrip ? '返回進行中行程' : '直接開始 GPS 定位';
+  const description = state.activeTrip ? '返回進行中行程，已支援 AI 自動認魚' : '直接開始 GPS 定位，已支援 AI 自動認魚';
   return '<div class="ui-hero ui-hero-alt ui-home-hero">'
     + '<button type="button" class="ui-quick-action" aria-label="' + label + '，' + description + '"'
     + (interactive ? ' onclick="startQuickTrip()"' : '') + '>'
     + '<span class="ui-quick-action-icon" aria-hidden="true"><svg class="ui-home-icon" viewBox="0 0 24 24"><circle cx="16" cy="5" r="2"/>'
     + '<path d="M16 7v8a5 5 0 0 1-10 0v-2l3 2"/></svg></span>'
-    + label + '<span class="ui-link-chevron" aria-hidden="true">›</span></button></div>';
+    + '<span class="ui-quick-action-text"><span class="ui-quick-action-title">' + label + '</span>'
+    + '<span class="ui-quick-action-sub">已支援 AI 自動認魚 · 每日免費 5 次</span></span>'
+    + '<span class="ui-link-chevron" aria-hidden="true">›</span></button></div>';
 }
 
 function homeShortcutsHtml(interactive = true) {
@@ -10621,7 +10628,7 @@ async function completeSignInInner(userProfile) {
   safeSwitchView('home');
   void loadAiTrainingConsent(true);
   if (window.pushLib?.isEnabled()) {
-    pushLib.init({sb, navigate(data) {
+    pushLib.init({sb, toast, navigate(data) {
       if (data.view === 'leaderboard') {
         state.lbType = data.lbType;
         state.lbPeriod = data.lbPeriod;
