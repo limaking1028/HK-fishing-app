@@ -31,7 +31,7 @@ test('every non-custom fish species has an edibility tier, cooking tips, note, a
     renderPokedexEdibilityBadge,
   } = loadAtlasData();
   const species = FISH_SPECIES.filter(f => !f.custom);
-  assert.equal(species.length, 61);
+  assert.equal(species.length, 62);
 
   for (const fish of species) {
     const safety = getPokedexSafety(fish);
