@@ -582,6 +582,7 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 <script src="./lib/admin-navigation.js?v=v231"></script>
 <script src="./lib/admin-dashboard.js?v=v231"></script>
 <script src="./lib/admin-centers.js?v=v231"></script>
+<script src="./lib/admin-spots.js?v=v231"></script>
 <script src="./lib/merchants.js?v=v231"></script>
 <script src="./lib/ads.js?v=v231"></script>
 <script src="./lib/weight.js?v=v231"></script>
@@ -944,12 +945,13 @@ async function vCommunity(request){
   });
 }
 function recordsSubTabs(){
-  return subTabsBar('records',[['catches','魚獲列表'],['photos','相片牆'],['trips','行程紀錄'],['ai','AI 認魚樣本']],S.recordsSub);
+  return subTabsBar('records',[['catches','魚獲列表'],['photos','相片牆'],['trips','行程紀錄'],['ai','AI 認魚樣本'],['spots','公開公點']],S.recordsSub);
 }
 async function vRecords(){
   if(S.recordsSub==='photos')return vPhotos(true);
   if(S.recordsSub==='trips')return vTrips(false);
   if(S.recordsSub==='ai')return vAiSamples(true);
+  if(S.recordsSub==='spots'&&window.adminSpotsLib)return window.adminSpotsLib.render($('main'),{sb,esc,toast,ask,headerHtml:header('魚獲與行程'),subTabsHtml:recordsSubTabs()});
   return vCatches(false);
 }
 function businessSubTabs(){
