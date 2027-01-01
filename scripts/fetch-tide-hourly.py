@@ -61,7 +61,7 @@ data['attribution']=SOURCE
 writes={ROOT/'lib/tide-data.json':json.dumps(data,ensure_ascii=False,separators=(',',':'))}
 for y in YEARS:
  writes[ROOT/f'lib/tide-hourly-{y}.json']=json.dumps({'year':y,'unit':'cm','tz':'HKT','hours':'01-24','attribution':SOURCE,'officialCodes':{'CHK':'CLK','KCQ':'KCT'},'stations':{({'CLK':'CHK','KCT':'KCQ'}.get(c,c)):results['HHOT',c,y] for c in CODES}},ensure_ascii=False,separators=(',',':'))
-p=ROOT/'index.html';html=p.read_text();html,n=re.subn(r'(<script id="tide-data-json"[^>]*>).*?(</script>)',lambda m:m[1]+writes[ROOT/'lib/tide-data.json']+m[2],html,flags=re.S)
+p=ROOT/'lib/tide-data.js';n=1;html='/* Generated from lib/tide-data.json — do not edit manually */\nwindow.__TIDE_DATA__='+writes[ROOT/'lib/tide-data.json']+';\n'
 if n!=1: raise ValueError('Missing/duplicate embedded event data')
 writes[p]=html
 # No files are touched until every network response and output has passed validation.

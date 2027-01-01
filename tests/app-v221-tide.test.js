@@ -7,7 +7,7 @@ const vm = require('node:vm');
 process.env.TZ = 'Asia/Hong_Kong';
 const root = path.join(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
-const tideData = read('index.html').match(/id="tide-data-json" type="application\/json">([^<]+)<\/script>/)[1];
+const tideData = read('lib/tide-data.json');
 const window = { dispatchEvent() {} };
 vm.runInNewContext(read('lib/tides.js'), {
   window,

@@ -4,8 +4,8 @@ process.env.TZ='Asia/Hong_Kong';
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const root=path.join(__dirname,'..');
 const data=JSON.parse(fs.readFileSync(path.join(root,'lib/tide-data.json')));
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.deepStrictEqual(JSON.parse(html.match(/<script id="tide-data-json"[^>]*>([\s\S]*?)<\/script>/)[1]),data);
+const tdJs=fs.readFileSync(path.join(root,'lib/tide-data.js'),'utf8');
+const tdCtx={window:{}};vm.runInNewContext(tdJs,tdCtx);assert.deepStrictEqual(JSON.parse(JSON.stringify(tdCtx.window.__TIDE_DATA__)),data);
 const years={};
 for(const year of [2026,2027]){
  const raw=fs.readFileSync(path.join(root,`lib/tide-hourly-${year}.json`),'utf8'), d=years[year]=JSON.parse(raw);

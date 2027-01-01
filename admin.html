@@ -531,9 +531,9 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
   #admin-ads .ad-grid-title,#admin-ads .ad-grid-2,#admin-ads .ad-grid-3{grid-template-columns:1fr}
 }
 </style>
-<link rel="stylesheet" href="./lib/admin-navigation.css?v=2">
-<link rel="stylesheet" href="./lib/admin-dashboard.css?v=10">
-<link rel="stylesheet" href="./lib/admin-centers.css?v=2">
+<link rel="stylesheet" href="./lib/admin-navigation.css?v=v231">
+<link rel="stylesheet" href="./lib/admin-dashboard.css?v=v231">
+<link rel="stylesheet" href="./lib/admin-centers.css?v=v231">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -579,13 +579,13 @@ dialog.lb .x{position:absolute;top:-8px;right:-4px;background:#fff;color:#000;bo
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="./lib/leaderboard.js"></script>
-<script src="./lib/admin-navigation.js?v=4"></script>
-<script src="./lib/admin-dashboard.js?v=11"></script>
-<script src="./lib/admin-centers.js?v=2"></script>
-<script src="./lib/merchants.js?v=admin-v2"></script>
-<script src="./lib/ads.js?v=6"></script>
-<script src="./lib/weight.js?v=fishport-web-1.4"></script>
-<script src="./lib/community.js?v=admin-redesign-1"></script>
+<script src="./lib/admin-navigation.js?v=v231"></script>
+<script src="./lib/admin-dashboard.js?v=v231"></script>
+<script src="./lib/admin-centers.js?v=v231"></script>
+<script src="./lib/merchants.js?v=v231"></script>
+<script src="./lib/ads.js?v=v231"></script>
+<script src="./lib/weight.js?v=v231"></script>
+<script src="./lib/community.js?v=v231"></script>
 <script>
 const TEST_MODE=new URLSearchParams(location.search).get('env')==='test';
 const TEST_REF='qyijyrcbzalvqiautvjf';
@@ -924,7 +924,7 @@ async function vCommunity(request){
   }
   if(S.communitySub==='stories'){
     const stories=await rpc('community_admin_story_list');
-    const {renderStories}=await import('./lib/admin-stories.js?v=admin-centers-1');
+    const {renderStories}=await import('./lib/admin-stories.js?v=v231');
     if(S.tab==='community'&&S.communitySub==='stories'&&request===pageRequest){
       renderStories({main:m,stories,header:()=>header('釣港圈')+communitySubTabs(),rpc,db:sb,safeImg,ask,toast,reload:()=>vCommunity(request)});
       m.querySelector('section.card')?.classList.add('story-list');
