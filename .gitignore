@@ -22,3 +22,5 @@ test-results/
 # OS
 .DS_Store
 Thumbs.db
+# Local verification screenshots (do not bloat Pages repo)
+docs/screenshots/

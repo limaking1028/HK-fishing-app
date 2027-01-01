@@ -63,8 +63,8 @@ test('Edge Function enforces low thinking, store:false, threadfin/mullet guard, 
 });
 
 test('SQL migration and rollback define balanced tables, RPCs, and security grants', () => {
-  const mig = fs.readFileSync(path.join(ROOT, 'migration-v235-ai-identify.sql'), 'utf8');
-  const rb = fs.readFileSync(path.join(ROOT, 'rollback-v235-ai-identify.sql'), 'utf8');
+  const mig = fs.readFileSync(path.join(ROOT, 'supabase/migrations/archive/migration-v235-ai-identify.sql'), 'utf8');
+  const rb = fs.readFileSync(path.join(ROOT, 'supabase/migrations/archive/rollback-v235-ai-identify.sql'), 'utf8');
 
   const requiredTables = ['ai_identify_settings', 'ai_identify_daily_bonus', 'ai_identify_logs', 'business_admin_meta'];
   for (const tbl of requiredTables) {
