@@ -26,10 +26,7 @@ const APP_TO_OFFICIAL = {
   SAI: null, LAM: null, PEN: null, TCT: null
 };
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const m = /<script id="tide-data-json"[^>]*>([\s\S]*?)<\/script>/.exec(html);
-if (!m) { console.error('找不到 <script id="tide-data-json">'); process.exit(2); }
-const data = JSON.parse(m[1]);
+const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'tide-data.json'), 'utf8'));
 const year = data.year;
 const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 const expectDays = isLeap ? 366 : 365;

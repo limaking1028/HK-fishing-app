@@ -1,17 +1,16 @@
-const CACHE = 'hk-fishing-v228';  // v228：新增 11 種魚類百科透明插畫與排行榜物種同步
-// v180：v102 起 SW 停用（舊版網絡優先快取 index/lib 引起問題）。目前處理魚種相同內置頭像：
-//   install 時 預先快取圖片；fetch 對已列出嘅頭像同魚種相用 cache-first；其他請求唔 respondWith，行返瀏覽器正常網絡。
-//   activate 時刪走所有舊 cache（包括 v101–v179 留低嘅）。
-const FISH_PHOTOS = ["./photos/䱛仔.webp", "./photos/三刀.webp", "./photos/三鬚.webp", "./photos/哨牙妹.webp", "./photos/坑鰜.webp", "./photos/左口.webp", "./photos/星鱸.webp", "./photos/星點泥鯭.webp", "./photos/梳羅.webp", "./photos/沙巴龍躉.webp", "./photos/沙鑽.webp", "./photos/沙鯭.webp", "./photos/油蠟.webp", "./photos/泥鯭.webp", "./photos/海狼.webp", "./photos/火點.webp", "./photos/烏頭.webp", "./photos/煙仔.webp", "./photos/牙點.webp", "./photos/牛廣GT.webp", "./photos/牛鰍.webp", "./photos/白鬚公.webp", "./photos/白鱲.webp", "./photos/盲鰽.webp", "./photos/石剎.webp", "./photos/石狗公.webp", "./photos/石蚌.webp", "./photos/紅衫魚.webp", "./photos/紅鮋.webp", "./photos/細鱗.webp", "./photos/芝麻斑.webp", "./photos/花鱸.webp", "./photos/赤鱲.webp", "./photos/連尖.webp", "./photos/金鼓.webp", "./photos/釘公.webp", "./photos/雞泡.webp", "./photos/雞魚.webp", "./photos/青斑.webp", "./photos/馬友.webp", "./photos/魔鬼魚.webp", "./photos/黃立鯧.webp", "./photos/黃腳鱲.webp", "./photos/黃花.webp", "./photos/黑鱲.webp", "./photos/atlas-sea-catfish.webp", "./photos/atlas-chocolate-hind.webp", "./photos/atlas-yellow-grouper.webp", "./photos/atlas-tiger-grouper.webp", "./photos/atlas-leopard-coral-grouper.webp", "./photos/atlas-humpback-grouper.webp", "./photos/atlas-goldlined-seabream.webp", "./photos/atlas-jack-mackerel.webp", "./photos/atlas-sardinella.webp", "./photos/atlas-red-bigeye.webp", "./photos/atlas-needlefish.webp"];
+const CACHE = 'hk-fishing-v231';  // v231：V1.9（首頁 AI 即時認魚、30+ 公開釣點地圖、67 張魚圖完整快取、外置潮汐數據瘦身）
+// v180+：SW 只預快取魚種／圖鑑圖、內置頭像與外置靜態潮汐數據檔；index.html 維持網絡優先。
+const FISH_PHOTOS = ["./photos/atlas-blotched-fantail-ray.webp","./photos/atlas-bonito.webp","./photos/atlas-cardinalfish.webp","./photos/atlas-chocolate-hind.webp","./photos/atlas-croaker.webp","./photos/atlas-emperor.webp","./photos/atlas-goldlined-seabream.webp","./photos/atlas-humpback-grouper.webp","./photos/atlas-jack-mackerel.webp","./photos/atlas-leopard-coral-grouper.webp","./photos/atlas-mangrove-red-snapper.webp","./photos/atlas-needlefish.webp","./photos/atlas-puffer.webp","./photos/atlas-red-bigeye.webp","./photos/atlas-red-seabream.webp","./photos/atlas-sardinella.webp","./photos/atlas-sea-catfish.webp","./photos/atlas-spotted-puffer.webp","./photos/atlas-stonefish.webp","./photos/atlas-striped-eel-catfish.webp","./photos/atlas-tiger-grouper.webp","./photos/atlas-waspfish.webp","./photos/atlas-weedy-stingfish.webp","./photos/atlas-wrasse.webp","./photos/atlas-yellow-grouper.webp","./photos/atlas-youlap.webp","./photos/blotched-fantail-ray.webp","./photos/mangrove-red-snapper.webp","./photos/sabah-hybrid-grouper-illustration.webp","./photos/spotted-puffer.webp","./photos/star-snapper-illustration.webp","./photos/striped-eel-catfish.webp","./photos/weedy-stingfish.webp","./photos/三刀.webp","./photos/三鬚.webp","./photos/左口.webp","./photos/星鱸.webp","./photos/星點泥鯭.webp","./photos/沙鑽.webp","./photos/沙鯭.webp","./photos/泥鯭.webp","./photos/海狼.webp","./photos/火點.webp","./photos/烏頭.webp","./photos/牙點.webp","./photos/牛廣GT.webp","./photos/牛鰍.webp","./photos/白鬚公.webp","./photos/白鱲.webp","./photos/盲鰽.webp","./photos/石剎.webp","./photos/石狗公.webp","./photos/紅衫魚.webp","./photos/細鱗.webp","./photos/芝麻斑.webp","./photos/花鱸.webp","./photos/連米.webp","./photos/金鼓.webp","./photos/釘公.webp","./photos/雞魚.webp","./photos/青斑.webp","./photos/馬友.webp","./photos/魔鬼魚.webp","./photos/黃立鯧.webp","./photos/黃腳鱲.webp","./photos/黃花.webp","./photos/黑鱲.webp"];
 
 const AVATAR_PHOTOS = ['fish', 'boat', 'rod', 'hook', 'float']
-  .map(name => `./assets/avatars/${name}.webp?v=community-round8`);
-const avatarPaths = new Set(AVATAR_PHOTOS.map(path => new URL(path, self.location.href).href));
+  .map(name => `./assets/avatars/${name}.webp?v=v231`);
+const STATIC_DATA = ['./lib/tide-data.js?v=2027'];
+const precachePaths = new Set([...AVATAR_PHOTOS, ...STATIC_DATA].map(path => new URL(path, self.location.href).href));
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => Promise.all([...FISH_PHOTOS, ...AVATAR_PHOTOS].map(u => c.add(u).catch(() => {}))))   // 一張失敗唔阻 install
+      .then(c => Promise.all([...FISH_PHOTOS, ...AVATAR_PHOTOS, ...STATIC_DATA].map(u => c.add(u).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -29,7 +28,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   const fishPhoto = url.pathname.includes('/photos/') && url.pathname.endsWith('.webp');
-  if (!fishPhoto && !avatarPaths.has(url.href)) return;
+  if (!fishPhoto && !precachePaths.has(url.href)) return;
   e.respondWith(caches.match(e.request, { ignoreSearch: fishPhoto }).then(r => r || fetch(e.request).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
