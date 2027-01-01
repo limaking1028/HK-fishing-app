@@ -9778,6 +9778,7 @@ function goToView(name) { switchView(name); }
 function renderView(name, entering = false) {
   if (name === 'community') { community.render(); return; }
   if (name === 'home') { renderHomeView(); return; }
+  if (name === 'map') { renderMapView(); return; }
   if (name === 'weather') { renderWeatherView(); return; }
   if (name === 'shops') { renderShopsView(entering); return; }
   if (name === 'my') {
@@ -9795,7 +9796,6 @@ function renderView(name, entering = false) {
   if (SB_ENABLED && !state.user && !(tutorialOn() && (name === 'trips' || name === 'record'))) { renderGuestLoginPrompt(name); return; }
   if (name==='record') renderRecordView(entering);
   else if (name==='trips') renderTripsView();
-  else if (name==='map') renderMapView();
 }
 function renderAll() { renderView(state.view); }
 /* v187 + PR#3：訪客模式（開放免登入瀏覽百科／拼船／釣港圈／排行榜／潮汐天氣，互動時引導登入） */
