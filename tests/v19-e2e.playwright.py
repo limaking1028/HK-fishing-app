@@ -50,6 +50,7 @@ def run():
 
             page.goto(f'{base}/index.html?view=home', wait_until='domcontentloaded', timeout=25000)
             page.wait_for_selector('#view-home.active .ui-home-hero-actions', timeout=15000)
+            page.wait_for_timeout(1200)
 
             # 1. Verify Home Dual-CTA Hero & Compact AI Co-build card positioned above Weather
             trip_btn = page.locator('.ui-hero-btn-trip')
