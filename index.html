@@ -8060,14 +8060,16 @@ function renderWeatherCards(view, results) {
       </section>`
     : '';
 
-  // 2) HK overall fishing index (average across valid stations using existing score logic)
+  // 2) HK overall fishing index — 統一採用 fishingPulseLib（鰂魚涌全港基準：天氣 65% + 潮汐 35%），與首頁及「今日釣況」完全一致
   let hkIndexHtml = '';
   if (valid.length) {
+    const qubEntry = valid.find(r => r.station?.code === 'QUB') || valid[0];
+    const pulseFc = window.fishingPulseLib?.computeForecast?.(qubEntry?.data);
     const scored = valid.map(r => window.weatherLib.getFishingWeatherScore(r.data.now));
-    const avgScore = Math.round(scored.reduce((s, x) => s + x.score, 0) / scored.length);
-    const rep = avgScore >= 80 ? { label: '條件極佳', color: '#22c55e', summary: '風力平穩、天氣理想，整體非常適合出海或岸釣。' }
-      : avgScore >= 65 ? { label: '條件良好', color: '#38bdf8', summary: '整體風浪尚算平穩，適合大部分近岸及艇釣活動。' }
-      : avgScore >= 45 ? { label: '條件一般', color: '#eab308', summary: '部分海域有風或微雨，建議揀避風釣點並加重鉛。' }
+    const avgScore = pulseFc?.today?.score ?? Math.round(scored.reduce((s, x) => s + x.score, 0) / scored.length);
+    const rep = avgScore >= 80 ? { label: '條件極佳', color: '#22c55e', summary: '風力平穩、潮汐配合理想，整體非常適合岸釣或出海。' }
+      : avgScore >= 65 ? { label: '條件良好', color: '#38bdf8', summary: '整體風浪與潮汐條件良好，適合大部分近岸及艇釣活動。' }
+      : avgScore >= 45 ? { label: '條件一般', color: '#eab308', summary: '部分海域有風或潮差偏弱，建議揀避風釣點並留意漲潮時段。' }
       : { label: '條件較差', color: '#ef4444', summary: '風浪偏大或有惡劣天氣，請以安全為先，不建議出海。' };
     const r = 34, circ = 2 * Math.PI * r, dash = (circ * (1 - avgScore / 100)).toFixed(1);
     hkIndexHtml = `<section class="wx-index-card ui-glass-card">
@@ -8804,7 +8806,7 @@ const POKEDEX_PROFILES = {
   '花鱸': { alias: '七星鱸、日本真鱸', habitat: '河口、岩礁、橋墩、防波堤', season: '冬春最旺', size: '35–70 cm', methods: '路亞、放流、磯釣', bait: '生蝦、米諾假餌、軟蟲', tips: '銀身帶黑點，晨昏及轉流時段極易中魚，中魚常洗鰓掙扎。' },
   '星鱸': { alias: '眼斑擬石首魚、紅鼓魚、美國紅魚', habitat: '河口、近岸岩礁、魚排周邊', season: '秋冬至春季常見', size: '30–60 cm', methods: '路亞、放流、沉底', bait: '生蝦、活魚仔、軟蟲假餌', tips: '體呈古銅金紅色，尾柄上方基部有一粒醒目白環大黑圓斑，常於水流交匯處伏擊獵物，中魚拉力強勁。' },
   '黃立鯧': { alias: '布氏鯧鰺、金鯧', habitat: '淺海岩礁、魚排周邊', season: '春夏至秋季', size: '25–45 cm', methods: '筏竿、磯釣、路亞', bait: '南極蝦、生蝦、練餌', tips: '體型扁圓銀身黃尾，中魚後側身頂水拉力極大，手感一流。' },
-  '石剎': { alias: '孟加拉豆娘魚、五間雀', habitat: '珊瑚礁、淺水岩岸、碼頭', season: '全年', size: '10–18 cm', methods: '手竿、手絲、磯釣', bait: '南極蝦、麵包、蝦仁', tips: '體側有明顯黑色橫帶，香港岩岸及碼頭最常見嘅小魚之一。' },
+  '石剎': { alias: '石刹、孟加拉豆娘魚、五間雀', habitat: '珊瑚礁、淺水岩岸、碼頭', season: '全年', size: '10–18 cm', methods: '手竿、手絲、磯釣', bait: '南極蝦、麵包、蝦仁', tips: '體側有明顯黑色橫帶，香港岩岸及碼頭最常見嘅小魚之一。' },
   '黃花': { alias: '大黃魚、黃花魚', habitat: '沙泥底、深水航道、河口外', season: '秋冬至初春', size: '25–45 cm', methods: '船釣筏釣、沉底', bait: '生蝦、蝦仁、青蟲', tips: '體色金黃亮澤，肉質細嫩鮮美，屬傳統高級食用魚。' },
   '䱛仔': { alias: '石首魚俗名、白花䱛（待辨種）', habitat: '沙泥底、河口、碼頭', season: '全年（秋冬較多）', size: '15–25 cm', methods: '沉底、投竿、手絲', bait: '青蟲、蝦仁', tips: '夜釣沙泥底常見魚種，中魚常發出輕微鳴聲。' },
   '雞魚': { alias: '本地石鱸／笛鯛類俗名（待辨種）', habitat: '近岸礁區、魚排', season: '全年', size: '18–30 cm', methods: '沉底、磯釣、手絲', bait: '南極蝦、蝦仁、青蟲', tips: '香港不同水域對「雞魚」俗稱略有差異，多棲於近岸礁石邊。' },
@@ -9279,7 +9281,7 @@ function bindPokedex(view) {
     const query = search.value.trim().normalize('NFKC').toLowerCase();
     const shown = entries.filter(entry => {
       const {fish} = entry;
-      const names = [fish.name, fish.displayName, fish.sci, POKEDEX_ALIASES[fish.name]].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
+      const names = [fish.name, fish.displayName, fish.sci, POKEDEX_ALIASES[fish.name], POKEDEX_PROFILES[fish.name]?.alias].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
       return POKEDEX_FILTERS[active][1](entry) && names.includes(query);
     });
     results.textContent = shown.length ? shown.length + ' 個條目' : '搵唔到符合嘅魚種。';
@@ -9348,14 +9350,11 @@ function homeHeroHtml(interactive = true) {
     + '<div class="ui-home-hero-actions">'
     + '<button type="button" class="ui-quick-action ui-hero-btn-trip" aria-label="' + label + '，' + description + '"'
     + (interactive ? ' onclick="startQuickTrip()"' : '') + '>'
-    + '<span class="ui-hero-btn-icon" aria-hidden="true"><svg class="ui-home-icon" viewBox="0 0 24 24"><circle cx="16" cy="5" r="2"/>'
-    + '<path d="M16 7v8a5 5 0 0 1-10 0v-2l3 2"/></svg></span>'
     + '<span class="ui-hero-btn-text"><span class="ui-quick-action-title">' + label + '</span>'
     + '<span class="ui-quick-action-sub">' + sub + '</span></span>'
     + '</button>'
     + '<button type="button" class="ui-hero-btn-ai" aria-label="AI 即時認魚，影相或揀相即辨識香港魚種，每日免費 5 次"'
     + (interactive ? ' onclick="window.aiQuickScanLib && window.aiQuickScanLib.open()"' : '') + '>'
-    + '<span class="ui-hero-btn-icon" aria-hidden="true"><svg class="ui-home-icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>'
     + '<span class="ui-hero-btn-text"><span class="ui-quick-action-title">AI 即時認魚</span>'
     + '<span class="ui-quick-action-sub">一拍即識 · 免費 5 次</span></span>'
     + '</button>'

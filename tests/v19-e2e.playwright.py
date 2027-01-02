@@ -53,9 +53,18 @@ def run():
                 '"precipitation_probability_max":[85,10,5,20,30,75,15,10],'
                 '"wind_speed_10m_max":[40,12,9,18,24,36,14,11]}}'
             )
-            page.route('**/*open-meteo.com/**', lambda r: r.fulfill(
-                status=200, content_type='application/json', body=wx_payload
-            ))
+            def handle_open_meteo(route):
+                url = route.request.url
+                import urllib.parse
+                qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+                lats = qs.get('latitude', [''])[0].split(',')
+                if len(lats) > 1:
+                    body = '[' + ','.join([wx_payload] * len(lats)) + ']'
+                else:
+                    body = wx_payload
+                route.fulfill(status=200, content_type='application/json', body=body)
+
+            page.route('**/*open-meteo.com/**', handle_open_meteo)
             page.route('**/*maptiler.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=b''))
             page.route('**/*cartocdn.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=b''))
 
@@ -63,12 +72,16 @@ def run():
             page.wait_for_selector('#view-home.active .ui-home-hero-actions', timeout=15000)
             page.wait_for_timeout(1200)
 
-            # 1. Verify Home Dual-CTA Hero, Compact AI Co-build card above Weather, and compact Fishing Index strip (NO 7-day bar on Home)
+            # 1. Verify Home Dual-CTA Hero (no icons, uniform border, 20px title), Compact AI Co-build card above Weather, and compact Fishing Index strip
             trip_btn = page.locator('.ui-hero-btn-trip')
             ai_btn = page.locator('.ui-hero-btn-ai')
             assert trip_btn.is_visible(), 'Start trip hero button must be visible'
             assert ai_btn.is_visible(), 'AI quick scan hero button must be visible'
             assert 'AI 即時認魚' in ai_btn.inner_text(), 'AI button copy mismatch'
+            assert page.locator('.ui-home-hero-actions .ui-hero-btn-icon').count() == 0, 'Hero icons must be removed'
+            trip_border = page.evaluate("getComputedStyle(document.querySelector('.ui-hero-btn-trip')).borderColor")
+            ai_border = page.evaluate("getComputedStyle(document.querySelector('.ui-hero-btn-ai')).borderColor")
+            assert trip_border == ai_border, f'Hero borders must match: {trip_border} vs {ai_border}'
 
             ai_card_box = page.locator('#home-ai-collector').bounding_box()
             weather_box = page.locator('#home-summary').bounding_box()
@@ -77,11 +90,21 @@ def run():
             pulse_bar_text = page.locator('#home-pulse-bar').inner_text()
             assert '今日出釣指數' in pulse_bar_text and '分' in pulse_bar_text and '睇 7 日' in pulse_bar_text, f'Unexpected Home pulse bar: {pulse_bar_text}'
             assert page.locator('#home-summary .pulse-week-bars').count() == 0, 'Home card must NOT show 7-day mini bars'
-            print(f'PASS Home layout: dual Hero CTAs, compact AI card y={ai_card_box["y"]:.0f} < weather y={weather_box["y"]:.0f}, Fishing Index bar: {pulse_bar_text.strip()}')
+            print(f'PASS Home layout: uniform Hero CTAs (no icons), AI card y={ai_card_box["y"]:.0f} < weather y={weather_box["y"]:.0f}')
 
             if SHOT_DIR:
                 SHOT_DIR.mkdir(parents=True, exist_ok=True)
                 page.screenshot(path=str(SHOT_DIR / 'v19_home_390x844.png'))
+
+            # 1b. Verify 「石刹」 alias finds 「石剎」 in Fish Atlas via Home shortcut
+            page.locator('#view-home .ui-home-shortcuts button', has_text='魚類百科').click()
+            page.wait_for_selector('.fish-atlas-search', timeout=5000)
+            page.locator('.fish-atlas-search').fill('石刹')
+            page.wait_for_timeout(150)
+            assert '石剎' in page.locator('.fish-atlas-grid').inner_text(), 'Searching 石刹 must find 石剎'
+            page.locator('#bottom-nav .nav-item[data-view="home"]').click()
+            page.wait_for_selector('#view-home.active .ui-hero-btn-ai', timeout=5000)
+            print('PASS Fish Atlas alias search: 石刹 -> 石剎')
 
             # 2. Verify clicking Home AI Quick Scan opens Guest prompt cleanly
             ai_btn.click()
@@ -98,6 +121,7 @@ def run():
             page.wait_for_selector('#view-map.active .pulse-shell', timeout=8000)
             page.wait_for_timeout(300)
             pulse_text = page.locator('#smap-pulse-wrap').inner_text()
+            pulse_score = page.locator('.pulse-score-num').inner_text().strip()
             assert '今日全港基準' in pulse_text and '未來 7 日出釣指數' in pulse_text and '本週最靚日' in pulse_text
             assert '天氣潮汐' in pulse_text, 'Must show 天氣潮汐 › button on 7-day header'
             assert '本月岸釣常見主角' not in pulse_text and '點選任何一日睇詳細預報' not in pulse_text, 'Removed subtitles must not render'
@@ -113,7 +137,16 @@ def run():
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_pulse_week_390x844.png'))
             page.locator('[data-pulse-day="0"]').click()
-            print('PASS 今日釣況 tab: clean headers, 天氣潮汐 button, reordered cards')
+            # Tap 「天氣潮汐 ›」 -> switch to 天氣 sub-tab and verify exact score parity!
+            page.locator('[data-pulse-weather]').click()
+            page.wait_for_selector('#view-weather.active', timeout=5000)
+            page.evaluate("switchWeatherTab('weather')")
+            page.wait_for_selector('#view-weather .wx-gauge-val', timeout=8000)
+            wx_score = page.locator('#view-weather .wx-gauge-val').inner_text().strip()
+            assert wx_score == pulse_score, f'Score mismatch: Pulse={pulse_score} vs Weather={wx_score}'
+            page.evaluate("switchView('map')")
+            page.wait_for_selector('#view-map.active', timeout=5000)
+            print(f'PASS Score parity across Home / Pulse / Weather: {pulse_score} == {wx_score}')
 
             # 4. Switch to 「地圖」 tab — verify clean 3-tab bar, NO filter bar on Map, 30 public spots
             page.locator('[data-smap-view="map"]').click()
