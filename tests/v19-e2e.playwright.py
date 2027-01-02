@@ -154,15 +154,25 @@ def run():
             page.wait_for_timeout(400)
             assert page.locator('#smap-filter-row').is_hidden(), 'Map tab must NOT show redundant filter strip'
             assert page.locator('#smap-layers-row').is_visible(), 'Map tab must show 3 layer toggles'
+            layers_text = page.locator('#smap-layers-row').inner_text()
+            for bad_emoji in ('📍', '🟠', '🌊'):
+                assert bad_emoji not in layers_text, f'Layer pill must not contain emoji {bad_emoji}: {layers_text}'
             count_text = page.locator('#smap-count-pill').inner_text()
             assert '30 個公點' in count_text, f'Expected 30 public spots, got: {count_text}'
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_map_spots_clean_390x844.png'))
 
-            # Turn ON Tide Stations too and verify compact tide pills
+            # Turn ON Tide Stations too and verify distinct SVG radar tide cards (no arrow emojis)
             page.locator('[data-smap-layer="tides"]').click()
-            page.wait_for_timeout(250)
-            assert page.locator('.smap-tide-pill').count() >= 10, 'Compact tide pills should render when enabled'
+            page.wait_for_timeout(300)
+            assert page.locator('.smap-tide-pill').count() >= 10, 'Distinct tide cards should render when enabled'
+            assert page.locator('.smap-tide-pill .smap-tide-icon svg').count() >= 10, 'Tide cards must render radar SVG icon'
+            assert page.locator('.smap-tide-pill .smap-tide-arrow').count() >= 10, 'Tide cards must render SVG trend arrow'
+            first_tide_txt = page.locator('.smap-tide-pill').first.inner_text()
+            for arrow_ch in ('↗', '↘', '→'):
+                assert arrow_ch not in first_tide_txt, f'Tide card must not use raw arrow char {arrow_ch}: {first_tide_txt}'
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_map_tides_390x844.png'))
             page.locator('[data-smap-layer="tides"]').click()
 
             # Toggle Satellite basemap
