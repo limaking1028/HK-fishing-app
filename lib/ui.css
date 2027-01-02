@@ -8895,9 +8895,15 @@ html.ui-glass-strong dialog.ai-qs-dialog .ai-qs-donate-done {
   cursor: pointer;
   white-space: nowrap;
 }
-.smap-layer-pill.active {
-  background: var(--ui-teal, #0e7490);
-  border-color: var(--ui-teal, #0e7490);
+html.ui-glass-strong .smap-layer-pill {
+  background: rgba(7, 32, 48, 0.48);
+  border-color: rgba(148, 163, 184, 0.42);
+  color: #e2e8f0;
+}
+.smap-layer-pill.active,
+html.ui-glass-strong .smap-layer-pill.active {
+  background: #0e7490;
+  border-color: #7dd3fc;
   color: #fff;
 }
 .smap-mode-toggle {
@@ -8916,25 +8922,23 @@ html.ui-glass-strong dialog.ai-qs-dialog .ai-qs-donate-done {
 }
 html.ui-glass-strong .smap-mode-toggle { color: #bae6fd; background: rgba(14, 116, 144, 0.35); border-color: rgba(125,211,252,.45); }
 .smap-filter-strip {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.smap-filter-strip::-webkit-scrollbar { display: none; }
 .smap-filter-chip {
-  flex: none;
-  padding: 5px 10px;
-  min-height: 30px;
+  padding: 6px 4px;
+  min-height: 32px;
   border-radius: 999px;
   border: 1px solid var(--glass-line, rgba(148,163,184,.32));
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 750;
   cursor: pointer;
   white-space: nowrap;
+  text-align: center;
 }
 .smap-filter-chip.active {
   background: rgba(14, 116, 144, 0.18);
@@ -8942,9 +8946,9 @@ html.ui-glass-strong .smap-mode-toggle { color: #bae6fd; background: rgba(14, 11
   color: var(--ui-teal, #0e7490);
 }
 html.ui-glass-strong .smap-filter-chip.active {
-  background: rgba(56, 189, 248, 0.24);
+  background: rgba(14, 116, 144, 0.55);
   border-color: #7dd3fc;
-  color: #e0f2fe;
+  color: #fff;
 }
 .smap-map-box {
   height: calc(100vh - 235px);
@@ -9004,26 +9008,72 @@ html.ui-glass-strong .smap-filter-chip.active {
   cursor: pointer;
 }
 /* Map markers */
-.smap-pin-wrap { background: transparent; border: 0; }
+.smap-pin-wrap, .smap-tide-wrap {
+  background: transparent;
+  border: 0;
+  width: auto !important;
+  height: auto !important;
+}
 .smap-pin {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 8px 3px 6px;
+  gap: 3px;
+  padding: 3px 7px 3px 5px;
   border-radius: 999px;
   background: rgba(8, 52, 74, 0.92);
   color: #fff;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   font-size: 11px;
   font-weight: 800;
+  line-height: 1.15;
   white-space: nowrap;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
+  transform: translate(-50%, -50%);
 }
 .smap-pin.is-official {
   background: linear-gradient(135deg, #b45309, #d97706);
   border-color: #fef08a;
 }
-.smap-pin-badge { font-size: 10px; color: #fde68a; }
+.smap-pin.smap-spot-cluster {
+  padding: 3px 4px 3px 8px;
+  gap: 4px;
+  background: rgba(7, 41, 61, 0.95);
+  border-color: #7dd3fc;
+}
+.smap-pin.smap-spot-cluster.is-official {
+  background: linear-gradient(135deg, #b45309, #d97706);
+  border-color: #fef08a;
+}
+.smap-cluster-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 850;
+}
+.smap-pin-badge { font-size: 9px; color: #fde68a; }
+.smap-tide-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(224, 242, 254, 0.95);
+  color: #0c4a6e;
+  border: 1.5px solid #0284c7;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.24);
+  transform: translate(-50%, 6px);
+}
+.smap-tide-val { color: #0369a1; font-weight: 850; }
 .smap-cluster-wrap { background: transparent; border: 0; }
 .smap-catch-cluster {
   width: 28px;
@@ -9145,12 +9195,20 @@ dialog.smap-detail-dialog::backdrop { background: rgba(4, 18, 30, 0.62); backdro
   font-weight: 850;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
 }
+.smap-detail-panels {
+  display: grid;
+}
 .smap-detail-panel {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-.smap-detail-panel[hidden] { display: none; }
+.smap-detail-panel[hidden] {
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+}
 .smap-type-pill {
   padding: 3px 9px;
   border-radius: 999px;
@@ -9190,6 +9248,13 @@ dialog.smap-detail-dialog .smap-tag.is-good { background: #d1fae5; color: #065f4
 .smap-live-v span { font-size: 12.5px; color: #475569; }
 .smap-sec { display: flex; flex-direction: column; gap: 9px; }
 .smap-sec h3 { font-size: 16px; font-weight: 850; margin: 0; color: #0f172a; }
+.smap-sec h3.smap-toxic-heading,
+dialog.smap-detail-dialog .smap-toxic-heading {
+  font-size: 16px;
+  font-weight: 850;
+  margin: 0;
+  color: #b91c1c;
+}
 .smap-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .smap-sec-note { font-size: 12.5px; color: #64748b; }
 .smap-top3-list { display: flex; flex-direction: column; gap: 8px; }
@@ -9225,28 +9290,35 @@ dialog.smap-detail-dialog .smap-tag.is-good { background: #d1fae5; color: #065f4
   font-weight: 750;
   cursor: pointer;
 }
-.smap-toxic-lbl, dialog.smap-detail-dialog .smap-toxic-lbl { font-size: 13.5px; font-weight: 850; color: #b91c1c; }
 .smap-toxic-chip, dialog.smap-detail-dialog .smap-toxic-chip {
-  padding: 5px 11px;
+  padding: 7px 13px;
   border-radius: 999px;
   border: 1px solid #fca5a5;
   background: #fee2e2;
   color: #991b1b;
   font: inherit;
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 750;
   cursor: pointer;
 }
-.smap-fac-grid { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.smap-fac-grid {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0;
+  margin: 0;
+}
 .smap-fac-row {
+  flex: 1;
   display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 12px;
-  font-size: 15px;
+  grid-template-columns: 58px 1fr;
+  gap: 14px;
+  font-size: 15.5px;
   line-height: 1.55;
-  padding: 11px 2px;
+  padding: 12px 4px;
   border-bottom: 1px solid #e2e8f0;
   color: #1e293b;
+  align-items: center;
 }
 .smap-fac-row:last-child { border-bottom: 0; }
 .smap-fac-row dt { font-weight: 850; color: #0f172a; }

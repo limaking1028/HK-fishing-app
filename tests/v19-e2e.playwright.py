@@ -86,6 +86,21 @@ def run():
             count_text = page.locator('#smap-count-pill').inner_text()
             assert '30 個公點' in count_text, f'Expected 30 public spots, got: {count_text}'
 
+            # Verify exactly 4 filter chips (全部 / 近我 / 官方釣魚區 / 新手友善)
+            assert page.locator('[data-smap-filter]').count() == 4, 'Filter bar must have exactly 4 chips'
+
+            # Capture clean HK-wide map screenshot (public spots only)
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_map_spots_clean_390x844.png'))
+
+            # Turn ON Tide Stations too and capture screenshot with both layers active
+            page.locator('[data-smap-layer="tides"]').click()
+            page.wait_for_timeout(250)
+            assert page.locator('.smap-tide-pill').count() >= 10, 'Compact tide pills should render when enabled'
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_map_spots_and_tides_390x844.png'))
+            page.locator('[data-smap-layer="tides"]').click()
+
             # Toggle Satellite basemap
             sat_btn = page.locator('#smap-basemap-btn')
             assert sat_btn.inner_text().strip() == '衛星'
@@ -108,15 +123,19 @@ def run():
             assert '一鍵導航' in detail_text and '喺呢度開啟行程' in detail_text
             assert '達 10 條／3 位釣友' not in detail_text, 'Threshold hint should be removed'
             assert page.locator('#spot-detail-dialog .smap-detail-badges').count() == 0, 'Top category badges should be removed'
+            assert page.locator('#spot-detail-dialog h3.smap-toxic-heading').count() == 1, 'Toxic heading must be stacked h3'
             for forbidden in ['🐟', '📊', '🚇', '🚻', '💡', '🅿️', '🛒', '🧭', '🎣']:
                 assert forbidden not in detail_text, f'Forbidden emoji {forbidden} found in spot detail'
+            h_fishing = page.locator('#spot-detail-dialog').bounding_box()['height']
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_spot_detail_fishing_390x844.png'))
 
-            # Switch to Tab 2 (交通與設施)
+            # Switch to Tab 2 (交通與設施) and verify ZERO height jump
             page.locator('#spot-detail-dialog [data-smap-tab="facilities"]').click()
             fac_panel = page.locator('#spot-detail-dialog [data-smap-panel="facilities"]')
             assert fac_panel.is_visible(), 'Facilities tab panel should be visible'
+            h_facilities = page.locator('#spot-detail-dialog').bounding_box()['height']
+            assert abs(h_fishing - h_facilities) <= 2, f'Tab height jumped: fishing={h_fishing}, facilities={h_facilities}'
             fac_text = fac_panel.inner_text()
             assert '交通' in fac_text and '廁所' in fac_text and '泊車' in fac_text
             for forbidden in ['🚇', '🚻', '💡', '🅿️', '🛒', '⚠️']:
@@ -134,7 +153,7 @@ def run():
             page.locator('#view-trips .trip-picker-actions .btn-outline').click()
             page.wait_for_selector('#view-map.active', timeout=5000)
             assert '準備好去釣魚？' not in page.content(), 'Legacy Lau Fau Shan screen must not exist'
-            print('PASS Public Spots Map: 2-tab detail sheet, emoji cleanup, Start Trip -> Cancel returns to Map')
+            print(f'PASS Public Spots Map: 4 filters, equal tab height ({h_fishing:.0f}px == {h_facilities:.0f}px), compact markers & tides, Start Trip -> Cancel')
 
             # 5. Verify logged-in AI Quick Scan Picker & Result screenshots/UI
             page.evaluate("""() => {
@@ -180,13 +199,6 @@ def run():
                 page.screenshot(path=str(SHOT_DIR / 'v19_ai_quick_scan_result_390x844.png'))
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
             print('PASS Logged-in AI Quick Scan picker & result modals')
-
-            # Back to map mode screenshot
-            page.locator('[data-smap-filter="all"]').click()
-            page.locator('#smap-mode-btn').click()
-            page.wait_for_timeout(300)
-            if SHOT_DIR:
-                page.screenshot(path=str(SHOT_DIR / 'v19_map_390x844.png'))
 
             assert not errors, f'Console/page errors detected: {errors}'
             browser.close()
