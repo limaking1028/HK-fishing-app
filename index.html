@@ -10816,6 +10816,7 @@ function initSpotsMapLib() {
     getMyCatches: () => state.catches || [],
     getUserLocation: () => state.userLocation,
     requestLocation: (force) => requestUserLocation(force),
+    openWeather: () => switchView('weather'),
     openFishAtlas: (fishName) => {
       const entry = getPokedexEntries().find(({ fish }) => fish.name === fishName);
       if (!entry) return false;

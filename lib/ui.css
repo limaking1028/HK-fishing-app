@@ -9121,9 +9121,9 @@ html.ui-glass-strong .smap-filter-chip.active {
 .smap-list-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  padding: 12px 13px;
+  padding: 14px 14px;
   text-align: left;
   cursor: pointer;
   color: inherit;
@@ -9132,24 +9132,26 @@ html.ui-glass-strong .smap-filter-chip.active {
 .smap-list-top {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
-.smap-list-top strong { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; }
-.smap-list-dist { font-size: 12px; font-weight: 750; color: var(--ui-teal, #0e7490); white-space: nowrap; }
+.smap-list-top strong { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 850; line-height: 1.3; }
+.smap-list-dist { font-size: 13.5px; font-weight: 800; color: var(--ui-teal, #0e7490); white-space: nowrap; }
 html.ui-glass-strong .smap-list-dist { color: #7dd3fc; }
 .smap-list-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  font-size: 11.5px;
-  opacity: 0.85;
+  gap: 6px;
+  font-size: 13px;
+  opacity: 1;
 }
 .smap-list-tags span {
-  padding: 2px 7px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.16);
+  background: rgba(241, 245, 249, 0.92);
+  color: #0f172a;
+  font-weight: 750;
 }
-.smap-list-fish { font-size: 12.5px; opacity: 0.92; }
+.smap-list-fish { font-size: 14px; font-weight: 600; opacity: 0.96; }
 .smap-list-empty { text-align: center; padding: 36px 16px; opacity: 0.8; }
 
 /* Spot Detail Bottom Sheet */
@@ -9555,13 +9557,31 @@ html.ui-glass-strong .pulse-best-summary strong { color: #fde68a; }
 
 .pulse-card-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
 }
 .pulse-card-head h3 { font-size: 16px; font-weight: 850; margin: 0; }
 .pulse-card-note { font-size: 12px; opacity: 0.75; }
+.pulse-wx-btn {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(14, 116, 144, 0.38);
+  background: rgba(14, 116, 144, 0.14);
+  color: #0c4a6e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+html.ui-glass-strong .pulse-wx-btn {
+  background: rgba(14, 116, 144, 0.42);
+  border-color: rgba(125, 211, 252, 0.48);
+  color: #e0f2fe;
+}
 
 .pulse-week-bars {
   display: grid;
