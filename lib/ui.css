@@ -8823,7 +8823,7 @@ html.ui-glass-strong dialog.ai-qs-dialog .ai-qs-donate-btn {
   width: 100%;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px dashed rgba(14, 116, 144, 0.5);
+  border: 1.5px solid #0e7490;
   background: #f0f9ff;
   color: #075985;
   font: inherit;
@@ -8962,8 +8962,8 @@ html.ui-glass-strong .smap-filter-chip.active {
   color: #fff;
 }
 .smap-map-box {
-  height: calc(100vh - 230px);
-  min-height: 360px;
+  height: calc(100dvh - 295px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  min-height: 280px;
 }
 .smap-count-badge {
   position: absolute;
@@ -9163,9 +9163,9 @@ html.ui-glass-strong .smap-list-dist { color: #7dd3fc; }
   padding: 3px 10px;
   font-size: 12.5px;
   font-weight: 800;
-  background: rgba(14, 116, 144, 0.52);
-  border: 1px solid rgba(125, 211, 252, 0.56);
-  color: #e0f2fe;
+  background: rgba(6, 95, 70, 0.52);
+  border: 1px solid rgba(110, 231, 183, 0.58);
+  color: #d1fae5;
 }
 .smap-list-card .smap-type-pill.is-official {
   background: rgba(180, 83, 9, 0.44);
@@ -9182,15 +9182,15 @@ html.ui-glass-strong .smap-list-dist { color: #7dd3fc; }
 .smap-list-tags span {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(10, 48, 70, 0.82);
-  border: 1px solid rgba(125, 211, 252, 0.34);
-  color: #f1f5f9;
-  font-weight: 700;
+  background: rgba(14, 116, 144, 0.38);
+  border: 1px solid rgba(125, 211, 252, 0.5);
+  color: #e0f2fe;
+  font-weight: 750;
 }
 .smap-list-tags span:first-child {
-  background: rgba(14, 116, 144, 0.38);
-  border-color: rgba(125, 211, 252, 0.5);
-  color: #e0f2fe;
+  background: rgba(6, 95, 70, 0.46);
+  border-color: rgba(110, 231, 183, 0.54);
+  color: #d1fae5;
   font-weight: 750;
 }
 .smap-list-fish { font-size: 14px; font-weight: 600; opacity: 0.96; }
