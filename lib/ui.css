@@ -8909,13 +8909,13 @@ html.ui-glass-strong .smap-view-tab.active {
 .smap-pulse-wrap[hidden] { display: none !important; }
 .smap-layer-pill {
   padding: 6px 6px;
-  min-height: 34px;
+  min-height: 36px;
   border-radius: 999px;
   border: 1px solid var(--glass-line, rgba(148,163,184,.35));
   background: var(--glass-bg, rgba(255,255,255,.5));
   color: inherit;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 750;
   cursor: pointer;
   white-space: nowrap;
@@ -9071,20 +9071,54 @@ html.ui-glass-strong .smap-filter-chip.active {
 .smap-tide-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(224, 242, 254, 0.95);
-  color: #0c4a6e;
-  border: 1.5px solid #0284c7;
-  font-size: 10.5px;
-  font-weight: 800;
-  line-height: 1.15;
+  gap: 6px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border: 2px solid #0284c7;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.24);
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
   transform: translate(-50%, 6px);
 }
-.smap-tide-val { color: #0369a1; font-weight: 850; }
+.smap-tide-icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #0284c7, #0e7490);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.smap-tide-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.1;
+}
+.smap-tide-name {
+  font-size: 12px;
+  font-weight: 850;
+  color: #0c4a6e;
+}
+.smap-tide-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0369a1;
+  font-variant-numeric: tabular-nums;
+}
+.smap-tide-arrow {
+  display: inline-block;
+  flex-shrink: 0;
+}
+.smap-tide-pill.is-rising .smap-tide-arrow { color: #059669; }
+.smap-tide-pill.is-falling .smap-tide-arrow { color: #ea580c; }
+.smap-tide-pill.is-flat .smap-tide-arrow { color: #64748b; }
 .smap-cluster-wrap { background: transparent; border: 0; }
 .smap-catch-cluster {
   width: 28px;
