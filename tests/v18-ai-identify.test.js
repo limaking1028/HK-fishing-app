@@ -249,6 +249,25 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
   assert.match(mountedHtml, /黃腳鱲/);
   assert.match(mountedHtml, /今日剩 4\/5/);
 
+  // Case 1b: Swapping to a new photo after AI auto-filled MUST auto-update the species below
+  hasSelected = true;
+  appliedCalls = [];
+  nextFetchResponse = {
+    status: 200,
+    body: {
+      ok: true,
+      log_id: 'log-1b',
+      is_fish_photo: true,
+      multiple_fish: false,
+      hazard_level: 'none',
+      candidates: [{ species_name: '東星斑', in_catalog: true, confidence: 'high', reason_zh_hk: '換相後辨識新魚種' }],
+      quota: { remaining: 4, total_limit: 5, daily_limit: 5, bonus_claimed: false, bonus_unlock_amount: 2 }
+    }
+  };
+  fakeWindow.aiIdentifyLib.onCatchPhotoSelected({ type: 'image/jpeg' });
+  await new Promise(r => setTimeout(r, 30));
+  assert.deepEqual(appliedCalls[0], { idx: 2, customText: '' }, 'Photo swap must auto-update previously AI-filled species');
+
   // Case 2: Out-of-catalog species auto-selects 其他 + fills customSpecies
   hasSelected = false;
   appliedCalls = [];
@@ -270,6 +289,7 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
 
   // Case 3: Toxic fish triggers toxic warning dialog even when user already manually picked
   hasSelected = true;
+  fakeWindow.aiIdentifyLib.notifyManualSpeciesPick();
   appliedCalls = [];
   openedDialogs = [];
   nextFetchResponse = {

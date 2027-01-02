@@ -87,12 +87,36 @@ def run():
             weather_box = page.locator('#home-summary').bounding_box()
             assert ai_card_box and weather_box, 'Both #home-ai-collector and #home-summary must render'
             assert ai_card_box['y'] < weather_box['y'], 'Compact AI co-build card must remain above Weather/Tides'
-            pulse_bar_text = page.locator('#home-pulse-bar').inner_text()
-            assert '今日出釣指數' in pulse_bar_text and '分' in pulse_bar_text and '今日釣況' in pulse_bar_text, f'Unexpected Home pulse bar: {pulse_bar_text}'
+            pulse_bar = page.locator('#home-pulse-bar')
+            pulse_box = pulse_bar.bounding_box()
+            carpool_box = page.locator('#home-carpool-banner').bounding_box()
+            shortcuts_box = page.locator('#view-home .ui-home-shortcuts').bounding_box()
+            assert pulse_box and carpool_box and shortcuts_box, 'Carpool, Pulse card, and Shortcuts must render'
+            assert carpool_box['y'] < pulse_box['y'] < shortcuts_box['y'], f'Pulse card must sit below Carpool and above Shortcuts: carpool={carpool_box["y"]:.0f}, pulse={pulse_box["y"]:.0f}, shortcuts={shortcuts_box["y"]:.0f}'
+            pulse_bar_text = pulse_bar.inner_text()
+            assert '今日出釣指數' in pulse_bar_text and '分' in pulse_bar_text and '推薦釣點' in pulse_bar_text and '推薦：' in pulse_bar_text, f'Unexpected Home pulse bar: {pulse_bar_text}'
             assert page.locator('#home-summary .pulse-week-bars').count() == 0, 'Home card must NOT show 7-day mini bars'
             assert page.locator('#home-ai-collector .ai-home-btn svg').count() == 0, 'AI collector button must have no left icon'
             assert page.locator('#home-ai-collector .ai-home-btn .ai-home-btn-arrow').count() == 0, 'AI collector button must have no right arrow'
-            print(f'PASS Home layout: uniform Hero CTAs (no icons), centered AI CTA, AI card y={ai_card_box["y"]:.0f} < weather y={weather_box["y"]:.0f}')
+            overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow <= 1, f'Home view overflowed horizontally by {overflow}px'
+            print(f'PASS Home layout: Pulse below Carpool ({carpool_box["y"]:.0f} < {pulse_box["y"]:.0f} < {shortcuts_box["y"]:.0f}), 0px h-overflow, AI card y={ai_card_box["y"]:.0f} < weather y={weather_box["y"]:.0f}')
+
+            # Verify openCelebrationShareModal works with weight_kg (regression test for getWeightUnit crash)
+            page.evaluate("""() => {
+                window.openCelebrationShareModal({
+                    id: 'cel-test-1',
+                    name: '測試釣友',
+                    caption: '🏆 恭喜登上重量王者榜！',
+                    species: '黃腳鱲',
+                    weight_kg: 1.25,
+                    public_area: '西貢',
+                    created_at: '2027-01-02T08:00:00Z'
+                });
+            }""")
+            page.wait_for_selector('#celebration-share-dialog[open] [data-cel-act="wa-link"]', timeout=5000)
+            page.locator('#celebration-share-dialog [data-close]').click()
+            print('PASS Celebration WhatsApp share modal opens cleanly with weight_kg')
 
             if SHOT_DIR:
                 SHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -118,7 +142,7 @@ def run():
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
             print('PASS Home AI Quick Scan guest modal')
 
-            # 3. Click Home 「今日釣況 ›」 -> jumps straight to Spots 「今日釣況」 tab!
+            # 3. Click Home 「推薦釣點 ›」 -> jumps straight to Spots 「今日釣況」 tab!
             page.locator('#home-pulse-bar .home-pulse-more').click()
             page.wait_for_selector('#view-map.active .pulse-shell', timeout=8000)
             page.wait_for_timeout(300)
@@ -128,9 +152,7 @@ def run():
             assert '未來 7 日出釣指數' not in pulse_text and page.locator('#pulse-week-card').count() == 0, '7-day card must be removed'
             assert '公點' not in pulse_text, f'Pulse tab must not contain old word 公點: {pulse_text}'
             assert page.locator('#pulse-top-spots-card .pulse-spot-row').count() == 3, 'Must render Top 3 Spots board'
-            assert page.locator('#pulse-top-spots-card .pulse-spot-golden').count() == 3, 'Each Top 3 spot must show per-spot golden window'
-            first_golden = page.locator('#pulse-top-spots-card .pulse-spot-golden').first.inner_text()
-            assert '黃金時段' in first_golden and ':' in first_golden, f'Expected clock golden window on spot row, got: {first_golden}'
+            assert page.locator('#pulse-top-spots-card .pulse-spot-meta').count() == 3, 'Each Top 3 spot must show differentiated venue meta line'
             assert page.locator('#pulse-top-species-card .pulse-sp-row').count() == 3, 'Must render Top 3 Species board'
             spots_box = page.locator('#pulse-top-spots-card').bounding_box()
             sp_box = page.locator('#pulse-top-species-card').bounding_box()

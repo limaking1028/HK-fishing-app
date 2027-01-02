@@ -2008,7 +2008,7 @@ function renderRecordView(entering = false) {
       let statusText;
       if (isTripSpot) {
         if (tripHasGps) {
-          statusText = '行程 GPS 已就緒' + accText + ' · 行程中保持當前位置，無需重新定位<br><span class="record-help">移動到新釣點時，按下方按鈕更新</span>';
+          statusText = '';
         } else {
           statusText = '行程釣點已帶入 · GPS 未啟用，可按下方按鈕啟用（選填）';
         }
@@ -2032,7 +2032,7 @@ function renderRecordView(entering = false) {
         +   '<div class="gps-auto-icon">' + iconEmoji + '</div>'
         +   '<div class="gps-auto-content">'
         +     '<div class="gps-auto-title">' + titleText + '</div>'
-        +     '<div class="gps-auto-status" id="gps-status">' + statusText + '</div>'
+        +     '<div class="gps-auto-status" id="gps-status"' + (statusText ? '' : ' hidden') + '>' + statusText + '</div>'
         +   '</div>'
         + '</div>'
         + '<button type="button" id="gps-btn" class="' + btnClass + '" onclick="getCurrentLocation()" style="width:100%;margin-top:8px;">' + btnText + '</button>'
@@ -2046,7 +2046,6 @@ function renderRecordView(entering = false) {
         + '<option value="秘點"' + (state.selectedSpot==='秘點'?' selected':'') + '>秘點（對外唔顯示位置）</option>'
         + '<option value="其他"' + (state.selectedSpot==='其他'?' selected':'') + '>其他（自己輸入名）</option>'
         + '</select>'
-        + '<div class="record-help">揀「秘點」：分享同排行榜只顯示「秘點」，GPS 只留喺後台做驗證</div>'
         + '<input type="hidden" id="custom-spot" value="'+escapeHtml(state.customSpot || '')+'">'
         + '</div>';
   })();
@@ -6573,7 +6572,27 @@ async function shareDataUrlImage(dataUrl, fileObj, title, text, fallbackUrl, opt
     }
   }
   const msg = fallbackUrl && text && !text.includes(fallbackUrl) ? (text + '\n' + fallbackUrl) : (text || fallbackUrl || '');
-  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  openWhatsAppShareUrl(msg, title);
+}
+
+function openWhatsAppShareUrl(msg, title) {
+  const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg || '');
+  const cap = window.Capacitor;
+  if (cap?.isNativePlatform?.()) {
+    const share = cap?.Plugins?.Share;
+    const browser = cap?.Plugins?.Browser;
+    if (browser?.open) {
+      browser.open({ url: waUrl }).catch(() => {
+        if (share?.share) share.share({ title: title || '釣港', text: msg }).catch(() => {});
+      });
+      return;
+    }
+    if (share?.share) {
+      share.share({ title: title || '釣港', text: msg }).catch(() => {});
+      return;
+    }
+  }
+  window.open(waUrl, '_blank', 'noopener');
 }
 
 async function openCelebrationShareModal(post) {
@@ -6591,8 +6610,12 @@ async function openCelebrationShareModal(post) {
   const boardName = board === 'species' ? '品種王者榜' : board === 'quantity' ? '數量王者榜' : '重量王者榜';
   const shareUrl = appBaseUrl().replace(/\/?$/, '/') + '?view=leaderboard&src=wa';
   const headline = String(post.caption || ('通過' + boardName + '審核！')).replace(/^🏆\s*/, '');
+  const weightUnit = window.weightLib?.getPref ? window.weightLib.getPref() : 'jin';
+  const weightFmt = post.weight_kg != null && Number.isFinite(Number(post.weight_kg)) && window.weightLib?.format
+    ? window.weightLib.format(Number(post.weight_kg), weightUnit)
+    : null;
   const weightTxt = post.weight_kg != null && Number.isFinite(Number(post.weight_kg))
-    ? (window.weightLib ? window.weightLib.format(Number(post.weight_kg), getWeightUnit()) : (Number(post.weight_kg).toFixed(2) + ' kg'))
+    ? (weightFmt?.text || (Number(post.weight_kg).toFixed(2) + ' kg'))
     : (board === 'species' ? '解鎖新魚種' : '');
   const dateTxt = post.created_at ? new Date(post.created_at).toLocaleDateString('zh-HK', { timeZone: 'Asia/Hong_Kong' }) : '';
   const subtitle = [post.public_area, dateTxt].filter(Boolean).join(' · ');
@@ -6615,6 +6638,8 @@ async function openCelebrationShareModal(post) {
     </div>
   </div>`;
   dlg.querySelector('[data-close]').onclick = () => dlg.close();
+  const btnLink = dlg.querySelector('[data-cel-act="wa-link"]');
+  if (btnLink) btnLink.onclick = () => openWhatsAppShareUrl(shareMessage, '釣港 上榜喜報');
   if (!dlg.open) dlg.showModal();
 
   const photoUrl = (Array.isArray(post.photoUrls) && post.photoUrls[0]) || post.photo_url || null;
@@ -6642,13 +6667,11 @@ async function openCelebrationShareModal(post) {
   const preview = dlg.querySelector('.cel-share-preview');
   preview.innerHTML = '<img alt="上榜喜報海報卡" src="' + dataUrl + '">';
   const btnImg = dlg.querySelector('[data-cel-act="wa-img"]');
-  const btnLink = dlg.querySelector('[data-cel-act="wa-link"]');
   const btnSave = dlg.querySelector('[data-cel-act="save"]');
   btnImg.disabled = false;
   btnSave.disabled = false;
 
   btnImg.onclick = () => shareDataUrlImage(dataUrl, fileObj, '釣港 上榜喜報', shareMessage, shareUrl, { copyCaptionOnIOS: true });
-  btnLink.onclick = () => window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(shareMessage), '_blank', 'noopener');
   btnSave.onclick = () => {
     if (window.authLib?.isNativeIOS?.()) {
       shareDataUrlImage(dataUrl, fileObj, '釣港 上榜喜報', shareMessage, shareUrl, { copyCaptionOnIOS: false });
@@ -6712,7 +6735,7 @@ function cardLinkReady() { if (state.cardLink) return true; showToast('分享連
 function shareTextLink(text, url) {
   if (navigator.share) navigator.share({ title: '釣港', text: text + '\n' + url }).catch(() => {});   // v166：連結自己一行（唔用 url 欄，免得黐埋句尾）
   // v183：唔用 wa.me（佢 302 轉址時會將 4-byte emoji 變做 �），直接用 api.whatsapp.com/send
-  else window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text + '\n' + url), '_blank', 'noopener');
+  else openWhatsAppShareUrl(text + '\n' + url, '釣港');
 }
 function shareScoreCardWhatsApp() {
   if (!scoreCardReady()) return; const sc = state.scoreCard;
@@ -6720,7 +6743,7 @@ function shareScoreCardWhatsApp() {
   if (sc.file && navigator.canShare && navigator.share && navigator.canShare({ files: [sc.file] })) {
     navigator.share({ files: [sc.file], text: msg }).catch(() => {});
   } else {
-    window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    openWhatsAppShareUrl(msg, '釣港 成績卡');
   }
 }
 async function saveScoreCard() {
@@ -9574,19 +9597,22 @@ function renderHomeView() {
   const banner = document.getElementById('active-trip-banner');
   view.innerHTML = homeHeroHtml()
     + (tutorialOn() ? '' : homeCarpoolCardHtml())
+    + (tutorialOn() ? '' : '<section class="ui-glass-card home-pulse-bar" id="home-pulse-bar" role="region" aria-label="今日出釣指數與推薦釣點">'
+      + '<div class="home-pulse-top">'
+        + '<div class="home-pulse-main">'
+          + '<span class="home-pulse-k">今日出釣指數</span>'
+          + '<span class="home-pulse-score" data-pulse-score>計算中…</span>'
+          + '<span class="home-pulse-delta" data-pulse-delta hidden></span>'
+        + '</div>'
+        + '<button type="button" class="home-pulse-more" onclick="openTodayFishingPulse()">推薦釣點 ›</button>'
+      + '</div>'
+      + '<div class="home-pulse-rec" data-pulse-rec hidden></div>'
+    + '</section>')
     + '<div class="ui-home-shortcuts">' + homeShortcutsHtml() + '</div>'
     + (tutorialOn() ? '' : (window.aiCollectorLib ? window.aiCollectorLib.homeCardHtml() : ''))
     + '<section id="home-summary" class="ui-glass-card ui-home-summary">'
     + '<button type="button" class="ui-summary-link" aria-label="今日天氣潮汐，' + stationName
       + '，睇詳情" onclick="switchView(\'weather\')"></button>'
-    + '<div class="home-pulse-bar" id="home-pulse-bar">'
-      + '<div class="home-pulse-main">'
-        + '<span class="home-pulse-k">今日出釣指數</span>'
-        + '<span class="home-pulse-score" data-pulse-score>計算中…</span>'
-        + '<span class="home-pulse-delta" data-pulse-delta hidden></span>'
-      + '</div>'
-      + '<button type="button" class="home-pulse-more" onclick="openTodayFishingPulse()">今日釣況 ›</button>'
-    + '</div>'
     + '<h2 class="ui-summary-heading"><strong>今日天氣潮汐</strong><span>'
       + stationName + ' <span aria-hidden="true">›</span></span></h2>'
     + '<div class="ui-summary-grid">'
@@ -9600,12 +9626,13 @@ function renderHomeView() {
     + (tutorialOn() ? '' : dailyFishCardHtml() + '<div class="ad-slot" data-ad-slot="home" hidden></div><section><h2 class="ui-home-heading">我最近嘅魚獲</h2>' + homeCatchListHtml() + '</section>');
   view.firstElementChild.after(banner);
   const summary = view.querySelector('#home-summary');
+  const pulseCard = view.querySelector('#home-pulse-bar');
   summary.dataset.station = station?.code || '';
   updateHomeTides();
   summary.querySelector('.ui-home-retry').addEventListener('click', () => loadHomeWeather(summary, station));
   if (!tutorialOn()) {
     loadHomeWeather(summary, station);
-    hydrateHomeFishingPulse(summary);
+    hydrateHomeFishingPulse(pulseCard);
     hydrateHomeCarpoolCard(view);
     if (window.aiCollectorLib) window.aiCollectorLib.hydrateHomeCard(view);
     if (window.adsLib && sb) window.adsLib.renderSlot(view.querySelector('[data-ad-slot="home"]'), 'home', sb);
@@ -9620,13 +9647,14 @@ function openTodayFishingPulse() {
 }
 window.openTodayFishingPulse = openTodayFishingPulse;
 
-async function hydrateHomeFishingPulse(summary) {
-  if (!summary || !window.fishingPulseLib?.loadSummary) return;
+async function hydrateHomeFishingPulse(card) {
+  if (!card || !window.fishingPulseLib?.loadSummary) return;
   try {
-    const { forecast } = await window.fishingPulseLib.loadSummary();
-    if (!summary.isConnected || state.view !== 'home' || !forecast?.today) return;
-    const scoreEl = summary.querySelector('[data-pulse-score]');
-    const deltaEl = summary.querySelector('[data-pulse-delta]');
+    const { forecast, pulse } = await window.fishingPulseLib.loadSummary();
+    if (!card.isConnected || state.view !== 'home' || !forecast?.today) return;
+    const scoreEl = card.querySelector('[data-pulse-score]');
+    const deltaEl = card.querySelector('[data-pulse-delta]');
+    const recEl = card.querySelector('[data-pulse-rec]');
     if (scoreEl) {
       scoreEl.textContent = `${forecast.today.score} 分 · ${forecast.today.grade.label}`;
       scoreEl.className = `home-pulse-score ${forecast.today.grade.cls}`;
@@ -9638,6 +9666,16 @@ async function hydrateHomeFishingPulse(summary) {
         deltaEl.hidden = false;
       } else {
         deltaEl.hidden = true;
+      }
+    }
+    if (recEl && window.fishingPulseLib?.resolveTopSpots) {
+      const spots = window.spotsMapLib?.getFallbackSpots?.() || [];
+      const topSpots = window.fishingPulseLib.resolveTopSpots(pulse, spots, forecast);
+      const top1 = topSpots?.items?.[0];
+      if (top1) {
+        const win = top1.goldenWindow ? ` · 黃金 ${top1.goldenWindow}` : '';
+        recEl.textContent = `推薦：${top1.name_zh}${win}`;
+        recEl.hidden = false;
       }
     }
   } catch (_) {}
