@@ -97,6 +97,7 @@
   <script src="./lib/ai-collector.js?v=v231"></script>
   <script src="./lib/ai-identify.js?v=v231"></script>
   <script src="./lib/ai-quick-scan.js?v=v231"></script>
+  <script src="./lib/fishing-pulse.js?v=v231"></script>
   <script src="./lib/spots-map.js?v=v231"></script>
 <!-- Route D: 簡筆風魚類 SVG icon（取代 AI 生成 PNG） -->
   <!-- Route H: 行程計時器 / 格式化 -->
@@ -9579,6 +9580,14 @@ function renderHomeView() {
     + '<section id="home-summary" class="ui-glass-card ui-home-summary">'
     + '<button type="button" class="ui-summary-link" aria-label="今日天氣潮汐，' + stationName
       + '，睇詳情" onclick="switchView(\'weather\')"></button>'
+    + '<div class="home-pulse-bar" id="home-pulse-bar">'
+      + '<div class="home-pulse-main">'
+        + '<span class="home-pulse-k">今日出釣指數</span>'
+        + '<span class="home-pulse-score" data-pulse-score>計算中…</span>'
+        + '<span class="home-pulse-delta" data-pulse-delta hidden></span>'
+      + '</div>'
+      + '<button type="button" class="home-pulse-more" onclick="openTodayFishingPulse()">睇 7 日 ›</button>'
+    + '</div>'
     + '<h2 class="ui-summary-heading"><strong>今日天氣潮汐</strong><span>'
       + stationName + ' <span aria-hidden="true">›</span></span></h2>'
     + '<div class="ui-summary-grid">'
@@ -9597,12 +9606,42 @@ function renderHomeView() {
   summary.querySelector('.ui-home-retry').addEventListener('click', () => loadHomeWeather(summary, station));
   if (!tutorialOn()) {
     loadHomeWeather(summary, station);
+    hydrateHomeFishingPulse(summary);
     hydrateHomeCarpoolCard(view);
     if (window.aiCollectorLib) window.aiCollectorLib.hydrateHomeCard(view);
     if (window.adsLib && sb) window.adsLib.renderSlot(view.querySelector('[data-ad-slot="home"]'), 'home', sb);
     if (window.community && typeof window.community.refreshGlobalBell === 'function') window.community.refreshGlobalBell();
   }
   else if (state.tutorial.step === 1) tutorialPaint();
+}
+
+function openTodayFishingPulse() {
+  if (window.spotsMapLib?.setViewMode) window.spotsMapLib.setViewMode('pulse');
+  switchView('map');
+}
+window.openTodayFishingPulse = openTodayFishingPulse;
+
+async function hydrateHomeFishingPulse(summary) {
+  if (!summary || !window.fishingPulseLib?.loadSummary) return;
+  try {
+    const { forecast } = await window.fishingPulseLib.loadSummary();
+    if (!summary.isConnected || state.view !== 'home' || !forecast?.today) return;
+    const scoreEl = summary.querySelector('[data-pulse-score]');
+    const deltaEl = summary.querySelector('[data-pulse-delta]');
+    if (scoreEl) {
+      scoreEl.textContent = `${forecast.today.score} 分 · ${forecast.today.grade.label}`;
+      scoreEl.className = `home-pulse-score ${forecast.today.grade.cls}`;
+    }
+    if (deltaEl) {
+      if (forecast.delta) {
+        deltaEl.textContent = forecast.delta.short;
+        deltaEl.className = `home-pulse-delta ${forecast.delta.cls}`;
+        deltaEl.hidden = false;
+      } else {
+        deltaEl.hidden = true;
+      }
+    }
+  } catch (_) {}
 }
 
 function updateHomeTides() {
@@ -10768,6 +10807,7 @@ function initQuickScanLib() {
 }
 
 function initSpotsMapLib() {
+  window.fishingPulseLib?.init?.({ sb });
   if (!window.spotsMapLib) return;
   window.spotsMapLib.init({
     sb,

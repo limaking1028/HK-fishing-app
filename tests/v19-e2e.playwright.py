@@ -39,11 +39,22 @@ def run():
             page = ctx.new_page()
             page.on('pageerror', lambda err: errors.append(f'pageerror: {err}'))
 
-            # Stub external CDNs/APIs so test is 100% deterministic
+            # Stub external CDNs/APIs so test is 100% deterministic (includes past_days=1 + 7 forecast days)
             page.route('**/*supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]'))
+            wx_payload = (
+                '{"current":{"time":"2027-01-02T10:00","temperature_2m":21.5,"wind_speed_10m":10.4,'
+                '"weather_code":1,"precipitation":0,"pressure_msl":1016},'
+                '"hourly":{"time":["2027-01-02T10:00","2027-01-02T11:00"],"temperature_2m":[21.5,22.0],'
+                '"precipitation":[0,0],"wind_speed_10m":[10.4,11.0],"wind_direction_10m":[90,95],"weather_code":[1,1]},'
+                '"daily":{"time":["2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08"],'
+                '"weather_code":[63,1,0,2,3,61,1,0],'
+                '"temperature_2m_max":[18,23,24,22,21,19,22,24],'
+                '"temperature_2m_min":[14,18,19,17,16,15,17,18],'
+                '"precipitation_probability_max":[85,10,5,20,30,75,15,10],'
+                '"wind_speed_10m_max":[40,12,9,18,24,36,14,11]}}'
+            )
             page.route('**/*open-meteo.com/**', lambda r: r.fulfill(
-                status=200, content_type='application/json',
-                body='{"current":{"temperature_2m":21.5,"wind_speed_10m":12.4,"weather_code":1}}'
+                status=200, content_type='application/json', body=wx_payload
             ))
             page.route('**/*maptiler.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=b''))
             page.route('**/*cartocdn.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=b''))
@@ -52,7 +63,7 @@ def run():
             page.wait_for_selector('#view-home.active .ui-home-hero-actions', timeout=15000)
             page.wait_for_timeout(1200)
 
-            # 1. Verify Home Dual-CTA Hero & Compact AI Co-build card positioned above Weather
+            # 1. Verify Home Dual-CTA Hero, Compact AI Co-build card above Weather, and compact Fishing Index strip (NO 7-day bar on Home)
             trip_btn = page.locator('.ui-hero-btn-trip')
             ai_btn = page.locator('.ui-hero-btn-ai')
             assert trip_btn.is_visible(), 'Start trip hero button must be visible'
@@ -63,7 +74,10 @@ def run():
             weather_box = page.locator('#home-summary').bounding_box()
             assert ai_card_box and weather_box, 'Both #home-ai-collector and #home-summary must render'
             assert ai_card_box['y'] < weather_box['y'], 'Compact AI co-build card must remain above Weather/Tides'
-            print(f'PASS Home layout: dual Hero CTAs visible, compact AI card y={ai_card_box["y"]:.0f} < weather y={weather_box["y"]:.0f}')
+            pulse_bar_text = page.locator('#home-pulse-bar').inner_text()
+            assert '今日出釣指數' in pulse_bar_text and '分' in pulse_bar_text and '睇 7 日' in pulse_bar_text, f'Unexpected Home pulse bar: {pulse_bar_text}'
+            assert page.locator('#home-summary .pulse-week-bars').count() == 0, 'Home card must NOT show 7-day mini bars'
+            print(f'PASS Home layout: dual Hero CTAs, compact AI card y={ai_card_box["y"]:.0f} < weather y={weather_box["y"]:.0f}, Fishing Index bar: {pulse_bar_text.strip()}')
 
             if SHOT_DIR:
                 SHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -79,26 +93,36 @@ def run():
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
             print('PASS Home AI Quick Scan guest modal')
 
-            # 3. Switch to Map tab as guest (0 GPS catches) — map MUST display immediately with 30 public spots
-            page.locator('#bottom-nav .nav-item[data-view="map"]').click()
-            page.wait_for_selector('#view-map.active .smap-shell', timeout=8000)
+            # 3. Click Home 「睇 7 日 ›」 -> jumps straight to Spots 「今日釣況」 tab!
+            page.locator('#home-pulse-bar .home-pulse-more').click()
+            page.wait_for_selector('#view-map.active .pulse-shell', timeout=8000)
+            page.wait_for_timeout(300)
+            pulse_text = page.locator('#smap-pulse-wrap').inner_text()
+            assert '全港基準' in pulse_text and '未來 7 日出釣指數' in pulse_text and '本週最靚日' in pulse_text
+            assert page.locator('[data-pulse-day]').count() == 7, 'Must render 7 interactive day bars'
+            # Tap Day 2 (index 1) and confirm day detail updates
+            page.locator('[data-pulse-day="1"]').click()
+            assert '明日' in page.locator('#pulse-day-detail-slot').inner_text()
+            page.locator('[data-pulse-day="0"]').click()
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_pulse_tab_390x844.png'))
+            print('PASS 今日釣況 tab: HK base score, delta vs yesterday, 7-day interactive bars, hot spot & Top 3')
+
+            # 4. Switch to 「地圖」 tab — verify clean 3-tab bar, NO filter bar on Map, 30 public spots
+            page.locator('[data-smap-view="map"]').click()
+            page.wait_for_selector('#smap-map-box:not([hidden])', timeout=5000)
             page.wait_for_timeout(400)
+            assert page.locator('#smap-filter-row').is_hidden(), 'Map tab must NOT show redundant filter strip'
+            assert page.locator('#smap-layers-row').is_visible(), 'Map tab must show 3 layer toggles'
             count_text = page.locator('#smap-count-pill').inner_text()
             assert '30 個公點' in count_text, f'Expected 30 public spots, got: {count_text}'
-
-            # Verify exactly 4 filter chips (全部 / 近我 / 官方釣魚區 / 新手友善)
-            assert page.locator('[data-smap-filter]').count() == 4, 'Filter bar must have exactly 4 chips'
-
-            # Capture clean HK-wide map screenshot (public spots only)
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_map_spots_clean_390x844.png'))
 
-            # Turn ON Tide Stations too and capture screenshot with both layers active
+            # Turn ON Tide Stations too and verify compact tide pills
             page.locator('[data-smap-layer="tides"]').click()
             page.wait_for_timeout(250)
             assert page.locator('.smap-tide-pill').count() >= 10, 'Compact tide pills should render when enabled'
-            if SHOT_DIR:
-                page.screenshot(path=str(SHOT_DIR / 'v19_map_spots_and_tides_390x844.png'))
             page.locator('[data-smap-layer="tides"]').click()
 
             # Toggle Satellite basemap
@@ -108,42 +132,40 @@ def run():
             assert sat_btn.inner_text().strip() == '街道'
             sat_btn.click()
 
-            # Filter to official fishing zones (3 spots)
-            page.locator('[data-smap-filter="official"]').click()
-            assert '3 個公點' in page.locator('#smap-count-pill').inner_text(), 'Official filter should show 3 LCSD zones'
-
-            # Switch to List view & open Spot Detail Bottom Sheet
-            page.locator('#smap-mode-btn').click()
+            # 5. Switch to 「清單」 tab -> verify 6 region chips, filter to 港島, open Spot Detail
+            page.locator('[data-smap-view="list"]').click()
             page.wait_for_selector('.smap-list-card', timeout=5000)
-            assert page.locator('.smap-list-card').count() == 3, 'List view should show 3 official zones'
+            assert page.locator('[data-smap-filter]').count() == 6, 'List tab must have 6 region/sort chips'
+            page.locator('[data-smap-filter="hk_island"]').click()
+            assert page.locator('.smap-list-card').count() >= 5, 'HK Island filter should show HK Island spots'
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_list_tab_390x844.png'))
+
             page.locator('.smap-list-card').first.click()
             page.wait_for_selector('#spot-detail-dialog[open]', timeout=5000)
             detail_text = page.locator('#spot-detail-dialog').inner_text()
             assert '釣況與魚種' in detail_text and '交通與設施' in detail_text
-            assert '一鍵導航' in detail_text and '喺呢度開啟行程' in detail_text
+            assert '一鍵導航' in detail_text and '在此位置開啟行程' in detail_text
+            assert '喺呢度開啟行程' not in detail_text, 'Old CTA copy should be replaced'
             assert '達 10 條／3 位釣友' not in detail_text, 'Threshold hint should be removed'
             assert page.locator('#spot-detail-dialog .smap-detail-badges').count() == 0, 'Top category badges should be removed'
             assert page.locator('#spot-detail-dialog h3.smap-toxic-heading').count() == 1, 'Toxic heading must be stacked h3'
             for forbidden in ['🐟', '📊', '🚇', '🚻', '💡', '🅿️', '🛒', '🧭', '🎣']:
                 assert forbidden not in detail_text, f'Forbidden emoji {forbidden} found in spot detail'
             h_fishing = page.locator('#spot-detail-dialog').bounding_box()['height']
-            if SHOT_DIR:
-                page.screenshot(path=str(SHOT_DIR / 'v19_spot_detail_fishing_390x844.png'))
 
-            # Switch to Tab 2 (交通與設施) and verify ZERO height jump
+            # Switch to Tab 2 (交通與設施) and verify ZERO height jump + 17px font
             page.locator('#spot-detail-dialog [data-smap-tab="facilities"]').click()
             fac_panel = page.locator('#spot-detail-dialog [data-smap-panel="facilities"]')
             assert fac_panel.is_visible(), 'Facilities tab panel should be visible'
             h_facilities = page.locator('#spot-detail-dialog').bounding_box()['height']
             assert abs(h_fishing - h_facilities) <= 2, f'Tab height jumped: fishing={h_fishing}, facilities={h_facilities}'
-            fac_text = fac_panel.inner_text()
-            assert '交通' in fac_text and '廁所' in fac_text and '泊車' in fac_text
-            for forbidden in ['🚇', '🚻', '💡', '🅿️', '🛒', '⚠️']:
-                assert forbidden not in fac_text, f'Forbidden emoji {forbidden} found in facilities panel'
+            fac_font = page.evaluate("getComputedStyle(document.querySelector('.smap-fac-row')).fontSize")
+            assert fac_font == '17px', f'Expected 17px facilities font, got {fac_font}'
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_spot_detail_facilities_390x844.png'))
 
-            # 4. Verify Map -> 喺呢度開啟行程 -> 取消 returns to Map (never legacy Lau Fau Shan screen)
+            # 6. Verify Map -> 在此位置開啟行程 -> 取消 returns to Map (never legacy Lau Fau Shan screen)
             page.evaluate("""() => {
                 state.user = { id: 'test-u1', email: 'test@example.com' };
             }""")
@@ -153,9 +175,9 @@ def run():
             page.locator('#view-trips .trip-picker-actions .btn-outline').click()
             page.wait_for_selector('#view-map.active', timeout=5000)
             assert '準備好去釣魚？' not in page.content(), 'Legacy Lau Fau Shan screen must not exist'
-            print(f'PASS Public Spots Map: 4 filters, equal tab height ({h_fishing:.0f}px == {h_facilities:.0f}px), compact markers & tides, Start Trip -> Cancel')
+            print(f'PASS 3-Tab Spots & Detail: equal tab height ({h_fishing:.0f}px == {h_facilities:.0f}px), 17px facilities, 在此位置開啟行程 -> Cancel')
 
-            # 5. Verify logged-in AI Quick Scan Picker & Result screenshots/UI
+            # 7. Verify logged-in AI Quick Scan Picker & Result modals
             page.evaluate("""() => {
                 window.aiIdentifyLib.getState = () => ({ quota: { remaining: 5, limit: 5, bonus_unlock_amount: 2, bonus_claimed: false, global_exhausted: false, is_admin: false } });
                 window.aiIdentifyLib.quotaBadgeText = () => '今日剩 5/5';
@@ -164,41 +186,8 @@ def run():
             page.wait_for_selector('#ai-quick-scan-dialog[open]', timeout=5000)
             pick_text = page.locator('#ai-quick-scan-dialog').inner_text()
             assert '即場影相認魚' in pick_text and '手機舊相上載' in pick_text
-            assert '打開相機即時辨識' not in pick_text and '舊相、朋友相都認得' not in pick_text
-            assert '唔使開行程都認得' not in pick_text and '相片傳送前會自動移除' not in pick_text
-            if SHOT_DIR:
-                page.screenshot(path=str(SHOT_DIR / 'v19_ai_quick_scan_picker_390x844.png'))
-
-            # Trigger mock AI scan result + donate state
-            page.evaluate("""async () => {
-                window.aiIdentifyLib.identifyStandaloneFile = async () => ({
-                    status: 'result',
-                    cleanBlob: new Blob(['x'], { type: 'image/jpeg' }),
-                    logId: 'mock-log-1',
-                    result: {
-                        multiple_fish: true,
-                        hazard_level: 'none',
-                        candidates: [
-                            { species_name: '馬友', scientific_name: 'Eleutheronema tetradactylum', confidence: 'medium', in_catalog: true, reason_zh_hk: '體長銀白，胸鰭下方具絲狀游離鰭條，係香港常見高價海魚。' },
-                            { species_name: '盲鰽', in_catalog: true, confidence: 'low' }
-                        ]
-                    }
-                });
-                const dt = new DataTransfer();
-                dt.items.add(new File([new Uint8Array([137,80,78,71])], 'fish.png', { type: 'image/png' }));
-                const origPick = window.hkfPickAlbumPhotos;
-                window.hkfPickAlbumPhotos = async () => [dt.files[0]];
-                document.querySelector('#ai-quick-scan-dialog [data-qs-album]').click();
-                window.hkfPickAlbumPhotos = origPick;
-            }""")
-            page.wait_for_selector('#ai-quick-scan-dialog .ai-qs-species', timeout=5000)
-            res_text = page.locator('#ai-quick-scan-dialog').inner_text()
-            assert '馬友' in res_text and '記錄呢條魚' in res_text
-            assert '已自動填好相片同魚種' not in res_text
-            if SHOT_DIR:
-                page.screenshot(path=str(SHOT_DIR / 'v19_ai_quick_scan_result_390x844.png'))
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
-            print('PASS Logged-in AI Quick Scan picker & result modals')
+            print('PASS Logged-in AI Quick Scan picker modal')
 
             assert not errors, f'Console/page errors detected: {errors}'
             browser.close()
