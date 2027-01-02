@@ -8505,15 +8505,16 @@ html.ui-glass-strong .com-push-banner-copy span { color: rgba(226, 232, 240, 0.8
 .ui-home-hero-actions .ui-hero-btn-ai {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
   min-height: 86px;
   margin: 0;
-  padding: 12px 13px;
+  padding: 15px 12px;
   border-radius: 18px;
-  text-align: left;
+  border: 1.5px solid #a9e5e8;
+  text-align: center;
   cursor: pointer;
   color: #fff;
   font: inherit;
@@ -8522,43 +8523,30 @@ html.ui-glass-strong .com-push-banner-copy span { color: rgba(226, 232, 240, 0.8
   transition: transform .14s ease, opacity .14s ease;
 }
 .ui-home-hero-actions .ui-hero-btn-trip {
-  border: 1px solid #a9e5e8;
   background: linear-gradient(155deg, rgb(6 88 98 / .88), rgb(5 44 61 / .92));
 }
 .ui-home-hero-actions .ui-hero-btn-ai {
-  border: 1px solid rgba(253, 230, 138, 0.85);
   background: linear-gradient(155deg, rgb(14 116 144 / .90), rgb(15 58 92 / .94));
 }
 .ui-home-hero-actions .ui-hero-btn-trip:active,
 .ui-home-hero-actions .ui-hero-btn-ai:active {
   transform: scale(0.985);
 }
-.ui-home-hero-actions .ui-hero-btn-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.16);
-}
-.ui-home-hero-actions .ui-hero-btn-icon .ui-home-icon {
-  width: 19px;
-  height: 19px;
-}
 .ui-home-hero-actions .ui-hero-btn-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
 }
 .ui-home-hero-actions .ui-quick-action-title {
-  font-size: 16.5px;
+  font-size: 20px;
   font-weight: 850;
   line-height: 1.2;
 }
 .ui-home-hero-actions .ui-quick-action-sub {
-  font-size: 11.5px;
+  font-size: 13.5px;
+  font-weight: 600;
   line-height: 1.25;
   color: #fde68a;
 }
