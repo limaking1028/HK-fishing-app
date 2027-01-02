@@ -8916,7 +8916,9 @@ html.ui-glass-strong .smap-view-tab.active {
 }
 .smap-layers-row[hidden],
 .smap-filter-strip[hidden],
-.smap-pulse-wrap[hidden] { display: none; }
+.smap-map-box[hidden],
+.smap-list-wrap[hidden],
+.smap-pulse-wrap[hidden] { display: none !important; }
 .smap-layer-pill {
   padding: 6px 6px;
   min-height: 34px;
@@ -9520,20 +9522,25 @@ html.ui-glass-strong .home-pulse-more {
 .pulse-grade-pill.is-bad   { background: #fecaca; color: #7f1d1d; }
 .pulse-best-summary {
   text-align: right;
-  padding: 7px 11px;
-  border-radius: 12px;
-  background: rgba(14, 116, 144, 0.12);
-  border: 1px solid rgba(14, 116, 144, 0.25);
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  font: inherit;
+  cursor: pointer;
 }
 html.ui-glass-strong .pulse-best-summary {
-  background: rgba(7, 42, 62, 0.62);
-  border-color: rgba(125, 211, 252, 0.3);
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fef3c7;
 }
-.pulse-best-summary span { font-size: 11px; opacity: 0.8; font-weight: 700; }
-.pulse-best-summary strong { font-size: 14px; font-weight: 850; }
+.pulse-best-summary span { font-size: 11.5px; font-weight: 800; opacity: 0.92; }
+.pulse-best-summary strong { font-size: 15px; font-weight: 900; color: #b45309; }
+html.ui-glass-strong .pulse-best-summary strong { color: #fde68a; }
 .pulse-delta {
   align-self: flex-start;
   padding: 4px 10px;
