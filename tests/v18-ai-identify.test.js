@@ -180,9 +180,11 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
   assert.ok(fakeWindow.aiIdentifyLib, 'aiIdentifyLib attached to window');
 
   let hasSelected = false;
+  let selectedName = '';
   let aiConsent = true;
   let uploadedTrainingPaths = [];
   let linkCatchCalls = [];
+  let bonusCalls = [];
   const speciesList = [
     { name: '黃腳鱲', icon: '🐠' },
     { name: '石頭魚', icon: '🐡', risk: '致命劇毒棘' },
@@ -207,6 +209,10 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
         if (name === 'ai_identify_quota_status') {
           return { data: { enabled: true, is_admin: false, daily_limit: 5, bonus_unlock_amount: 2, bonus_claimed: false, used_today: 0, total_limit: 5, remaining: 5, global_exhausted: false } };
         }
+        if (name === 'ai_identify_claim_bonus') {
+          bonusCalls.push(args);
+          return { data: { claimed: true, already_claimed: false, bonus_amount: 2, quota: { enabled: true, is_admin: false, daily_limit: 5, bonus_unlock_amount: 2, bonus_claimed: true, used_today: 5, total_limit: 7, remaining: 2, global_exhausted: false } } };
+        }
         if (name === 'ai_identify_link_catch') {
           linkCatchCalls.push(args);
           return { data: { linked: true, sample_saved: !!args.p_submit_training } };
@@ -219,9 +225,11 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
     getUser: () => ({ id: 'u-1' }),
     getSpecies: () => speciesList,
     hasSelectedSpecies: () => hasSelected,
+    getSelectedSpeciesName: () => selectedName,
     isTutorial: () => false,
     applySpeciesIndex: (idx, customText) => {
       hasSelected = true;
+      selectedName = speciesList[idx]?.custom ? String(customText || '') : (speciesList[idx]?.name || '');
       appliedCalls.push({ idx, customText });
     },
     getAiConsent: () => aiConsent,
@@ -249,8 +257,9 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
   assert.match(mountedHtml, /黃腳鱲/);
   assert.match(mountedHtml, /今日剩 4\/5/);
 
-  // Case 1b: Swapping to a new photo after AI auto-filled MUST auto-update the species below
-  hasSelected = true;
+  // Case 1b: Pressing 「換一張」 (calls onCatchPhotoCleared() then onCatchPhotoSelected()) MUST auto-update the species below
+  fakeWindow.aiIdentifyLib.onCatchPhotoCleared();
+  hasSelected = true; // UI still holds the previous AI-filled species (黃腳鱲)
   appliedCalls = [];
   nextFetchResponse = {
     status: 200,
@@ -266,10 +275,16 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
   };
   fakeWindow.aiIdentifyLib.onCatchPhotoSelected({ type: 'image/jpeg' });
   await new Promise(r => setTimeout(r, 30));
-  assert.deepEqual(appliedCalls[0], { idx: 2, customText: '' }, 'Photo swap must auto-update previously AI-filled species');
+  assert.deepEqual(appliedCalls[0], { idx: 2, customText: '' }, 'Photo swap via 換一張 must auto-update previously AI-filled species');
+
+  // Case 1c: WhatsApp share bonus claims +2 quota cleanly
+  const shareBonusAmt = await fakeWindow.aiIdentifyLib.claimShareBonus();
+  assert.equal(shareBonusAmt, 2, 'claimShareBonus should return 2 on first claim');
+  assert.equal(bonusCalls[0]?.p_type, 'whatsapp_share');
 
   // Case 2: Out-of-catalog species auto-selects 其他 + fills customSpecies
   hasSelected = false;
+  selectedName = '';
   appliedCalls = [];
   nextFetchResponse = {
     status: 200,

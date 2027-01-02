@@ -6547,17 +6547,17 @@ async function shareDataUrlImage(dataUrl, fileObj, title, text, fallbackUrl, opt
     const filesystem = plugins?.Filesystem;
     const share = plugins?.Share;
     if (filesystem && share && /^data:image\/png;base64,/.test(dataUrl || '')) {
-      const path = 'diaogang-celebration-' + Date.now() + '.png';
+      const path = (opts?.filePrefix || 'diaogang-celebration-') + Date.now() + '.png';
       try {
         if (withClipboardHint && text) {
           const copied = await copyShareCaptionQuiet(text);
-          if (copied && typeof showToast === 'function') showToast('已自動複製排行榜連結，喺 WhatsApp 說明文字貼上即可');
+          if (copied && typeof showToast === 'function') showToast(opts?.iosClipboardHint || '已自動複製排行榜連結，喺 WhatsApp 說明文字貼上即可');
         }
         const saved = await filesystem.writeFile({ path, directory: 'CACHE', data: dataUrl.split(',')[1] });
         await share.share({ title, text, files: [saved.uri] });
-        return;
+        return true;
       } catch (e) {
-        if (String((e && e.message) || e).trim().toLowerCase() === 'share canceled') return;
+        if (String((e && e.message) || e).trim().toLowerCase() === 'share canceled') return false;
       } finally {
         try { await filesystem.deleteFile({ path, directory: 'CACHE' }); } catch (_) {}
       }
@@ -6566,13 +6566,14 @@ async function shareDataUrlImage(dataUrl, fileObj, title, text, fallbackUrl, opt
   if (fileObj && navigator.canShare && navigator.share && navigator.canShare({ files: [fileObj] })) {
     try {
       await navigator.share({ title, text, files: [fileObj] });
-      return;
+      return true;
     } catch (e) {
-      if (e && e.name === 'AbortError') return;
+      if (e && e.name === 'AbortError') return false;
     }
   }
   const msg = fallbackUrl && text && !text.includes(fallbackUrl) ? (text + '\n' + fallbackUrl) : (text || fallbackUrl || '');
   openWhatsAppShareUrl(msg, title);
+  return true;
 }
 
 function openWhatsAppShareUrl(msg, title) {
@@ -6594,6 +6595,75 @@ function openWhatsAppShareUrl(msg, title) {
   }
   window.open(waUrl, '_blank', 'noopener');
 }
+window.openWhatsAppShareUrl = openWhatsAppShareUrl;
+
+async function shareAiIdentifyPoster({ photoUrl, species, scientificName, confidenceText, hazardLevel, hazardLabel, reason } = {}) {
+  const spName = String(species || '香港海魚').trim();
+  const siteUrl = 'https://fishporthk.app/?src=ai_wa';
+  const anglerName = state.profile?.display_name || state.user?.user_metadata?.display_name || '香港釣友';
+  const founderNo = Number.isInteger(state.profile?.founder_number) ? state.profile.founder_number : null;
+
+  let highlightText = '香港海魚 AI 即時辨識 · 免費試玩';
+  if (hazardLevel === 'toxic') {
+    highlightText = '⚠️ ' + (hazardLabel || '毒棘／劇毒警告') + ' · 切勿徒手觸碰';
+  } else if (hazardLevel === 'food') {
+    highlightText = '⚠️ 食安提示：' + (hazardLabel || '留意食用風險');
+  } else if (scientificName) {
+    highlightText = '學名：' + scientificName;
+  }
+
+  let subtitle = '用釣港影張相，3 秒認出香港海魚';
+  if (reason) {
+    const clean = String(reason).replace(/\s+/g, ' ').trim();
+    subtitle = clean.length > 26 ? clean.slice(0, 25) + '…' : clean;
+  } else if (scientificName && highlightText !== '學名：' + scientificName) {
+    subtitle = scientificName;
+  }
+
+  const shareText = `我用釣港 AI 認出呢條係「${spName}」${hazardLevel === 'toxic' ? '（⚠️ 有毒／毒棘，切勿徒手觸碰！）' : ''}！\n釣港免費 AI 認魚（每日 5 次）＋ 30 個香港公開釣點地圖：\n${siteUrl}`;
+
+  let img = null;
+  if (photoUrl) {
+    try {
+      img = await new Promise((resolve) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = photoUrl;
+      });
+    } catch (_) { img = null; }
+  }
+
+  try {
+    const cv = drawHonorPosterCard({
+      badge: '釣港 · AI 認魚鑑定卡',
+      anglerName,
+      founderNo,
+      species: spName,
+      valueText: confidenceText ? ('AI ' + confidenceText) : 'AI 認魚',
+      subtitle,
+      highlightText,
+      photo: img
+    });
+    const dataUrl = cv.toDataURL('image/png');
+    let fileObj = null;
+    try {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      fileObj = new File([blob], `diaogang-ai-${Date.now()}.png`, { type: 'image/png' });
+    } catch (_) {}
+    return await shareDataUrlImage(dataUrl, fileObj, '釣港 AI 認魚鑑定卡', shareText, siteUrl, {
+      copyCaptionOnIOS: true,
+      filePrefix: 'diaogang-ai-',
+      iosClipboardHint: '已自動複製釣港連結，喺 WhatsApp 說明文字貼上即可'
+    });
+  } catch (_) {
+    openWhatsAppShareUrl(shareText, '釣港 AI 認魚');
+    return true;
+  }
+}
+window.shareAiIdentifyPoster = shareAiIdentifyPoster;
 
 async function openCelebrationShareModal(post) {
   if (!post) return;
@@ -9609,6 +9679,7 @@ function renderHomeView() {
       + '<div class="home-pulse-rec" data-pulse-rec hidden></div>'
     + '</section>')
     + '<div class="ui-home-shortcuts">' + homeShortcutsHtml() + '</div>'
+    + (tutorialOn() ? '' : '<div id="home-push-slot"></div>')
     + (tutorialOn() ? '' : (window.aiCollectorLib ? window.aiCollectorLib.homeCardHtml() : ''))
     + '<section id="home-summary" class="ui-glass-card ui-home-summary">'
     + '<button type="button" class="ui-summary-link" aria-label="今日天氣潮汐，' + stationName
@@ -9634,6 +9705,7 @@ function renderHomeView() {
     loadHomeWeather(summary, station);
     hydrateHomeFishingPulse(pulseCard);
     hydrateHomeCarpoolCard(view);
+    if (window.pushLib && typeof window.pushLib.mountHomeBanner === 'function') window.pushLib.mountHomeBanner(view);
     if (window.aiCollectorLib) window.aiCollectorLib.hydrateHomeCard(view);
     if (window.adsLib && sb) window.adsLib.renderSlot(view.querySelector('[data-ad-slot="home"]'), 'home', sb);
     if (window.community && typeof window.community.refreshGlobalBell === 'function') window.community.refreshGlobalBell();
@@ -10732,6 +10804,12 @@ async function completeSignInInner(userProfile) {
       getUser: () => state.user,
       getSpecies: () => FISH_SPECIES,
       hasSelectedSpecies: () => state.selectedSpecies != null,
+      getSelectedSpeciesName: () => {
+        if (state.selectedSpecies == null) return '';
+        const f = FISH_SPECIES[state.selectedSpecies];
+        if (!f) return '';
+        return f.custom ? String(state.customSpecies || '').trim() : f.name;
+      },
       isTutorial: () => tutorialOn(),
       applySpeciesIndex: (idx, customText) => {
         state.selectedSpecies = idx;
