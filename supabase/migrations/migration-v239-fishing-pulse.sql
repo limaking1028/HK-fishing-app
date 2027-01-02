@@ -3,11 +3,11 @@
 --
 -- 提供：
 --   1. 過去 30 日全港非測試實釣熱門魚種 Top 3（門檻：>= 10 條 且 >= 3 位釣友）
---   2. 昨日最旺公開公點（僅限 public_spots 上架公點；門檻：>= 5 條 且 >= 2 位釣友）
---   3. 近 30 日最旺公開公點（僅限 public_spots 上架公點；門檻：>= 10 條 且 >= 3 位釣友）
+--   2. 過去 30 日全港熱門公開釣點 Top 3 魚數（僅限 public_spots 上架釣點；門檻：>= 5 條 且 >= 2 位釣友）
+--   3. 昨日最旺公開釣點（門檻：>= 5 條 且 >= 2 位釣友）與近 30 日最旺公開釣點（向後相容）
 --
 -- 隱私紅線：
---   - 絕不回傳任何個人座標、用戶 ID 或公點外秘點資料
+--   - 絕不回傳任何個人座標、用戶 ID 或公開釣點外秘點資料
 --   - 嚴格排除 is_test = true 與 founders_excluded 測試帳號
 --   - 本腳本具冪等性，可於測試庫與正式庫重複安全執行
 -- ============================================================
@@ -26,6 +26,7 @@ declare
   v_sample_catches_30d int := 0;
   v_sample_anglers_30d int := 0;
   v_top_species jsonb := '[]'::jsonb;
+  v_top_spots_30d jsonb := '[]'::jsonb;
   v_hot_yesterday jsonb := null;
   v_hot_30d jsonb := null;
 begin
@@ -80,8 +81,9 @@ begin
     end
   into v_sample_catches_30d, v_sample_anglers_30d, v_top_species;
 
-  -- 2. 昨日最旺公開公點（只計 public_spots，門檻：>= 5 條 且 >= 2 位釣友）
+  -- 2. 公開釣點統計（只計 public_spots 上架釣點）
   if to_regclass('public.public_spots') is not null then
+    -- 2a. 昨日最旺公開釣點（門檻：>= 5 條 且 >= 2 位釣友）
     with y_matches as (
       select
         s.slug,
@@ -123,12 +125,13 @@ begin
     into v_hot_yesterday
     from y_agg;
 
-    -- 3. 近 30 日最旺公開公點（只計 public_spots，門檻：>= 10 條 且 >= 3 位釣友）
+    -- 2b. 近 30 日熱門公開釣點 Top 3 魚數（門檻：每點 >= 5 條 且 >= 2 位釣友）＋向後相容 hot_spot_30d
     with m_matches as (
       select
         s.slug,
         s.name_zh,
-        c.user_id
+        c.user_id,
+        nullif(btrim(c.species), '') as species
       from public.public_spots s
       join public.catches c
         on s.is_active = true
@@ -144,26 +147,58 @@ begin
         select 1 from public.founders_excluded fx where fx.user_id = c.user_id
       )
     ),
-    m_agg as (
+    m_ranked as (
       select
         slug,
         name_zh,
         count(*)::int as catch_count,
-        count(distinct user_id)::int as angler_count
+        count(distinct user_id)::int as angler_count,
+        row_number() over (order by count(*) desc, count(distinct user_id) desc, slug asc) as rn
       from m_matches
       group by slug, name_zh
-      having count(*) >= 10 and count(distinct user_id) >= 3
-      order by count(*) desc, count(distinct user_id) desc, slug asc
-      limit 1
+      having count(*) >= 5 and count(distinct user_id) >= 2
+    ),
+    m_top_sp as (
+      select
+        slug,
+        species,
+        row_number() over (partition by slug order by count(*) desc, species asc) as sp_rn
+      from m_matches
+      where species is not null and species not in ('其他', '待補魚種')
+      group by slug, species
     )
-    select jsonb_build_object(
-      'slug', slug,
-      'name_zh', name_zh,
-      'catch_count', catch_count,
-      'angler_count', angler_count
-    )
-    into v_hot_30d
-    from m_agg;
+    select
+      coalesce((
+        select jsonb_agg(
+          jsonb_build_object(
+            'slug', r.slug,
+            'name_zh', r.name_zh,
+            'catch_count', r.catch_count,
+            'angler_count', r.angler_count,
+            'top_species', coalesce((
+              select jsonb_agg(sp.species order by sp.sp_rn asc)
+              from m_top_sp sp
+              where sp.slug = r.slug and sp.sp_rn <= 2
+            ), '[]'::jsonb)
+          )
+          order by r.rn asc
+        )
+        from m_ranked r
+        where r.rn <= 3
+      ), '[]'::jsonb),
+      (
+        select jsonb_build_object(
+          'slug', r.slug,
+          'name_zh', r.name_zh,
+          'catch_count', r.catch_count,
+          'angler_count', r.angler_count
+        )
+        from m_ranked r
+        where r.catch_count >= 10 and r.angler_count >= 3
+        order by r.rn asc
+        limit 1
+      )
+    into v_top_spots_30d, v_hot_30d;
   end if;
 
   return jsonb_build_object(
@@ -172,6 +207,7 @@ begin
     'sample_catches_30d', v_sample_catches_30d,
     'sample_anglers_30d', v_sample_anglers_30d,
     'top_species_30d', v_top_species,
+    'top_spots_30d', v_top_spots_30d,
     'hot_spot_yesterday', v_hot_yesterday,
     'hot_spot_30d', v_hot_30d
   );
