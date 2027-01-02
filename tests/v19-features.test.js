@@ -204,3 +204,21 @@ test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta
   assert.equal(live.mode, 'live');
   assert.ok(live.note.includes('佔比'));
 });
+
+test('migration-v240 enables whatsapp_share AI +2 bonus idempotently with rollback', () => {
+  const mig240 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/migration-v240-ai-share-bonus.sql'), 'utf8');
+  const rb240 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/rollback-v240-ai-share-bonus.sql'), 'utf8');
+  assert.ok(mig240.includes("'whatsapp_share'"), 'migration-v240 must allow whatsapp_share bonus type');
+  assert.ok(mig240.includes('create or replace function public.ai_identify_claim_bonus'), 'migration-v240 must update ai_identify_claim_bonus RPC');
+  assert.ok(mig240.includes('pg_constraint'), 'migration-v240 must drop old check constraint dynamically for idempotency');
+  assert.ok(rb240.includes('create or replace function public.ai_identify_claim_bonus'), 'rollback-v240 must restore ai_identify_claim_bonus');
+});
+
+test('push opt-in upgrade removes permanent silence cap and adds Home banner + ai_scan/fishing_pulse triggers', () => {
+  const pushSrc = fs.readFileSync(path.join(ROOT, 'lib/push.js'), 'utf8');
+  assert.ok(!pushSrc.includes('MAX_PROMPTS'), 'push.js must not have a lifetime MAX_PROMPTS cap');
+  assert.ok(!pushSrc.includes("localStorage.getItem('hk-push-asked:'"), 'push.js must not permanently block legacy hk-push-asked users');
+  assert.ok(pushSrc.includes('mountHomeBanner') && pushSrc.includes('dismissHomeBanner'), 'push.js must expose Home push banner helpers');
+  assert.ok(pushSrc.includes('ai_scan:') && pushSrc.includes('fishing_pulse:'), 'push.js must include ai_scan and fishing_pulse contextual prompt copy');
+});
+

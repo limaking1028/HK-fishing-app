@@ -162,6 +162,15 @@ def run():
                 page.locator('#pulse-top-species-card').scroll_into_view_if_needed()
                 page.wait_for_timeout(150)
                 page.screenshot(path=str(SHOT_DIR / 'v19_pulse_bottom_390x844.png'))
+            # Verify Pulse Hero right-side buttons have identical shape and size
+            best_box = page.locator('.pulse-hero .pulse-best-summary').bounding_box()
+            wx_box = page.locator('.pulse-hero .pulse-wx-btn').bounding_box()
+            assert best_box and wx_box, 'Pulse Hero right buttons must render'
+            assert abs(best_box['width'] - wx_box['width']) <= 2, f'Hero right button widths must match: best={best_box["width"]} vs wx={wx_box["width"]}'
+            assert abs(best_box['height'] - wx_box['height']) <= 4, f'Hero right button heights must match: best={best_box["height"]} vs wx={wx_box["height"]}'
+            best_r = page.evaluate("getComputedStyle(document.querySelector('.pulse-hero .pulse-best-summary')).borderRadius")
+            wx_r = page.evaluate("getComputedStyle(document.querySelector('.pulse-hero .pulse-wx-btn')).borderRadius")
+            assert best_r == wx_r == '13px', f'Hero right button borderRadius must match (13px): best={best_r}, wx={wx_r}'
             # Tap Hero 「天氣潮汐 ›」 -> switch to 天氣 sub-tab and verify exact score parity!
             page.locator('.pulse-hero .pulse-wx-btn').click()
             page.wait_for_selector('#view-weather.active', timeout=5000)
@@ -188,8 +197,21 @@ def run():
             nav_rect = page.locator('#bottom-nav').bounding_box()
             assert map_rect and nav_rect, 'Map box and bottom nav must render'
             assert map_rect['y'] + map_rect['height'] <= nav_rect['y'] + 1, f'Map box overflows bottom nav: mapBottom={map_rect["y"] + map_rect["height"]:.1f} > navTop={nav_rect["y"]:.1f}'
+            assert page.locator('#map-canvas .leaflet-pane').count() >= 1, 'Leaflet map panes must be attached to #map-canvas'
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_map_spots_clean_390x844.png'))
+
+            # 4b. Blank-map regression: Map -> Home -> 推薦釣點 (Pulse) -> 地圖 tab MUST re-mount Leaflet on fresh #map-canvas
+            page.evaluate("switchView('home')")
+            page.wait_for_selector('#view-home.active', timeout=5000)
+            page.locator('#home-pulse-bar .home-pulse-more').click()
+            page.wait_for_selector('#view-map.active #smap-pulse-wrap:not([hidden])', timeout=5000)
+            page.locator('[data-smap-view="map"]').click()
+            page.wait_for_selector('#map-canvas .smap-pin-wrap', timeout=5000)
+            page.wait_for_timeout(250)
+            assert page.locator('#map-canvas .leaflet-pane').count() >= 1, 'Leaflet panes must be mounted on fresh #map-canvas'
+            assert page.locator('#map-canvas .smap-pin-wrap').count() >= 5, 'Map pins must render after Home -> Pulse -> Map round-trip'
+            print('PASS Blank-map regression (Map -> Home -> Pulse -> Map re-mounts Leaflet cleanly)')
 
             # Turn ON Tide Stations too and verify distinct SVG radar tide cards (no arrow emojis)
             page.locator('[data-smap-layer="tides"]').click()
@@ -264,7 +286,7 @@ def run():
             assert '準備好去釣魚？' not in page.content(), 'Legacy Lau Fau Shan screen must not exist'
             print(f'PASS 3-Tab Spots & Detail: equal tab height ({h_fishing:.0f}px == {h_facilities:.0f}px), 17px facilities, 在此位置開啟行程 -> Cancel')
 
-            # 7. Verify logged-in AI Quick Scan Picker & Result modals (swapped buttons + solid donate border)
+            # 7. Verify logged-in AI Quick Scan Picker & Result modals (swapped buttons + WhatsApp +2 poster share + solid donate border)
             page.evaluate("""() => {
                 window.aiIdentifyLib.getState = () => ({ quota: { remaining: 5, limit: 5, bonus_unlock_amount: 2, bonus_claimed: false, global_exhausted: false, is_admin: false } });
                 window.aiIdentifyLib.quotaBadgeText = () => '今日剩 5/5';
@@ -288,6 +310,8 @@ def run():
             sub_box = page.locator('#ai-quick-scan-dialog .ai-qs-sub-actions').bounding_box()
             rec_box = page.locator('#ai-quick-scan-dialog .ai-qs-record-btn').bounding_box()
             assert sub_box and rec_box and sub_box['y'] < rec_box['y'], f'Sub actions must sit ABOVE record btn: sub={sub_box}, rec={rec_box}'
+            wa_btn = page.locator('#ai-quick-scan-dialog [data-qs-share-wa]')
+            assert wa_btn.is_visible() and 'WhatsApp' in wa_btn.inner_text() and '+2' in wa_btn.inner_text(), f'Expected WhatsApp +2 share btn, got: {wa_btn.inner_text()}'
             donate_btn = page.locator('#ai-quick-scan-dialog .ai-qs-donate-btn')
             assert donate_btn.inner_text().strip() == '提交照片幫助釣港訓練AI'
             donate_border_style = page.evaluate("getComputedStyle(document.querySelector('#ai-quick-scan-dialog .ai-qs-donate-btn')).borderStyle")
@@ -295,7 +319,7 @@ def run():
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_ai_quick_scan_result_390x844.png'))
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
-            print('PASS Logged-in AI Quick Scan picker & result modal (swapped CTAs + solid donate border)')
+            print('PASS Logged-in AI Quick Scan picker & result modal (swapped CTAs + WhatsApp +2 share + solid donate border)')
 
             assert not errors, f'Console/page errors detected: {errors}'
             browser.close()
