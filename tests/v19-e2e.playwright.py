@@ -88,7 +88,7 @@ def run():
             assert ai_card_box and weather_box, 'Both #home-ai-collector and #home-summary must render'
             assert ai_card_box['y'] < weather_box['y'], 'Compact AI co-build card must remain above Weather/Tides'
             pulse_bar_text = page.locator('#home-pulse-bar').inner_text()
-            assert '今日出釣指數' in pulse_bar_text and '分' in pulse_bar_text and '睇 7 日' in pulse_bar_text, f'Unexpected Home pulse bar: {pulse_bar_text}'
+            assert '今日出釣指數' in pulse_bar_text and '分' in pulse_bar_text and '今日釣況' in pulse_bar_text, f'Unexpected Home pulse bar: {pulse_bar_text}'
             assert page.locator('#home-summary .pulse-week-bars').count() == 0, 'Home card must NOT show 7-day mini bars'
             assert page.locator('#home-ai-collector .ai-home-btn svg').count() == 0, 'AI collector button must have no left icon'
             assert page.locator('#home-ai-collector .ai-home-btn .ai-home-btn-arrow').count() == 0, 'AI collector button must have no right arrow'
@@ -118,29 +118,30 @@ def run():
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
             print('PASS Home AI Quick Scan guest modal')
 
-            # 3. Click Home 「睇 7 日 ›」 -> jumps straight to Spots 「今日釣況」 tab!
+            # 3. Click Home 「今日釣況 ›」 -> jumps straight to Spots 「今日釣況」 tab!
             page.locator('#home-pulse-bar .home-pulse-more').click()
             page.wait_for_selector('#view-map.active .pulse-shell', timeout=8000)
             page.wait_for_timeout(300)
             pulse_text = page.locator('#smap-pulse-wrap').inner_text()
             pulse_score = page.locator('.pulse-score-num').inner_text().strip()
-            assert '今日全港基準' in pulse_text and '未來 7 日出釣指數' in pulse_text and '本週最靚日' in pulse_text
+            assert '今日全港基準' in pulse_text and '本週最靚日' in pulse_text and '天氣潮汐' in pulse_text
+            assert '未來 7 日出釣指數' not in pulse_text and page.locator('#pulse-week-card').count() == 0, '7-day card must be removed'
             assert '公點' not in pulse_text, f'Pulse tab must not contain old word 公點: {pulse_text}'
-            assert '天氣潮汐' in pulse_text, 'Must show 天氣潮汐 › button on 7-day header'
             assert page.locator('#pulse-top-spots-card .pulse-spot-row').count() == 3, 'Must render Top 3 Spots board'
+            assert page.locator('#pulse-top-spots-card .pulse-spot-golden').count() == 3, 'Each Top 3 spot must show per-spot golden window'
+            first_golden = page.locator('#pulse-top-spots-card .pulse-spot-golden').first.inner_text()
+            assert '黃金時段' in first_golden and ':' in first_golden, f'Expected clock golden window on spot row, got: {first_golden}'
             assert page.locator('#pulse-top-species-card .pulse-sp-row').count() == 3, 'Must render Top 3 Species board'
-            assert page.locator('#pulse-week-card .pulse-day-pill').count() == 7, 'Must render compact 7-day score strip'
             spots_box = page.locator('#pulse-top-spots-card').bounding_box()
             sp_box = page.locator('#pulse-top-species-card').bounding_box()
-            wk_box = page.locator('#pulse-week-card').bounding_box()
-            assert spots_box and sp_box and wk_box and spots_box['y'] < sp_box['y'] < wk_box['y'], 'Order must be Top 3 Spots -> Top 3 Species -> Compact 7-day strip'
+            assert spots_box and sp_box and spots_box['y'] < sp_box['y'], 'Top 3 Spots must sit above Top 3 Species'
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_pulse_tab_390x844.png'))
-                page.locator('#pulse-week-card').scroll_into_view_if_needed()
+                page.locator('#pulse-top-species-card').scroll_into_view_if_needed()
                 page.wait_for_timeout(150)
                 page.screenshot(path=str(SHOT_DIR / 'v19_pulse_bottom_390x844.png'))
-            # Tap 「天氣潮汐 ›」 -> switch to 天氣 sub-tab and verify exact score parity!
-            page.locator('#pulse-week-card .pulse-wx-btn').click()
+            # Tap Hero 「天氣潮汐 ›」 -> switch to 天氣 sub-tab and verify exact score parity!
+            page.locator('.pulse-hero .pulse-wx-btn').click()
             page.wait_for_selector('#view-weather.active', timeout=5000)
             page.evaluate("switchWeatherTab('weather')")
             page.wait_for_selector('#view-weather .wx-gauge-val', timeout=8000)
