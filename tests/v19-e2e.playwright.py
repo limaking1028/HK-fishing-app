@@ -90,7 +90,9 @@ def run():
             pulse_bar_text = page.locator('#home-pulse-bar').inner_text()
             assert '今日出釣指數' in pulse_bar_text and '分' in pulse_bar_text and '睇 7 日' in pulse_bar_text, f'Unexpected Home pulse bar: {pulse_bar_text}'
             assert page.locator('#home-summary .pulse-week-bars').count() == 0, 'Home card must NOT show 7-day mini bars'
-            print(f'PASS Home layout: uniform Hero CTAs (no icons), AI card y={ai_card_box["y"]:.0f} < weather y={weather_box["y"]:.0f}')
+            assert page.locator('#home-ai-collector .ai-home-btn svg').count() == 0, 'AI collector button must have no left icon'
+            assert page.locator('#home-ai-collector .ai-home-btn .ai-home-btn-arrow').count() == 0, 'AI collector button must have no right arrow'
+            print(f'PASS Home layout: uniform Hero CTAs (no icons), centered AI CTA, AI card y={ai_card_box["y"]:.0f} < weather y={weather_box["y"]:.0f}')
 
             if SHOT_DIR:
                 SHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -159,6 +161,10 @@ def run():
                 assert bad_emoji not in layers_text, f'Layer pill must not contain emoji {bad_emoji}: {layers_text}'
             count_text = page.locator('#smap-count-pill').inner_text()
             assert '30 個公點' in count_text, f'Expected 30 public spots, got: {count_text}'
+            map_rect = page.locator('#smap-map-box').bounding_box()
+            nav_rect = page.locator('#bottom-nav').bounding_box()
+            assert map_rect and nav_rect, 'Map box and bottom nav must render'
+            assert map_rect['y'] + map_rect['height'] <= nav_rect['y'] + 1, f'Map box overflows bottom nav: mapBottom={map_rect["y"] + map_rect["height"]:.1f} > navTop={nav_rect["y"]:.1f}'
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_map_spots_clean_390x844.png'))
 
@@ -186,6 +192,8 @@ def run():
             page.locator('[data-smap-view="list"]').click()
             page.wait_for_selector('.smap-list-card', timeout=5000)
             assert page.locator('[data-smap-filter]').count() == 6, 'List tab must have 6 region/sort chips'
+            first_fish_txt = page.locator('.smap-list-card .smap-list-fish').first.inner_text()
+            assert first_fish_txt.startswith('常見魚類：') and '🐟' not in first_fish_txt, f'Unexpected list fish label: {first_fish_txt}'
             page.locator('[data-smap-view="pulse"]').click()
             page.wait_for_timeout(150)
             assert page.locator('#smap-list-wrap').is_hidden(), 'List wrap MUST be hidden after switching List -> 今日釣況'
@@ -233,17 +241,38 @@ def run():
             assert '準備好去釣魚？' not in page.content(), 'Legacy Lau Fau Shan screen must not exist'
             print(f'PASS 3-Tab Spots & Detail: equal tab height ({h_fishing:.0f}px == {h_facilities:.0f}px), 17px facilities, 在此位置開啟行程 -> Cancel')
 
-            # 7. Verify logged-in AI Quick Scan Picker & Result modals
+            # 7. Verify logged-in AI Quick Scan Picker & Result modals (swapped buttons + solid donate border)
             page.evaluate("""() => {
                 window.aiIdentifyLib.getState = () => ({ quota: { remaining: 5, limit: 5, bonus_unlock_amount: 2, bonus_claimed: false, global_exhausted: false, is_admin: false } });
                 window.aiIdentifyLib.quotaBadgeText = () => '今日剩 5/5';
+                window.aiIdentifyLib.identifyStandaloneFile = async () => ({
+                    status: 'result',
+                    result: {
+                        is_fish: true,
+                        multiple_fish: false,
+                        confidence: 'medium',
+                        candidates: [{ species_name: '沙鑽', scientific_name: 'Sillago japonica', in_catalog: true, reason_zh_hk: '身體細長呈圓筒狀，吻尖口小。' }]
+                    }
+                });
+                window.hkfPickAlbumPhotos = async () => [new File([new Uint8Array([137,80,78,71,13,10,26,10])], 'fish.png', { type: 'image/png' })];
                 window.aiQuickScanLib.open();
             }""")
             page.wait_for_selector('#ai-quick-scan-dialog[open]', timeout=5000)
             pick_text = page.locator('#ai-quick-scan-dialog').inner_text()
             assert '即場影相認魚' in pick_text and '手機舊相上載' in pick_text
+            page.locator('#ai-quick-scan-dialog [data-qs-album]').click()
+            page.wait_for_selector('#ai-quick-scan-dialog .ai-qs-record-btn', timeout=5000)
+            sub_box = page.locator('#ai-quick-scan-dialog .ai-qs-sub-actions').bounding_box()
+            rec_box = page.locator('#ai-quick-scan-dialog .ai-qs-record-btn').bounding_box()
+            assert sub_box and rec_box and sub_box['y'] < rec_box['y'], f'Sub actions must sit ABOVE record btn: sub={sub_box}, rec={rec_box}'
+            donate_btn = page.locator('#ai-quick-scan-dialog .ai-qs-donate-btn')
+            assert donate_btn.inner_text().strip() == '提交照片幫助釣港訓練AI'
+            donate_border_style = page.evaluate("getComputedStyle(document.querySelector('#ai-quick-scan-dialog .ai-qs-donate-btn')).borderStyle")
+            assert donate_border_style == 'solid', f'Donate button border must be solid, got {donate_border_style}'
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_ai_quick_scan_result_390x844.png'))
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
-            print('PASS Logged-in AI Quick Scan picker modal')
+            print('PASS Logged-in AI Quick Scan picker & result modal (swapped CTAs + solid donate border)')
 
             assert not errors, f'Console/page errors detected: {errors}'
             browser.close()
