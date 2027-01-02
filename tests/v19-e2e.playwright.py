@@ -99,17 +99,21 @@ def run():
             page.wait_for_timeout(300)
             pulse_text = page.locator('#smap-pulse-wrap').inner_text()
             assert '今日全港基準' in pulse_text and '未來 7 日出釣指數' in pulse_text and '本週最靚日' in pulse_text
+            assert '天氣潮汐' in pulse_text, 'Must show 天氣潮汐 › button on 7-day header'
+            assert '本月岸釣常見主角' not in pulse_text and '點選任何一日睇詳細預報' not in pulse_text, 'Removed subtitles must not render'
             assert page.locator('[data-pulse-day]').count() == 7, 'Must render 7 interactive day bars'
             sp_box = page.locator('#pulse-top-species-card').bounding_box()
             wk_box = page.locator('#pulse-week-card').bounding_box()
             assert sp_box and wk_box and sp_box['y'] < wk_box['y'], 'Top species must sit above 7-day forecast card'
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_pulse_tab_390x844.png'))
-            # Tap Day 2 (index 1) and confirm day detail updates
+            # Tap Day 2 (index 1) and confirm day detail updates + capture bottom 7-day card screenshot
             page.locator('[data-pulse-day="1"]').click()
             assert '明日' in page.locator('#pulse-day-detail-slot').inner_text()
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_pulse_week_390x844.png'))
             page.locator('[data-pulse-day="0"]').click()
-            print('PASS 今日釣況 tab: 今日 label, warm gold best-day box, reordered cards (7-day at bottom)')
+            print('PASS 今日釣況 tab: clean headers, 天氣潮汐 button, reordered cards')
 
             # 4. Switch to 「地圖」 tab — verify clean 3-tab bar, NO filter bar on Map, 30 public spots
             page.locator('[data-smap-view="map"]').click()
