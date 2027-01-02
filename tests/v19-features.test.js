@@ -100,3 +100,65 @@ test('Phase 4.2 Public Spots Map: 30 curated fallback spots match migration-v238
   assert.ok(mig.includes('public.founders_excluded'), 'SQL must exclude test accounts');
   assert.ok(rb.includes('drop table if exists public.public_spots'), 'Rollback must drop public_spots');
 });
+
+test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta, 3-tier hot spot & v239 SQL guards', () => {
+  const mig239 = read('supabase/migrations/migration-v239-fishing-pulse.sql');
+  const rb239 = read('supabase/migrations/rollback-v239-fishing-pulse.sql');
+  assert.ok(mig239.includes('create or replace function public.hk_fishing_pulse()'));
+  assert.ok(mig239.includes('having count(*) >= 5 and count(distinct user_id) >= 2'));
+  assert.ok(mig239.includes('having count(*) >= 10 and count(distinct user_id) >= 3'));
+  assert.ok(mig239.includes('public.public_spots'));
+  assert.ok(mig239.includes('public.founders_excluded'));
+  assert.ok(rb239.includes('drop function if exists public.hk_fishing_pulse()'));
+
+  const sandbox = { window: {}, document: {}, localStorage: { getItem: () => null, setItem() {} }, navigator: {}, console };
+  vm.runInNewContext(read('lib/weather.js'), sandbox);
+  vm.runInNewContext(read('lib/fishing-pulse.js'), sandbox);
+
+  // Verify weather parseWeather keeps daily starting today and extracts yesterday
+  const parsed = sandbox.window.weatherLib.parseWeather({
+    current: { time: '2027-01-02T10:00', temperature_2m: 21, wind_speed_10m: 8, weather_code: 1, precipitation: 0, pressure_msl: 1016 },
+    hourly: {
+      time: ['2027-01-01T10:00', '2027-01-02T10:00', '2027-01-02T11:00'],
+      temperature_2m: [18, 21, 22],
+      precipitation: [5, 0, 0],
+      wind_speed_10m: [38, 8, 9],
+      wind_direction_10m: [45, 90, 90],
+      weather_code: [63, 1, 1]
+    },
+    daily: {
+      time: ['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08'],
+      weather_code: [63, 1, 0, 2, 3, 61, 1, 0],
+      temperature_2m_max: [19, 23, 24, 22, 21, 20, 22, 24],
+      temperature_2m_min: [15, 18, 19, 17, 16, 15, 17, 18],
+      precipitation_probability_max: [85, 10, 5, 20, 30, 75, 15, 10],
+      wind_speed_10m_max: [42, 12, 10, 18, 22, 35, 14, 11]
+    }
+  });
+  assert.equal(parsed.yesterday.date, '2027-01-01');
+  assert.equal(parsed.daily.length, 7);
+  assert.equal(parsed.daily[0].date, '2027-01-02');
+  assert.equal(parsed.hours.length, 2);
+
+  const fp = sandbox.window.fishingPulseLib;
+  const fc = fp.computeForecast(parsed);
+  assert.equal(fc.days.length, 7);
+  assert.ok(fc.today.score > fc.yesterdayScore, 'Calm clear today should outscore windy rainy yesterday');
+  assert.equal(fc.delta.cls, 'is-up');
+
+  // 3-tier hot spot fallback
+  const dummySpots = [{ slug: 'stanley-blake-pier', name_zh: '赤柱卜公碼頭' }, { slug: 'pak-shek-kok-zone', name_zh: '白石角海濱長廊釣魚區（大埔）' }];
+  const t1 = fp.resolveHotSpot({ hot_spot_yesterday: { slug: 'pak-shek-kok-zone', name_zh: '白石角', catch_count: 8, angler_count: 3 } }, dummySpots, fc);
+  assert.equal(t1.tier, 'yesterday');
+  const t2 = fp.resolveHotSpot({ hot_spot_30d: { slug: 'stanley-blake-pier', name_zh: '赤柱', catch_count: 15, angler_count: 5 } }, dummySpots, fc);
+  assert.equal(t2.tier, 'month');
+  const t3 = fp.resolveHotSpot({}, dummySpots, fc);
+  assert.equal(t3.tier, 'weather_pick');
+
+  // Top 3 species live vs seasonal fallback
+  const seasonal = fp.resolveTopSpecies({ top_species_unlocked: false }, '2027-01-02');
+  assert.equal(seasonal.mode, 'seasonal');
+  assert.equal(seasonal.items.length, 3);
+  const live = fp.resolveTopSpecies({ top_species_unlocked: true, sample_catches_30d: 18, top_species_30d: [{ species: '黃腳鱲', share_pct: 44 }] }, '2027-01-02');
+  assert.equal(live.mode, 'live');
+});
