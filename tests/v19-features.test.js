@@ -166,6 +166,12 @@ test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta
   assert.equal(spotsCold.mode, 'recommended');
   assert.equal(spotsCold.items.length, 3);
   assert.ok(spotsCold.items.every(x => typeof x.goldenWindow === 'string' && x.goldenWindow.length > 0));
+  assert.ok(spotsCold.items.every(x => typeof x.metaText === 'string' && x.metaText.length > 0));
+
+  const spotsSmallLive = fp.resolveTopSpots({
+    top_spots_30d: [{ slug: 'tsuen-wan-park-zone', name_zh: '荃灣海濱公園釣魚區', catch_count: 8, angler_count: 3, top_species: ['黃腳鱲'] }]
+  }, sampleSpots, fc);
+  assert.equal(spotsSmallLive.items[0].badgeText, '熱門實釣', 'Live spot with <20 catches must not show tiny count');
 
   const spotsAllTime = fp.resolveTopSpots({
     top_spots_30d: [],
@@ -183,7 +189,7 @@ test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta
   assert.equal(spotsLive.items[0].badgeText, '28 條');
   assert.ok(mig239.includes('top_spots_30d') && mig239.includes('top_spots_all_time') && mig239.includes('top_species_all_time'), 'migration-v239 must return 30d and all_time top spots/species');
 
-  // 3-tier Top 3 species: 30d -> all-time -> seasonal fallback
+  // 3-tier Top 3 species: 30d -> all-time -> seasonal fallback (displays % share, not small counts)
   const seasonal = fp.resolveTopSpecies({ top_species_unlocked: false, all_time_species_unlocked: false }, '2027-01-02');
   assert.equal(seasonal.mode, 'seasonal');
   assert.equal(seasonal.items.length, 3);
@@ -193,7 +199,8 @@ test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta
     top_species_all_time: [{ species: '黃腳鱲', count: 142, share_pct: 40 }]
   }, '2027-01-02');
   assert.equal(allTimeSp.mode, 'all_time');
-  assert.equal(allTimeSp.items[0].count, 142);
+  assert.ok(allTimeSp.note.includes('佔比'));
   const live = fp.resolveTopSpecies({ top_species_unlocked: true, sample_catches_30d: 18, top_species_30d: [{ species: '黃腳鱲', count: 8, share_pct: 44 }] }, '2027-01-02');
   assert.equal(live.mode, 'live');
+  assert.ok(live.note.includes('佔比'));
 });
