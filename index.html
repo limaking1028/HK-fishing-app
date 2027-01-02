@@ -134,7 +134,7 @@
 /* 所有可點擊元素：觸碰時縮小一點 + 加快過渡 */
 button, .btn, .nav-item, .atb-btn, .gps-btn, .atb-end,
 .species-chip, .sp-card, .trip-card,
-.start-trip-btn, .photo-upload, .collapsible-header, .species-row,
+.photo-upload, .collapsible-header, .species-row,
 .login-tab, .lb-tab, .lb-period, .filter-chip, .my-sub-tab,
 .leaderboard-card, .trip-detail-row, .nav-item, .atb-action {
   transition: transform 0.12s ease, background-color 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
@@ -146,7 +146,7 @@ button, .btn, .nav-item, .atb-btn, .gps-btn, .atb-end,
 button:active:not(:disabled), .btn:active:not(:disabled),
 .nav-item:active, .atb-btn:active, .gps-btn:active, .atb-end:active,
 .species-chip:active, .sp-card:active, .trip-card:active,
-.start-trip-btn:active, .photo-upload:active, .collapsible-header:active, .species-row:active,
+.photo-upload:active, .collapsible-header:active, .species-row:active,
 .login-tab:active, .lb-tab:active, .lb-period:active, .filter-chip:active, .my-sub-tab:active {
   transform: scale(0.96);
   opacity: 0.85;
@@ -3856,7 +3856,8 @@ function cancelTripPick() {
   if (fromHome) { goToView('home'); return; }
   if (fromView === 'trips-history') { openMyTrips(); return; }
   if (fromView) { goToView(fromView); return; }
-  renderTripsView();
+  if (state.activeTrip) { renderTripsView(); return; }
+  goToView('home');
 }
 function recordFirstFish() {
   if (tutorialOn()) return;
@@ -4588,11 +4589,11 @@ function renderTripsView() {
         + '<button class="btn btn-primary" onclick="confirmStartTrip();" ' + (!detectedSpot ? 'disabled' : '') + '>' + (isEditing ? '儲存變更' : '▶ 開始行程') + '</button>'
       + '</div></div>';
   } else {
-    html += '<div class="trip-start-card ui-glass-card">'
-      + '<div class="trip-start-hero"><img class="trip-start-photo" src="./assets/lau-fau-shan.webp" width="960" height="640" alt=""></div>'
-      + '<div class="trip-start-content ui-glass-card"><div class="trip-start-heading">準備好去釣魚？</div>'
-      + '<button class="start-trip-btn btn btn-primary" onclick="startTrip();">▶ 開始行程</button></div>'
-      + '</div>';
+    view.innerHTML = '';
+    if (state.view === 'trips' && !state.openRecordAfterTrip) {
+      goToView('home');
+    }
+    return;
   }
   view.innerHTML = html;
   if (state.tripPicking && !state.editingActiveTrip) syncTripStartEditor();
@@ -4635,7 +4636,8 @@ function openTripDetail(id) {
 function closeTripDetail() {
   if (state.tripDetailFromMy) { openMyTrips(); return; }
   state.tripDetailId = null; state.justEndedTripId = null;
-  renderTripsView();
+  if (state.activeTrip) renderTripsView();
+  else goToView('home');
 }
 
 function closeTripDetailToList() { openMyTrips(); }
@@ -8495,13 +8497,20 @@ function startTripAtStation(code) {
   for (const { p, s } of (data.spotMap || [])) {
     if (s === code && p.length) { spotName = p[0]; break; }
   }
-  // 設置 state，導向原有開行程頁
+  // 設置 state，導向開行程 picker 並保留返回視圖
   state.tripDetailId = null;
   state.justEndedTripId = null;
-  state.tripPicking = false;
+  state.tripPicking = true;
+  state.tripPickingFromHome = false;
+  state.tripPickingFromRecord = false;
+  state.tripPickingFromView = state.view && state.view !== 'trips' ? state.view : 'map';
   state.editingActiveTrip = false;
   state.tripPickingSpot = spotName;
+  state.tripPickingDetectedSpot = spotName;
   state.tripPickingCustom = '';
+  state.tripPickingLat = meta.lat ?? null;
+  state.tripPickingLng = meta.lng ?? null;
+  state.tripPickingAccuracy = 50;
   if (typeof closeMapOverlay === 'function') closeMapOverlay();
   // 關 popup
   if (mapInstance) mapInstance.closePopup();
@@ -10787,11 +10796,19 @@ function initSpotsMapLib() {
         renderLoginScreen();
         return;
       }
+      if (state.activeTrip && Date.now() < tripAutoEndMs(state.activeTrip)) {
+        toast('已有進行中嘅行程，請先結束佢');
+        return;
+      }
       state.tripDetailId = null;
       state.justEndedTripId = null;
       state.tripPicking = true;
+      state.tripPickingFromHome = false;
+      state.tripPickingFromRecord = false;
+      state.tripPickingFromView = 'map';
       state.editingActiveTrip = false;
       state.tripPickingSpot = '其他';
+      state.tripPickingDetectedSpot = '其他';
       state.tripPickingCustom = spot.name_zh;
       state.tripPickingLat = spot.lat;
       state.tripPickingLng = spot.lng;
