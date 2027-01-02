@@ -156,30 +156,44 @@ test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta
   const t3 = fp.resolveHotSpot({}, dummySpots, fc);
   assert.equal(t3.tier, 'weather_pick');
 
-  // Dual Top 3 Spots: cold start recommends 3 spots; live top_spots_30d prioritizes real counts
-  const spotsCold = fp.resolveTopSpots({}, [
-    { slug: 'lamma-yung-shue-wan', name_zh: '南丫島榕樹灣', typical_species: ['黃腳鱲', '石狗公'] },
-    { slug: 'central-promenade-zone', name_zh: '中環海濱長廊釣魚區', typical_species: ['黃腳鱲', '泥鯭'] },
-    { slug: 'tsuen-wan-park-zone', name_zh: '荃灣海濱公園釣魚區', typical_species: ['烏頭', '黃腳鱲'] }
-  ], fc);
+  // 3-tier Top 3 Spots: 30d -> all-time -> cold-start recommended (every item has goldenWindow)
+  const sampleSpots = [
+    { slug: 'lamma-yung-shue-wan', name_zh: '南丫島榕樹灣', nearest_tide_station: 'QUB', typical_species: ['黃腳鱲', '石狗公'] },
+    { slug: 'central-promenade-zone', name_zh: '中環海濱長廊釣魚區', nearest_tide_station: 'QUB', typical_species: ['黃腳鱲', '泥鯭'] },
+    { slug: 'tsuen-wan-park-zone', name_zh: '荃灣海濱公園釣魚區', nearest_tide_station: 'TPK', typical_species: ['烏頭', '黃腳鱲'] }
+  ];
+  const spotsCold = fp.resolveTopSpots({}, sampleSpots, fc);
   assert.equal(spotsCold.mode, 'recommended');
   assert.equal(spotsCold.items.length, 3);
+  assert.ok(spotsCold.items.every(x => typeof x.goldenWindow === 'string' && x.goldenWindow.length > 0));
+
+  const spotsAllTime = fp.resolveTopSpots({
+    top_spots_30d: [],
+    top_spots_all_time: [{ slug: 'central-promenade-zone', name_zh: '中環海濱長廊釣魚區', catch_count: 64, angler_count: 12, top_species: ['黃腳鱲', '泥鯭'] }]
+  }, sampleSpots, fc);
+  assert.equal(spotsAllTime.mode, 'all_time');
+  assert.equal(spotsAllTime.items.length, 3);
+  assert.equal(spotsAllTime.items[0].badgeText, '64 條');
+
   const spotsLive = fp.resolveTopSpots({
     top_spots_30d: [{ slug: 'tsuen-wan-park-zone', name_zh: '荃灣海濱公園釣魚區', catch_count: 28, angler_count: 6, top_species: ['黃腳鱲', '烏頭'] }]
-  }, [
-    { slug: 'lamma-yung-shue-wan', name_zh: '南丫島榕樹灣', typical_species: ['黃腳鱲'] },
-    { slug: 'central-promenade-zone', name_zh: '中環海濱長廊釣魚區', typical_species: ['泥鯭'] },
-    { slug: 'tsuen-wan-park-zone', name_zh: '荃灣海濱公園釣魚區', typical_species: ['烏頭'] }
-  ], fc);
+  }, sampleSpots, fc);
   assert.equal(spotsLive.mode, 'live');
   assert.equal(spotsLive.items.length, 3);
   assert.equal(spotsLive.items[0].badgeText, '28 條');
-  assert.ok(mig239.includes('top_spots_30d'), 'migration-v239 must return top_spots_30d');
+  assert.ok(mig239.includes('top_spots_30d') && mig239.includes('top_spots_all_time') && mig239.includes('top_species_all_time'), 'migration-v239 must return 30d and all_time top spots/species');
 
-  // Top 3 species live vs seasonal fallback
-  const seasonal = fp.resolveTopSpecies({ top_species_unlocked: false }, '2027-01-02');
+  // 3-tier Top 3 species: 30d -> all-time -> seasonal fallback
+  const seasonal = fp.resolveTopSpecies({ top_species_unlocked: false, all_time_species_unlocked: false }, '2027-01-02');
   assert.equal(seasonal.mode, 'seasonal');
   assert.equal(seasonal.items.length, 3);
-  const live = fp.resolveTopSpecies({ top_species_unlocked: true, sample_catches_30d: 18, top_species_30d: [{ species: '黃腳鱲', share_pct: 44 }] }, '2027-01-02');
+  const allTimeSp = fp.resolveTopSpecies({
+    top_species_unlocked: false,
+    all_time_species_unlocked: true,
+    top_species_all_time: [{ species: '黃腳鱲', count: 142, share_pct: 40 }]
+  }, '2027-01-02');
+  assert.equal(allTimeSp.mode, 'all_time');
+  assert.equal(allTimeSp.items[0].count, 142);
+  const live = fp.resolveTopSpecies({ top_species_unlocked: true, sample_catches_30d: 18, top_species_30d: [{ species: '黃腳鱲', count: 8, share_pct: 44 }] }, '2027-01-02');
   assert.equal(live.mode, 'live');
 });

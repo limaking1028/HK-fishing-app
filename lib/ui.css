@@ -9793,13 +9793,19 @@ html.ui-glass-strong .pulse-sp-tag {
   color: #bae6fd;
 }
 
+.pulse-hero-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .pulse-spot-row {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 11px 12px;
   border-radius: 13px;
   border: 1px solid rgba(148, 163, 184, 0.32);
   background: rgba(255, 255, 255, 0.55);
@@ -9815,18 +9821,25 @@ html.ui-glass-strong .pulse-spot-row {
 .pulse-spot-main {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 .pulse-spot-main strong {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 850;
   line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pulse-spot-main span {
+.pulse-spot-golden {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.pulse-spot-sub {
   font-size: 12.5px;
   opacity: 0.84;
   overflow: hidden;
@@ -9848,50 +9861,15 @@ html.ui-glass-strong .pulse-spot-row {
   border-color: rgba(251, 191, 36, 0.72);
   color: #fef3c7;
 }
-
-.pulse-week-strip {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
-}
-.pulse-day-pill {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 7px 2px;
-  border-radius: 11px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(4, 24, 38, 0.46);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.pulse-day-pill.is-best {
-  background: rgba(180, 83, 9, 0.3);
-  border-color: rgba(251, 191, 36, 0.72);
-}
-.pulse-day-lbl {
-  font-size: 11px;
-  font-weight: 700;
-  opacity: 0.86;
-}
-.pulse-day-score {
-  font-size: 15px;
-  font-weight: 900;
-  line-height: 1.1;
+.pulse-sp-count {
+  justify-self: end;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 850;
   font-variant-numeric: tabular-nums;
-}
-.pulse-day-score.is-great { color: #6ee7b7; }
-.pulse-day-score.is-good { color: #7dd3fc; }
-.pulse-day-score.is-fair { color: #fde68a; }
-.pulse-day-score.is-poor { color: #fca5a5; }
-.pulse-day-md {
-  font-size: 10px;
-  font-weight: 750;
-  opacity: 0.76;
-}
-.pulse-day-pill.is-best .pulse-day-md {
-  color: #fde68a;
-  opacity: 1;
+  white-space: nowrap;
+  background: rgba(180, 83, 9, 0.44);
+  border: 1px solid rgba(251, 191, 36, 0.72);
+  color: #fef3c7;
 }
