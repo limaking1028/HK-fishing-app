@@ -98,15 +98,18 @@ def run():
             page.wait_for_selector('#view-map.active .pulse-shell', timeout=8000)
             page.wait_for_timeout(300)
             pulse_text = page.locator('#smap-pulse-wrap').inner_text()
-            assert '全港基準' in pulse_text and '未來 7 日出釣指數' in pulse_text and '本週最靚日' in pulse_text
+            assert '今日全港基準' in pulse_text and '未來 7 日出釣指數' in pulse_text and '本週最靚日' in pulse_text
             assert page.locator('[data-pulse-day]').count() == 7, 'Must render 7 interactive day bars'
+            sp_box = page.locator('#pulse-top-species-card').bounding_box()
+            wk_box = page.locator('#pulse-week-card').bounding_box()
+            assert sp_box and wk_box and sp_box['y'] < wk_box['y'], 'Top species must sit above 7-day forecast card'
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_pulse_tab_390x844.png'))
             # Tap Day 2 (index 1) and confirm day detail updates
             page.locator('[data-pulse-day="1"]').click()
             assert '明日' in page.locator('#pulse-day-detail-slot').inner_text()
             page.locator('[data-pulse-day="0"]').click()
-            if SHOT_DIR:
-                page.screenshot(path=str(SHOT_DIR / 'v19_pulse_tab_390x844.png'))
-            print('PASS 今日釣況 tab: HK base score, delta vs yesterday, 7-day interactive bars, hot spot & Top 3')
+            print('PASS 今日釣況 tab: 今日 label, warm gold best-day box, reordered cards (7-day at bottom)')
 
             # 4. Switch to 「地圖」 tab — verify clean 3-tab bar, NO filter bar on Map, 30 public spots
             page.locator('[data-smap-view="map"]').click()
@@ -132,10 +135,16 @@ def run():
             assert sat_btn.inner_text().strip() == '街道'
             sat_btn.click()
 
-            # 5. Switch to 「清單」 tab -> verify 6 region chips, filter to 港島, open Spot Detail
+            # 5. Switch to 「清單」 tab -> verify 6 region chips, then test 「清單 → 今日釣況」 hiding regression!
             page.locator('[data-smap-view="list"]').click()
             page.wait_for_selector('.smap-list-card', timeout=5000)
             assert page.locator('[data-smap-filter]').count() == 6, 'List tab must have 6 region/sort chips'
+            page.locator('[data-smap-view="pulse"]').click()
+            page.wait_for_timeout(150)
+            assert page.locator('#smap-list-wrap').is_hidden(), 'List wrap MUST be hidden after switching List -> 今日釣況'
+            assert page.locator('#smap-pulse-wrap').is_visible(), 'Pulse wrap MUST be visible after switching List -> 今日釣況'
+            page.locator('[data-smap-view="list"]').click()
+            page.wait_for_selector('.smap-list-card', timeout=5000)
             page.locator('[data-smap-filter="hk_island"]').click()
             assert page.locator('.smap-list-card').count() >= 5, 'HK Island filter should show HK Island spots'
             if SHOT_DIR:
