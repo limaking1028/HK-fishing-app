@@ -205,13 +205,22 @@ test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta
   assert.ok(live.note.includes('佔比'));
 });
 
-test('migration-v240 enables whatsapp_share AI +2 bonus idempotently with rollback', () => {
-  const mig240 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/migration-v240-ai-share-bonus.sql'), 'utf8');
-  const rb240 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/rollback-v240-ai-share-bonus.sql'), 'utf8');
+test('migration-v240 enables whatsapp_share AI +2 bonus, analytics keys, storage cleanup, and Apple Review safe mode (bonus=0)', () => {
+  const mig240 = read('supabase/migrations/migration-v240-ai-share-bonus.sql');
+  const rb240 = read('supabase/migrations/rollback-v240-ai-share-bonus.sql');
+  const dash = read('lib/admin-dashboard.js');
+  const adminHtml = read('admin.html');
+  const indexHtml = read('index.html');
   assert.ok(mig240.includes("'whatsapp_share'"), 'migration-v240 must allow whatsapp_share bonus type');
   assert.ok(mig240.includes('create or replace function public.ai_identify_claim_bonus'), 'migration-v240 must update ai_identify_claim_bonus RPC');
   assert.ok(mig240.includes('pg_constraint'), 'migration-v240 must drop old check constraint dynamically for idempotency');
-  assert.ok(rb240.includes('create or replace function public.ai_identify_claim_bonus'), 'rollback-v240 must restore ai_identify_claim_bonus');
+  assert.ok(mig240.includes("'ai_share_wa_poster'") && mig240.includes("'ai_share_wa_bonus'"), 'migration-v240 must add AI WhatsApp share analytics keys');
+  assert.ok(dash.includes("'ai_share_wa_poster'") && dash.includes("'ai_share_wa_bonus'"), 'admin-dashboard must show AI WhatsApp share analytics keys');
+  assert.ok(mig240.includes('bonus_whatsapp_share') && adminHtml.includes('bonus_whatsapp_share'), 'admin overview SQL and UI must include bonus_whatsapp_share');
+  assert.ok(mig240.includes('prepare_account_storage_cleanup') && indexHtml.includes("removeFolder('community-post-photos', uid)"), 'account deletion must prepare cleanup and remove community-post-photos');
+  assert.ok(!indexHtml.includes("removeFolder('community-photos', uid)"), 'legacy wrong bucket community-photos must be removed');
+  assert.ok(mig240.includes('set bonus_unlock_amount = 0'), 'migration-v240 must enable Apple Review safe mode (bonus=0)');
+  assert.ok(rb240.includes('create or replace function public.ai_identify_claim_bonus') && rb240.includes('set bonus_unlock_amount = 2'), 'rollback-v240 must restore RPC and bonus_unlock_amount=2');
 });
 
 test('push opt-in upgrade removes permanent silence cap and adds Home banner + ai_scan/fishing_pulse triggers', () => {

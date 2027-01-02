@@ -6134,10 +6134,11 @@ async function deleteAccount() {
           for (const sub of subFolders) await removeFolder(bucketName, sub);
         } catch (_) {}
       };
+      try { await sb.rpc('prepare_account_storage_cleanup'); } catch (_) {}
       await Promise.all([
         removeFolder('catch-photos', uid),
         removeFolder('catch-proof', uid),
-        removeFolder('community-photos', uid),
+        removeFolder('community-post-photos', uid),
         removeFolder('ai-fish-samples', uid)
       ]);
     } catch (e) { console.warn('[deleteAccount] 照片清除失敗', e); }

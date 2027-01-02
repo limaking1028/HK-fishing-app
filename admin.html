@@ -945,7 +945,7 @@ async function vCommunity(request){
   });
 }
 function recordsSubTabs(){
-  return subTabsBar('records',[['catches','魚獲列表'],['photos','相片牆'],['trips','行程紀錄'],['ai','AI 認魚樣本'],['spots','公開公點']],S.recordsSub);
+  return subTabsBar('records',[['catches','魚獲列表'],['photos','相片牆'],['trips','行程紀錄'],['ai','AI 認魚樣本'],['spots','公開釣點']],S.recordsSub);
 }
 async function vRecords(){
   if(S.recordsSub==='photos')return vPhotos(true);
@@ -2288,7 +2288,7 @@ function aiLivePanelHtml(){
     +k('chart','歷史累計調用',allTime.toLocaleString('zh-HK'),'14 日獨立釣友 '+(lv.unique_users||0)+' 人 · 均耗時 '+(lv.avg_latency_ms||0)+'ms')
     +k('shield','安全警示與錯誤',(lv.toxic_alerts||0)+(lv.food_alerts||0),'劇毒 '+(lv.toxic_alerts||0)+' · 食安 '+(lv.food_alerts||0)+' · 失敗退額 '+(lv.total_err||0))
     +k('fish','確認採納率',acceptRate,'已提交確認 '+linked+' 條 · 手動改魚 '+corrected+' 條')
-    +k('coins','+2 解鎖次數',(lv.bonus_sample_upload||0)+(lv.bonus_merchant_browse||0),'貢獻魚相解鎖 '+(lv.bonus_sample_upload||0)+' 次')
+    +k('coins','+2 解鎖次數',(lv.bonus_sample_upload||0)+(lv.bonus_whatsapp_share||0)+(lv.bonus_merchant_browse||0),'分享 '+(lv.bonus_whatsapp_share||0)+' · 捐相 '+(lv.bonus_sample_upload||0))
     +'</div>'
     +'<details style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><summary style="cursor:pointer;font-weight:700;font-size:13px">查看近 14 日每日用量、熱門魚種 &amp; AI 最常認錯對照表</summary>'
     +dailyTableHtml

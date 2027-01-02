@@ -50,3 +50,16 @@
 - 絕不在聊天、Repo、文件或前端碼內貼出：密碼、keystore 檔案、OAuth client secret、Supabase `service_role` key、或 API 密鑰。
 - Google Play／App Store 測試帳號不可為管理員。
 - 公開地圖與排行榜**絕不暴露**私人秘點座標、未達門檻之單一用戶紀錄、或用戶電郵。
+
+---
+
+## 5. Apple V1.9（1.0.9）過審後一鍵上線清單
+
+> 提審期間已將 `ai_identify_settings.bonus_unlock_amount` 暫設為 `0`（隱藏 WhatsApp 分享 `+2 次` 誘因字眼以穩妥符合 Apple Guideline 3.2.2），網頁版 `main` 及官網首頁／功能頁維持 V1.8，僅官網合規頁（`/privacy/`、`/account-deletion/`、`/terms/`）已提前同步至 V1.9。
+
+過審後按順序執行：
+1. **恢復 AI 分享／捐相 `+2 次` 獎勵**：於後台「魚獲與行程 › AI 認魚樣本」將「每日解鎖加碼」由 `0` 改回 `2` 並按儲存（或於正式庫 SQL Editor 執行 `update public.ai_identify_settings set bonus_unlock_amount = 2, updated_at = now() where id = 1;`）。
+2. **網頁版 App＋管理後台升上 V1.9**：在 `HK-fishing-app` 將 `feat/v19-ai-map` 合併入 `main` 並推送，隨即刪除已合併的 `feat/v19-ai-map` 分支。
+3. **官網宣傳頁升上 V1.9**：在 `fishport-website` 將 `feat/v19-website` 合併入 `main` 並執行 `npx wrangler deploy`（更新首頁與功能頁至 V1.9 介紹）。
+4. **確認 Edge Function**：確保正式庫 `lucizjohiycxdynrkjus` 已部署最新 `supabase/functions/ai-identify-fish/index.ts`（輸出實時 `confidence_pct`）。
+
