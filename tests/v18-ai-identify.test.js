@@ -238,7 +238,7 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
     toast() {}
   });
 
-  // Case 1: Catalog match auto-selects 黃腳鱲
+  // Case 1: Catalog match auto-selects 黃腳鱲 and renders percentage confidence
   nextFetchResponse = {
     status: 200,
     body: {
@@ -247,7 +247,7 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
       is_fish_photo: true,
       multiple_fish: false,
       hazard_level: 'none',
-      candidates: [{ species_name: '黃腳鱲', in_catalog: true, confidence: 'high', reason_zh_hk: '腹鰭鮮黃' }],
+      candidates: [{ species_name: '黃腳鱲', in_catalog: true, confidence: 'high', confidence_pct: 94, reason_zh_hk: '腹鰭鮮黃' }],
       quota: { remaining: 4, total_limit: 5, daily_limit: 5, bonus_claimed: false, bonus_unlock_amount: 2 }
     }
   };
@@ -255,6 +255,8 @@ test('lib/ai-identify.js syntax & state machine behavior (toggle, manual-pick pr
   await new Promise(r => setTimeout(r, 30));
   assert.deepEqual(appliedCalls[0], { idx: 0, customText: '' });
   assert.match(mountedHtml, /黃腳鱲/);
+  assert.match(mountedHtml, /94%/);
+  assert.ok(!mountedHtml.includes('高信心') && !mountedHtml.includes('中信心'), 'AI confidence must display % instead of text tiers');
   assert.match(mountedHtml, /今日剩 4\/5/);
 
   // Case 1b: Pressing 「換一張」 (calls onCatchPhotoCleared() then onCatchPhotoSelected()) MUST auto-update the species below

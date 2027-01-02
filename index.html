@@ -9667,14 +9667,14 @@ function renderHomeView() {
   const banner = document.getElementById('active-trip-banner');
   view.innerHTML = homeHeroHtml()
     + (tutorialOn() ? '' : homeCarpoolCardHtml())
-    + (tutorialOn() ? '' : '<section class="ui-glass-card home-pulse-bar" id="home-pulse-bar" role="region" aria-label="今日出釣指數與推薦釣點">'
+    + (tutorialOn() ? '' : '<section class="ui-glass-card home-pulse-bar" id="home-pulse-bar" role="button" tabindex="0" aria-label="查看今日出釣指數與推薦釣點" onclick="openTodayFishingPulse()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openTodayFishingPulse();}">'
       + '<div class="home-pulse-top">'
         + '<div class="home-pulse-main">'
           + '<span class="home-pulse-k">今日出釣指數</span>'
           + '<span class="home-pulse-score" data-pulse-score>計算中…</span>'
           + '<span class="home-pulse-delta" data-pulse-delta hidden></span>'
         + '</div>'
-        + '<button type="button" class="home-pulse-more" onclick="openTodayFishingPulse()">推薦釣點 ›</button>'
+        + '<span class="home-pulse-more" aria-hidden="true">推薦釣點 ›</span>'
       + '</div>'
       + '<div class="home-pulse-rec" data-pulse-rec hidden></div>'
     + '</section>')
@@ -9745,7 +9745,7 @@ async function hydrateHomeFishingPulse(card) {
       const topSpots = window.fishingPulseLib.resolveTopSpots(pulse, spots, forecast);
       const top1 = topSpots?.items?.[0];
       if (top1) {
-        const win = top1.goldenWindow ? ` · 黃金 ${top1.goldenWindow}` : '';
+        const win = top1.goldenWindow ? ` · 黃金時間：${top1.goldenWindow}` : '';
         recEl.textContent = `推薦：${top1.name_zh}${win}`;
         recEl.hidden = false;
       }

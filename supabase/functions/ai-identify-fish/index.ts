@@ -136,9 +136,9 @@ ${CATALOG_PROMPT_LIST}
    - 泥鯭（暗褐斑駁）vs 星點泥鯭（滿身橙黃圓點＋尾柄黃斑）。
 3. 若相片不是魚類或極度模糊無法辨認任何魚，設 is_fish_photo=false 且 candidates=[]。
 4. 若相片有多條魚（例如魚桶、冰鮮魚堆），設 multiple_fish=true，針對最大最清晰的一條辨識。
-5. 嚴格校準信心等級（confidence）與多候選原則：
-   - 只有在目標魚的關鍵識別部位（口形、頭型、鱗紋、魚鰭／尾鰭）全部清晰露出無遮擋、且與其他魚種無混淆可能時，才可給 "high"。
-   - 若相片出現以下任一情況：魚身被冰塊／手／魚桶部分遮擋、俯視／背面角度睇唔清側身與胸鰭、多條魚重疊、光線反光、或屬易混淆類群（銀身魚、鱲魚、石斑、鱸魚），第一候選最高只可給 "medium"（特徵不清則給 "low"），並且必須同時列出 2–3 個最接近的 candidates 供用戶點選切換！
+5. 嚴格校準信心等級（confidence）與百分比（confidence_pct，15–99 整數）及多候選原則：
+   - 只有在目標魚的關鍵識別部位（口形、頭型、鱗紋、魚鰭／尾鰭）全部清晰露出無遮擋、且與其他魚種無混淆可能時，才可給 "high"（confidence_pct 85–98）。
+   - 若相片出現以下任一情況：魚身被冰塊／手／魚桶部分遮擋、俯視／背面角度睇唔清側身與胸鰭、多條魚重疊、光線反光、或屬易混淆類群（銀身魚、鱲魚、石斑、鱸魚），第一候選最高只可給 "medium"（confidence_pct 60–84；特徵不清則給 "low"，confidence_pct 20–59），並且必須同時列出 2–3 個最接近的 candidates 供用戶點選切換！
 6. 最多回傳 3 個 candidates（按可能性由高至低）。若目標魚確實屬於清單內的魚，species_name 必須一字不差使用清單內的香港俗名並設 in_catalog=true；若確定不在 62 種清單內，設 in_catalog=false 並給出香港常用俗名或中文正式名。
 7. 每個 candidate 的 reason_zh_hk 用簡短自然香港繁體中文（15–32 字）描述你在圖中實際見到的關鍵外觀特徵（切勿捏造被遮擋部位）。
 8. 如魚種具毒棘／有毒尾刺／刺傷劇毒風險，ai_hazard_level 設 "toxic"；如屬河豚毒或雪卡毒等食用風險設 "food"；否則 "none"。`;
@@ -159,9 +159,10 @@ const RESPONSE_SCHEMA = {
           scientific_name: { type: 'string' },
           in_catalog: { type: 'boolean' },
           confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+          confidence_pct: { type: 'integer' },
           reason_zh_hk: { type: 'string' }
         },
-        required: ['species_name', 'in_catalog', 'confidence', 'reason_zh_hk']
+        required: ['species_name', 'in_catalog', 'confidence', 'confidence_pct', 'reason_zh_hk']
       }
     }
   },
@@ -224,6 +225,7 @@ interface NormalizedCandidate {
   scientific_name: string;
   in_catalog: boolean;
   confidence: 'high' | 'medium' | 'low';
+  confidence_pct: number;
   reason_zh_hk: string;
   hazard: 'none' | 'food' | 'toxic';
   hazard_label: string;
@@ -247,14 +249,23 @@ function normalizeAndVerify(parsed: any) {
     const catalogEntry = CATALOG_MAP.get(rawName);
     const inCatalog = Boolean(catalogEntry);
     const confRaw = String(item?.confidence || 'medium').toLowerCase();
-    const confidence: 'high' | 'medium' | 'low' =
+    let confidence: 'high' | 'medium' | 'low' =
       confRaw === 'high' || confRaw === 'medium' || confRaw === 'low' ? confRaw : 'medium';
+    const rawPct = Number(item?.confidence_pct);
+    const fallbackPct = confidence === 'high' ? 92 : (confidence === 'low' ? 48 : 74);
+    let confidencePct = Number.isFinite(rawPct) && rawPct > 0
+      ? Math.max(15, Math.min(99, Math.round(rawPct)))
+      : fallbackPct;
+    if (confidencePct >= 85) confidence = 'high';
+    else if (confidencePct < 60) confidence = 'low';
+    else confidence = 'medium';
 
     candidates.push({
       species_name: catalogEntry ? catalogEntry.name : rawName,
       scientific_name: catalogEntry?.sci || String(item?.scientific_name || '').trim().slice(0, 80),
       in_catalog: inCatalog,
       confidence,
+      confidence_pct: confidencePct,
       reason_zh_hk: String(item?.reason_zh_hk || '').trim().slice(0, 120),
       hazard: catalogEntry?.hazard || 'none',
       hazard_label: catalogEntry?.hazardLabel || '',
@@ -305,10 +316,11 @@ function normalizeAndVerify(parsed: any) {
     hazardSource = 'https://www.cfs.gov.hk/tc_chi/whatsnew/whatsnew_fsf/whatsnew_fsf_poison_fish.html';
   }
 
-  // 多條魚場景（如魚桶／冰堆）往往部分遮擋，伺服器端保守將信心封頂於 medium，避免「高信心誤判」
+  // 多條魚場景（如魚桶／冰堆）往往部分遮擋，伺服器端保守將信心封頂於 medium（<= 78%），避免「高信心誤判」
   if (multipleFish) {
     for (const c of candidates) {
       if (c.confidence === 'high') c.confidence = 'medium';
+      if (c.confidence_pct > 78) c.confidence_pct = 78;
     }
   }
 

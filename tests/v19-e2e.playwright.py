@@ -142,8 +142,10 @@ def run():
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
             print('PASS Home AI Quick Scan guest modal')
 
-            # 3. Click Home 「推薦釣點 ›」 -> jumps straight to Spots 「今日釣況」 tab!
-            page.locator('#home-pulse-bar .home-pulse-more').click()
+            # 3. Verify Home Pulse shows 「黃金時間：」 and clicking anywhere on the card jumps straight to Spots 「今日釣況」 tab!
+            home_rec_txt = page.locator('#home-pulse-bar [data-pulse-rec]').inner_text()
+            assert '黃金時間：' in home_rec_txt, f'Expected 黃金時間： in Home Pulse bar, got: {home_rec_txt}'
+            page.locator('#home-pulse-bar .home-pulse-k').click()
             page.wait_for_selector('#view-map.active .pulse-shell', timeout=8000)
             page.wait_for_timeout(300)
             pulse_text = page.locator('#smap-pulse-wrap').inner_text()
@@ -162,15 +164,19 @@ def run():
                 page.locator('#pulse-top-species-card').scroll_into_view_if_needed()
                 page.wait_for_timeout(150)
                 page.screenshot(path=str(SHOT_DIR / 'v19_pulse_bottom_390x844.png'))
-            # Verify Pulse Hero right-side buttons have identical shape and size
+            # Verify Pulse Hero right-side buttons have identical shape/size, tight vertical gap, and 15px golden window
             best_box = page.locator('.pulse-hero .pulse-best-summary').bounding_box()
             wx_box = page.locator('.pulse-hero .pulse-wx-btn').bounding_box()
             assert best_box and wx_box, 'Pulse Hero right buttons must render'
             assert abs(best_box['width'] - wx_box['width']) <= 2, f'Hero right button widths must match: best={best_box["width"]} vs wx={wx_box["width"]}'
             assert abs(best_box['height'] - wx_box['height']) <= 4, f'Hero right button heights must match: best={best_box["height"]} vs wx={wx_box["height"]}'
+            btn_gap = wx_box['y'] - (best_box['y'] + best_box['height'])
+            assert 4 <= btn_gap <= 12, f'Expected tight vertical gap between right buttons, got {btn_gap:.1f}px'
             best_r = page.evaluate("getComputedStyle(document.querySelector('.pulse-hero .pulse-best-summary')).borderRadius")
             wx_r = page.evaluate("getComputedStyle(document.querySelector('.pulse-hero .pulse-wx-btn')).borderRadius")
             assert best_r == wx_r == '13px', f'Hero right button borderRadius must match (13px): best={best_r}, wx={wx_r}'
+            hero_sub_font = page.evaluate("getComputedStyle(document.querySelector('.pulse-hero .pulse-hero-sub')).fontSize")
+            assert hero_sub_font == '15px', f'Expected 15px golden window font, got {hero_sub_font}'
             # Tap Hero 「天氣潮汐 ›」 -> switch to 天氣 sub-tab and verify exact score parity!
             page.locator('.pulse-hero .pulse-wx-btn').click()
             page.wait_for_selector('#view-weather.active', timeout=5000)
@@ -286,7 +292,7 @@ def run():
             assert '準備好去釣魚？' not in page.content(), 'Legacy Lau Fau Shan screen must not exist'
             print(f'PASS 3-Tab Spots & Detail: equal tab height ({h_fishing:.0f}px == {h_facilities:.0f}px), 17px facilities, 在此位置開啟行程 -> Cancel')
 
-            # 7. Verify logged-in AI Quick Scan Picker & Result modals (swapped buttons + WhatsApp +2 poster share + solid donate border)
+            # 7. Verify logged-in AI Quick Scan Picker & Result modals (swapped buttons + % confidence + WhatsApp +2 poster share + solid donate border)
             page.evaluate("""() => {
                 window.aiIdentifyLib.getState = () => ({ quota: { remaining: 5, limit: 5, bonus_unlock_amount: 2, bonus_claimed: false, global_exhausted: false, is_admin: false } });
                 window.aiIdentifyLib.quotaBadgeText = () => '今日剩 5/5';
@@ -295,8 +301,8 @@ def run():
                     result: {
                         is_fish: true,
                         multiple_fish: false,
-                        confidence: 'medium',
-                        candidates: [{ species_name: '沙鑽', scientific_name: 'Sillago japonica', in_catalog: true, reason_zh_hk: '身體細長呈圓筒狀，吻尖口小。' }]
+                        confidence: 'high',
+                        candidates: [{ species_name: '沙鑽', scientific_name: 'Sillago japonica', in_catalog: true, confidence: 'high', confidence_pct: 88, reason_zh_hk: '身體細長呈圓筒狀，吻尖口小。' }]
                     }
                 });
                 window.hkfPickAlbumPhotos = async () => [new File([new Uint8Array([137,80,78,71,13,10,26,10])], 'fish.png', { type: 'image/png' })];
@@ -307,6 +313,8 @@ def run():
             assert '即場影相認魚' in pick_text and '手機舊相上載' in pick_text
             page.locator('#ai-quick-scan-dialog [data-qs-album]').click()
             page.wait_for_selector('#ai-quick-scan-dialog .ai-qs-record-btn', timeout=5000)
+            conf_txt = page.locator('#ai-quick-scan-dialog .ai-id-conf').inner_text().strip()
+            assert conf_txt == '88%', f'Expected 88% confidence pill, got: {conf_txt}'
             sub_box = page.locator('#ai-quick-scan-dialog .ai-qs-sub-actions').bounding_box()
             rec_box = page.locator('#ai-quick-scan-dialog .ai-qs-record-btn').bounding_box()
             assert sub_box and rec_box and sub_box['y'] < rec_box['y'], f'Sub actions must sit ABOVE record btn: sub={sub_box}, rec={rec_box}'
@@ -319,7 +327,7 @@ def run():
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_ai_quick_scan_result_390x844.png'))
             page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
-            print('PASS Logged-in AI Quick Scan picker & result modal (swapped CTAs + WhatsApp +2 share + solid donate border)')
+            print('PASS Logged-in AI Quick Scan picker & result modal (88% badge + swapped CTAs + WhatsApp +2 share + solid donate border)')
 
             assert not errors, f'Console/page errors detected: {errors}'
             browser.close()
