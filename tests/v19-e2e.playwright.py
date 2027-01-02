@@ -125,22 +125,22 @@ def run():
             pulse_text = page.locator('#smap-pulse-wrap').inner_text()
             pulse_score = page.locator('.pulse-score-num').inner_text().strip()
             assert '今日全港基準' in pulse_text and '未來 7 日出釣指數' in pulse_text and '本週最靚日' in pulse_text
+            assert '公點' not in pulse_text, f'Pulse tab must not contain old word 公點: {pulse_text}'
             assert '天氣潮汐' in pulse_text, 'Must show 天氣潮汐 › button on 7-day header'
-            assert '本月岸釣常見主角' not in pulse_text and '點選任何一日睇詳細預報' not in pulse_text, 'Removed subtitles must not render'
-            assert page.locator('[data-pulse-day]').count() == 7, 'Must render 7 interactive day bars'
+            assert page.locator('#pulse-top-spots-card .pulse-spot-row').count() == 3, 'Must render Top 3 Spots board'
+            assert page.locator('#pulse-top-species-card .pulse-sp-row').count() == 3, 'Must render Top 3 Species board'
+            assert page.locator('#pulse-week-card .pulse-day-pill').count() == 7, 'Must render compact 7-day score strip'
+            spots_box = page.locator('#pulse-top-spots-card').bounding_box()
             sp_box = page.locator('#pulse-top-species-card').bounding_box()
             wk_box = page.locator('#pulse-week-card').bounding_box()
-            assert sp_box and wk_box and sp_box['y'] < wk_box['y'], 'Top species must sit above 7-day forecast card'
+            assert spots_box and sp_box and wk_box and spots_box['y'] < sp_box['y'] < wk_box['y'], 'Order must be Top 3 Spots -> Top 3 Species -> Compact 7-day strip'
             if SHOT_DIR:
                 page.screenshot(path=str(SHOT_DIR / 'v19_pulse_tab_390x844.png'))
-            # Tap Day 2 (index 1) and confirm day detail updates + capture bottom 7-day card screenshot
-            page.locator('[data-pulse-day="1"]').click()
-            assert '明日' in page.locator('#pulse-day-detail-slot').inner_text()
-            if SHOT_DIR:
-                page.screenshot(path=str(SHOT_DIR / 'v19_pulse_week_390x844.png'))
-            page.locator('[data-pulse-day="0"]').click()
+                page.locator('#pulse-week-card').scroll_into_view_if_needed()
+                page.wait_for_timeout(150)
+                page.screenshot(path=str(SHOT_DIR / 'v19_pulse_bottom_390x844.png'))
             # Tap 「天氣潮汐 ›」 -> switch to 天氣 sub-tab and verify exact score parity!
-            page.locator('[data-pulse-weather]').click()
+            page.locator('#pulse-week-card .pulse-wx-btn').click()
             page.wait_for_selector('#view-weather.active', timeout=5000)
             page.evaluate("switchWeatherTab('weather')")
             page.wait_for_selector('#view-weather .wx-gauge-val', timeout=8000)
@@ -150,17 +150,17 @@ def run():
             page.wait_for_selector('#view-map.active', timeout=5000)
             print(f'PASS Score parity across Home / Pulse / Weather: {pulse_score} == {wx_score}')
 
-            # 4. Switch to 「地圖」 tab — verify clean 3-tab bar, NO filter bar on Map, 30 public spots
+            # 4. Switch to 「地圖」 tab — verify clean 3-tab bar, NO filter bar on Map, 公開釣點 (30) on layer pill, NO floating count badge
             page.locator('[data-smap-view="map"]').click()
             page.wait_for_selector('#smap-map-box:not([hidden])', timeout=5000)
             page.wait_for_timeout(400)
             assert page.locator('#smap-filter-row').is_hidden(), 'Map tab must NOT show redundant filter strip'
             assert page.locator('#smap-layers-row').is_visible(), 'Map tab must show 3 layer toggles'
+            assert page.locator('#smap-count-pill').count() == 0, 'Floating count badge must be removed from map'
             layers_text = page.locator('#smap-layers-row').inner_text()
+            assert '公開釣點 (30)' in layers_text and '公點' not in layers_text, f'Expected 公開釣點 (30) in layer toggles, got: {layers_text}'
             for bad_emoji in ('📍', '🟠', '🌊'):
                 assert bad_emoji not in layers_text, f'Layer pill must not contain emoji {bad_emoji}: {layers_text}'
-            count_text = page.locator('#smap-count-pill').inner_text()
-            assert '30 個公點' in count_text, f'Expected 30 public spots, got: {count_text}'
             map_rect = page.locator('#smap-map-box').bounding_box()
             nav_rect = page.locator('#bottom-nav').bounding_box()
             assert map_rect and nav_rect, 'Map box and bottom nav must render'

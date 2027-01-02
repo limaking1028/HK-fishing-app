@@ -106,7 +106,8 @@ test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta
   const rb239 = read('supabase/migrations/rollback-v239-fishing-pulse.sql');
   assert.ok(mig239.includes('create or replace function public.hk_fishing_pulse()'));
   assert.ok(mig239.includes('having count(*) >= 5 and count(distinct user_id) >= 2'));
-  assert.ok(mig239.includes('having count(*) >= 10 and count(distinct user_id) >= 3'));
+  assert.ok(mig239.includes('r.catch_count >= 10 and r.angler_count >= 3'));
+  assert.ok(mig239.includes('top_spots_30d'));
   assert.ok(mig239.includes('public.public_spots'));
   assert.ok(mig239.includes('public.founders_excluded'));
   assert.ok(rb239.includes('drop function if exists public.hk_fishing_pulse()'));
@@ -154,6 +155,26 @@ test('Phase 4.3 Fishing Pulse: weather past_days=1 parsing, 7-day forecast delta
   assert.equal(t2.tier, 'month');
   const t3 = fp.resolveHotSpot({}, dummySpots, fc);
   assert.equal(t3.tier, 'weather_pick');
+
+  // Dual Top 3 Spots: cold start recommends 3 spots; live top_spots_30d prioritizes real counts
+  const spotsCold = fp.resolveTopSpots({}, [
+    { slug: 'lamma-yung-shue-wan', name_zh: '南丫島榕樹灣', typical_species: ['黃腳鱲', '石狗公'] },
+    { slug: 'central-promenade-zone', name_zh: '中環海濱長廊釣魚區', typical_species: ['黃腳鱲', '泥鯭'] },
+    { slug: 'tsuen-wan-park-zone', name_zh: '荃灣海濱公園釣魚區', typical_species: ['烏頭', '黃腳鱲'] }
+  ], fc);
+  assert.equal(spotsCold.mode, 'recommended');
+  assert.equal(spotsCold.items.length, 3);
+  const spotsLive = fp.resolveTopSpots({
+    top_spots_30d: [{ slug: 'tsuen-wan-park-zone', name_zh: '荃灣海濱公園釣魚區', catch_count: 28, angler_count: 6, top_species: ['黃腳鱲', '烏頭'] }]
+  }, [
+    { slug: 'lamma-yung-shue-wan', name_zh: '南丫島榕樹灣', typical_species: ['黃腳鱲'] },
+    { slug: 'central-promenade-zone', name_zh: '中環海濱長廊釣魚區', typical_species: ['泥鯭'] },
+    { slug: 'tsuen-wan-park-zone', name_zh: '荃灣海濱公園釣魚區', typical_species: ['烏頭'] }
+  ], fc);
+  assert.equal(spotsLive.mode, 'live');
+  assert.equal(spotsLive.items.length, 3);
+  assert.equal(spotsLive.items[0].badgeText, '28 條');
+  assert.ok(mig239.includes('top_spots_30d'), 'migration-v239 must return top_spots_30d');
 
   // Top 3 species live vs seasonal fallback
   const seasonal = fp.resolveTopSpecies({ top_species_unlocked: false }, '2027-01-02');

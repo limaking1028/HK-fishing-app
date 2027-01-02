@@ -10854,7 +10854,7 @@ function initSpotsMapLib() {
       state.tripPickingLng = spot.lng;
       state.tripPickingAccuracy = 50;
       goToView('trips');
-      toast('已預填公開公點：' + spot.name_zh);
+      toast('已預填公開釣點：' + spot.name_zh);
     },
     reportSpotIssue: (spot) => {
       if (!state.user) {
@@ -10866,7 +10866,7 @@ function initSpotsMapLib() {
       setTimeout(() => {
         const ta = document.getElementById('fb-text');
         if (ta && !ta.value) {
-          ta.value = `【公點資料回報：${spot.name_zh}】\n`;
+          ta.value = `【釣點資料回報：${spot.name_zh}】\n`;
           ta.focus();
         }
       }, 60);
