@@ -104,11 +104,82 @@ def run():
             page.locator('.smap-list-card').first.click()
             page.wait_for_selector('#spot-detail-dialog[open]', timeout=5000)
             detail_text = page.locator('#spot-detail-dialog').inner_text()
-            assert '官方釣魚區' in detail_text and '一鍵導航' in detail_text and '喺呢度開啟行程' in detail_text
+            assert '釣況與魚種' in detail_text and '交通與設施' in detail_text
+            assert '一鍵導航' in detail_text and '喺呢度開啟行程' in detail_text
+            assert '達 10 條／3 位釣友' not in detail_text, 'Threshold hint should be removed'
+            assert page.locator('#spot-detail-dialog .smap-detail-badges').count() == 0, 'Top category badges should be removed'
+            for forbidden in ['🐟', '📊', '🚇', '🚻', '💡', '🅿️', '🛒', '🧭', '🎣']:
+                assert forbidden not in detail_text, f'Forbidden emoji {forbidden} found in spot detail'
             if SHOT_DIR:
-                page.screenshot(path=str(SHOT_DIR / 'v19_spot_detail_390x844.png'))
-            page.locator('#spot-detail-dialog [data-smap-close]').click()
-            print('PASS Public Spots Map: guest view, 30 spots, official filter (3), list view, satellite toggle & detail sheet')
+                page.screenshot(path=str(SHOT_DIR / 'v19_spot_detail_fishing_390x844.png'))
+
+            # Switch to Tab 2 (交通與設施)
+            page.locator('#spot-detail-dialog [data-smap-tab="facilities"]').click()
+            fac_panel = page.locator('#spot-detail-dialog [data-smap-panel="facilities"]')
+            assert fac_panel.is_visible(), 'Facilities tab panel should be visible'
+            fac_text = fac_panel.inner_text()
+            assert '交通' in fac_text and '廁所' in fac_text and '泊車' in fac_text
+            for forbidden in ['🚇', '🚻', '💡', '🅿️', '🛒', '⚠️']:
+                assert forbidden not in fac_text, f'Forbidden emoji {forbidden} found in facilities panel'
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_spot_detail_facilities_390x844.png'))
+
+            # 4. Verify Map -> 喺呢度開啟行程 -> 取消 returns to Map (never legacy Lau Fau Shan screen)
+            page.evaluate("""() => {
+                state.user = { id: 'test-u1', email: 'test@example.com' };
+            }""")
+            page.locator('#spot-detail-dialog [data-smap-trip]').click()
+            page.wait_for_selector('#view-trips.active .trip-picker', timeout=5000)
+            assert page.locator('#view-trips .trip-start-card').count() == 0
+            page.locator('#view-trips .trip-picker-actions .btn-outline').click()
+            page.wait_for_selector('#view-map.active', timeout=5000)
+            assert '準備好去釣魚？' not in page.content(), 'Legacy Lau Fau Shan screen must not exist'
+            print('PASS Public Spots Map: 2-tab detail sheet, emoji cleanup, Start Trip -> Cancel returns to Map')
+
+            # 5. Verify logged-in AI Quick Scan Picker & Result screenshots/UI
+            page.evaluate("""() => {
+                window.aiIdentifyLib.getState = () => ({ quota: { remaining: 5, limit: 5, bonus_unlock_amount: 2, bonus_claimed: false, global_exhausted: false, is_admin: false } });
+                window.aiIdentifyLib.quotaBadgeText = () => '今日剩 5/5';
+                window.aiQuickScanLib.open();
+            }""")
+            page.wait_for_selector('#ai-quick-scan-dialog[open]', timeout=5000)
+            pick_text = page.locator('#ai-quick-scan-dialog').inner_text()
+            assert '即場影相認魚' in pick_text and '手機舊相上載' in pick_text
+            assert '打開相機即時辨識' not in pick_text and '舊相、朋友相都認得' not in pick_text
+            assert '唔使開行程都認得' not in pick_text and '相片傳送前會自動移除' not in pick_text
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_ai_quick_scan_picker_390x844.png'))
+
+            # Trigger mock AI scan result + donate state
+            page.evaluate("""async () => {
+                window.aiIdentifyLib.identifyStandaloneFile = async () => ({
+                    status: 'result',
+                    cleanBlob: new Blob(['x'], { type: 'image/jpeg' }),
+                    logId: 'mock-log-1',
+                    result: {
+                        multiple_fish: true,
+                        hazard_level: 'none',
+                        candidates: [
+                            { species_name: '馬友', scientific_name: 'Eleutheronema tetradactylum', confidence: 'medium', in_catalog: true, reason_zh_hk: '體長銀白，胸鰭下方具絲狀游離鰭條，係香港常見高價海魚。' },
+                            { species_name: '盲鰽', in_catalog: true, confidence: 'low' }
+                        ]
+                    }
+                });
+                const dt = new DataTransfer();
+                dt.items.add(new File([new Uint8Array([137,80,78,71])], 'fish.png', { type: 'image/png' }));
+                const origPick = window.hkfPickAlbumPhotos;
+                window.hkfPickAlbumPhotos = async () => [dt.files[0]];
+                document.querySelector('#ai-quick-scan-dialog [data-qs-album]').click();
+                window.hkfPickAlbumPhotos = origPick;
+            }""")
+            page.wait_for_selector('#ai-quick-scan-dialog .ai-qs-species', timeout=5000)
+            res_text = page.locator('#ai-quick-scan-dialog').inner_text()
+            assert '馬友' in res_text and '記錄呢條魚' in res_text
+            assert '已自動填好相片同魚種' not in res_text
+            if SHOT_DIR:
+                page.screenshot(path=str(SHOT_DIR / 'v19_ai_quick_scan_result_390x844.png'))
+            page.locator('#ai-quick-scan-dialog [data-qs-close]').first.click()
+            print('PASS Logged-in AI Quick Scan picker & result modals')
 
             # Back to map mode screenshot
             page.locator('[data-smap-filter="all"]').click()
